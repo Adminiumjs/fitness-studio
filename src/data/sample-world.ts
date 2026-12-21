@@ -11,7 +11,7 @@ import {
   firstOf, Late, Refused, SignInError, WaitingDoor,
   type AccountView, type BookAnswer, type BookDone, type BookInput, type Booking, type CancelAnswer, type CancelForm, type CancelReceipt, type Child,
   type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort,
-  type MembershipAction, type MembershipView, type Moment, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
+  type MembershipAction, type MembershipView, type Moment, type Notice, type NoticeReceipt, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
   type Refusal, type RulesText, type Service, type Session, type Spot, type Studio, type Waiting, type Wallet, type Withdrawable, type WithdrawReceipt,
 } from "./port.ts";
 import { dropInsOf, houseOf, packsOf, placesLeft, plansOf, sessionOf, spotKindOf, studioOf, type Row } from "./rows.ts";
@@ -78,6 +78,7 @@ export class SampleWorld implements MemberPort {
   readonly waits: Waits[];
   readonly memberships: HeldMembership[];
   readonly packs: HeldPack[];
+  readonly notices: Notice[] = [];
   private readonly returned: { id: string; person: string; pack: string; receivedAt: Moment; used: number; paid: number; refund: number; refundBy: string; refundedAt: Moment | null }[] = [];
   private readonly fees: { id: string; booking: string; person: string; amount: number; state: "waiting" | "unpaid" | "paid" | "waived"; waiveUntil: Moment; sentAt: Moment | null }[];
   private readonly debts: { id: string; person: string; amount: number; bankCharge: number; period: string; paid: boolean }[];
@@ -869,6 +870,11 @@ export class SampleWorld implements MemberPort {
     pack.endedAt = this.moment;
     this.returned.push({ id: this.next("wd"), person: me, pack: pack.id, receivedAt: this.moment, used, paid: product.price, refund, refundBy: addDays(this.today, 14), refundedAt: null });
     return { receivedAt: this.moment, what: product.name, used, of: product.classes, paid: product.price, refund, sentTo: masked(email) };
+  }
+  async withdrawNotice(notice: Notice, _language: string, _key: string): Promise<NoticeReceipt> {
+    this.reach();
+    this.notices.push(notice);
+    return { ...notice, number: `WD-${String(1000 + this.notices.length)}`, receivedAt: this.moment };
   }
   async proof(ref: string): Promise<ProofPage | null> {
     this.need("proof");

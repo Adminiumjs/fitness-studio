@@ -674,7 +674,6 @@
   "leave.weDecide": "Nous décidons et vous écrivons.",
   "leave.weDecideProof": "Nous décidons et vous écrivons. Nous enverrons un lien pour déposer un document.",
   "back.law": "Vous pouvez vous rétracter dans les 14 jours d’un contrat conclu en ligne, sans donner de motif.",
-  "back.orMail": "Ou écrivez à {email} : un e-mail suffit.",
   "back.which": "Quel contrat",
   "back.bought": "{name} · achat en ligne {when}",
   "back.joined": "{name} · souscrit en ligne {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "Ce cours s'adresse à une tranche d'âge. Nous le demandons une fois.",
   "born.ask": "Le studio a d'abord besoin de votre date de naissance. Indiquez-la à : {contact}",
   "state.owesSome": "Il reste un paiement avant de pouvoir réserver",
-  "cancel.byStudio": "Le studio vous rembourse."
+  "cancel.byStudio": "Le studio vous rembourse.",
+  "back.whichHint": "Son nom, par exemple votre carte ou votre abonnement, ou le numéro de votre reçu.",
+  "back.errContract": "Indiquez de quel contrat il s’agit.",
+  "back.number": "Référence",
+  "back.next": "Le studio retrouve votre contrat et vous écrit. Ce qui vous est dû est versé par votre moyen de paiement, sous 14 jours.",
+  "back.often": "Trop d’envois depuis ici. Réessayez plus tard ou écrivez à {email} : un e-mail compte aussi.",
+  "back.oftenPlain": "Trop d’envois depuis ici. Réessayez plus tard.",
+  "back.other": "Mon contrat n’est pas ici"
 }

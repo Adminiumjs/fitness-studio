@@ -674,7 +674,6 @@
   "leave.weDecide": "We decide and write to you.",
   "leave.weDecideProof": "We decide and write to you. We will send a link to upload a document.",
   "back.law": "You can withdraw from a contract you made online within 14 days, without giving a reason.",
-  "back.orMail": "Or write to {email}: an e-mail is enough.",
   "back.which": "Which contract",
   "back.bought": "{name} · bought online {when}",
   "back.joined": "{name} · joined online {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "This class is for an age group. We ask once.",
   "born.ask": "The studio needs your date of birth before you can go on. Tell them: {contact}",
   "state.owesSome": "Something is still to pay before you can book again",
-  "cancel.byStudio": "The studio gives you the price back."
+  "cancel.byStudio": "The studio gives you the price back.",
+  "back.whichHint": "Its name, such as your pack or plan, or the number on your receipt.",
+  "back.errContract": "Say which contract you mean.",
+  "back.number": "Reference",
+  "back.next": "The studio finds your contract and writes to you. What you are owed comes back the way you paid, within 14 days.",
+  "back.often": "This was sent too often from here. Try again later, or write to {email}: an e-mail counts too.",
+  "back.oftenPlain": "This was sent too often from here. Try again later.",
+  "back.other": "My contract isn’t here"
 }

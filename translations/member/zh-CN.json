@@ -674,7 +674,6 @@
   "leave.weDecide": "我们会作出决定并写信给你。",
   "leave.weDecideProof": "我们会作出决定并写信给你，并发送上传文件的链接。",
   "back.law": "在线签订的合同可在 14 天内撤销，无需说明理由。",
-  "back.orMail": "或发邮件至 {email}：一封邮件即可。",
   "back.which": "哪份合同",
   "back.bought": "{name} · 在线购于 {when}",
   "back.joined": "{name} · 在线加入于 {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "这节课面向特定年龄段。我们只询问一次。",
   "born.ask": "工作室需要先知道你的出生日期。请告知：{contact}",
   "state.owesSome": "付清欠款后才能再次预订",
-  "cancel.byStudio": "工作室会退还费用给你。"
+  "cancel.byStudio": "工作室会退还费用给你。",
+  "back.whichHint": "名称（如你的课程卡或方案），或收据上的编号。",
+  "back.errContract": "请说明是哪份合同。",
+  "back.number": "编号",
+  "back.next": "工作室会找到你的合同并写信给你。应退款项将在 14 天内原路退回。",
+  "back.often": "此处发送过于频繁。请稍后重试，或发邮件至 {email}：邮件同样有效。",
+  "back.oftenPlain": "此处发送过于频繁。请稍后重试。",
+  "back.other": "这里没有我的合同"
 }

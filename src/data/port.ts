@@ -581,6 +581,19 @@ export interface WithdrawReceipt {
   refund: number | null;
   sentTo: string;
 }
+/** A withdrawal sent with no sign-in: kept as typed, looked up nowhere, answered the same for everybody. */
+export interface Notice {
+  name: string;
+  /** The contract in their own words, or the number on its receipt. */
+  contract: string;
+  email: string;
+}
+export interface NoticeReceipt extends Notice {
+  number: string | null;
+  receivedAt: Moment;
+}
+/** Asked too often from one address or one place: nothing was kept. */
+export class TooMany extends Error {}
 /** The page a member sends a proof on. */
 export interface ProofPage {
   plan: string;
@@ -715,6 +728,8 @@ export interface MemberPort {
   cancelContract(form: CancelForm, language: string): Promise<CancelReceipt>;
   withdrawable(): Promise<Withdrawable[]>;
   withdraw(what: Withdrawable, name: string, email: string, language: string): Promise<WithdrawReceipt>;
+  /** Anybody's withdrawal, signed in or not. `key`: the same press sent twice is one. */
+  withdrawNotice(notice: Notice, language: string, key: string): Promise<NoticeReceipt>;
   proof(ref: string): Promise<ProofPage | null>;
   sendProof(ref: string, file: File): Promise<ProofPage>;
 

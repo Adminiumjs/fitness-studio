@@ -674,7 +674,6 @@
   "leave.weDecide": "Vi afgør det og skriver til dig.",
   "leave.weDecideProof": "Vi afgør det og skriver til dig. Du får et link til at uploade et dokument.",
   "back.law": "Du kan fortryde en aftale indgået online inden 14 dage uden at give en grund.",
-  "back.orMail": "Eller skriv til {email}: en e-mail er nok.",
   "back.which": "Hvilken aftale",
   "back.bought": "{name} · købt online {when}",
   "back.joined": "{name} · tegnet online {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "Holdet er for en aldersgruppe. Vi spørger én gang.",
   "born.ask": "Studiet skal først kende din fødselsdato. Skriv til: {contact}",
   "state.owesSome": "Der mangler en betaling, før du kan booke igen",
-  "cancel.byStudio": "Studiet giver dig pengene tilbage."
+  "cancel.byStudio": "Studiet giver dig pengene tilbage.",
+  "back.whichHint": "Navnet på dit klippekort eller medlemskab, eller nummeret på din kvittering.",
+  "back.errContract": "Skriv, hvilken aftale det gælder.",
+  "back.number": "Reference",
+  "back.next": "Studiet finder din aftale og skriver til dig. Det, du har til gode, betales tilbage samme vej inden 14 dage.",
+  "back.often": "Det er sendt for mange gange herfra. Prøv igen senere, eller skriv til {email}: en e-mail gælder også.",
+  "back.oftenPlain": "Det er sendt for mange gange herfra. Prøv igen senere.",
+  "back.other": "Min aftale er her ikke"
 }

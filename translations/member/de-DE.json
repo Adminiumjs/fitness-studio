@@ -674,7 +674,6 @@
   "leave.weDecide": "Wir entscheiden und schreiben dir.",
   "leave.weDecideProof": "Wir entscheiden und schreiben dir. Du bekommst einen Link, um ein Dokument hochzuladen.",
   "back.law": "Einen online geschlossenen Vertrag kannst du innerhalb von 14 Tagen ohne Angabe von Gründen widerrufen.",
-  "back.orMail": "Oder schreib an {email}: Eine E-Mail genügt.",
   "back.which": "Welcher Vertrag",
   "back.bought": "{name} · gekauft {when}",
   "back.joined": "{name} · abgeschlossen {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "Dieser Kurs ist für eine Altersgruppe. Wir fragen einmal.",
   "born.ask": "Das Studio braucht zuerst dein Geburtsdatum. Teil es mit: {contact}",
   "state.owesSome": "Es ist noch etwas offen, bevor du wieder buchen kannst",
-  "cancel.byStudio": "Das Studio gibt dir den Preis zurück."
+  "cancel.byStudio": "Das Studio gibt dir den Preis zurück.",
+  "back.whichHint": "Der Name, zum Beispiel deiner Kurskarte oder deines Tarifs, oder die Nummer auf deinem Beleg.",
+  "back.errContract": "Gib an, welchen Vertrag du meinst.",
+  "back.number": "Referenz",
+  "back.next": "Das Studio sucht deinen Vertrag heraus und schreibt dir. Was dir zusteht, kommt innerhalb von 14 Tagen auf deinem Zahlungsweg zurück.",
+  "back.often": "Das wurde von hier zu oft gesendet. Versuch es später noch einmal oder schreib an {email}: Eine E-Mail gilt auch.",
+  "back.oftenPlain": "Das wurde von hier zu oft gesendet. Versuch es später noch einmal.",
+  "back.other": "Mein Vertrag ist nicht dabei"
 }
