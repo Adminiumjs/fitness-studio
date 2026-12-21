@@ -1,0 +1,15 @@
+{
+  "app.name": "Fitness Studio",
+  "common.close": "Close",
+  "common.tryAgain": "Try again",
+  "common.loading": "Loading…",
+  "common.back": "Back",
+  "common.save": "Save",
+  "common.notSaved": "That didn't work. Nothing was changed. Try again.",
+  "startup.title": "This page could not start",
+  "startup.titleSub": "Reload the page. If it stays like this, tell the studio.",
+  "startup.closed": "The studio has closed this page for now",
+  "startup.closedSub": "Your bookings are kept. Call or write to the studio if it is urgent.",
+  "startup.noConfig": "This page is not connected yet",
+  "startup.noConfigSub": "Adminium did not say which studio it belongs to. Open it from Adminium, or ask whoever set it up."
+}

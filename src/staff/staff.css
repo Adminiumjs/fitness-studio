@@ -1,0 +1,168 @@
+/* The staff side's frame: an aside of 232 px, icons alone under 1200, a panel behind a button on a phone, none in Adminium. */
+.fs.staff {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.fs .s-aside {
+  width: 232px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.fs .s-brand,
+.fs .s-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fs .s-brand {
+  padding: 4px 6px 12px;
+}
+
+.fs .s-me {
+  margin-top: auto;
+  padding: 12px 4px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.fs .s-who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.fs .s-brand b {
+  font-family: var(--font-heading);
+  font-size: 15px;
+}
+
+.fs .s-me b {
+  font-size: 13px;
+}
+
+.fs .s-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fs .s-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.fs .s-item[aria-current="page"] {
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+}
+
+.fs .s-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fs .s-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-header);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.fs .s-main {
+  flex: 1;
+  padding: 20px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fs .s-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.fs .s-menu {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .fs .s-aside {
+    width: 64px;
+    padding: 14px 8px;
+  }
+
+  .fs .s-brand {
+    padding: 4px 4px 12px;
+  }
+
+  .fs .s-aside:not([data-open="true"]) :is(.s-who, .s-item > span) {
+    display: none;
+  }
+
+  .fs .s-aside:not([data-open="true"]) .s-item {
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .fs .s-aside {
+    display: none;
+  }
+
+  .fs .s-aside[data-open="true"] {
+    display: flex;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 260px;
+    z-index: 45;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .fs .s-menu {
+    display: inline-flex;
+  }
+
+  .fs .s-head {
+    padding: 12px 14px;
+  }
+
+  .fs .s-main {
+    padding: 16px 14px 24px;
+  }
+}
+
+.fs.staff[data-embedded="true"] :is(.s-aside, .s-menu) {
+  display: none;
+}

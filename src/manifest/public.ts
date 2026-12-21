@@ -16,7 +16,7 @@ export const PUBLIC_ACCESS = [
     table: "settings",
     methods: ["GET"],
     everySurface: true,
-    select: ["studio_name", "legal_name", "mark", "tagline", "address", "country", "email", "phone", "logo", "accent", "look", "announcement", "currency", "vat_rate", "legal_profile", "consent_age", "opening", "open_days", "release_day", "release_time", "members_earlier_hours", "cancel_hours", "list_cutoff_hours", "claim_minutes", "strikes_count", "strikes_days", "strikes_block_days", "fee_applies", "fee_amount", "sells_eu", "eu_on"],
+    select: ["studio_name", "legal_name", "mark", "tagline", "address", "country", "email", "phone", "logo", "accent", "look", "announcement", "currency", "vat_rate", "legal_profile", "consent_age", "opening", "open_days", "release_day", "release_time", "members_earlier_hours", "cancel_hours", "list_cutoff_hours", "claim_minutes", "strikes_count", "strikes_days", "strikes_block_days", "fee_applies", "fee_amount", "quiet_from", "quiet_to", "sells_eu", "eu_on"],
   },
   { table: "locations", methods: ["GET"], select: ["id", "name", "address", "phone", "email", "directions", "position"], filters: active },
   { table: "rooms", methods: ["GET"], select: ["id", "location_id", "name", "pick_spot"], filters: active },
@@ -29,7 +29,7 @@ export const PUBLIC_ACCESS = [
     select: ["id", "name", "kind", "level", "minutes", "icon", "about", "bring", "picture", "group_id", "wide_group_id", "drop_in_id", "age_from", "age_to", "position"],
     filters: [...active, { column: "kind", op: "in", value: ["class", "kids"] }],
   },
-  { table: "instructors", methods: ["GET"], select: ["id", "name", "bio", "photo", "position"], filters: active },
+  { table: "instructors", methods: ["GET"], select: ["id", "name", "teaches", "bio", "photo", "position"], filters: active },
   // The public timetable: neither a private nor a children's class, and never who is in.
   {
     table: "sessions",
@@ -41,7 +41,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "membership_plans",
     methods: ["GET"],
-    select: ["id", "name", "description", "price", "period", "period_count", "joining_fee", "minimum_periods", "minimum_total", "covers", "everywhere", "per_week", "per_month", "guardians_only", "pause_on", "pauses_a_year", "pause_max_periods", "pause_notice_days", "pause_fee", "pause_moves_term", "sort"],
+    select: ["id", "name", "description", "price", "period", "period_count", "joining_fee", "minimum_periods", "minimum_total", "covers", "everywhere", "per_week", "per_month", "guardians_only", "pause_on", "pauses_a_year", "pause_min_periods", "pause_max_periods", "pause_notice_days", "pause_fee", "pause_moves_term", "sort"],
     filters: active,
   },
   { table: "plan_class_types", methods: ["GET"], select: ["id", "plan_id", "class_type_id"] },
@@ -79,5 +79,6 @@ export const PUBLIC_ACCESS = [
   { table: "orders", methods: ["GET"], select: ["id", "ref", "state", "channel", "total", "vat", "currency", "paid_at", "early_use", "no_right", "refund"], ...mine },
   { table: "order_lines", methods: ["GET"], select: ["id", "order_id", "kind", "name", "classes", "valid_days", "amount"], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
   { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "due_on"], claimedBy: { table: "people", column: "payer_id" }, level: "verified", filters: [{ column: "state", op: "in", value: ["unpaid", "paid", "waived", "refunded"] }] },
-  { table: "owed", methods: ["GET"], select: ["id", "ref", "amount", "due", "state", "created_at"], ...mine },
+  { table: "withdrawals", methods: ["GET"], select: ["id", "order_id", "received_at", "refund_by", "classes_used", "classes_sold", "kept", "refund", "refunded_at", "state"], ...mine },
+  { table: "owed", methods: ["GET"], select: ["id", "ref", "had", "bank_charge", "amount", "due", "state", "created_at"], ...mine },
 ];

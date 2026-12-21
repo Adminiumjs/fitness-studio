@@ -1,0 +1,15 @@
+{
+  "app.name": "Fitness Studio",
+  "common.close": "إغلاق",
+  "common.tryAgain": "حاول مرة أخرى",
+  "common.loading": "جارٍ التحميل…",
+  "common.back": "رجوع",
+  "common.save": "حفظ",
+  "common.notSaved": "لم ينجح ذلك. لم يتغير شيء. حاول مرة أخرى.",
+  "startup.title": "تعذّر تشغيل هذه الصفحة",
+  "startup.titleSub": "أعد تحميل الصفحة. إن استمر ذلك فأخبر الاستوديو.",
+  "startup.closed": "أغلق الاستوديو هذه الصفحة مؤقتًا",
+  "startup.closedSub": "حجوزاتك محفوظة. اتصل بالاستوديو أو راسله إن كان الأمر عاجلًا.",
+  "startup.noConfig": "هذه الصفحة غير متصلة بعد",
+  "startup.noConfigSub": "لم يذكر Adminium أي استوديو تتبعه. افتحها من Adminium أو اسأل من أعدّها."
+}

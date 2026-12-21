@@ -1,0 +1,813 @@
+/*
+ * TEMPO, the app's own look: its tokens, light and dark, and the small classes both sides are drawn from. Every pair of
+ * colours that may meet is AA in both themes (`looks.test.ts` measures them). A look (`looks.css`) changes tokens and
+ * faces only.
+ *
+ * The faces are self-hosted under the SIL Open Font License 1.1; the licence texts are beside them in /fonts/.
+ */
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/outfit-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+body {
+  margin: 0;
+}
+
+.fs,
+.fs *,
+.fs *::before,
+.fs *::after {
+  box-sizing: border-box;
+}
+
+.fs :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+.fs :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.fs fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.fs legend {
+  padding: 0;
+}
+
+.fs :is(input, button, select, textarea) {
+  font-family: inherit;
+}
+
+.fs[dir="rtl"] [data-flip] {
+  transform: scaleX(-1);
+}
+
+.fs:lang(ar) * {
+  letter-spacing: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs *,
+  .fs *::before,
+  .fs *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.fs {
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --surface-2: #faf8f4;
+  --surface-3: #efe9e0;
+  --border: #e8e2d8;
+  --border-strong: #dcd4c7;
+  --border-control: #857d70;
+  --fg: #17202a;
+  --fg-muted: #46505c;
+  --fg-subtle: #59636e;
+  --accent: #1f4e79;
+  --accent-fg: #ffffff;
+  --accent-2: #f08a6c;
+  --accent-2-fg: #17202a;
+  --pos: #0b7855;
+  --warn: #a35500;
+  --danger: #c62a3c;
+  --info: #1c59e0;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+  --font-display: "Outfit",system-ui,sans-serif;
+  --font-heading: "Outfit",system-ui,sans-serif;
+  --font-text: "Inter",system-ui,sans-serif;
+  --font-mono: "JetBrains Mono",ui-monospace,monospace;
+  --font-arabic: "IBM Plex Sans Arabic","Inter",sans-serif;
+  --shadow-color: 23,32,42;
+  --shadow: 0 1px 2px rgba(23,32,42,.05),0 10px 26px -16px rgba(23,32,42,.22);
+  --shadow-md: 0 2px 6px rgba(23,32,42,.06),0 14px 32px -16px rgba(23,32,42,.26);
+  --shadow-lg: 0 18px 48px -12px rgba(23,32,42,.3);
+}
+
+.fs[data-theme="dark"] {
+  --bg: #0c1016;
+  --surface: #141a22;
+  --surface-2: #1a212b;
+  --surface-3: #232c38;
+  --border: rgba(255,255,255,.07);
+  --border-strong: rgba(255,255,255,.13);
+  --border-control: #7d8796;
+  --fg: #f3f1ec;
+  --fg-muted: #b9c0ca;
+  --fg-subtle: #a3abb6;
+  --accent: #8fc1ee;
+  --accent-fg: #0c1016;
+  --accent-2: #f4a48c;
+  --accent-2-fg: #0c1016;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow-color: 0,0,0;
+  --shadow: 0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.7);
+  --shadow-md: 0 2px 6px rgba(0,0,0,.5),0 14px 32px -16px rgba(0,0,0,.8);
+  --shadow-lg: 0 18px 48px -12px rgba(0,0,0,.8);
+}
+
+.fs {
+  --soft: 12%;
+  --surface-header: color-mix(in srgb,var(--surface) 82%,transparent);
+  --scrim: rgba(12,16,22,.55);
+  --note: color-mix(in srgb,var(--warn) 12%,var(--surface));
+  --hit: 40px;
+  flex-shrink: 0;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.fs:lang(ar) {
+  font-family: var(--font-arabic);
+  --font-text: var(--font-arabic);
+  --font-heading: var(--font-arabic);
+  --font-display: var(--font-arabic);
+}
+.fs a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.fs :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.fs .m {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: .95em;
+  font-variant-numeric: tabular-nums;
+}
+.fs .h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.fs .h2 {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+.fs .h3 {
+  font-family: var(--font-heading);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fs .sub {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.fs .tiny {
+  font-size: 12px;
+  color: var(--fg-subtle);
+  line-height: 1.45;
+}
+.fs .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+.fs .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--hit);
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+}
+.fs .btn-p {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.fs .btn-2 {
+  border-color: var(--accent-2);
+  background: var(--accent-2);
+  color: var(--accent-2-fg);
+}
+.fs .btn-d {
+  border-color: var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+}
+.fs .btn-q {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+.fs .btn-sm {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.fs .btn[disabled],
+.fs .btn[aria-disabled="true"] {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--fg-muted);
+  cursor: default;
+}
+.fs .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+.fs .pad {
+  padding: 18px;
+}
+.fs .pad-s {
+  padding: 12px 14px;
+}
+.fs .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fs .col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fs .wrap {
+  flex-wrap: wrap;
+}
+.fs .grow {
+  flex: 1;
+  min-width: 0;
+}
+.fs .sep {
+  border-top: 1px solid var(--border);
+}
+.fs .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-chip);
+  white-space: nowrap;
+  background: var(--surface);
+}
+.fs .t-pos {
+  color: var(--pos);
+  background: color-mix(in srgb,var(--pos) var(--soft),var(--surface));
+}
+.fs .t-warn {
+  color: var(--warn);
+  background: color-mix(in srgb,var(--warn) var(--soft),var(--surface));
+}
+.fs .t-danger {
+  color: var(--danger);
+  background: color-mix(in srgb,var(--danger) var(--soft),var(--surface));
+}
+.fs .t-info {
+  color: var(--info);
+  background: color-mix(in srgb,var(--info) var(--soft),var(--surface));
+}
+.fs .t-acc {
+  color: var(--accent);
+  background: color-mix(in srgb,var(--accent) var(--soft),var(--surface));
+}
+.fs .t-n {
+  color: var(--fg-muted);
+  background: var(--surface-3);
+}
+.fs .pill {
+  border-radius: var(--radius-pill);
+}
+.fs .note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.fs .note.t-warn,.fs .note.t-info,.fs .note.t-pos,.fs .note.t-danger,.fs .note.t-acc {
+  border-color: transparent;
+  color: var(--fg);
+}
+.fs .note.t-warn > svg {
+  color: var(--warn);
+}
+.fs .note.t-info > svg {
+  color: var(--info);
+}
+.fs .note.t-pos > svg {
+  color: var(--pos);
+}
+.fs .note.t-danger > svg {
+  color: var(--danger);
+}
+.fs .note.t-acc > svg {
+  color: var(--accent);
+}
+.fs .staffnote {
+  background: var(--note);
+  border: 1px solid var(--warn);
+  color: var(--fg);
+}
+.fs .lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.fs .fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fs .in {
+  min-height: var(--hit);
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 14px;
+  width: 100%;
+}
+.fs textarea.in {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.fs .in[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.fs .err {
+  font-size: 12.5px;
+  color: var(--danger);
+  font-weight: 600;
+}
+.fs .box {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 2px solid var(--border-control);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  background: var(--surface);
+}
+.fs input:checked + .box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.fs .radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-control);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.fs input:checked + .radio {
+  border-color: var(--accent);
+}
+.fs input:checked + .radio::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.fs .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.fs .tbl th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+  background: var(--surface-2);
+  position: sticky;
+  top: 0;
+}
+.fs .tbl td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  height: 34px;
+}
+.fs .tbl td .m,.fs .tbl td.m {
+  white-space: nowrap;
+}
+.fs .tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.fs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 13px;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  color: var(--fg-muted);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.fs .tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.fs .bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.fs .bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+}
+.fs .av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb,var(--accent) 14%,var(--surface));
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fs .cover {
+  position: relative;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--surface)),color-mix(in srgb,var(--accent) 8%,var(--surface)));
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fs .kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.fs .scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 16px;
+  z-index: 40;
+}
+.fs .scrim-side {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 40;
+}
+.fs .scrim-bottom {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-end;
+  z-index: 40;
+}
+.fs .dlg {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  max-width: 100%;
+}
+.fs .toast {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: var(--radius-control);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  white-space: nowrap;
+}
+.fs .pageh {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fs .kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+}
+.fs .kpi b {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -.01em;
+}
+.fs .dense .tbl td {
+  height: 34px;
+  padding: 6px 12px;
+}
+.fs blockquote {
+  margin: 0;
+}
+.fs .spot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 56px;
+  padding: 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.fs .spot.taken {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--fg-muted);
+}
+.fs .spot.off {
+  background: var(--surface-2);
+  border-style: dashed;
+  color: var(--fg-muted);
+}
+.fs .spot.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.fs .legal {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+.fs .legal a {
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
+/* ── what a person can't see and a reader hears ── */
+.fs .vh {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fs input.vh:focus-visible + :is(.box, .radio) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fs .pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  position: relative;
+}
+
+.fs .btn-icon {
+  padding: 0;
+  width: var(--hit);
+}
+
+.fs .btn-wide {
+  width: 100%;
+}
+
+.fs .link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.fs .spin {
+  animation: fs-spin 1s linear infinite;
+}
+
+@keyframes fs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The studio's mark. */
+.fs .logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.fs .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── the phone: larger hits, smaller first heading ── */
+@media (max-width: 767px) {
+  .fs {
+    --hit: 44px;
+  }
+
+  .fs .h1 {
+    font-size: 24px;
+  }
+
+  .fs .btn-sm {
+    min-height: 44px;
+  }
+}
+
+/* The figures' face has no Arabic letters: a date in Arabic keeps the text's own. */
+.fs:lang(ar) .m {
+  font-family: "JetBrains Mono", var(--font-arabic);
+}

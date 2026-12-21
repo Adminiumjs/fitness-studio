@@ -1,0 +1,15 @@
+{
+  "app.name": "Fitness Studio",
+  "common.close": "关闭",
+  "common.tryAgain": "重试",
+  "common.loading": "加载中…",
+  "common.back": "返回",
+  "common.save": "保存",
+  "common.notSaved": "没有成功。没有任何更改。请重试。",
+  "startup.title": "此页面无法启动",
+  "startup.titleSub": "请重新加载页面。如果仍然如此，请告诉工作室。",
+  "startup.closed": "工作室暂时关闭了此页面",
+  "startup.closedSub": "你的预订仍然保留。如有急事，请致电或写信给工作室。",
+  "startup.noConfig": "此页面尚未连接",
+  "startup.noConfigSub": "Adminium 没有说明它属于哪个工作室。请从 Adminium 打开，或询问设置它的人。"
+}

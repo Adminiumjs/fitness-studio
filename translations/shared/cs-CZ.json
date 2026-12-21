@@ -1,0 +1,15 @@
+{
+  "app.name": "Fitness Studio",
+  "common.close": "Zavřít",
+  "common.tryAgain": "Zkusit znovu",
+  "common.loading": "Načítání…",
+  "common.back": "Zpět",
+  "common.save": "Uložit",
+  "common.notSaved": "To se nepodařilo. Nic se nezměnilo. Zkuste to znovu.",
+  "startup.title": "Stránku se nepodařilo spustit",
+  "startup.titleSub": "Načtěte stránku znovu. Pokud to potrvá, dejte vědět studiu.",
+  "startup.closed": "Studio tuto stránku dočasně zavřelo",
+  "startup.closedSub": "Vaše rezervace zůstávají. Pokud to spěchá, zavolejte nebo napište studiu.",
+  "startup.noConfig": "Stránka ještě není propojená",
+  "startup.noConfigSub": "Adminium neuvedlo, ke kterému studiu patří. Otevřete ji z Adminia nebo se zeptejte toho, kdo ji nastavil."
+}

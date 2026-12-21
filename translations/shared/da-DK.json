@@ -1,0 +1,15 @@
+{
+  "app.name": "Fitness Studio",
+  "common.close": "Luk",
+  "common.tryAgain": "Prøv igen",
+  "common.loading": "Indlæser …",
+  "common.back": "Tilbage",
+  "common.save": "Gem",
+  "common.notSaved": "Det virkede ikke. Intet blev ændret. Prøv igen.",
+  "startup.title": "Siden kunne ikke starte",
+  "startup.titleSub": "Genindlæs siden. Hjælper det ikke, så sig det til studiet.",
+  "startup.closed": "Studiet har lukket siden for nu",
+  "startup.closedSub": "Dine bookinger er bevaret. Ring eller skriv til studiet, hvis det haster.",
+  "startup.noConfig": "Siden er ikke forbundet endnu",
+  "startup.noConfigSub": "Adminium sagde ikke, hvilket studie den hører til. Åbn den fra Adminium, eller spørg den, der satte den op."
+}

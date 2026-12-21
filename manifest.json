@@ -15049,6 +15049,8 @@
         "strikes_block_days",
         "fee_applies",
         "fee_amount",
+        "quiet_from",
+        "quiet_to",
         "sells_eu",
         "eu_on"
       ]
@@ -15192,6 +15194,7 @@
       "select": [
         "id",
         "name",
+        "teaches",
         "bio",
         "photo",
         "position"
@@ -15277,6 +15280,7 @@
         "guardians_only",
         "pause_on",
         "pauses_a_year",
+        "pause_min_periods",
         "pause_max_periods",
         "pause_notice_days",
         "pause_fee",
@@ -15629,6 +15633,29 @@
       ]
     },
     {
+      "table": "withdrawals",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "order_id",
+        "received_at",
+        "refund_by",
+        "classes_used",
+        "classes_sold",
+        "kept",
+        "refund",
+        "refunded_at",
+        "state"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
       "table": "owed",
       "methods": [
         "GET"
@@ -15636,6 +15663,8 @@
       "select": [
         "id",
         "ref",
+        "had",
+        "bank_charge",
         "amount",
         "due",
         "state",

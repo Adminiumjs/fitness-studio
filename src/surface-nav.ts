@@ -1,0 +1,56 @@
+/**
+ * The app's screens as data: the one list the builds and the pages read. The kit keeps the address in step with it, and
+ * a staff build writes it down for Adminium's sidebar. Each side adds its own rows and never moves the other's.
+ *
+ * Icons are lucide names: the Vite config reads this module, so nothing here may touch the page.
+ */
+import type { SurfaceNavEntry, SurfaceParamEntry } from "@adminiumjs/app-kit/url";
+
+import type { MessageKey } from "./i18n/en.ts";
+
+/** The `/apps/<key>/` part of an address: the manifest's key. */
+export const APP_KEY = "fitness";
+export const APP_LABEL_KEY: MessageKey = "app.name";
+
+export type MemberView =
+  | "timetable" | "types" | "type" | "prices" | "signin" | "classes" | "pass" | "membership" | "account" | "family"
+  | "join" | "claim" | "cancel" | "withdraw" | "proof" | "legal" | "help";
+export type StaffView =
+  | "today" | "sessions" | "session" | "checkin" | "schedule" | "members" | "member" | "pricelist" | "instructors" | "reports" | "settings" | "setup"
+  | "mysessions" | "mypay";
+export type View = MemberView | StaffView;
+
+type Entry = SurfaceNavEntry<View> & { labelKey: MessageKey };
+
+export const SURFACE_NAV = [
+  // ── the member side: the timetable takes the empty path, so a studio's own domain opens on it ──
+  { id: "timetable", path: "", view: "timetable", side: "customer", labelKey: "nav.timetable" },
+  { id: "types", path: "class-types", view: "types", side: "customer", labelKey: "nav.types" },
+  { id: "prices", path: "prices", view: "prices", side: "customer", labelKey: "nav.prices" },
+  { id: "signin", path: "sign-in", view: "signin", side: "customer", labelKey: "nav.signIn" },
+  // Adminium's sign-in link lands at `<side>/c#<token>`.
+  { id: "signin-link", path: "c", view: "signin", side: "customer", labelKey: "nav.signIn" },
+  { id: "classes", path: "classes", view: "classes", side: "customer", labelKey: "nav.classes" },
+  { id: "pass", path: "pass", view: "pass", side: "customer", labelKey: "nav.pass" },
+  { id: "membership", path: "membership", view: "membership", side: "customer", labelKey: "nav.membership" },
+  { id: "account", path: "account", view: "account", side: "customer", labelKey: "nav.account" },
+  { id: "family", path: "account/family", view: "family", side: "customer", labelKey: "family.title" },
+  { id: "cancel", path: "cancel", view: "cancel", side: "customer", labelKey: "legal.cancel" },
+  { id: "withdraw", path: "withdraw", view: "withdraw", side: "customer", labelKey: "withdraw.title" },
+  { id: "help", path: "help", view: "help", side: "customer", labelKey: "help.title" },
+  // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
+  { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "staffnav.today" },
+] as const satisfies readonly Entry[];
+
+/** A row's id, or a short code, as it stands in an address. */
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** The screens an address with one more part reaches; never in a menu. */
+export const SURFACE_PARAMS = [
+  { id: "type", path: "class-types", view: "type", side: "customer", rest: ID },
+  // `join/p-<plan>`, `join/k-<pack>`, and what the desk prepared: `join/l-<link>`.
+  { id: "join", path: "join", view: "join", side: "customer", rest: ID },
+  { id: "claim", path: "claim", view: "claim", side: "customer", rest: ID },
+  { id: "proof", path: "proof", view: "proof", side: "customer", rest: ID },
+  { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
+] as const satisfies readonly SurfaceParamEntry<View>[];

@@ -1,0 +1,707 @@
+/**
+ * What the member side reads and does, in one port.
+ *
+ * Two sources stand behind it: Adminium, on the studio's browser key (`live.ts`), and the sample studio in memory
+ * (`sample-world.ts`). A screen never knows which.
+ *
+ * The page decides nothing Adminium must decide. Whether somebody may book, what the booking uses, what is left of it,
+ * whether a cancel is late and what it then costs, what a purchase costs and when it starts are answers (`BookAnswer`,
+ * `CancelAnswer`, `JoinTerms`, …) and the page draws them.
+ *
+ * A thing Adminium can't do yet is a door that waits (`doors.ts`): on a live install the part is not drawn, and calling
+ * it throws `WaitingDoor`. The sample answers it.
+ */
+import type { DoorId } from "./doors.ts";
+
+/** An instant (ISO). */
+export type Moment = string;
+/** A calendar day, `YYYY-MM-DD`. */
+export type Day = string;
+
+export const LOOKS = ["tempo", "soft", "poster"] as const;
+export type Look = (typeof LOOKS)[number];
+export type LegalProfile = "de" | "uk" | "us" | "other";
+
+export interface Studio {
+  name: string;
+  mark: string | null;
+  tagline: string | null;
+  address: string | null;
+  email: string | null;
+  phone: string | null;
+  logo: string | null;
+  accent: string | null;
+  look: Look;
+  announcement: string | null;
+  currency: string;
+  zone: string;
+  vatRate: number;
+  profile: LegalProfile;
+  /** The age from which a person has a sign-in of their own. */
+  consentAge: number;
+  cancelHours: number;
+  strikes: { count: number; days: number; blockDays: number };
+  /** The flat fee for a late cancel or a missed class on a membership booking, or null while there is none. */
+  fee: number | null;
+  quiet: { from: string; to: string } | null;
+}
+
+export interface Location {
+  id: string;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  directions: string | null;
+}
+export interface Room {
+  id: string;
+  locationId: string;
+  name: string;
+  /** Members choose their spot in this room. */
+  pickSpot: boolean;
+  /** What a spot is ("reformer", "bike", "mat"), for the picker's heading. */
+  spotKind: SpotKind | null;
+}
+export type SpotKind = "reformer" | "bike" | "mat" | "other";
+export interface Instructor {
+  id: string;
+  name: string;
+  teaches: string | null;
+  bio: string | null;
+}
+export interface ClassType {
+  id: string;
+  name: string;
+  kind: "class" | "kids";
+  level: string | null;
+  minutes: number;
+  icon: string | null;
+  about: string | null;
+  bring: string | null;
+  ageFrom: number | null;
+  ageTo: number | null;
+  /** The single price of a class of this type, or null where there is none. */
+  dropIn: { name: string; price: number } | null;
+}
+export interface Closure {
+  locationId: string | null;
+  from: Day;
+  to: Day;
+  reason: string;
+}
+
+export interface Session {
+  id: string;
+  typeId: string;
+  title: string;
+  locationId: string;
+  roomId: string;
+  instructorId: string | null;
+  /** Somebody stands in for the class's usual instructor. */
+  sub: boolean;
+  startsAt: Moment;
+  endsAt: Moment;
+  state: "planned" | "taught" | "cancelled";
+  places: number;
+  /** Places still free to a member online. */
+  free: number;
+  waiting: number;
+  listOn: boolean;
+  /** When booking opens: for everybody, and for members (a day earlier, say). Null: open. */
+  opensAt: Moment | null;
+  membersOpenAt: Moment | null;
+  cancelUntil: Moment | null;
+  listCutoffAt: Moment | null;
+}
+
+/** The studio's facts that change rarely, read once: places, rooms, class types, instructors, closures. */
+export interface House {
+  locations: Location[];
+  rooms: Room[];
+  types: ClassType[];
+  instructors: Instructor[];
+  closures: Closure[];
+}
+
+// ── prices ──
+export interface Plan {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  period: "day" | "week" | "month" | "year";
+  every: number;
+  joiningFee: number | null;
+  /** The minimum term in periods, or null for none. */
+  minimum: number | null;
+  /** What the minimum term costs in all, the joining fee included, as Adminium works it out. */
+  minimumTotal: number | null;
+  perWeek: number | null;
+  perMonth: number | null;
+  /** The class types it covers, or null for every class. */
+  covers: string[] | null;
+  /** Where it is valid, or null for every location. */
+  locations: string[] | null;
+  guardiansOnly: boolean;
+  pause: PausePolicy | null;
+}
+export interface PausePolicy {
+  perYear: number;
+  min: number;
+  max: number;
+  noticeDays: number;
+  fee: number | null;
+  /** Whether a pause moves the end of the minimum term. */
+  movesTerm: boolean;
+}
+export interface PackProduct {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  classes: number;
+  validDays: number;
+  /** The kind of classes it covers ("Reformer"), or null for every class. */
+  covers: string | null;
+  locations: string[] | null;
+  intro: boolean;
+}
+export interface DropIn {
+  id: string;
+  name: string;
+  price: number;
+}
+/** A payment service the studio takes money with. */
+export type Service = "stripe" | "paypal" | "gocardless";
+export interface PriceList {
+  plans: Plan[];
+  packs: PackProduct[];
+  dropIns: DropIn[];
+  /** The ways a membership can be paid; empty while none can be joined online. */
+  services: Service[];
+  /** Whether a pack or a single class can be paid online now. */
+  payOnline: boolean;
+}
+
+// ── who is signed in ──
+export interface Me {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  language: string | null;
+  homeLocationId: string | null;
+  /** Booking is stopped until then (too many late cancels or missed classes). */
+  blockedUntil: Moment | null;
+  /** A young person with a sign-in of their own: who pays for them. They never buy. */
+  paidBy: string | null;
+  children: Child[];
+  /** Holds a membership that runs: booking opens earlier for them. */
+  member: boolean;
+}
+export interface Child {
+  id: string;
+  name: string;
+  born: Day | null;
+  age: number | null;
+  /** The child's own sign-in: none, invited (with the masked address), or theirs since a day. */
+  login: { state: "none" } | { state: "invited"; to: string; at: Moment } | { state: "own"; since: Moment; to: string; invitedAt: Moment };
+  rulesSignedAt: Moment | null;
+}
+export const firstOf = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
+
+// ── booking ──
+export type Way = "membership" | "pack" | "single" | "free";
+/** Something the person holds that covers a class. */
+export interface Holding {
+  /** Its handle at Adminium: said back when booking. */
+  key: string;
+  way: "membership" | "pack";
+  name: string;
+  /** Classes left on a pack. */
+  left: number | null;
+  until: Day | null;
+  /** How much of a membership's limit is used, where it has one or where Adminium says. */
+  used: { count: number; of: number | null; per: "week" | "month" } | null;
+  /** What a late cancel costs with it: the class stays used, a flat fee may follow, or nothing. */
+  late: LateCost;
+}
+export type LateCost = { kind: "credit" } | { kind: "fee"; amount: number } | { kind: "price" } | { kind: "nothing" };
+
+export type SpotState = "free" | "taken" | "off";
+export interface Spot {
+  id: string;
+  name: string;
+  row: number;
+  col: number;
+  kind: SpotKind;
+  state: SpotState;
+  /** An out-of-order spot is back on this day. */
+  backOn: Day | null;
+}
+
+/** Why a booking is refused, in the words the sheet has for it. */
+export type Refusal =
+  | { why: "full" }
+  | { why: "not-open"; opensAt: Moment; membersOpenAt: Moment | null }
+  | { why: "blocked"; until: Moment }
+  | { why: "scheduled"; plan: string; startsOn: Day }
+  | { why: "paused"; plan: string; until: Day }
+  | { why: "age"; from: number | null; to: number | null; age: number | null }
+  | { why: "same-time"; title: string; startsAt: Moment; endsAt: Moment; room: string }
+  | { why: "owes"; amount: number }
+  | { why: "already" }
+  | { why: "limit"; per: "week" | "month"; of: number; again: Day }
+  | { why: "over" }
+  /** They hold something that covers it, and not this time or place; or nothing at all, and nothing is sold. */
+  | { why: "ask" };
+
+export interface RulesText {
+  version: number;
+  body: string;
+  publishedAt: Moment;
+}
+
+/** Adminium's answer to "may this person book this class, and with what?". */
+export interface BookAnswer {
+  sessionId: string;
+  /** Who it is for: null is the signed-in person. */
+  forId: string | null;
+  may: "book" | "wait" | "no";
+  refusal: Refusal | null;
+  /** What they hold that covers it, best first. Empty: nothing does. */
+  holdings: Holding[];
+  /** The room's spots, or null where none is chosen. */
+  spots: Spot[] | null;
+  /** Free to cancel until then; `free` says whether that is still ahead. */
+  cancel: { until: Moment | null; free: boolean };
+  /** What can be bought right here when nothing covers it. */
+  buy: { intro: PackProduct | null; dropIn: DropIn | null };
+  /** House rules to sign first. */
+  rules: RulesText | null;
+  /** The waiting list: how many wait, the place they would take, until when it moves, and until when a cancel is then free. */
+  list: { waiting: number; position: number; cutoffAt: Moment; freeUntil: Moment | null } | null;
+}
+export interface BookInput {
+  sessionId: string;
+  forId: string | null;
+  /** The holding's key; or what is bought in the sheet. */
+  with: { holding: string } | { pack: string } | { dropIn: string };
+  spotId: string | null;
+  /** One a press: the same key again answers the first booking and never makes a second. */
+  key: string;
+}
+/** Booked, or a payment page to go to first. */
+export type BookDone = { kind: "booked"; booking: Booking } | { kind: "pay"; url: string };
+
+export interface Booking {
+  id: string;
+  sessionId: string;
+  /** Who it is for: null is the signed-in person. */
+  forId: string | null;
+  title: string;
+  startsAt: Moment;
+  endsAt: Moment;
+  locationId: string;
+  roomId: string | null;
+  way: Way;
+  /** What it used, by name ("Ten Classes"). */
+  used: string | null;
+  spot: string | null;
+  state: "held" | "booked" | "attended" | "no_show" | "cancelled" | "late_cancelled" | "class_cancelled" | "lapsed";
+  /** Free to cancel until then. */
+  cancelUntil: Moment | null;
+  /** It came from the waiting list. */
+  promoted: boolean;
+  /** The flat fee it left, if one did. */
+  fee: { amount: number; state: "waiting" | "unpaid" | "paid" | "waived" | "refunded"; after: Moment | null } | null;
+}
+export interface Waiting {
+  id: string;
+  sessionId: string;
+  forId: string | null;
+  position: number;
+  of: number;
+  state: "waiting" | "offered";
+  offerUntil: Moment | null;
+  spot: string | null;
+  cutoffAt: Moment | null;
+  /** What a place will use when one frees; null when they hold nothing that covers it. */
+  uses: string | null;
+  way: "membership" | "pack" | null;
+  freeUntil: Moment | null;
+}
+/** Adminium's answer to "what happens if this booking is cancelled now?". */
+export interface CancelAnswer {
+  outcome: "free" | "late-credit" | "late-fee" | "late-price" | "late-nothing" | "list-takes-it";
+  way: Way;
+  used: string | null;
+  fee: number | null;
+  until: Moment | null;
+  /** "I can't come for a reason I can show" is offered. */
+  excusable: boolean;
+}
+
+export interface Pass {
+  bookingId: string;
+  forId: string | null;
+  title: string;
+  startsAt: Moment;
+  endsAt: Moment;
+  roomId: string | null;
+  locationId: string;
+  spot: string | null;
+  validFrom: Moment;
+  validTo: Moment;
+  /** The code the door reads; null until the pass opens. */
+  code: string | null;
+}
+export interface PassAnswer {
+  /** The next class of today, or null. */
+  today: Pass | null;
+  /** The next class after today, for "your next pass". */
+  next: Pass | null;
+}
+
+/** A place offered from the waiting list. */
+export interface Offer {
+  sessionId: string;
+  state: "open" | "late" | "taken";
+  offeredAt: Moment | null;
+  until: Moment | null;
+  spot: string | null;
+  holding: Holding | null;
+  dropIn: DropIn | null;
+  cancel: { until: Moment | null; free: boolean };
+}
+export type OfferDone = { kind: "booked"; booking: Booking; paid: number | null } | { kind: "pay"; url: string } | { kind: "late" } | { kind: "taken" };
+
+// ── memberships, packs, money ──
+export type MembershipState = "scheduled" | "active" | "past_due" | "paused" | "ending" | "ended" | "pending";
+export interface MembershipView {
+  id: string;
+  planId: string;
+  plan: string;
+  /** Whose it is, by first name, where the signed-in person pays for somebody else. */
+  forName: string | null;
+  state: MembershipState;
+  price: number;
+  joinedAt: Moment;
+  startsOn: Day | null;
+  /** Taken on the day it starts. */
+  firstCharge: { amount: number; on: Day } | null;
+  paidThrough: Day | null;
+  endsOn: Day | null;
+  cancelledAt: Moment | null;
+  minimumEnds: Day | null;
+  minimumOver: boolean;
+  service: Service | null;
+  mandate: { ref: string; state: string; nextDebit: Day | null; noticeDays: number } | null;
+  renewalDay: number | null;
+  pause: { from: Day; until: Day; fee: number | null; paidAt: Moment | null; used: number; perYear: number } | null;
+  priceOffer: { from: number; to: number; on: Day; askedAt: Moment } | null;
+  /** What the signed-in person may do with it now, as Adminium says. */
+  actions: MembershipAction[];
+  /** Withdrawing is offered until this day; null when it is not. */
+  withdrawUntil: Day | null;
+}
+export type MembershipAction = "pause" | "resume" | "manage" | "cancel" | "undo-cancel" | "withdraw" | "accept-price" | "pay";
+
+export interface PackView {
+  id: string;
+  name: string;
+  forName: string | null;
+  /** For a young person: who bought it for them. */
+  from: string | null;
+  classes: number;
+  left: number;
+  usableFrom: Day | null;
+  until: Day | null;
+  boughtAt: Moment;
+  /** The order it was bought with, for a withdrawal. */
+  orderId: string | null;
+  withdrawUntil: Day | null;
+  state: "ready" | "waiting" | "used" | "ended" | "withdrawn";
+  endedAt: Moment | null;
+}
+export interface FeeView {
+  id: string;
+  title: string;
+  classAt: Moment;
+  amount: number;
+  /** Not sent yet (the studio may still let it go), or to pay. */
+  state: "waiting" | "unpaid";
+  sentAt: Moment | null;
+  waiveUntil: Moment | null;
+}
+export interface OwedView {
+  id: string;
+  amount: number;
+  bankCharge: number;
+  total: number;
+  /** The month the debit was for. */
+  period: Day | null;
+}
+export interface Receipt {
+  id: string;
+  what: string;
+  /** The days it paid for, on a membership. */
+  span: { from: Day; to: Day } | null;
+  forName: string | null;
+  paidAt: Moment;
+  service: Service | null;
+  amount: number;
+  /** The receipt's document can be opened. */
+  document: boolean;
+}
+export interface Withdrawn {
+  id: string;
+  what: string;
+  receivedAt: Moment;
+  used: number | null;
+  of: number | null;
+  paid: number;
+  refund: number;
+  refundBy: Day;
+  refundedAt: Moment | null;
+  sentTo: string | null;
+}
+export interface Wallet {
+  memberships: MembershipView[];
+  packs: PackView[];
+  fees: FeeView[];
+  owed: OwedView[];
+  receipts: Receipt[];
+  withdrawals: Withdrawn[];
+}
+
+/** Adminium's answer to "what would this pause be?", for each length the plan allows. */
+export interface PauseAnswer {
+  membershipId: string;
+  perYear: number;
+  left: number;
+  startsOn: Day;
+  lengths: { periods: number; until: Day; minimumEnds: Day | null }[];
+  fee: number | null;
+  noticeDays: number;
+  /** Whether the minimum term's end moves with it. */
+  movesTerm: boolean;
+}
+
+// ── joining and buying ──
+export interface JoinInput {
+  what: { plan: string } | { pack: string } | { link: string };
+  forId: string | null;
+}
+/** What the contract would be, as Adminium answers it: once with the early start ticked, once without. */
+export interface JoinTerms {
+  kind: "plan" | "pack";
+  id: string;
+  /** For whom: a child the person pays for, or null for themselves. */
+  forId: string | null;
+  price: number;
+  services: { service: Service; noticeDays: number | null; pause: boolean }[];
+  /** With the tick it starts today; without it on the fifteenth day. */
+  early: JoinDates;
+  later: JoinDates;
+  rules: RulesText | null;
+  signed: Moment | null;
+  /** Whether the optional health answers are asked (off by default). */
+  health: boolean;
+  /** For a link the desk prepared: when, and by whom it was sent. */
+  prepared: { at: Moment } | null;
+}
+export interface JoinDates {
+  startsOn: Day;
+  minimumEnds: Day | null;
+  firstCharge: { amount: number; on: Day };
+  /** The first reminder of the next six months (United Kingdom). */
+  remindBy: Day | null;
+  coolingOffUntil: Day;
+}
+export interface JoinConsent {
+  service: Service;
+  early: boolean;
+  /** The typed name that signs the house rules, where they are signed here. */
+  signature: string | null;
+  /** The optional health consent: null when it was not asked. */
+  health: boolean | null;
+}
+export type JoinDone = { kind: "pay"; url: string } | { kind: "done"; startsOn: Day };
+
+// ── leaving ──
+export interface CancelForm {
+  kind: "ordinary" | "extraordinary";
+  reason: string | null;
+  name: string;
+  email: string;
+  contract: string;
+  endsOn: Day | null;
+}
+export interface CancelReceipt extends CancelForm {
+  receivedAt: Moment;
+  sentTo: string;
+}
+/** A contract that can still be withdrawn from. */
+export interface Withdrawable {
+  kind: "membership" | "pack";
+  id: string;
+  name: string;
+  madeAt: Moment;
+  price: number;
+  until: Day;
+}
+export interface WithdrawReceipt {
+  receivedAt: Moment;
+  what: string;
+  used: number | null;
+  of: number | null;
+  paid: number | null;
+  refund: number | null;
+  sentTo: string;
+}
+/** The page a member sends a proof on. */
+export interface ProofPage {
+  plan: string;
+  request: string;
+  receivedAt: Moment;
+  state: "open" | "sent" | "decided" | "expired";
+  until: Moment;
+  file: { name: string; at: Moment } | null;
+}
+
+// ── the account ──
+export interface HealthView {
+  answer: string;
+  version: number;
+  confirmedOn: Day;
+}
+export interface AccountView {
+  rules: { version: number; from: Moment; signedAt: Moment | null; body: string } | null;
+  /** Null: the studio asks no health questions, or Adminium can't keep them yet. */
+  health: { given: HealthView | null } | null;
+  keptSignedIn: boolean;
+}
+
+export type LegalKind = "notice" | "privacy" | "terms" | "withdrawal" | "accessibility";
+export interface LegalText {
+  body: string;
+  version: number | null;
+  publishedAt: Moment | null;
+  /** The language it was written in, where it is known. */
+  language: string | null;
+}
+export type LegalShelf = Partial<Record<LegalKind, LegalText>>;
+
+export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "offline" | "elsewhere" | "other";
+export class SignInError extends Error {
+  readonly problem: SignInProblem;
+  readonly home: string | null;
+  constructor(problem: SignInProblem, home: string | null = null) {
+    super(problem);
+    this.problem = problem;
+    this.home = home;
+  }
+}
+/** A door Adminium doesn't have yet, asked on a live install. */
+export class WaitingDoor extends Error {
+  readonly door: DoorId;
+  constructor(door: DoorId) {
+    super(`waits for: ${door}`);
+    this.door = door;
+  }
+}
+/** Adminium said no between the answer and the press; the screen asks again and draws the new answer. */
+export class Refused extends Error {
+  readonly refusal: Refusal;
+  constructor(refusal: Refusal) {
+    super(refusal.why);
+    this.refusal = refusal;
+  }
+}
+
+/** The free time to cancel ended while the sheet was open: what it costs now. */
+export class Late extends Error {
+  readonly answer: CancelAnswer;
+  constructor(answer: CancelAnswer) {
+    super("late");
+    this.answer = answer;
+  }
+}
+
+export interface MemberPort {
+  readonly source: "sample" | "live";
+  /** Whether a door is there on this build. */
+  has(door: DoorId): boolean;
+  /** Now, in milliseconds: Adminium's clock on a live install, the sample's Thursday afternoon otherwise. */
+  now(): number;
+
+  studio(): Promise<Studio>;
+  house(): Promise<House>;
+  /** The classes that start on the days `from`–`to`, at every location. Children's classes only for somebody with a child. */
+  sessions(from: Day, to: Day): Promise<Session[]>;
+  prices(): Promise<PriceList>;
+  legal(): Promise<LegalShelf>;
+
+  // signing in
+  me(): Promise<Me | null>;
+  sendCode(email: string, language: string): Promise<void>;
+  checkCode(email: string, code: string, keep: boolean): Promise<{ ok: true } | { ok: false; triesLeft: number }>;
+  openLink(token: string): Promise<boolean>;
+  /** Whether the age question is still open for this person. */
+  ageAsked(): Promise<boolean>;
+  confirmAge(oldEnough: boolean): Promise<void>;
+  signOut(everywhere: boolean): Promise<void>;
+
+  // booking
+  bookings(): Promise<Booking[]>;
+  waiting(): Promise<Waiting[]>;
+  mayBook(sessionId: string, forId: string | null): Promise<BookAnswer>;
+  sign(version: number, name: string, forId: string | null): Promise<Moment>;
+  book(input: BookInput): Promise<BookDone>;
+  joinList(sessionId: string, forId: string | null, key: string): Promise<Waiting>;
+  leaveList(place: Waiting): Promise<void>;
+  mayCancel(booking: Booking): Promise<CancelAnswer>;
+  /**
+   * Cancel, having read `answer`: when the free time ran out between the two, nothing is cancelled and `Late` is thrown
+   * with the new answer.
+   */
+  cancel(booking: Booking, answer: CancelAnswer, excused: boolean): Promise<void>;
+  offer(sessionId: string): Promise<Offer | null>;
+  takeOffer(sessionId: string): Promise<OfferDone>;
+  passOffer(sessionId: string): Promise<void>;
+  pass(forId: string | null): Promise<PassAnswer>;
+  feed(): Promise<string>;
+  resetFeed(): Promise<string>;
+
+  // money
+  wallet(): Promise<Wallet>;
+  mayPause(membershipId: string): Promise<PauseAnswer>;
+  pause(membershipId: string, periods: number): Promise<{ url: string | null }>;
+  answerPrice(membershipId: string, accept: boolean): Promise<void>;
+  manage(membershipId: string): Promise<{ url: string | null }>;
+  pay(what: { fee: string } | { owed: string }): Promise<{ url: string | null }>;
+  receipt(id: string): Promise<Blob>;
+  joinTerms(input: JoinInput): Promise<JoinTerms | null>;
+  join(input: JoinInput, consent: JoinConsent): Promise<JoinDone>;
+
+  // leaving
+  cancelContract(form: CancelForm, language: string): Promise<CancelReceipt>;
+  withdrawable(): Promise<Withdrawable[]>;
+  withdraw(what: Withdrawable, name: string, email: string, language: string): Promise<WithdrawReceipt>;
+  proof(ref: string): Promise<ProofPage | null>;
+  sendProof(ref: string, file: File): Promise<ProofPage>;
+
+  // the account
+  account(): Promise<AccountView>;
+  saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void>;
+  saveLanguage(language: string): Promise<void>;
+  saveHealth(answer: string): Promise<void>;
+  dropHealth(): Promise<void>;
+  download(): Promise<{ blob: Blob; filename: string }>;
+  erase(): Promise<void>;
+  addChild(name: string, born: Day): Promise<void>;
+  inviteTeen(childId: string, email: string): Promise<void>;
+  inviteGuardian(email: string): Promise<void>;
+}

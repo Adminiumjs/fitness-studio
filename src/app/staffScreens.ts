@@ -1,0 +1,18 @@
+/**
+ * The staff screens there are, by view; each is a chunk of its own. A menu item with no screen here is left out of the
+ * menu. To add one: write `src/screens/staff/<Name>.tsx` with a default export that takes `ScreenProps`, name it here, and
+ * give it its address in `src/surface-nav.ts` (a menu row, or `SURFACE_PARAMS` when an id follows).
+ */
+import { lazy, type ComponentType } from "react";
+
+import type { StaffPort } from "../staff/port.ts";
+import type { StaffView } from "../surface-nav.ts";
+
+export interface ScreenProps {
+  port: StaffPort;
+  /** The screen's own part of the address, or null. */
+  rest: string | null;
+}
+export const STAFF_SCREENS: Partial<Record<StaffView, ComponentType<ScreenProps>>> = {
+  today: lazy(() => import("../screens/staff/Today.tsx")),
+};

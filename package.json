@@ -8,6 +8,9 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run manifest:draft && tsc -b && vite build",
+    "build:surface:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff tsc -b && VITE_ADMINIUM_SURFACE_SIDE=staff vite build --base=/apps/fitness/staff/ --outDir dist-surface/fitness/staff",
+    "build:surface:customer": "VITE_ADMINIUM_SURFACE_SIDE=customer tsc -b && VITE_ADMINIUM_SURFACE_SIDE=customer vite build --base=/apps/fitness/customer/ --outDir dist-surface/fitness/customer",
+    "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
     "preview": "vite preview",
     "test": "vitest run",
     "contract": "ADMINIUM_REQUIRE_CONTRACT=1 vitest run src/contract",
@@ -17,6 +20,9 @@
   },
   "dependencies": {
     "@adminiumjs/legal-kit": "0.4.5",
+    "@adminiumjs/public-client": "0.4.5",
+    "lucide-react": "^0.462.0",
+    "qrcode-generator": "2.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -27,6 +33,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "happy-dom": "^18.0.1",
     "typescript": "^5.9.2",
     "vite": "^7.3.8",
     "vite-node": "^3.2.4",

@@ -1,0 +1,62 @@
+/** The studio's own pages: the frame, the screen on show, the toast. Each screen is a chunk of its own. */
+import { lazy, Suspense, useEffect, type ComponentType, type CSSProperties } from "react";
+
+import { Shell } from "../components/Shell.tsx";
+import { Loading, Offline } from "../components/States.tsx";
+import type { House, MemberPort, Studio } from "../data/port.ts";
+import { useI18n } from "../i18n/index.tsx";
+import { FormatProvider } from "../i18n/useFormat.tsx";
+import { heldAccent } from "../lib/accent.ts";
+import { NotFound } from "../screens/member/NotFound.tsx";
+import { app, refresh, useApp } from "../state/app.ts";
+import type { MemberView } from "../surface-nav.ts";
+
+export interface MemberScreenProps {
+  port: MemberPort;
+  studio: Studio;
+  house: House;
+  /** The screen's own part of the address, or null. */
+  rest: string | null;
+}
+export const MEMBER_SCREENS: Partial<Record<MemberView, ComponentType<MemberScreenProps>>> = {
+  legal: lazy(() => import("../screens/member/Legal.tsx")),
+  help: lazy(() => import("../screens/member/Help.tsx")),
+};
+
+export function MemberApp() {
+  const { locale, dir } = useI18n();
+  const { port, studio, house, view, rest, offline, theme, toast } = useApp((s) => s);
+  useEffect(() => {
+    if (toast === null) return;
+    const id = setTimeout(() => app.set({ toast: null }), 5000);
+    return () => clearTimeout(id);
+  }, [toast]);
+  useEffect(() => {
+    if (studio !== null && typeof document !== "undefined") document.title = studio.name;
+  }, [studio]);
+  if (port === null) return null;
+  const accent = theme === "light" ? heldAccent(studio?.accent ?? null) : null;
+  const Screen = MEMBER_SCREENS[view];
+  return (
+    <div className="fs member" data-side="member" data-theme={theme} {...(studio === null || studio.look === "tempo" ? {} : { "data-skin": studio.look })} dir={dir} lang={locale} style={accent === null ? undefined : ({ "--accent": accent } as CSSProperties)}>
+      <FormatProvider zone={studio?.zone ?? "UTC"} currency={studio?.currency ?? "EUR"}>
+        <Shell>
+          {offline ? (
+            <Offline onRetry={() => void refresh()} />
+          ) : studio === null || house === null ? (
+            <Loading />
+          ) : Screen === undefined ? (
+            <NotFound />
+          ) : (
+            <Suspense fallback={<Loading />}>
+              <Screen port={port} studio={studio} house={house} rest={rest} />
+            </Suspense>
+          )}
+        </Shell>
+        <div role="status" aria-live="polite">
+          {toast !== null ? <div className="toast">{toast}</div> : null}
+        </div>
+      </FormatProvider>
+    </div>
+  );
+}
