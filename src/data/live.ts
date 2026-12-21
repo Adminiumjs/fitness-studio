@@ -359,8 +359,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     receipt: async () => {
       throw new Error("no document");
     },
-    joinTerms: async () => wait("join"),
-    join: async () => wait("join"),
+    joinTerms: async (input) => wait("plan" in input.what ? "join" : "sell"),
+    join: async (input) => wait("plan" in input.what ? "join" : "sell"),
 
     cancelContract: async (form, language) => {
       // "Kids Dance · Paula": the plan, and the first name of whoever it is for.

@@ -20,7 +20,7 @@ const CALLS: Record<DoorId, ((p: MemberPort) => Promise<unknown>)[]> = {
   pass: [(p) => p.pass(null)],
   sign: [(p) => p.sign(1, "Tim Berger", null)],
   feed: [(p) => p.feed(), (p) => p.resetFeed()],
-  sell: [],
+  sell: [(p) => p.joinTerms({ what: { pack: "1" }, forId: null }), (p) => p.join({ what: { link: "1" }, forId: null }, { service: "stripe", early: false, signature: null, health: null })],
   join: [(p) => p.joinTerms({ what: { plan: "1" }, forId: null }), (p) => p.join({ what: { plan: "1" }, forId: null }, { service: "stripe", early: false, signature: null, health: null })],
   pause: [(p) => p.mayPause("1"), (p) => p.pause("1", 1)],
   child: [],

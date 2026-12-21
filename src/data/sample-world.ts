@@ -752,7 +752,7 @@ export class SampleWorld implements MemberPort {
     return new Blob([`${this.studioRow.name}\n${id}\n`], { type: "text/plain" });
   }
   async joinTerms(input: JoinInput): Promise<JoinTerms | null> {
-    this.need("join");
+    this.need("plan" in input.what ? "join" : "sell");
     this.reach();
     const link = "link" in input.what ? EXTRA.links[input.what.link] : undefined;
     if ("link" in input.what && (link === undefined || link.person !== this.who)) return null;
@@ -775,7 +775,6 @@ export class SampleWorld implements MemberPort {
     };
   }
   async join(input: JoinInput, consent: JoinConsent): Promise<JoinDone> {
-    this.need("join");
     const me = this.self;
     const terms = await this.joinTerms(input);
     if (terms === null) throw new Refused({ why: "ask" });
