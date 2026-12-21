@@ -1,0 +1,141 @@
+/**
+ * A guardian's children: who books and pays for them, a sign-in of their own once they are old enough, and a second
+ * guardian, whom the desk confirms. Until that is live on an install, the page shows the children and says whom to ask.
+ */
+import { useState, type FormEvent, type ReactNode } from "react";
+
+import type { MemberScreenProps } from "../../app/MemberApp.tsx";
+import { Sheet } from "../../components/Sheet.tsx";
+import { Nothing } from "../../components/States.tsx";
+import { Avatar, Btn, Card, Chip, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
+import { firstOf, Refused, type Child, type MemberPort } from "../../data/port.ts";
+import { useI18n } from "../../i18n/index.tsx";
+import { useFormat } from "../../i18n/useFormat.tsx";
+import { refreshMine, say, useApp } from "../../state/app.ts";
+import { SignInFirst } from "./SignInFirst.tsx";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** One form that sends one thing: the check, the wait and the refusal are the same for all three here. */
+function useSend(then: () => void) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ReactNode>(null);
+  const send = (check: () => string | null, work: () => Promise<void>) => (e: FormEvent) => {
+    e.preventDefault();
+    const wrong = check();
+    setProblem(wrong);
+    if (wrong !== null) return;
+    setBusy(true);
+    work().then(refreshMine).then(then, (error: unknown) => setProblem(t(error instanceof Refused ? "family.refused" : "common.notSaved"))).finally(() => setBusy(false));
+  };
+  return { busy, send, alert: problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null };
+}
+
+function AddChild({ port, today, consentAge }: { port: MemberPort; today: string; consentAge: number }) {
+  const { t } = useI18n();
+  const [name, setName] = useState("");
+  const [born, setBorn] = useState("");
+  const { busy, send, alert } = useSend(() => { say(t("family.added", { name: name.trim() })); setName(""); setBorn(""); });
+  const check = () => (name.trim().split(/\s+/).length < 2 ? t("family.errName") : !/^\d{4}-\d{2}-\d{2}$/.test(born) || born > today ? t("family.errBorn") : null);
+  return (
+    <Card>
+      <h2 className="h3">{t("join.childAdd")}</h2>
+      <form className="col" noValidate onSubmit={send(check, () => port.addChild(name, born))}>
+        <TextField label={t("family.name")} autoComplete="off" placeholder={t("family.nameHint")} value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField label={t("family.born")} type="date" className="m" max={today} hint={t("family.bornHint", { n: consentAge })} value={born} onChange={(e) => setBorn(e.target.value)} />
+        <Note>{t("family.rules")}</Note>
+        {alert}
+        <Btn kind="primary" type="submit" icon="user-plus" busy={busy}>{name.trim() === "" ? t("family.add") : t("family.addNamed", { name: firstOf(name) })}</Btn>
+      </form>
+    </Card>
+  );
+}
+
+function OtherGuardian({ port }: { port: MemberPort }) {
+  const { t } = useI18n();
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const { busy, send, alert } = useSend(() => setSent(true));
+  return (
+    <Card>
+      <h2 className="h3">{t("family.other")}</h2>
+      {sent ? <Note icon="shield-check" live><b>{t("family.sent")}</b> {t("family.otherSent")}</Note> : (
+        <form className="col" noValidate onSubmit={send(() => (EMAIL.test(email.trim()) ? null : t("signin.errEmail")), () => port.inviteGuardian(email))}>
+          <p className="sub">{t("family.otherSub")}</p>
+          <TextField label={t("family.otherEmail")} type="email" autoComplete="off" dir="ltr" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {alert}
+          <Btn type="submit" icon="send" busy={busy}>{t("family.send")}</Btn>
+        </form>
+      )}
+    </Card>
+  );
+}
+
+function OwnLogin({ port, child, onClose }: { port: MemberPort; child: Child; onClose: () => void }) {
+  const { t, rich } = useI18n();
+  const name = firstOf(child.name);
+  const [email, setEmail] = useState("");
+  const { busy, send, alert } = useSend(() => { say(t("family.sent")); onClose(); });
+  return (
+    <Sheet title={t("family.giveLogin", { name })} onClose={onClose}>
+      <form className="col" noValidate onSubmit={send(() => (EMAIL.test(email.trim()) ? null : t("signin.errEmail")), () => port.inviteTeen(child.id, email))}>
+        <p className="sub">{rich("family.loginSub", { name: <span key="n">{name}</span>, age: child.age ?? 0 })}</p>
+        <TextField label={t("family.theirEmail", { name })} type="email" autoComplete="off" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Note tone="t-acc"><b>{t("family.canBook", { name })}</b> {t("family.staysYours")}</Note>
+        {alert}
+        <Btn kind="primary" type="submit" wide icon="send" busy={busy}>{t("family.send")}</Btn>
+      </form>
+    </Sheet>
+  );
+}
+
+export default function Family({ port, studio }: MemberScreenProps) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const me = useApp((s) => s.me);
+  const [giving, setGiving] = useState<Child | null>(null);
+  if (me === null) return <SignInFirst title={t("account.family")} view="family" />;
+  if (me.paidBy !== null) return <Nothing icon="gift" title={t("price.teen", { name: me.paidBy })}>{t("mine.teen", { name: me.paidBy })}</Nothing>;
+  const live = port.has("family");
+  const childCard = (c: Child) => {
+    const name = firstOf(c.name);
+    const own = c.login.state === "own";
+    return (
+      <li key={c.id} className="card pad-s col" style={{ gap: 8 }}>
+        <div className="row">
+          <Avatar name={c.name} size={36} />
+          <span className="grow">
+            <b>{name}</b>{c.age !== null ? <> · <Mono>{String(c.age)}</Mono></> : null}
+            <span className="tiny" style={{ display: "block" }}>{c.login.state === "own" ? rich("family.ownSince", { day: f.day(c.login.since) }) : t("family.noLogin", { name })}</span>
+          </span>
+          <Chip tone={own ? "t-acc" : "t-n"}>{t(own ? "family.own" : "family.byYou")}</Chip>
+        </div>
+        {own ? <p className="tiny">{t("family.canBook", { name })}</p> : null}
+        {c.login.state === "invited" ? <p className="tiny row" style={{ gap: 6 }}><Icon name="mail-check" size={16} style={{ color: "var(--pos)" }} /><span>{rich("family.invited", { to: <span key="t" dir="ltr">{c.login.to}</span>, when: f.when(c.login.at) })}</span></p> : null}
+        {c.rulesSignedAt !== null ? <p className="tiny">{rich("family.signed", { name: <span key="n">{name}</span>, day: f.day(c.rulesSignedAt) })}</p> : null}
+        {live && c.login.state === "none" && c.age !== null && c.age >= studio.consentAge ? <Btn small icon="send" onClick={() => setGiving(c)}>{t("family.giveLogin", { name })}</Btn> : null}
+      </li>
+    );
+  };
+  return (
+    <>
+      <h1 className="h1">{t("nav.account")} · {t("account.family")}</h1>
+      {live ? null : <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>}
+      <div className="split" style={{ "--split": "minmax(0, 1.2fr) minmax(0, 1fr)" } as React.CSSProperties}>
+        <Card>
+          <h2 className="h2">{t("account.family")}</h2>
+          <p className="sub">{t("family.sub", { n: studio.consentAge })}</p>
+          {me.children.length === 0 ? <Nothing icon="baby" title={t("family.none")} /> : <ul className="col">{me.children.map(childCard)}</ul>}
+        </Card>
+        {live ? (
+          <div className="col">
+            <AddChild port={port} today={f.dayOf(new Date(port.now()).toISOString())} consentAge={studio.consentAge} />
+            {me.children.length > 0 ? <OtherGuardian port={port} /> : null}
+          </div>
+        ) : null}
+      </div>
+      {giving !== null ? <OwnLogin port={port} child={giving} onClose={() => setGiving(null)} /> : null}
+    </>
+  );
+}

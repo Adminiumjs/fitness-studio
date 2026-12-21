@@ -15,7 +15,7 @@ import { app, go, refresh, useApp } from "../../state/app.ts";
 import { PrivacyLine } from "./Legal.tsx";
 
 type Step = "opening" | "email" | "sent" | "code" | "age" | "young";
-const SAYS: Record<SignInProblem, MessageKey> = { "too-soon": "signin.tooSoon", "no-mail": "signin.noMail", locked: "signin.locked", expired: "signin.expired", offline: "state.offlineSub", elsewhere: "signin.expired", other: "common.notSaved" };
+const SAYS: Record<SignInProblem, MessageKey> = { "too-soon": "signin.tooSoon", "no-mail": "signin.noMail", locked: "signin.locked", expired: "signin.expired", offline: "state.offlineSub", elsewhere: "signin.expired", "step-up": "account.stepUp", other: "common.notSaved" };
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 /** "t…@example.com": enough to spot a typing mistake, not enough to read over a shoulder. */
 export const masked = (email: string) => email.trim().replace(/^(.)[^@]*/, "$1…");

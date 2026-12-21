@@ -605,7 +605,7 @@ export interface LegalText {
 }
 export type LegalShelf = Partial<Record<LegalKind, LegalText>>;
 
-export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "offline" | "elsewhere" | "other";
+export type SignInProblem = "too-soon" | "no-mail" | "locked" | "expired" | "offline" | "elsewhere" | "step-up" | "other";
 export class SignInError extends Error {
   readonly problem: SignInProblem;
   readonly home: string | null;
@@ -712,8 +712,10 @@ export interface MemberPort {
   saveLanguage(language: string): Promise<void>;
   saveHealth(answer: string): Promise<void>;
   dropHealth(): Promise<void>;
+  /** One's own data as a file. A `SignInError` "step-up" asks for a fresh sign-in first, as does `erase`. */
   download(): Promise<{ blob: Blob; filename: string }>;
-  erase(): Promise<void>;
+  /** Empty one's own details and end every sign-in. `kept`: packs and gift cards that keep the name until they are used up. */
+  erase(): Promise<{ kept: number }>;
   addChild(name: string, born: Day): Promise<void>;
   inviteTeen(childId: string, email: string): Promise<void>;
   inviteGuardian(email: string): Promise<void>;

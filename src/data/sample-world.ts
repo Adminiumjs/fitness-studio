@@ -867,8 +867,10 @@ export class SampleWorld implements MemberPort {
     const data = { me: await this.me(), bookings: await this.bookings(), wallet: await this.wallet() };
     return { blob: new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), filename: "my-data.json" };
   }
-  async erase(): Promise<void> {
+  async erase(): Promise<{ kept: number }> {
+    const kept = (await this.wallet()).packs.filter((p) => p.left > 0 && p.state !== "withdrawn").length;
     this.who = null;
+    return { kept };
   }
   async addChild(name: string, born: string): Promise<void> {
     this.need("family");

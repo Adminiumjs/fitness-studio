@@ -408,15 +408,21 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     saveHealth: async () => wait("health"),
     dropHealth: async () => wait("health"),
     download: async () => {
-      const file = await client.downloadMyData();
+      const file = await client.downloadMyData().catch(fresh);
       return { blob: file.blob, filename: file.filename ?? "my-data.zip" };
     },
-    erase: async () => void (await client.forgetMe()),
+    erase: async () => ({ kept: (await client.forgetMe().catch(fresh)).keptBalances }),
     addChild: async () => wait("family"),
     inviteTeen: async () => wait("family"),
     inviteGuardian: async () => wait("family"),
   };
   return port;
+}
+
+/** Adminium wants a sign-in from minutes ago before it hands out or empties somebody's data. */
+function fresh(error: unknown): never {
+  if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
+  throw error;
 }
 
 /** Whether an error says the studio can't be reached, rather than that it said no. */
