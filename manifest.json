@@ -15364,6 +15364,7 @@
         "id",
         "name",
         "price",
+        "desk_only",
         "position"
       ],
       "filters": [
@@ -15371,11 +15372,6 @@
           "column": "active",
           "op": "eq",
           "value": true
-        },
-        {
-          "column": "desk_only",
-          "op": "eq",
-          "value": false
         }
       ]
     },

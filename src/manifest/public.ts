@@ -48,7 +48,7 @@ export const PUBLIC_ACCESS = [
   { table: "plan_locations", methods: ["GET"], select: ["id", "plan_id", "location_id"] },
   { table: "pack_products", methods: ["GET"], select: ["id", "name", "description", "price", "classes", "valid_days", "covers", "class_type_id", "group_id", "everywhere", "intro", "position"], filters: active },
   { table: "pack_product_locations", methods: ["GET"], select: ["id", "pack_product_id", "location_id"] },
-  { table: "drop_ins", methods: ["GET"], select: ["id", "name", "price", "position"], filters: [...active, { column: "desk_only", op: "eq", value: false }] },
+  { table: "drop_ins", methods: ["GET"], select: ["id", "name", "price", "desk_only", "position"], filters: active },
   { table: "house_rules", methods: ["GET"], select: ["id", "version", "body", "published_at"], filters: [{ column: "state", op: "eq", value: "current" }] },
 
   // ── signing in, and one's own rows ──

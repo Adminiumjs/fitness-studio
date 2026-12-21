@@ -362,7 +362,7 @@ export class SampleWorld implements MemberPort {
   }
   async prices(): Promise<PriceList> {
     this.reach();
-    return { plans: this.planList, packs: this.packList, dropIns: this.dropInList, services: ["stripe", "paypal", "gocardless"], payOnline: true };
+    return { plans: this.planList, packs: this.packList, dropIns: this.dropInList, services: ["stripe", "paypal", "gocardless"], payOnline: true, giftCardYears: 3 };
   }
   async legal(): Promise<LegalShelf> {
     this.reach();
@@ -770,7 +770,7 @@ export class SampleWorld implements MemberPort {
     return {
       kind: plan === undefined ? "pack" : "plan", id: thing.id, forId: input.forId, price: thing.price,
       services: [{ service: "stripe", noticeDays: null, pause: plan?.pause != null }, { service: "paypal", noticeDays: null, pause: false }, { service: "gocardless", noticeDays: 3, pause: false }],
-      early: dates(this.today), later: dates(addDays(this.today, 14)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
+      asksEarly: this.studioRow.profile !== "us", early: dates(this.today), later: dates(addDays(this.today, 14)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
       health: plan !== undefined, prepared: link === undefined ? null : { at: at(link.at) },
     };
   }
@@ -783,9 +783,10 @@ export class SampleWorld implements MemberPort {
       if (consent.signature === null) throw new Refused({ why: "ask" });
       this.signed.set(person, this.moment);
     }
-    const dates = consent.early ? terms.early : terms.later;
-    if (terms.kind === "pack") this.packs.push({ id: this.next("pack"), product: terms.id, holder: me, for: person, usedEarlier: 0, boughtAt: this.moment, online: true, usableFrom: consent.early ? null : dates.startsOn, endedAt: null, service: consent.service });
-    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: consent.early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early: consent.early, service: consent.service, location: this.people.get(person)!.home, price: terms.price, paidThrough: consent.early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
+    const early = consent.early || !terms.asksEarly;
+    const dates = early ? terms.early : terms.later;
+    if (terms.kind === "pack") this.packs.push({ id: this.next("pack"), product: terms.id, holder: me, for: person, usedEarlier: 0, boughtAt: this.moment, online: true, usableFrom: early ? null : dates.startsOn, endedAt: null, service: consent.service });
+    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early, service: consent.service, location: this.people.get(person)!.home, price: terms.price, paidThrough: early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
     return { kind: "done", startsOn: dates.startsOn };
   }
 

@@ -171,6 +171,8 @@ export interface DropIn {
   id: string;
   name: string;
   price: number;
+  /** Booked at the desk alone (a private): shown among the prices, never sold on the page. */
+  deskOnly: boolean;
 }
 /** A payment service the studio takes money with. */
 export type Service = "stripe" | "paypal" | "gocardless";
@@ -182,6 +184,8 @@ export interface PriceList {
   services: Service[];
   /** Whether a pack or a single class can be paid online now. */
   payOnline: boolean;
+  /** For how many years a gift card is good, to the end of the year; null where the studio sells none. */
+  giftCardYears: number | null;
 }
 
 // ── who is signed in ──
@@ -502,6 +506,11 @@ export interface JoinTerms {
   forId: string | null;
   price: number;
   services: { service: Service; noticeDays: number | null; pause: boolean }[];
+  /**
+   * Whether an early start must be asked for: then it is offered unticked, and without the tick the contract starts on
+   * the fifteenth day. Where the law asks nothing, it starts at once.
+   */
+  asksEarly: boolean;
   /** With the tick it starts today; without it on the fifteenth day. */
   early: JoinDates;
   later: JoinDates;

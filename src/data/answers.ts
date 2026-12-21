@@ -135,7 +135,7 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
     holdings,
     spots: sheet.spots === null ? null : around.spots.map((s): Spot => { const out = sheet.spots!.out.find((o) => o.number === s.number); return { id: s.id, name: s.name, row: s.row, col: s.col, kind: s.kind, state: out !== undefined ? "off" : sheet.spots!.taken.includes(s.number) ? "taken" : "free", backOn: out === undefined ? null : day(out.until) }; }),
     cancel: { until, free: until !== null && !isPast(until, around.now) },
-    buy: { intro: sheet.newcomer && sheet.for.mayBuy && holdings.length === 0 ? around.intro : null, dropIn: single === undefined || dropInId === null || !sheet.for.mayBuy ? null : { id: dropInId, name: around.house.types.find((t) => t.id === around.session.typeId)?.dropIn?.name ?? "", price: amount(single.price) ?? 0 } },
+    buy: { intro: sheet.newcomer && sheet.for.mayBuy && holdings.length === 0 ? around.intro : null, dropIn: single === undefined || dropInId === null || !sheet.for.mayBuy ? null : { id: dropInId, name: around.house.types.find((t) => t.id === around.session.typeId)?.dropIn?.name ?? "", price: amount(single.price) ?? 0, deskOnly: false } },
     rules: sheet.rules.signed ? null : around.rules,
     list: sheet.list === null || !sheet.list.on || sheet.list.cutoff === null ? null : { waiting: sheet.list.waiting, position: sheet.list.position ?? sheet.list.waiting + 1, cutoffAt: sheet.list.cutoff, freeUntil: null },
   };

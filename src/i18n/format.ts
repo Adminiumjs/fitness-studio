@@ -109,6 +109,8 @@ export interface Format {
   /** "Thu 15 Oct, 18:00–18:50". */
   slot: (from: string, to: string) => string;
   money: (amount: number) => string;
+  /** "12 months": a count of days, weeks, months or years. */
+  count: (n: number, unit: "day" | "week" | "month" | "year") => string;
 }
 
 export function formatFor(locale: string, zone: string, currency: string): Format {
@@ -127,5 +129,6 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
     span: (from, to) => `${time(from)}–${time(to)}`,
     money: (amount) => moneyText(locale, currency, amount),
+    count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };
 }

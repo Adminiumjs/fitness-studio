@@ -210,7 +210,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const names = ["membership_plans", "plan_class_types", "plan_locations", "pack_products", "pack_product_locations", "class_groups", "class_types", "drop_ins"] as const;
       const [membership_plans, plan_class_types, plan_locations, pack_products, pack_product_locations, class_groups, class_types, drop_ins] = (await Promise.all(names.map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
       const online = await client.payments.available().then((a) => a.online, () => false);
-      return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, pack_product_locations, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online };
+      return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, pack_product_locations, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online, giftCardYears: null };
     },
     legal: async (): Promise<LegalShelf> => {
       const { texts, version, publishedAt } = await client.legal();

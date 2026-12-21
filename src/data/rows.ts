@@ -146,4 +146,4 @@ export function packsOf(rows: { pack_products: Row[]; pack_product_locations: Ro
   }));
 }
 
-export const dropInsOf = (rows: Row[]): DropIn[] => [...rows].filter((r) => !yes(r["desk_only"])).sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", price: num(r["price"]) ?? 0 }));
+export const dropInsOf = (rows: Row[]): DropIn[] => [...rows].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", price: num(r["price"]) ?? 0, deskOnly: yes(r["desk_only"]) }));
