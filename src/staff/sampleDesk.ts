@@ -33,6 +33,8 @@ export interface SampleDeskOptions {
 
 export interface SampleDesk {
   desk: DeskDoors;
+  /** Somebody's marks changed: whether they may book follows. */
+  marked(person: unknown): void;
   /** A weekly class or a closure saved: the classes follow, as Adminium's own run makes them. Called before the save. */
   follow(table: string, values: Row, id: string | null): (saved: Row) => void;
 }
@@ -117,13 +119,6 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       else if (m["status"] === "ending" && day > String(m["paid_through"])) ways.push({ ...base, canBook: false, reason: "ends", params: { at: m["paid_through"] } });
       else if (u.of !== null && u.count >= u.of) ways.push({ ...base, used: u, canBook: false, reason: u.per, params: { of: u.of, resets: u.resets } });
       else ways.push({ ...base, used: u, canBook: true });
-    }
-    for (const [id, on] of Object.entries(EXTRA.starts)) {
-      // A membership that starts later is not among the rows yet.
-      const m = (studio.memberships as { id: string; member: string; plan: string }[]).find((x) => x.id === id);
-      if (m?.member !== person || ways.some((w) => w.id === id)) continue;
-      const plan = row("membership_plans", m.plan);
-      if (planCovers(plan, s)) ways.push({ way: "membership", id, name: str(plan["name"]) ?? "", canBook: day >= on, ...(day >= on ? {} : { reason: "starts", params: { at: on } }) });
     }
     const held = packs.filter((p) => p.for === person && !p.ended && packCovers(p, s)).map((p) => ({ p, left: leftOf(p), until: untilOf(p) })).filter((x) => x.left > 0 && (x.until === null || day <= x.until));
     for (const { p, left, until } of held.sort((a, b) => (a.until ?? "9").localeCompare(b.until ?? "9"))) ways.push({ way: "pack", id: p.id, name: str(productOf(p)["name"]) ?? "", left, of: num(productOf(p)["classes"]), until, canBook: true });
@@ -377,6 +372,14 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     };
   };
 
+  /** So many marks in so many days stop booking for a while, counted from the last of them. */
+  const marked = (person: unknown) => {
+    const since = now() - setting("strikes_days") * 86_400_000;
+    const counting = keep.list("strikes").filter((x) => x["person_id"] === person && num(x["counts"]) === 1 && Date.parse(String(x["created_at"])) > since).map((x) => String(x["created_at"])).sort();
+    const until = counting.length < setting("strikes_count") ? null : instantIn(addDays(dayOf(counting.at(-1)), setting("strikes_block_days")), "00:00", SAMPLE_ZONE);
+    row("people", person)["blocked_until"] = until !== null && Date.parse(until) > now() ? until : null;
+  };
+
   // ── memberships ──
   const providerOf = (id: string) => (studio.memberships as { id: string; provider: string }[]).find((m) => m.id === id)?.provider.toLowerCase() ?? "stripe";
   const offers = new Map(extra.priceChange.answers.map(([member, person, answer]) => [member!, { person: person!, answer: answer as "accepted" | "waiting" | "kept" }]));
@@ -387,7 +390,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     if (m === undefined) return null;
     const status = String(m["status"]);
     const ending = status === "ending";
-    const actions: MemberAction[] = status === "ended" ? [] : [...(status === "active" ? (["pause", "change"] as const) : []), ...(status === "paused" ? (["resume"] as const) : []), ...(ending ? (["undo-cancel"] as const) : (["cancel"] as const)), "record-cancel"];
+    const actions: MemberAction[] = status === "ended" ? [] : [...(status === "active" ? (["pause", "change"] as const) : []), ...(status === "paused" ? (["resume"] as const) : []), ...(ending ? (["undo-cancel"] as const) : (["cancel"] as const)), "record-cancel", ...(options.role === "owner" ? (["cancel-now"] as const) : [])];
     const offer = offers.get(membership);
     const kept = cancelled.get(membership);
     return {
@@ -395,6 +398,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       plans: keep.list("membership_plans").filter((p) => yes(p["active"]) && p["id"] !== m["plan_id"] && !yes(p["guardians_only"])).map((p) => ({ key: String(p["id"]), name: String(p["name"]), amount: num(p["price"]) ?? 0 })),
       offer: offer === undefined ? null : { amount: extra.priceChange.to, previous: extra.priceChange.from, from: extra.priceChange.on, offeredAt: at(extra.priceChange.askedAt), acceptedAt: offer.answer === "accepted" ? at(extra.priceChange.askedAt) : null },
       waiting: requests.some((r) => r.member === membership && r.state === "open"),
+      unused: options.role === "owner" && status !== "ended" ? (num(planOf(m)["price"]) ?? null) : null,
     };
   };
   /** The end of the minimum term, or of the month running now once it is over. */
@@ -471,6 +475,10 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
         for (const p of keep.list("pauses").filter((x) => x["membership_id"] === id && x["state"] === "running")) keep.update("pauses", String(p["id"]), { state: "over" }, "owner");
       } else if (input.action === "undo-cancel") m["status"] = "active";
       else if (input.action === "change") m["next_plan_id"] = input.plan;
+      else if (input.action === "cancel-now") {
+        m["status"] = "ended";
+        m["paid_through"] = day;
+      }
       else {
         const letter = input.action === "record-cancel";
         if (letter && input.kind === "serious") {
@@ -514,6 +522,6 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     },
     signOut: async () => undefined,
   };
-  return { desk: all, follow };
+  return { desk: all, follow, marked };
 }
 export const ALL_STAFF_DOORS = STAFF_DOOR_IDS;

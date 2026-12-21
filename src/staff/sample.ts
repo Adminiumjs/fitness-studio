@@ -7,6 +7,8 @@ import { ROLES } from "../manifest/roles.ts";
 import type { Row } from "../data/rows.ts";
 import { wireRows } from "../data/sample-rows.ts";
 import { SAMPLE_MOMENT, SAMPLE_ZONE } from "../data/sample.ts";
+import { EXTRA } from "../data/sample-extra.ts";
+import { instantIn } from "../i18n/format.ts";
 import studio from "../data/studio.json" with { type: "json" };
 import type { StaffDoorId } from "./desk.ts";
 import { Keeper, SaveRefused } from "./keep.ts";
@@ -29,6 +31,12 @@ const matches = (row: Row, query: RowsQuery): boolean =>
     return op === "gt" ? a > b : op === "gte" ? a >= b : op === "lt" ? a < b : a <= b;
   });
 
+/** What the app's tables hold once Adminium can keep it, and a withdrawal somebody sent without signing in. */
+function ahead(tables: Map<string, Row[]>): void {
+  for (const m of studio.memberships as { id: string; plan: string; member: string; payer: string; state: string; since: string; location: string }[])
+    if (m.state === "scheduled") tables.get("memberships")!.push({ id: m.id, person_id: m.member, payer_id: m.payer === m.member ? null : m.payer, email: null, plan_id: m.plan, next_plan_id: null, status: "scheduled", paid_through: null, renews_at: null, way: "provider", joined_at: instantIn(m.since.slice(0, 10), m.since.slice(11, 16), SAMPLE_ZONE), starts_at: instantIn(EXTRA.starts[m.id]!, "01:00", SAMPLE_ZONE), location_id: m.location, channel: "online", staff_note: null });
+  if ((tables.get("withdrawal_notices") ?? []).length === 0) tables.set("withdrawal_notices", [{ id: "wn1", number: "W-2026-0001", name: "Kira Dittmer", order_ref: "The intro offer I bought last week", scope: "all", which: null, email: "kira.dittmer@example.com", language: "en-US", received_at: instantIn("2026-10-14", "20:12", SAMPLE_ZONE), order_id: null, checked: false, checked_at: null, checked_by: null, staff_note: null }]);
+}
 /** A save of these moves the classes made from them. */
 const FOLLOWED = ["timetable_slots", "closures"];
 /** What somebody changes on one class stays as they left it. */
@@ -54,6 +62,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
   const who = PEOPLE.find((p) => p.id === as) ?? PEOPLE[0]!;
   const role = (ROLES as unknown as Role[]).find((r) => r.key === who.role);
   const tables = wireRows();
+  ahead(tables);
   options.prepare?.(tables);
   const keep = new Keeper(tables, () => now, who.name);
   const can = (table: string, action: TableAction) => {
@@ -125,6 +134,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
       const then = FOLLOWED.includes(table) ? world.follow(table, patch, id) : null;
       const row = keep.update(table, id, table === "sessions" ? { ...patch, ...handsOf(patch, keep.find(table, id)!) } : patch, who.role);
       then?.(row);
+      if (table === "strikes") world.marked(row["person_id"]);
       return seen(table, row);
     },
     remove: async (table, id) => {

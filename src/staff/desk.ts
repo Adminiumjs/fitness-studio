@@ -148,10 +148,13 @@ export interface MemberPanel {
   offer: { amount: number; previous: number; from: string; offeredAt: string; acceptedAt: string | null } | null;
   /** Asks to end it for a serious reason: that one waits, never why. */
   waiting: boolean;
+  /** What ending it today could give back of the period running now; null when nothing, or when this person may not. */
+  unused: number | null;
 }
 export type MemberActionInput =
   | { action: "pause" | "resume" | "cancel" | "undo-cancel" }
   | { action: "change"; plan: string }
+  | { action: "cancel-now"; refund: string | null }
   | { action: "record-cancel"; receivedAt: string; kind: "ordinary" | "serious"; reason: string | null; endsOn: string | null };
 /** A request to end a membership for a serious reason: the owner's alone. */
 export interface SeriousRequest {

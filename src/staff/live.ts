@@ -123,6 +123,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       plans: { key: string; name: string; amount: string }[];
       priceOffer: { amount: string; previous: string; movesFrom: string; offeredAt: string; acceptedAt: string | null } | null;
       requests: { state: string }[];
+      unused: { amount: string } | null;
     }
     let reply: Reply | null;
     try {
@@ -137,7 +138,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), cancelledBy: m.cancelledBy, cancelReceivedAt: m.cancelReceivedAt, pauseFrom: m.pauseFrom, provider: m.provider,
       actions: reply.actions, plans: reply.plans.map((p) => ({ key: p.key, name: p.name, amount: Number(p.amount) })),
       offer: reply.priceOffer === null ? null : { amount: Number(reply.priceOffer.amount), previous: Number(reply.priceOffer.previous), from: reply.priceOffer.movesFrom, offeredAt: reply.priceOffer.offeredAt, acceptedAt: reply.priceOffer.acceptedAt },
-      waiting: reply.requests.some((r) => r.state === "open"),
+      waiting: reply.requests.some((r) => r.state === "open"), unused: reply.unused === null ? null : Number(reply.unused.amount),
     };
   };
   const settingsIds = async (): Promise<string[]> => (await transport.get<{ data: { tables: { settings: { id: string; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.filter((t) => t.settings.appKey === APP_KEY).map((t) => t.settings.id);

@@ -43,12 +43,16 @@ export const SURFACE_NAV = [
   { id: "sessions", path: "sessions", view: "sessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.sessions", requires: "table:@bookings:create" },
   { id: "checkin", path: "check-in", view: "checkin", side: "staff", icon: "scan-line", labelKey: "staffnav.checkin", requires: "table:@bookings:create" },
   { id: "schedule", path: "timetable", view: "schedule", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@timetable_slots:create" },
+  { id: "members", path: "members", view: "members", side: "staff", icon: "users-round", labelKey: "staffnav.members", requires: "table:@people:create" },
   { id: "places", path: "locations", view: "places", side: "staff", icon: "building-2", labelKey: "places.title", requires: "table:@rooms:create" },
   { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
 ] as const satisfies readonly Entry[];
 
 /** A row's id, or a short code, as it stands in an address. */
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** The lists of the member page that have an address of their own; any other word there is somebody's record. */
+const MEMBER_LISTS = /^(lapsed|blocked|scheduled|owes|requests|withdrawals)$/;
 
 /** The screens an address with one more part reaches; never in a menu. */
 export const SURFACE_PARAMS = [
@@ -59,5 +63,7 @@ export const SURFACE_PARAMS = [
   { id: "proof", path: "proof", view: "proof", side: "customer", rest: ID },
   { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
   { id: "places-tab", path: "locations", view: "places", side: "staff", rest: /^(kinds|spots)$/ },
+  { id: "members-list", path: "members", view: "members", side: "staff", rest: MEMBER_LISTS },
+  { id: "member", path: "members", view: "member", side: "staff", rest: /^(?!(?:lapsed|blocked|scheduled|owes|requests|withdrawals)$)[A-Za-z0-9_-]{1,64}$/ },
   { id: "session", path: "sessions", view: "session", side: "staff", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

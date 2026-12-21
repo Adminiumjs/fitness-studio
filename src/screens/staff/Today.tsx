@@ -24,6 +24,8 @@ interface Day {
   unsigned: { klass: Klass; people: string[] }[];
   owed: { person: string; name: string; amount: number }[];
   requests: number | null;
+  /** Withdrawals sent without signing in: the owner's. */
+  notices: number;
   fees: FeeView[];
   offers: { id: string; person: string; name: string; klass: Klass | null; until: string }[];
   lapsed: number;
@@ -38,11 +40,12 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
   const here = (row: Row, column = "location_id") => place === null || row[column] === place || (row[column] ?? null) === null;
   const can = (table: string) => port.me().can(table, "read");
   const none = Promise.resolve([] as Row[]);
-  const [house, all, owed, requests, fees, waiting, visits, people, refusals] = await Promise.all([
+  const [house, all, owed, requests, notices, fees, waiting, visits, people, refusals] = await Promise.all([
     houseOf(port),
     classesOn(port, day),
     can("owed") ? port.rows("owed", { where: [{ column: "state", op: "eq", value: "unpaid" }] }) : none,
     port.desk.waitingRequests(),
+    can("withdrawal_notices") ? port.rows("withdrawal_notices", { where: [{ column: "checked", op: "eq", value: false }] }) : none,
     port.rows("fees", { where: [{ column: "state", op: "eq", value: "waiting" }] }),
     port.rows("waiting_list", { where: [{ column: "state", op: "eq", value: "offered" }] }),
     port.desk.lastVisits(),
@@ -60,7 +63,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     house, classes,
     unsigned: signed === null ? [] : coming.map((klass) => ({ klass, people: bookings.filter((b) => b["session_id"] === klass.id && signed.missing.has(String(b["person_id"]))).map((b) => name.get(String(b["person_id"])) ?? "") })).filter((x) => x.people.length > 0),
     owed: owed.filter((o) => here(o)).map((o) => ({ person: String(o["person_id"]), name: name.get(String(o["person_id"])) ?? "", amount: num(o["due"]) ?? 0 })),
-    requests,
+    requests, notices: notices.length,
     fees: fees.filter((f) => here(f)).map((f) => ({ id: String(f["id"]), person: String(f["payer_id"]), name: name.get(String(f["payer_id"])) ?? "", title: str(f["title"]) ?? "", at: String(f["class_at"]), amount: num(f["amount"]) ?? 0, until: String(f["waive_until"]) })).sort((a, b) => a.until.localeCompare(b.until)),
     offers: waiting.filter((w) => here(w) && !isPast(port, str(w["offer_until"]))).map((w) => {
       const s = offered.find((x) => x["id"] === w["session_id"]);
@@ -146,7 +149,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
   const [waive, setWaive] = useState<FeeView | null>(null);
   const owner = port.me().role === "owner";
   const where = place === null ? null : nameIn(d.house.places, place);
-  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0);
+  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0);
   return (
     <Panel title={t("needs.title")} right={<Count n={n} tone={n > 0 ? "t-warn" : "t-n"} />}>
       <ul>
@@ -160,6 +163,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
         {d.requests !== null && d.requests > 0 ? (
           <Item icon="file-text" tone="var(--info)" title={t("needs.requests", { n: d.requests })} sub={t(owner ? "needs.requestsOwner" : "needs.requestsCount")} action={owner ? <Btn small kind="primary" onClick={() => goStaff("members", "requests")}>{t("needs.openRequests")}</Btn> : undefined} />
         ) : null}
+        {d.notices > 0 ? <Item icon="undo-2" tone="var(--warn)" title={t("needs.notices", { n: d.notices })} sub={t("needs.noticesSub")} action={<Btn small onClick={() => goStaff("members", "withdrawals")}>{t("s.open")}</Btn>} /> : null}
         {d.fees.length > 0 ? (
           <Item icon="hourglass" tone="var(--warn)" title={t("needs.fees", { n: d.fees.length })} sub={t("needs.feesSub", { n: setting(d.house, "fee_waive_hours") })}>
             <ul className="col" style={{ gap: 8, marginTop: 8 }}>
