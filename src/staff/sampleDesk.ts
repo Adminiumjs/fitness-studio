@@ -271,6 +271,8 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
   // ── the door ──
   const look = (text: string, location: string): Entry => {
     const kiosk = options.role === "kiosk";
+    // A tablet stands at its own location, whatever it says.
+    if (kiosk) location = options.places?.[0] ?? "";
     const code = byCode(text);
     const person = code === undefined ? byAddress(text) : keep.find("people", code["person_id"]);
     if (person === undefined) return { ok: false, why: "unknown", person: null };
@@ -419,7 +421,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     }),
     kiosk: door("pass", () => {
       const rules = keep.list("house_rules").find((r) => r["state"] === "current");
-      return { studio: str(keep.setting("studio_name")) ?? "", place: options.places?.[0] ?? "", on: yes(keep.setting("kiosk_on")) && keep.list("devices").some((d) => d["location_id"] === options.places?.[0] && yes(d["active"])), rules: rules === undefined ? null : { version: num(rules["version"]) ?? 1, body: str(rules["body"]) ?? "", from: str(rules["published_at"]) } };
+      return { studio: str(keep.setting("studio_name")) ?? "", place: str(keep.find("locations", options.places?.[0])?.["name"]) ?? "", on: yes(keep.setting("kiosk_on")) && keep.list("devices").some((d) => d["location_id"] === options.places?.[0] && yes(d["active"])), rules: rules === undefined ? null : { version: num(rules["version"]) ?? 1, body: str(rules["body"]) ?? "", from: str(rules["published_at"]) } };
     }),
     previewSlot: door("preview", previewSlot),
     previewClosure: door("preview", previewClosure),

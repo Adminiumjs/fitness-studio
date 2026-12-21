@@ -40,8 +40,6 @@ interface Room {
   spots: (Spot & { id: string })[] | null;
   out: { name: string; until: string | null }[];
   shares: string[];
-  /** Whom this instructor has not taught before. */
-  fresh: Set<string>;
 }
 
 async function roomOf(port: StaffPort, id: string): Promise<Room | null> {
@@ -57,11 +55,10 @@ async function roomOf(port: StaffPort, id: string): Promise<Room | null> {
   const order = (a: Seat, b: Seat) => (a.spot ?? "").localeCompare(b.spot ?? "", "en", { numeric: true }) || a.name.localeCompare(b.name);
   const seats = bookings.filter((b) => TAKES.includes(String(b["state"]))).map(seat).sort(order);
   const instructor = port.me().role === "instructor";
-  const [plans, rules, verdicts, shares, before] = await Promise.all([
+  const [plans, rules, verdicts, shares] = await Promise.all([
     plansOf(port, bookings), unsignedOf(port, seats.map((s) => s.person)),
     waiting.length === 0 || !port.desk.open("list") || instructor ? null : port.desk.verdicts(id),
     instructor ? port.desk.shares(id).catch(() => []) : [],
-    instructor ? rowsFor(port, "bookings", "person_id", seats.map((s) => s.person), [{ column: "state", op: "eq", value: "attended" }]) : [],
   ]);
   const off = blocks.filter((b) => day >= String(b["from_on"]).slice(0, 10) && (b["until_on"] == null || day <= String(b["until_on"]).slice(0, 10)));
   const back = (spot: string) => { const b = off.find((x) => String(x["spot_id"]) === spot); return b === undefined ? undefined : b["until_on"] == null ? null : addDays(String(b["until_on"]).slice(0, 10), 1); };
@@ -72,7 +69,6 @@ async function roomOf(port: StaffPort, id: string): Promise<Room | null> {
     list: [...waiting].sort((a, b) => (num(b["priority"]) ?? 0) - (num(a["priority"]) ?? 0) || String(a["joined_at"]).localeCompare(String(b["joined_at"]))).map((w) => ({ id: String(w["id"]), person: String(w["person_id"]), name: name.get(String(w["person_id"])) ?? "", at: String(w["joined_at"]), state: String(w["state"]), until: str(w["offer_until"]) })),
     spots: !picks ? null : spots.filter((s) => yes(s["active"])).map((s) => { const on = back(String(s["id"])); return { id: String(s["id"]), name: str(s["name"]) ?? "", row: num(s["row"]) ?? 1, col: num(s["col"]) ?? 1, kind: spotKindOf(s["kind"]), state: on !== undefined ? ("off" as const) : taken.has(String(s["id"])) ? ("taken" as const) : ("free" as const), backOn: on ?? null }; }),
     out: !picks ? [] : spots.filter((s) => back(String(s["id"])) !== undefined).map((s) => ({ name: str(s["name"]) ?? "", until: back(String(s["id"])) ?? null })),
-    fresh: new Set(seats.map((s) => s.person).filter((p) => !before.some((b) => String(b["person_id"]) === p))),
   };
 }
 
@@ -193,7 +189,7 @@ function Roster({ d, port, opens, missed, onSeat, onHealth }: { d: Room; port: S
             ...(d.spots === null ? [] : [{ head: t("s.spot"), figure: true, cell: (s: Seat) => s.spot ?? <None /> }]),
             { head: t("s.name"), main: true, cell: (s: Seat) => <Person id={s.person} name={s.name} plain={instructor} sub={instructor ? null : s.row["channel"] === "desk" ? t("roster.byDesk", { name: firstName(str(s.row["made_by"]) ?? "") }) : yes(s.row["promoted"]) ? t("roster.promoted") : null} /> },
             ...(instructor
-              ? [{ head: t("roster.first"), cell: (s: Seat) => (d.fresh.has(s.person) ? <Chip tone="t-acc">{t("roster.firstWithYou")}</Chip> : null) }, ...(d.shares.length > 0 ? [{ head: t("shared.title"), cell: (s: Seat) => (d.shares.includes(s.person) ? <Btn small icon="file-text" onClick={() => onHealth(s)}>{t("shared.title")}</Btn> : null) }] : [])]
+              ? [...(d.shares.length > 0 ? [{ head: t("shared.title"), cell: (s: Seat) => (d.shares.includes(s.person) ? <Btn small icon="file-text" onClick={() => onHealth(s)}>{t("shared.title")}</Btn> : null) }] : [])]
               : [{ head: t("roster.uses"), cell: (s: Seat) => <bdi>{used(s.row)}</bdi> }, ...(d.rules === null ? [] : [{ head: t("signed.title"), cell: (s: Seat) => (d.rules!.missing.has(s.person) ? <Chip tone="t-warn" icon="scroll-text">{t("signed.notSigned", { n: d.rules!.version })}</Chip> : <Done>{`v${String(d.rules!.version)}`}</Done>) }])]),
             { head: t("s.checkedIn"), cell },
             ...(live ? [{ head: "", cell: buttons }] : []),

@@ -466,3 +466,221 @@
     white-space: nowrap;
   }
 }
+
+/* ── the door ── */
+.fs .s-scan {
+  position: relative;
+  height: 300px;
+  border-radius: var(--radius-card);
+  background: #0c1016;
+  color: #f3f1ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+
+.fs .s-scan video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fs .s-frame {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border: 3px solid #8fc1ee;
+  border-radius: 18px;
+}
+
+.fs .s-hint {
+  position: absolute;
+  inset-block-end: 12px;
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(12, 16, 22, 0.8);
+}
+
+.fs .s-result {
+  --tone: var(--pos);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--tone);
+  background: var(--surface);
+}
+
+.fs .s-result > svg {
+  color: var(--tone);
+}
+
+.fs .s-result b {
+  font-size: 16px;
+}
+
+.fs .s-result[data-tone="pos"] {
+  background: color-mix(in srgb, var(--pos) 10%, var(--surface));
+}
+
+.fs .s-result[data-tone="warn"] {
+  --tone: var(--warn);
+}
+
+.fs .s-result[data-tone="danger"] {
+  --tone: var(--danger);
+}
+
+.fs.kiosk {
+  --hit: 58px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.fs .k-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 18px;
+}
+
+.fs .k-head > b {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.fs .k-mark {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.fs .k-main,
+.fs .k-answer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.fs.kiosk h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  max-width: 760px;
+}
+
+.fs .k-sub {
+  font-size: 18px;
+  color: var(--fg-muted);
+}
+
+.fs .k-big {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.fs.kiosk .tiny {
+  font-size: 14px;
+}
+
+.fs .k-eye {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+.fs .k-eye video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.fs .k-eye[data-on="false"] video {
+  display: none;
+}
+
+.fs .k-form {
+  display: flex;
+  gap: 12px;
+  width: min(620px, 100%);
+}
+
+.fs.kiosk .in {
+  font-size: 19px;
+}
+
+.fs.kiosk .btn {
+  font-size: 17px;
+  padding-inline: 24px;
+}
+
+.fs .k-sign {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fs .k-sign .fld {
+  text-align: start;
+}
+
+.fs .k-rules {
+  max-height: 34dvh;
+  overflow: auto;
+  text-align: start;
+}
+
+@media (max-width: 600px) {
+  .fs.kiosk h1 {
+    font-size: 28px !important;
+  }
+
+  .fs .k-form {
+    flex-direction: column;
+  }
+
+  .fs .k-head {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+}
+
+.fs .k-rules :is(li, p) {
+  font-size: 16px;
+}

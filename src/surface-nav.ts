@@ -41,6 +41,7 @@ export const SURFACE_NAV = [
   // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "staffnav.today" },
   { id: "sessions", path: "sessions", view: "sessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.sessions", requires: "table:@bookings:create" },
+  { id: "checkin", path: "check-in", view: "checkin", side: "staff", icon: "scan-line", labelKey: "staffnav.checkin", requires: "table:@bookings:create" },
   { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
 ] as const satisfies readonly Entry[];
 
