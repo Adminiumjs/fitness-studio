@@ -7223,34 +7223,8 @@
                             ]
                           },
                           {
-                            "or": [
-                              {
-                                "eq": [
-                                  "refilled",
-                                  true
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "excused",
-                                  true
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "and": [
-                          {
                             "eq": [
-                              "state",
-                              "no_show"
-                            ]
-                          },
-                          {
-                            "eq": [
-                              "excused",
+                              "refilled",
                               true
                             ]
                           }

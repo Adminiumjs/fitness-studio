@@ -278,7 +278,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           expect(Number((await rowsOf(at, "strikes")).find((s) => s["id"] === mark["id"])!["counts"])).toBe(0);
           for (const more of [{ way: "membership", excused: true }, { way: "free" }]) {
             const b = ok(await book(more.way === "free" ? 1 : 2, more, soon), 201).data;
-            expect(ok(await change(at, "bookings", b["id"], { state: "late_cancelled" })).data).toMatchObject({ marks: 0, charges_fee: 0 });
+            expect(ok(await change(at, "bookings", b["id"], { state: "late_cancelled" })).data).toMatchObject({ marks: 0, charges_fee: 0, gives_back: 0 });
+            // Excused or not, the class stays used until somebody else takes the place.
+            if (more.way === "membership") expect(ok(await change(at, "bookings", b["id"], { refilled: true })).data).toMatchObject({ marks: 0, gives_back: 1 });
           }
         }, 180_000);
 

@@ -94,14 +94,14 @@ export const BOOKINGS: Table = table(
     // Whose pack and whose receipt: the address of whoever booked it.
     text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "booked_by_id", from: "email", mode: "always" } } }),
     bool("proved", "Signed in, or made at the desk", false, { nullable: true }),
-    // What a pack gives back: a cancel in time, a class the studio cancelled, a hold let go, a late place filled again, or an excused one.
+    // What a pack gives back: a cancel in time, a class the studio cancelled, a hold let go, or a late place filled again. An
+    // excuse takes the mark and the fee away and nothing more: the class stays used.
     flag("gives_back", "Gives the class back", {
       or: [
         eq("state", "cancelled"),
         eq("state", "class_cancelled"),
         eq("state", "lapsed"),
-        { and: [eq("state", "late_cancelled"), { or: [eq("refilled", true), eq("excused", true)] }] },
-        { and: [eq("state", "no_show"), eq("excused", true)] },
+        { and: [eq("state", "late_cancelled"), eq("refilled", true)] },
       ],
     }),
     // A mark and a fee are for a membership's booking, neither excused nor filled again.
