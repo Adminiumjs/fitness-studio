@@ -8,7 +8,7 @@
 import { addDays, dayIn, instantIn } from "../i18n/format.ts";
 import { DOOR_IDS, type DoorId } from "./doors.ts";
 import {
-  firstOf, Late, Refused, SignInError,
+  firstOf, Late, Refused, SignInError, WaitingDoor,
   type AccountView, type BookAnswer, type BookDone, type BookInput, type Booking, type CancelAnswer, type CancelForm, type CancelReceipt, type Child,
   type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort,
   type MembershipAction, type MembershipView, type Moment, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
@@ -150,6 +150,9 @@ export class SampleWorld implements MemberPort {
   }
   now(): number {
     return this.clock;
+  }
+  private need(door: DoorId): void {
+    if (!this.has(door)) throw new WaitingDoor(door);
   }
 
   private get today(): string {
@@ -474,15 +477,18 @@ export class SampleWorld implements MemberPort {
     };
   }
   async mayBook(sessionId: string, forId: string | null): Promise<BookAnswer> {
+    this.need("book");
     return this.answer(this.forWhom(forId), this.session(sessionId));
   }
   async sign(version: number, name: string, forId: string | null): Promise<Moment> {
+    this.need("sign");
     const person = this.forWhom(forId);
     if (version !== this.rulesNow.version || name.trim().length < 3) throw new Refused({ why: "ask" });
     this.signed.set(person, this.moment);
     return this.moment;
   }
   async book(input: BookInput): Promise<BookDone> {
+    this.need("book");
     const person = this.forWhom(input.forId);
     const session = this.session(input.sessionId);
     const answer = this.answer(person, session);
@@ -516,6 +522,7 @@ export class SampleWorld implements MemberPort {
     return row;
   }
   async joinList(sessionId: string, forId: string | null): Promise<Waiting> {
+    this.need("list");
     const person = this.forWhom(forId);
     const session = this.session(sessionId);
     const answer = this.answer(person, session);
@@ -526,6 +533,7 @@ export class SampleWorld implements MemberPort {
     return this.waitView(row);
   }
   async leaveList(place: Waiting): Promise<void> {
+    this.need("list");
     const w = this.waits.find((x) => x.id === place.id);
     if (w === undefined) return;
     this.forWhom(this.forIdOf(w.person));
@@ -539,6 +547,7 @@ export class SampleWorld implements MemberPort {
     return this.onList(session.id).find((w) => w.state === "waiting" && this.holdings(w.person, session).holdings.length > 0 && this.signed.has(w.person) && this.blockedUntil(w.person) === null);
   }
   async mayCancel(booking: Booking): Promise<CancelAnswer> {
+    this.need("book");
     const b = this.own(booking.id);
     const v = this.view(b);
     const session = this.session(b.session);
@@ -555,6 +564,7 @@ export class SampleWorld implements MemberPort {
     return b;
   }
   async cancel(booking: Booking, read: CancelAnswer, _excused: boolean): Promise<void> {
+    this.need("book");
     const b = this.own(booking.id);
     const answer = await this.mayCancel(booking);
     if (read.outcome === "free" && answer.outcome !== "free") throw new Late(answer);
@@ -569,6 +579,7 @@ export class SampleWorld implements MemberPort {
     this.put(b.session, next.person, h.way, h.key, b.spot, true);
   }
   async offer(sessionId: string): Promise<Offer | null> {
+    this.need("list");
     const me = this.self;
     const w = this.waits.find((x) => x.session === sessionId && x.person === me && x.offeredAt !== null);
     if (w === undefined) return null;
@@ -581,6 +592,7 @@ export class SampleWorld implements MemberPort {
     };
   }
   async takeOffer(sessionId: string): Promise<OfferDone> {
+    this.need("list");
     const offer = await this.offer(sessionId);
     if (offer === null || offer.state === "taken") return { kind: "taken" };
     if (offer.state === "late") return { kind: "late" };
@@ -592,6 +604,7 @@ export class SampleWorld implements MemberPort {
     return { kind: "booked", booking: this.view(row), paid: offer.holding === null ? (offer.dropIn?.price ?? null) : null };
   }
   async passOffer(sessionId: string): Promise<void> {
+    this.need("list");
     const w = this.waits.find((x) => x.session === sessionId && x.person === this.self);
     if (w === undefined) return;
     w.state = "left";
@@ -599,6 +612,7 @@ export class SampleWorld implements MemberPort {
     this.recount(sessionId);
   }
   async pass(forId: string | null): Promise<PassAnswer> {
+    this.need("pass");
     const person = this.forWhom(forId);
     const ahead = this.made
       .filter((b) => b.person === person && b.state === "booked")
@@ -613,9 +627,11 @@ export class SampleWorld implements MemberPort {
     return { today: ahead.find(isToday) ?? null, next: ahead.find((p) => !isToday(p)) ?? null };
   }
   async feed(): Promise<string> {
+    this.need("feed");
     return `https://hafenlicht.example/feed/m/${sampleCode(`${this.self}-${String(this.feedNo)}`).toLowerCase()}`;
   }
   async resetFeed(): Promise<string> {
+    this.need("feed");
     this.feedNo += 1;
     return this.feed();
   }
@@ -693,6 +709,7 @@ export class SampleWorld implements MemberPort {
     return m;
   }
   async mayPause(id: string): Promise<PauseAnswer> {
+    this.need("pause");
     const m = this.mine(id);
     const plan = this.plan(m.plan);
     const policy = plan.pause;
@@ -706,6 +723,7 @@ export class SampleWorld implements MemberPort {
     };
   }
   async pause(id: string, periods: number): Promise<{ url: string | null }> {
+    this.need("pause");
     const m = this.mine(id);
     const answer = await this.mayPause(id);
     const length = answer.lengths.find((l) => l.periods === periods);
@@ -734,6 +752,7 @@ export class SampleWorld implements MemberPort {
     return new Blob([`${this.studioRow.name}\n${id}\n`], { type: "text/plain" });
   }
   async joinTerms(input: JoinInput): Promise<JoinTerms | null> {
+    this.need("join");
     this.reach();
     const link = "link" in input.what ? EXTRA.links[input.what.link] : undefined;
     if ("link" in input.what && (link === undefined || link.person !== this.who)) return null;
@@ -756,6 +775,7 @@ export class SampleWorld implements MemberPort {
     };
   }
   async join(input: JoinInput, consent: JoinConsent): Promise<JoinDone> {
+    this.need("join");
     const me = this.self;
     const terms = await this.joinTerms(input);
     if (terms === null) throw new Refused({ why: "ask" });
@@ -800,6 +820,7 @@ export class SampleWorld implements MemberPort {
     return { receivedAt: this.moment, what: product.name, used, of: product.classes, paid: product.price, refund, sentTo: masked(email) };
   }
   async proof(ref: string): Promise<ProofPage | null> {
+    this.need("proof");
     this.reach();
     const r = this.requests[ref];
     if (r === undefined || r.person !== this.who) return null;
@@ -807,6 +828,7 @@ export class SampleWorld implements MemberPort {
     return { plan: this.plan(this.memberships.find((m) => m.id === r.membership)!.plan).name, request: ref, receivedAt: at(r.receivedAt), until, state: r.decided ? "decided" : this.past(until) ? "expired" : r.file !== null ? "sent" : "open", file: r.file === null || r.decided ? null : { name: r.file.name, at: at(r.file.at) } };
   }
   async sendProof(ref: string, file: File): Promise<ProofPage> {
+    this.need("proof");
     const page = await this.proof(ref);
     if (page === null || page.state === "decided" || page.state === "expired") throw new Refused({ why: "over" });
     const now = this.moment;
@@ -827,9 +849,11 @@ export class SampleWorld implements MemberPort {
     if (this.who !== null) this.people.set(this.who, { ...this.people.get(this.who)!, language });
   }
   async saveHealth(answer: string): Promise<void> {
+    this.need("health");
     this.health.set(this.self, { answer, version: 1, confirmedOn: this.today });
   }
   async dropHealth(): Promise<void> {
+    this.need("health");
     this.health.delete(this.self);
   }
   async download(): Promise<{ blob: Blob; filename: string }> {
@@ -840,16 +864,19 @@ export class SampleWorld implements MemberPort {
     this.who = null;
   }
   async addChild(name: string, born: string): Promise<void> {
+    this.need("family");
     const me = this.self;
     const id = this.next("child");
     this.people.set(id, { id, name: name.trim(), email: null, phone: null, born, home: this.people.get(me)!.home, language: "en-US" });
     this.links.push({ guardian: me, child: id, since: this.moment });
   }
   async inviteTeen(childId: string, email: string): Promise<void> {
+    this.need("family");
     this.forWhom(childId);
     this.teens[childId] = { invitedAt: this.moment, since: null, email: email.trim() };
   }
   async inviteGuardian(): Promise<void> {
+    this.need("family");
     this.reach();
   }
 }

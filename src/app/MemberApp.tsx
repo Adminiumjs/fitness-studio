@@ -22,6 +22,8 @@ export const MEMBER_SCREENS: Partial<Record<MemberView, ComponentType<MemberScre
   timetable: lazy(() => import("../screens/member/Timetable.tsx")),
   types: lazy(() => import("../screens/member/ClassTypes.tsx")),
   type: lazy(() => import("../screens/member/ClassPage.tsx")),
+  classes: lazy(() => import("../screens/member/MyClasses.tsx")),
+  pass: lazy(() => import("../screens/member/Pass.tsx")),
   legal: lazy(() => import("../screens/member/Legal.tsx")),
   help: lazy(() => import("../screens/member/Help.tsx")),
 };
