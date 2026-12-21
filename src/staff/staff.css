@@ -325,6 +325,10 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .fs.staff .card > .row.wrap > h2 {
+    flex: 1 1 60%;
+  }
+
   .fs .s-tbl .tbl,
   .fs .s-tbl :is(tbody, tr, td) {
     display: block;
@@ -757,4 +761,44 @@
   .fs .s-week > section:not(:has(.s-slot)) {
     display: none;
   }
+}
+
+/* ── the spot map being laid out ── */
+.fs .s-map {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+
+.fs .s-cell {
+  min-height: 72px;
+  border-radius: var(--radius-control);
+  border: 1px dashed transparent;
+}
+
+.fs .s-map [data-over="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.fs .s-map .spot {
+  min-height: 72px;
+  min-width: 0;
+  cursor: grab;
+}
+
+.fs .s-map .spot bdi {
+  font-size: 16px;
+}
+
+.fs .s-map .spot span {
+  font-size: 11px;
+}
+
+.fs .s-map .spot[aria-pressed="true"] {
+  border: 2px solid var(--accent);
 }

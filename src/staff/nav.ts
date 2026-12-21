@@ -33,7 +33,7 @@ export const ROLE_MENU: Record<StaffRole, readonly StaffItem[]> = {
 
 /** The menu item a screen reached from another one sits under. */
 export const PARENT: Partial<Record<StaffView, StaffView>> = { session: "sessions", member: "members", setup: "settings" };
-const parentOf = (role: StaffRole, view: StaffView): StaffView => (role === "instructor" && view === "session" ? "mysessions" : (PARENT[view] ?? view));
+const parentOf = (role: StaffRole, view: StaffView): StaffView => (role === "instructor" && view === "session" ? "mysessions" : view === "places" ? (role === "owner" ? "settings" : "schedule") : (PARENT[view] ?? view));
 /** The item of this role's menu a screen stands under. */
 export const underOf = (role: StaffRole | null, view: StaffView): StaffView => (role === null ? view : parentOf(role, view));
 export const mayOpen = (role: StaffRole, view: StaffView): boolean => ROLE_MENU[role].some((i) => i.view === parentOf(role, view));

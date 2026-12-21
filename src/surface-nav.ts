@@ -16,7 +16,7 @@ export type MemberView =
   | "timetable" | "types" | "type" | "prices" | "signin" | "classes" | "pass" | "membership" | "account" | "family"
   | "join" | "claim" | "cancel" | "withdraw" | "proof" | "legal" | "help";
 export type StaffView =
-  | "today" | "sessions" | "session" | "checkin" | "schedule" | "members" | "member" | "pricelist" | "instructors" | "reports" | "settings" | "setup"
+  | "today" | "sessions" | "session" | "checkin" | "schedule" | "places" | "members" | "member" | "pricelist" | "instructors" | "reports" | "settings" | "setup"
   | "mysessions" | "mypay";
 export type View = MemberView | StaffView;
 
@@ -43,6 +43,7 @@ export const SURFACE_NAV = [
   { id: "sessions", path: "sessions", view: "sessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.sessions", requires: "table:@bookings:create" },
   { id: "checkin", path: "check-in", view: "checkin", side: "staff", icon: "scan-line", labelKey: "staffnav.checkin", requires: "table:@bookings:create" },
   { id: "schedule", path: "timetable", view: "schedule", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@timetable_slots:create" },
+  { id: "places", path: "locations", view: "places", side: "staff", icon: "building-2", labelKey: "places.title", requires: "table:@rooms:create" },
   { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
 ] as const satisfies readonly Entry[];
 
@@ -57,5 +58,6 @@ export const SURFACE_PARAMS = [
   { id: "claim", path: "claim", view: "claim", side: "customer", rest: ID },
   { id: "proof", path: "proof", view: "proof", side: "customer", rest: ID },
   { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
+  { id: "places-tab", path: "locations", view: "places", side: "staff", rest: /^(kinds|spots)$/ },
   { id: "session", path: "sessions", view: "session", side: "staff", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

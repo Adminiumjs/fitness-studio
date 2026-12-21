@@ -12,7 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { Count, Item, Link, Panel, Pending, Problem, Table, Waits } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { usePress, useRead } from "../../staff/read.ts";
-import { useStaff } from "../../staff/state.ts";
+import { goStaff, useStaff } from "../../staff/state.ts";
 import { ClosureSheet } from "./timetable/ClosureSheet.tsx";
 import { Holidays } from "./timetable/Holidays.tsx";
 import { SlotSheet } from "./timetable/SlotSheet.tsx";
@@ -56,7 +56,7 @@ export default function Timetable({ port }: ScreenProps) {
   const mine = new Set(places.map((p) => p.id));
   const rooms = d === null ? [] : [...d.house.rooms.values()].filter((r) => yes(r["active"]) && (place === null ? mine.has(String(r["location_id"])) : r["location_id"] === place));
   return (
-    <Page title={t("staffnav.timetable")} sub={d === null ? undefined : rich("week.slots", { n: d.slots.length })} actions={<Btn small kind="primary" icon="plus" disabled={d === null} onClick={() => setOpen({ slot: null })}>{t("weekly.add")}</Btn>}>
+    <Page title={t("staffnav.timetable")} sub={d === null ? undefined : rich("week.slots", { n: d.slots.length })} actions={<><Btn small icon="building-2" onClick={() => goStaff("places")}>{t("places.title")}</Btn><Btn small kind="primary" icon="plus" disabled={d === null} onClick={() => setOpen({ slot: null })}>{t("weekly.add")}</Btn></>}>
       <Pending read={read} />
       {d !== null ? (
         <>

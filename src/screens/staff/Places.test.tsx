@@ -1,0 +1,84 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { openStaff } from "../../testing/staff.tsx";
+
+afterEach(clean);
+const spot = async (port: Awaited<ReturnType<typeof openStaff>>["port"], id: string) => (await port.rows("spots", { where: [{ column: "id", op: "eq", value: id }] }))[0]!;
+
+describe("locations, rooms and classes", () => {
+  it("gives the owner every location, and a manager their own", async () => {
+    const katrin = (await openStaff("places", "katrin")).page;
+    expect(textOf(katrin)).toContain("Winterhude");
+    expect(has(katrin, "Add a location")).toBe(true);
+    const jonas = (await openStaff("places", "jonas")).page;
+    expect(textOf(jonas)).not.toContain("Winterhude");
+    expect(has(jonas, "Add a location")).toBe(false);
+    expect(textOf((await openStaff("places", "mia")).page)).not.toContain("Locations and rooms");
+  });
+  it("sets a rule for one location, and takes it off again", async () => {
+    const { page, port } = await openStaff("places", "katrin");
+    await press(control(page, "Change Ottensen"));
+    await press(field(dialog(), /Free to cancel until/));
+    await type(field(dialog(), "Hours before the class"), "6");
+    await press(control(dialog(), "Save"));
+    expect((await port.rows("locations")).find((l) => l["id"] === "L1")!["cancel_hours"]).toBe(6);
+    expect(textOf(page)).toContain("6 hours before");
+  });
+  it("lets a manager see the kinds of class and change none", async () => {
+    const { page } = await openStaff("places", "jonas", { rest: "kinds" });
+    expect(textOf(page)).toContain("The owner changes these");
+    expect(has(page, /Change /)).toBe(false);
+  });
+  it("changes who may teach a kind of class", async () => {
+    const { page, port } = await openStaff("places", "katrin", { rest: "kinds" });
+    await press(control(page, "Change Barre Burn"));
+    await press(field(dialog(), "Anna Petersen"));
+    await press(control(dialog(), "Save"));
+    expect((await port.rows("class_type_instructors")).filter((x) => x["class_type_id"] === "barre-burn").map((x) => x["instructor_id"]).sort()).toEqual(["anna", "sophie"]);
+  });
+  it("asks both ages of a children's class", async () => {
+    const { page } = await openStaff("places", "katrin", { rest: "kinds" });
+    await press(control(page, "Change Kids Dance 6–9"));
+    await type(field(dialog(), "Oldest"), "5");
+    expect(textOf(dialog())).toContain("Two ages, the younger first.");
+    expect((control(dialog(), "Save") as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("the spot map", () => {
+  it("moves a spot with the arrow keys, and changes places with the one there", async () => {
+    const { page, port } = await openStaff("places", "jonas", { rest: "spots" });
+    const r1 = control(page, /^R1, reformer/);
+    await act(async () => { r1.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
+    await settle();
+    expect(await spot(port, "R1")).toMatchObject({ row: 1, col: 2 });
+    expect(await spot(port, "R2")).toMatchObject({ row: 1, col: 1 });
+    expect(textOf(page)).toContain("R1 stands in row 1, place 2.");
+  });
+  it("adds one with the next name, beside the others", async () => {
+    const { page, port } = await openStaff("places", "jonas", { rest: "spots" });
+    await press(control(page, "Add a spot"));
+    expect((await port.rows("spots")).find((s) => s["name"] === "R11")).toMatchObject({ number: 11, kind: "reformer", row: 3, col: 1 });
+    expect(textOf(page)).toContain("Spot R11");
+  });
+  it("says from when a broken one can be booked again, and who sits on it until then", async () => {
+    const { page, port } = await openStaff("places", "jonas", { rest: "spots" });
+    await press(control(page, /^R3, .*Out of order until Mon 19 Oct/));
+    expect(field(page, "Until").value).toBe("2026-10-19");
+    await press(control(page, /^R7, /));
+    await press(field(page, /Out of order/));
+    expect(textOf(page)).toMatch(/Already booked on this spot: \d/);
+    await type(field(page, "Until"), "2026-10-16");
+    await press(control(page, "Save"));
+    expect((await port.rows("spot_blocks")).find((b) => b["spot_id"] === "R7")).toMatchObject({ from_on: "2026-10-15", until_on: "2026-10-15" });
+  });
+  it("never gives two spots one name", async () => {
+    const { page } = await openStaff("places", "jonas", { rest: "spots" });
+    await press(control(page, /^R1, /));
+    await type(field(page, "Name"), "R2");
+    expect(textOf(page)).toContain("Another spot of this room has it already.");
+  });
+});
