@@ -299,7 +299,14 @@ export const WITHDRAWALS: Table = table(
 );
 
 /** "Withdraw from a contract" with no sign-in: kept as typed, linked to its order by the studio (the legal kit's table). */
-export const WITHDRAWAL_NOTICES = withdrawalsTable({ ref: "withdrawal_notices", orders: "orders" }) as unknown as Table;
+export const WITHDRAWAL_NOTICES = withdrawalsTable({
+  ref: "withdrawal_notices",
+  orders: "orders",
+  labels: {
+    orderRef: { "en-US": "Contract, as typed", "de-DE": "Vertrag, wie eingegeben", "fr-FR": "Contrat, tel que saisi", "da-DK": "Aftale, som skrevet", "cs-CZ": "Smlouva, jak byla napsána", "ar-EG": "العقد كما كُتب", "zh-CN": "合同（按填写原样）", "zh-TW": "合約（依填寫原樣）" },
+    all: { "en-US": "The whole contract", "de-DE": "Der ganze Vertrag", "fr-FR": "Tout le contrat", "da-DK": "Hele aftalen", "cs-CZ": "Celá smlouva", "ar-EG": "العقد بالكامل", "zh-CN": "整份合同", "zh-TW": "整份合約" },
+  },
+}) as unknown as Table;
 
 /** The studio's e-mails, each a row staff can read. What writes them comes with the messages. */
 export const OUTBOX: Table = table(
@@ -320,6 +327,7 @@ export const OUTBOX: Table = table(
     fk("pause_id", "pauses", "Pause", true),
     fk("owed_id", "owed", "Owed", true),
     fk("withdrawal_id", "withdrawals", "Withdrawal", true),
+    fk("notice_id", "withdrawal_notices", "Withdrawal sent by form", true),
     fk("link_id", "guardian_links", "Guardian link", true),
     text("to_address", 254, "Sent to", opt),
     text("language", 16, "Language", opt),

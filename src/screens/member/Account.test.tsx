@@ -45,17 +45,17 @@ describe("the account", () => {
   });
   it("erasing asks first, says that a contract runs on, and leaves nobody signed in", async () => {
     const { page } = await openMember("account", { as: "lena" });
-    await press(control(page, "Erase my account"));
-    expect(textOf(dialog())).toContain("Erasing your account doesn't cancel a membership.");
-    await press(control(dialog(), "Erase it"));
+    await press(control(page, "Delete my account"));
+    expect(textOf(dialog())).toContain("Deleting your account doesn't cancel a membership.");
+    await press(control(dialog(), "Delete it"));
     expect(app.get()).toMatchObject({ me: null, view: "timetable" });
   });
   it("where Adminium wants a fresh sign-in, nothing is erased and the way there is offered", async () => {
     const { page, world } = await openMember("account", { as: "lena" });
     vi.spyOn(world, "erase").mockRejectedValue(new SignInError("step-up"));
-    await press(control(page, "Erase my account"));
-    await press(control(dialog(), "Erase it"));
-    expect(textOf(dialog())).toContain("For this we need a fresh sign-in");
+    await press(control(page, "Delete my account"));
+    await press(control(dialog(), "Delete it"));
+    expect(textOf(dialog())).toContain("Please sign in again first");
     await press(control(dialog(), "Sign in"));
     expect(app.get()).toMatchObject({ view: "signin", after: { view: "account" } });
   });
@@ -80,7 +80,7 @@ describe("the family", () => {
     await type(field(page, "Child's name"), "Emil Berger");
     await type(field(page, "Date of birth"), "2027-01-01");
     await press(control(page, "Add Emil"));
-    expect(textOf(main(page).querySelector('[role="alert"]'))).toBe("Give a date of birth in the past.");
+    expect(textOf(main(page).querySelector('[role="alert"]'))).toBe("Enter a date of birth in the past.");
     await type(field(page, "Date of birth"), "2018-03-01");
     await press(control(page, "Add Emil"));
     expect((await world.me())!.children).toMatchObject([{ name: "Emil Berger", age: 8, login: { state: "none" } }]);
@@ -90,7 +90,7 @@ describe("the family", () => {
     const { page } = await openMember("family", { as: "tim", prepare: (w) => { void w.addChild("Emil Berger", "2010-03-01"); void w.addChild("Ida Berger", "2015-03-01"); } });
     expect(has(page, "Give Ida their own login")).toBe(false);
     await press(control(page, "Give Emil their own login"));
-    expect(textOf(dialog())).toContain("Emil can book with what you bought for them, and can’t buy.");
+    expect(textOf(dialog())).toContain("Emil can book with what you bought, but can’t buy anything.");
     await type(field(dialog(), "E-mail of Emil"), "emil@example.com");
     await press(control(dialog(), "Send the invitation"));
     expect(textOf(main(page))).toContain("Invitation sent to e…@example.com");

@@ -25,6 +25,7 @@ export const MAIL_KINDS = {
   pack_ending: "Pack ending",
   first_visit: "After the first visit",
   withdrawal: "Withdrawal received",
+  withdrawal_notice: "Withdrawal sent by form: receipt",
   owed: "Payment came back",
   // contracts and data
   proof_link: "Upload link for a proof",

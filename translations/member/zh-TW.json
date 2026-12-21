@@ -674,7 +674,6 @@
   "leave.weDecide": "我們會作出決定並寫信給你。",
   "leave.weDecideProof": "我們會作出決定並寫信給你，並傳送上傳文件的連結。",
   "back.law": "在線簽訂的合約可在 14 天內撤銷，無需說明理由。",
-  "back.orMail": "或寄信至 {email}：一封郵件即可。",
   "back.which": "哪份合約",
   "back.bought": "{name} · 在線購於 {when}",
   "back.joined": "{name} · 在線加入於 {when}",
@@ -717,5 +716,12 @@
   "born.whyClass": "這節課面向特定年齡層。我們只詢問一次。",
   "born.ask": "工作室需要先知道你的出生日期。請告知：{contact}",
   "state.owesSome": "付清欠款後才能再次預訂",
-  "cancel.byStudio": "工作室會退還費用給你。"
+  "cancel.byStudio": "工作室會退還費用給你。",
+  "back.whichHint": "名稱（如你的課程卡或方案），或收據上的編號。",
+  "back.errContract": "請說明是哪份合約。",
+  "back.number": "編號",
+  "back.next": "工作室會找到你的合約並寫信給你。應退款項將在 14 天內原路退回。",
+  "back.often": "此處傳送過於頻繁。請稍後重試，或寄信至 {email}：郵件同樣有效。",
+  "back.oftenPlain": "此處傳送過於頻繁。請稍後重試。",
+  "back.other": "這裡沒有我的合約"
 }

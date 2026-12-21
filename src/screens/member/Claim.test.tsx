@@ -43,5 +43,5 @@ it("pressed too late, or after the desk gave it away: said as it is", async () =
 });
 it("nobody else can open it", async () => {
   expect(main((await open({ as: "daniel" })).page)).toContain("This page isn't here");
-  expect(main((await open({ as: null })).page)).toContain("Sign in to see what is yours.");
+  expect(main((await open({ as: null })).page)).toContain("Sign in to see this page.");
 });

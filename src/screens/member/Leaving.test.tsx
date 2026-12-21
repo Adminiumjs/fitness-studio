@@ -5,6 +5,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { contractOf } from "../../data/live.ts";
+import { TooMany } from "../../data/port.ts";
 import { MESSAGES } from "../../i18n/messages.ts";
 import { app } from "../../state/app.ts";
 import { clean, control, field, has, openMember, press, settle, textOf, type } from "../../testing/render.tsx";
@@ -33,7 +34,7 @@ describe("the cancel page", () => {
       "label:Name", "input:text",
       "label:E-mail for the confirmation", "input:email",
       "label:Which membership", "input:text",
-      "legend:Wished end date", "label:as early as possible", "input:radio", "label:on a date", "input:radio",
+      "legend:Preferred end date", "label:as early as possible", "input:radio", "label:on this date", "input:radio",
       "button:Cancel now",
     ]);
     expect([...main(page).querySelectorAll("[data-field]")].map((x) => x.getAttribute("data-field"))).toEqual(["kind", "name", "email", "contract", "end"]);
@@ -66,11 +67,11 @@ describe("the cancel page", () => {
     await type(field(page, "Name"), "Jo Maier");
     await type(field(page, "E-mail for the confirmation"), "jo@example.com");
     await type(field(page, "Which membership"), "Flex Unlimited");
-    await press(field(page, "on a date"));
+    await press(field(page, "on this date"));
     await type(field(page, "Date"), "2026-12-31");
     await press(control(main(page), "Cancel now"));
     const text = textOf(main(page));
-    for (const words of ["We received your cancellationThu 15 Oct, 15:40", "ReceivedThu 15 Oct, 15:40", "ReasonI moved to another country.", "NameJo Maier", "Which membershipFlex Unlimited", "Wished end dateThu 31 Dec 2026", "We sent a confirmation to j…@example.com."]) expect(text).toContain(words);
+    for (const words of ["We received your cancellationThu 15 Oct, 15:40", "ReceivedThu 15 Oct, 15:40", "ReasonI moved to another country.", "NameJo Maier", "Which membershipFlex Unlimited", "Preferred end dateThu 31 Dec 2026", "We sent a confirmation to j…@example.com."]) expect(text).toContain(words);
     const print = vi.fn();
     vi.stubGlobal("print", print);
     window.print = print;
@@ -125,8 +126,51 @@ describe("withdrawing", () => {
     await press(control(main(page), "Cancel a contract"));
     expect(app.get().view).toBe("cancel");
   });
-  it("not signed in: the way in, and that an e-mail is enough", async () => {
-    expect(textOf(main((await openMember("withdraw")).page))).toContain("Or write to hallo@hafenlicht.example: an e-mail is enough.");
+  it("needs no sign-in: three fields, no reason, and the button that says it", async () => {
+    const { page } = await openMember("withdraw");
+    expect([...main(page).querySelectorAll("label")].map(textOf)).toEqual(["Name", "Which contract", "Where we send the receipt"]);
+    expect([...main(page).querySelectorAll("button, a")].map(textOf)).toEqual(["Confirm withdrawal"]);
+    expect(main(page).querySelectorAll("textarea, select").length).toBe(0);
+  });
+  it("not signed in: the receipt has the moment, the reference and what was typed, and claims nothing about the contract", async () => {
+    const { page, world } = await openMember("withdraw");
+    await press(control(page, "Confirm withdrawal"));
+    expect(textOf(main(page))).toContain("Say which contract you mean.");
+    expect(document.activeElement).toBe(field(page, "Name"));
+    expect(world.notices).toEqual([]);
+    await type(field(page, "Name"), "Nora Kühn");
+    await type(field(page, "Which contract"), "Ten Classes");
+    await type(field(page, "Where we send the receipt"), "nora.kuehn@example.com");
+    await press(control(page, "Confirm withdrawal"));
+    const text = textOf(main(page));
+    for (const words of ["We received your withdrawalThu 15 Oct, 15:40", "ReferenceWD-1001", "NameNora Kühn", "ContractTen Classes", "A copy went to n…@example.com."]) expect(text).toContain(words);
+    expect(text).not.toMatch(/€/);
+    expect(world.notices).toEqual([{ name: "Nora Kühn", contract: "Ten Classes", email: "nora.kuehn@example.com" }]);
+  });
+  it("sent too often, or not reached: said as it is, with the e-mail way", async () => {
+    const { page, world } = await openMember("withdraw");
+    await type(field(page, "Name"), "Nora Kühn");
+    await type(field(page, "Which contract"), "Ten Classes");
+    await type(field(page, "Where we send the receipt"), "nora.kuehn@example.com");
+    const send = vi.spyOn(world, "withdrawNotice").mockRejectedValueOnce(new TooMany()).mockRejectedValueOnce(new Error("away"));
+    await press(control(page, "Confirm withdrawal"));
+    expect(alert(page)).toContain("Too many of these were sent from here.");
+    await press(control(page, "Confirm withdrawal"));
+    expect(alert(page)).toContain("This didn't reach the studio.");
+    // The same words sent again are the same declaration.
+    expect(send.mock.calls[0]![2]).toBe(send.mock.calls[1]![2]);
+  });
+  it("a member whose contract isn't listed can still say which it is", async () => {
+    const { page } = await openMember("withdraw", { as: "daniel" });
+    await press(control(page, "My contract isn’t here"));
+    expect(field(page, "Name").value).toBe("Daniel Roth");
+    expect(field(page, "Which contract").value).toBe("");
+  });
+  it("is one press away on every page, where the law gives the right", async () => {
+    const { page } = await openMember("timetable");
+    await press(control(page.querySelector("footer")!, "Withdraw from contract"));
+    expect(app.get().view).toBe("withdraw");
+    expect(has((await openMember("timetable", { profile: "us" })).page.querySelector("footer")!, "Withdraw from contract")).toBe(false);
   });
 });
 
@@ -140,7 +184,7 @@ describe("the proof page", () => {
   };
   it("a file is there: who sees it, and that it can be replaced", async () => {
     const { page } = await open();
-    expect(textOf(main(page))).toContain("Received: certificate.pdf, Tue 13 Oct, 10:22. The studio owner decides and writes to you.");
+    expect(textOf(main(page))).toContain("Received: certificate.pdf, Tue 13 Oct, 10:22. The studio owner will decide and write to you.");
     await press(control(page, "Replace the file"));
     await press(control(page, "Send the document"));
     expect(alert(page)).toBe("Choose a file first.");
@@ -153,7 +197,7 @@ describe("the proof page", () => {
   });
   it("asks for no reason and no diagnosis", async () => {
     const { page } = await open({ prepare: (w: { requests: Record<string, { file: unknown }> }) => void (w.requests["REQ-0007"]!.file = null) });
-    expect(textOf(main(page))).toContain("It doesn't need to name the reason.");
+    expect(textOf(main(page))).toContain("It doesn't need to say why.");
     expect(textOf(main(page))).toContain("This link works until Wed 11 Nov, 08:14.");
   });
   it("decided, and expired after thirty days", async () => {

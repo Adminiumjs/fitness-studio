@@ -67,6 +67,7 @@ const SPECS: PageSpec[] = [
   page("fees", "Flat fees", "money", "receipt", 4, "fees", [ref("booking_id"), ref("payer_id"), cash("amount"), sel("state")]),
   page("owed", "Owed", "money", "undo-2", 5, "owed", [ref("person_id"), ref("period_id"), ref("order_id"), cash("had"), cash("bank_charge"), sel("state")]),
   page("withdrawals", "Withdrawals", "money", "rotate-ccw", 6, "withdrawals", [ref("order_id"), when("received_at"), when("refund_by"), cash("kept"), cash("refund"), sel("state")]),
+  page("withdrawal-notices", "Withdrawals sent by form", "money", "file-pen", 10, "withdrawal_notices", [f("name"), f("order_ref"), f("email", "email"), when("received_at"), ref("order_id"), toggle("checked"), wide("staff_note")]),
   page("plans", "Membership plans", "money", "badge-percent", 7, "membership_plans", [title("name"), wide("description"), cash("price"), sel("period"), cash("joining_fee"), num("minimum_periods"), sel("covers"), toggle("everywhere"), num("per_week"), num("per_month"), toggle("pause_on"), num("pauses_a_year"), num("pause_max_periods"), num("pause_notice_days"), cash("pause_fee"), toggle("active")]),
   page("packs", "Packs", "money", "layers", 8, "pack_products", [title("name"), wide("description"), cash("price"), num("classes"), num("valid_days"), sel("covers"), ref("class_type_id"), ref("group_id"), toggle("everywhere"), toggle("intro"), toggle("active")]),
   page("prices", "Single class prices", "money", "tag", 9, "drop_ins", [title("name"), cash("price"), toggle("desk_only"), toggle("active")]),

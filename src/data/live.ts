@@ -11,7 +11,7 @@ import { addDays, dayIn } from "../i18n/format.ts";
 import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePreview, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
 import { isLive, type DoorId } from "./doors.ts";
 import {
-  firstOf, Late, Refused, SignInError, WaitingDoor,
+  firstOf, Late, Refused, SignInError, TooMany, WaitingDoor,
   type BookAnswer, type Booking, type Child, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
   type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
 } from "./port.ts";
@@ -399,6 +399,15 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       }
       const { withdrawal, refund } = await client.payments.withdraw(await ref("orders"), what.id, { legal: { name, email, language } });
       return { receivedAt: str(withdrawal["received_at"]) ?? new Date(now()).toISOString(), what: what.name, used: num(withdrawal["classes_used"]), of: num(withdrawal["classes_sold"]), paid: what.price, refund: refund === null ? null : Number(refund), sentTo: str(withdrawal["email"]) ?? email };
+    },
+    withdrawNotice: async (notice, language, key) => {
+      try {
+        const row = await client.create<Row>(await ref("withdrawal_notices", "create"), { name: notice.name, order_ref: notice.contract, scope: "all", email: notice.email, language, client_key: key });
+        return { ...notice, number: str(row["number"]), receivedAt: str(row["received_at"]) ?? new Date(now()).toISOString() };
+      } catch (error) {
+        if (error instanceof PublicApiError && (error.status === 429 || error.code === "PUBLIC_LIMIT_REACHED" || error.code === "PUBLIC_RATE_LIMITED")) throw new TooMany();
+        throw error;
+      }
     },
     proof: async () => wait("proof"),
     sendProof: async () => wait("proof"),

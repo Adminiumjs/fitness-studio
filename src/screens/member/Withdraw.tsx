@@ -1,6 +1,7 @@
 /**
  * Withdrawing from a contract made online, within fourteen days: a name, which contract, where the receipt goes, and one
- * button that says what it does. No reason is asked. What comes back is Adminium's sum, shown on the receipt.
+ * button that says what it does. No reason is asked. What comes back is Adminium's sum, shown on the receipt. Whoever is
+ * not signed in, or doesn't find the contract here, types it (`WithdrawNotice.tsx`).
  */
 import { useState, type FormEvent } from "react";
 
@@ -15,7 +16,7 @@ import { go, refreshMine, useApp } from "../../state/app.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { PrintButton } from "./Cancel.tsx";
 import { masked } from "./SignIn.tsx";
-import { SignInFirst } from "./SignInFirst.tsx";
+import { WithdrawNotice } from "./WithdrawNotice.tsx";
 
 export default function Withdraw({ port, studio }: MemberScreenProps) {
   const { t, rich, locale } = useI18n();
@@ -29,15 +30,9 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sent, setSent] = useState<WithdrawReceipt | null>(null);
+  const [typed, setTyped] = useState(false);
   const law = <p className="tiny">{t("back.law")}</p>;
-  if (me === null)
-    return (
-      <div className="narrow col">
-        <SignInFirst title={t("withdraw.title")} view="withdraw" />
-        {law}
-        {studio.email !== null ? <p className="tiny">{rich("back.orMail", { email: studio.email })}</p> : null}
-      </div>
-    );
+  if (me === null || typed) return <WithdrawNotice port={port} studio={studio} />;
   if (sent !== null)
     return (
       <div className="narrow col" style={{ gap: 14 }}>
@@ -68,7 +63,17 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
     return (
       <div className="narrow col">
         <h1 className="h1">{t("withdraw.title")}</h1>
-        <Nothing title={t("back.none")} action={<Go className="link" href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go>}>{t("back.noneSub")}</Nothing>
+        <Nothing
+          title={t("back.none")}
+          action={
+            <div className="row wrap">
+              <Btn small onClick={() => setTyped(true)}>{t("back.other")}</Btn>
+              <Go className="link" href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go>
+            </div>
+          }
+        >
+          {t("back.noneSub")}
+        </Nothing>
         {law}
       </div>
     );

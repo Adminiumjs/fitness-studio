@@ -20,7 +20,7 @@ describe("with something that covers the class", () => {
   it("a pack: what is left, until when, the spot, the free time, and a button that says what it uses", async () => {
     const { sheet, world } = await sheetFor("lena", "s1017-1000-ref");
     expect(textOf(sheet)).toContain("Ten Classes · 7 left, until 14 Oct 2027 · uses 1");
-    expect(textOf(sheet)).toContain("Free to cancel until Fri 16 Oct, 22:00. After that you keep no credit back.");
+    expect(textOf(sheet)).toContain("Free to cancel until Fri 16 Oct, 22:00. After that the credit isn’t given back.");
     expect(control(sheet, "R4: Taken").getAttribute("aria-disabled")).toBe("true");
     expect(control(sheet, "R3: Out of order until Mon 19 Oct").getAttribute("aria-disabled")).toBe("true");
     // Pressing a taken one changes nothing.
@@ -34,7 +34,7 @@ describe("with something that covers the class", () => {
   it("a membership: included, with the flat fee said before the press", async () => {
     const { sheet } = await sheetFor("daniel", "s1017-0900-ref");
     expect(textOf(sheet)).toContain("Included in Unlimited 12");
-    expect(textOf(sheet)).toContain("A flat fee of €10.00 may be sent as a pay link if you cancel late or don’t come.");
+    expect(textOf(sheet)).toContain("If you cancel late or don’t come, you may get a pay link for a flat fee of €10.00.");
     expect(foot()).toBe("Book · included in Unlimited 12");
   });
   it("a guardian books for the child the switcher names", async () => {
@@ -57,7 +57,7 @@ describe("the first booking", () => {
     await press(control(dialog(), "Sign and continue"));
     expect(textOf(dialog())).toContain("Signed by Tim Berger · Thu 15 Oct, 15:40");
     await press(control(dialog(), "Continue"));
-    expect(textOf(dialog())).toContain("Nothing you hold covers this class");
+    expect(textOf(dialog())).toContain("You have nothing that covers this class");
   });
   it("then offers the intro offer and one class, with whose prices they are", async () => {
     const { sheet, world } = await sheetFor("tim", "s1015-1900-alster", { place: "L2", prepare: (w) => void w.sign(3, "Tim Berger", null) });
@@ -75,14 +75,14 @@ describe("a full class", () => {
     const { sheet, world } = await sheetFor("daniel", "s1015-1800-ref");
     expect(textOf(sheet)).toContain("Reformer Flow is full");
     expect(textOf(sheet)).toContain("You’d be 3rd");
-    expect(textOf(sheet)).toContain("If a place frees before Thu 15 Oct, 16:00 we book you with Unlimited 12 and tell you.");
+    expect(textOf(sheet)).toContain("If a place frees up before Thu 15 Oct, 16:00, we book you in with Unlimited 12 and let you know.");
     await press(control(sheet, "Join the waiting list"));
-    expect(textOf(dialog())).toContain("Your place in the line: 3rd");
+    expect(textOf(dialog())).toContain("You are 3rd in line");
     expect(await world.waiting()).toMatchObject([{ position: 3, of: 3 }]);
   });
   it("somebody who holds nothing is told they get the place to take, not that they are booked", async () => {
     const { sheet } = await sheetFor("leonie", "s1015-1800-ref");
-    expect(textOf(sheet)).toContain("You hold nothing that covers this class. If a place frees before Thu 15 Oct, 16:00, we keep it for you for a short time");
+    expect(textOf(sheet)).toContain("You have nothing that covers this class. If a place frees up before Thu 15 Oct, 16:00, we hold it for you for a short time");
   });
   it("the last place taken while the sheet was open: nothing is booked, and the sheet says so", async () => {
     const { sheet, world } = await sheetFor("daniel", "s1017-0900-ref");
@@ -91,7 +91,7 @@ describe("a full class", () => {
       (world as unknown as { recount: (id: string) => void }).recount("s1017-0900-ref");
     }
     await press(control(sheet, /^Book ·/));
-    expect(textOf(dialog())).toContain("Somebody took the last place just now. Nothing was used or paid.");
+    expect(textOf(dialog())).toContain("Somebody just took the last place. Nothing was used or charged.");
     expect((await world.bookings()).some((b) => b.sessionId === "s1017-0900-ref")).toBe(false);
   });
 });
@@ -101,7 +101,7 @@ describe("a refusal", () => {
     ["blocked", "yusuf", "s1015-1900-alster", "Booking blocked until Mon 19 Oct"],
     ["not open", "lena", "s1019-1800-ref", "Not open yetBooking opens Sun 18 Oct, 12:00. Members: Sat 17 Oct, 12:00."],
     ["too old", "anke-hartmann", "s1017-1000-alster", "Kids Dance 6–9 is for ages 6–9. Finn is 10.", { forId: "finn-hartmann" }],
-    ["same time", "lena", "s1017-0900-ref", "You are already booked at that time. Mat Pilates, Sat 17 Oct, 09:00–09:50, Studio Elbe."],
+    ["same time", "lena", "s1017-0900-ref", "You already have a class at that time. Mat Pilates, Sat 17 Oct, 09:00–09:50, Studio Elbe."],
     ["owes", "moritz-engel", "s1015-1900-alster", "Pay €92.00 to book again"],
   ];
   it.each(cases)("%s", async (_name, who, session, words, more) => {
@@ -116,7 +116,7 @@ describe("a refusal", () => {
   });
   it("a teenager with nothing left is sent to whoever pays, and sees no price", async () => {
     const { sheet } = await sheetFor("lotta", "s1016-1800-alster", { prepare: (w) => void (w.packs.find((p) => p.id === "v003")!.usedEarlier = 5) });
-    expect(textOf(sheet)).toContain("You book with what Jana bought for you. Need more classes? Ask Jana.");
+    expect(textOf(sheet)).toContain("You book with the classes Jana bought for you. Need more? Ask Jana.");
     expect(textOf(sheet)).not.toMatch(/€/);
   });
 });
@@ -152,7 +152,7 @@ describe("a date of birth nobody knows", () => {
     expect(textOf(sheet)).toContain("When were you born?");
     expect(textOf(sheet)).not.toMatch(/€34|Pay and book/);
     await press(control(sheet, "Continue"));
-    expect(textOf(dialog())).toContain("Give a date of birth in the past.");
+    expect(textOf(dialog())).toContain("Enter a date of birth in the past.");
     await type(field(dialog(), "Date of birth"), "1991-04-02");
     await press(control(dialog(), "Continue"));
     expect(world.ageless.has("tim")).toBe(false);

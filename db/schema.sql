@@ -841,7 +841,7 @@ CREATE TABLE fitness_withdrawal_notices (
 
 CREATE TABLE fitness_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'class_cancelled', 'substitute', 'class_moved', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'no_show', 'late_cancel', 'blocked', 'fee', 'fee_waived', 'receipt', 'pack_low', 'pack_ending', 'first_visit', 'withdrawal', 'owed', 'proof_link', 'house_rules', 'consent_again', 'deletion', 'pause_fee', 'pause_ending', 'resumed', 'price_asked', 'price_reminder', 'child_booked', 'child_added', 'teen_invited', 'came_of_age', 'mandate_active', 'debit_failed', 'debit_returned', 'mandate_again', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'owner_digest', 'manager_digest')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'class_cancelled', 'substitute', 'class_moved', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'no_show', 'late_cancel', 'blocked', 'fee', 'fee_waived', 'receipt', 'pack_low', 'pack_ending', 'first_visit', 'withdrawal', 'withdrawal_notice', 'owed', 'proof_link', 'house_rules', 'consent_again', 'deletion', 'pause_fee', 'pause_ending', 'resumed', 'price_asked', 'price_reminder', 'child_booked', 'child_added', 'teen_invited', 'came_of_age', 'mandate_active', 'debit_failed', 'debit_returned', 'mandate_again', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'owner_digest', 'manager_digest')),
   "person_id" INTEGER REFERENCES fitness_people (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
   "waiting_id" INTEGER REFERENCES fitness_waiting_list (id),
@@ -853,6 +853,7 @@ CREATE TABLE fitness_outbox (
   "pause_id" INTEGER REFERENCES fitness_pauses (id),
   "owed_id" INTEGER REFERENCES fitness_owed (id),
   "withdrawal_id" INTEGER REFERENCES fitness_withdrawals (id),
+  "notice_id" INTEGER REFERENCES fitness_withdrawal_notices (id),
   "link_id" INTEGER REFERENCES fitness_guardian_links (id),
   "to_address" VARCHAR(254),
   "language" VARCHAR(16),
@@ -989,4 +990,5 @@ CREATE INDEX idx_outbox_fee_id ON fitness_outbox ("fee_id");
 CREATE INDEX idx_outbox_pause_id ON fitness_outbox ("pause_id");
 CREATE INDEX idx_outbox_owed_id ON fitness_outbox ("owed_id");
 CREATE INDEX idx_outbox_withdrawal_id ON fitness_outbox ("withdrawal_id");
+CREATE INDEX idx_outbox_notice_id ON fitness_outbox ("notice_id");
 CREATE INDEX idx_outbox_link_id ON fitness_outbox ("link_id");

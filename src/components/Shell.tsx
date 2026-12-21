@@ -201,6 +201,12 @@ function Footer() {
         <Go href={hrefOf("cancel")} onGo={() => go("cancel")} data-cancel-link="">
           {t("legal.cancel")}
         </Go>
+        {/* The fourteen days are the law's in every profile but one; the way out is on every page there. */}
+        {studio !== null && studio.profile !== "us" ? (
+          <Go href={hrefOf("withdraw")} onGo={() => go("withdraw")} data-withdraw-link="">
+            {t("withdraw.title")}
+          </Go>
+        ) : null}
         {page("accessibility")}
         <Go href={hrefOf("help")} onGo={() => go("help")}>
           {t("help.title")}

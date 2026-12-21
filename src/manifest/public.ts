@@ -5,6 +5,8 @@
  * Nothing here books, joins a list, buys or signs yet: each of those waits for a door of Adminium's own (`pending.ts`),
  * because a page may never decide whose membership a booking spends or how many places are left.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 import { setting } from "./columns.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
@@ -50,6 +52,10 @@ export const PUBLIC_ACCESS = [
   { table: "pack_product_locations", methods: ["GET"], select: ["id", "pack_product_id", "location_id"] },
   { table: "drop_ins", methods: ["GET"], select: ["id", "name", "price", "desk_only", "position"], filters: active },
   { table: "house_rules", methods: ["GET"], select: ["id", "version", "body", "published_at"], filters: [{ column: "state", op: "eq", value: "current" }] },
+
+  // "Withdraw from contract", signed in or not: nothing is looked up, and the answer is the same for every address.
+  // Behind the human check, twice a day an address, three an hour a visitor.
+  withdrawEntry({ table: "withdrawal_notices" }),
 
   // ── signing in, and one's own rows ──
   {
