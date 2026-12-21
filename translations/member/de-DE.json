@@ -547,7 +547,7 @@
   "pause.feeSub": "Zahlbar vor Beginn der Pause",
   "pause.termStays": "Das Ende deiner Mindestlaufzeit bleibt {day}.",
   "pause.termMoves": "Das Ende deiner Mindestlaufzeit verschiebt sich auf {day}.",
-  "pause.notice": "Mindestens {days} vor Beginn. Während der Pause gibt es keine Kurse und keine Abbuchungen.",
+  "pause.notice": "Mindestens {days} vor Beginn. Während der Pause gibt es keine Kurse und keine Abbuchungen. Kurse, die du für diese Zeit gebucht hast, werden abgesagt und kosten dich nichts.",
   "pause.do": "Pausieren",
   "pause.doPay": "{fee} zahlen und pausieren",
   "pause.done": "Deine Pause beginnt {day}.",

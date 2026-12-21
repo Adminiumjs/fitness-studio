@@ -547,7 +547,7 @@
   "pause.feeSub": "在暂停开始前支付",
   "pause.termStays": "最短期限结束日仍为 {day}。",
   "pause.termMoves": "最短期限结束日将移至 {day}。",
-  "pause.notice": "至少在开始前 {days} 申请。暂停期间不能上课，也不扣款。",
+  "pause.notice": "至少在开始前 {days} 申请。暂停期间不能上课，也不扣款。该期间已预订的课程会取消，不收取费用。",
   "pause.do": "暂停",
   "pause.doPay": "支付 {fee} 并暂停",
   "pause.done": "暂停将于 {day} 开始。",

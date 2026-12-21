@@ -547,7 +547,7 @@
   "pause.feeSub": "在暫停開始前支付",
   "pause.termStays": "最短期限結束日仍為 {day}。",
   "pause.termMoves": "最短期限結束日將移至 {day}。",
-  "pause.notice": "至少在開始前 {days} 申請。暫停期間不能上課，也不扣款。",
+  "pause.notice": "至少在開始前 {days} 申請。暫停期間不能上課，也不扣款。該期間已預訂的課程會取消，不收取費用。",
   "pause.do": "暫停",
   "pause.doPay": "支付 {fee} 並暫停",
   "pause.done": "暫停將於 {day} 開始。",

@@ -44,7 +44,9 @@ export function Sheet({ title, onClose, foot, children }: { title: ReactNode; on
     return () => {
       document.removeEventListener("keydown", key);
       page.style.overflow = scroll;
-      before?.focus?.();
+      // What opened it may be gone (a class now booked): the page itself then, never nowhere.
+      if (before?.isConnected === true) before.focus?.();
+      else document.getElementById("main")?.focus({ preventScroll: true });
     };
   }, []);
   return (

@@ -547,7 +547,7 @@
   "pause.feeSub": "Platí se před začátkem",
   "pause.termStays": "Konec minimální doby zůstává {day}.",
   "pause.termMoves": "Konec minimální doby se posune na {day}.",
-  "pause.notice": "Požádejte nejpozději {days} předem. Během pozastavení nejsou lekce ani platby.",
+  "pause.notice": "Požádejte nejpozději {days} předem. Během pozastavení nejsou lekce ani platby. Lekce rezervované na tu dobu se zruší a nic vás nestojí.",
   "pause.do": "Pozastavit",
   "pause.doPay": "Zaplatit {fee} a pozastavit",
   "pause.done": "Pozastavení začne {day}.",

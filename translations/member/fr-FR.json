@@ -547,7 +547,7 @@
   "pause.feeSub": "Payable avant le début de la pause",
   "pause.termStays": "La fin de votre durée minimale reste le {day}.",
   "pause.termMoves": "La fin de votre durée minimale passe au {day}.",
-  "pause.notice": "Demandez au moins {days} avant le début. Pas de cours ni de prélèvement pendant la pause.",
+  "pause.notice": "Demandez au moins {days} avant le début. Pas de cours ni de prélèvement pendant la pause. Les cours réservés pour cette période sont annulés sans frais.",
   "pause.do": "Mettre en pause",
   "pause.doPay": "Payer {fee} et mettre en pause",
   "pause.done": "Votre pause commence le {day}.",

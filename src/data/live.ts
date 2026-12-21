@@ -269,7 +269,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const held = "holding" in input.with ? (await sheet(input.sessionId, input.forId)).ways.find((w) => w.id === (input.with as { holding: string }).holding) : undefined;
       try {
         const { data } = await raw.send<{ data: { booking: Row; payUrl?: string | null } }>("POST", `/public/book/${await ref("bookings")}/${encodeURIComponent(input.sessionId)}`, {
-          body: { ...way, ...(held === undefined ? {} : { way: held.way }), ...(input.spotId === null ? {} : { spot: input.spotId }), key: input.key }, forId: input.forId,
+          body: { ...way, ...(held === undefined ? {} : { way: held.way }), ...(input.spotId === null ? {} : { spot: input.spotId }), ...(input.price === null ? {} : { total: input.price.toFixed(2) }), key: input.key }, forId: input.forId,
         });
         if (data.payUrl != null) return { kind: "pay", url: data.payUrl };
         return { kind: "booked", booking: (await bookingsOf([{ session_id: input.sessionId, ...data.booking }], input.forId))[0]! };
@@ -323,7 +323,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const way = offer.holding !== null ? { holding: offer.holding.key } : offer.dropIn !== null ? { dropIn: offer.dropIn.id } : null;
       if (way === null) return { kind: "taken" };
       try {
-        const done = await port.book({ sessionId, forId: null, with: way, spotId: null, key: `take-offer-${sessionId}-${String(offer.until === null ? 0 : Date.parse(offer.until))}` });
+        const done = await port.book({ sessionId, forId: null, with: way, spotId: null, price: offer.holding === null ? (offer.dropIn?.price ?? null) : null, key: `take-offer-${sessionId}-${String(offer.until === null ? 0 : Date.parse(offer.until))}` });
         return done.kind === "pay" ? done : { ...done, paid: null };
       } catch (error) {
         if (error instanceof Refused && error.refusal.why === "full") return { kind: "taken" };

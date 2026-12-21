@@ -252,11 +252,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const active = ACTIVE[view][me === null ? "visitor" : "member"];
   const items = menu.map((i) => ({ ...i, on: i.view === active }));
   const main = useRef<HTMLElement>(null);
-  const first = useRef(true);
+  const shown = useRef(view);
   // A new screen is read from its start: the keyboard goes to it, not to the menu it was opened from.
   useEffect(() => {
-    if (first.current) first.current = false;
-    else main.current?.focus({ preventScroll: true });
+    if (shown.current === view) return;
+    shown.current = view;
+    main.current?.focus({ preventScroll: true });
   }, [view]);
   return (
     <>

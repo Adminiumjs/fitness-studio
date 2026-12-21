@@ -49,7 +49,7 @@ describe("who may book, and with what", () => {
 describe("booking and cancelling", () => {
   it("takes the place, the spot and one class; a cancel in time gives all three back", async () => {
     const w = as("lena");
-    const done = await w.book({ sessionId: "s1017-1000-ref", forId: null, with: { holding: "v002" }, spotId: "R2", key: "k" });
+    const done = await w.book({ sessionId: "s1017-1000-ref", forId: null, with: { holding: "v002" }, spotId: "R2", price: null, key: "k" });
     expect(done).toMatchObject({ kind: "booked", booking: { spot: "R2", used: "Ten Classes", state: "booked" } });
     expect((await w.wallet()).packs.find((p) => p.id === "v002")!.left).toBe(6);
     const booking = (await w.bookings()).find((b) => b.sessionId === "s1017-1000-ref")!;

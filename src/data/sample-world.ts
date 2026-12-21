@@ -769,6 +769,12 @@ export class SampleWorld implements MemberPort {
     if (length === undefined || answer.left === 0) throw new Refused({ why: "ask" });
     m.pause = { from: answer.startsOn, until: length.until, fee: answer.fee, paidAt: this.moment };
     m.pausesUsed += 1;
+    // What was booked with it for those days is let go, as a cancel in time.
+    for (const b of this.made) {
+      const day = dayIn(this.session(b.session).startsAt, SAMPLE_ZONE);
+      if (b.with === m.id && b.state === "booked" && day >= m.pause.from && day <= m.pause.until) b.state = "cancelled";
+    }
+    this.recount();
     return { url: null };
   }
   async answerPrice(id: string, accept: boolean): Promise<void> {

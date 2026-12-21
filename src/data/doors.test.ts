@@ -14,7 +14,7 @@ const port = liveSource({ config: never, signedInAs: async () => null } as unkno
 const booking = { id: "1", sessionId: "1", forId: null } as Booking;
 
 const CALLS: Record<DoorId, ((p: MemberPort) => Promise<unknown>)[]> = {
-  book: [(p) => p.mayBook("1", null), (p) => p.book({ sessionId: "1", forId: null, with: { holding: "1" }, spotId: null, key: "k" }), (p) => p.mayCancel(booking), (p) => p.cancel(booking, { outcome: "free", way: "pack", used: null, fee: null, until: null, excusable: false }, false)],
+  book: [(p) => p.mayBook("1", null), (p) => p.book({ sessionId: "1", forId: null, with: { holding: "1" }, spotId: null, price: null, key: "k" }), (p) => p.mayCancel(booking), (p) => p.cancel(booking, { outcome: "free", way: "pack", used: null, fee: null, until: null, excusable: false }, false)],
   excuse: [],
   list: [(p) => p.joinList("1", null, "k"), (p) => p.offer("1"), (p) => p.passOffer("1"), (p) => p.leaveList({ id: "1", sessionId: "1", forId: null } as never)],
   pass: [(p) => p.pass(null)],

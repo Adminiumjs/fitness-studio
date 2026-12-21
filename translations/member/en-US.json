@@ -547,7 +547,7 @@
   "pause.feeSub": "Paid before the pause starts",
   "pause.termStays": "Your minimum term end stays {day}.",
   "pause.termMoves": "Your minimum term end moves to {day}.",
-  "pause.notice": "Ask at least {days} before it starts. No classes and no charges while paused.",
+  "pause.notice": "Ask at least {days} before it starts. No classes and no charges while paused. Classes you booked for that time are cancelled and cost you nothing.",
   "pause.do": "Pause",
   "pause.doPay": "Pay {fee} and pause",
   "pause.done": "Your pause starts {day}.",

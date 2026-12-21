@@ -547,7 +547,7 @@
   "pause.feeSub": "Betales, før pausen starter",
   "pause.termStays": "Slutningen af din bindingsperiode er fortsat {day}.",
   "pause.termMoves": "Slutningen af din bindingsperiode flyttes til {day}.",
-  "pause.notice": "Bed om det mindst {days} før start. Ingen hold og ingen betaling under pausen.",
+  "pause.notice": "Bed om det mindst {days} før start. Ingen hold og ingen betaling under pausen. Hold, du har booket i den tid, afmeldes uden udgift for dig.",
   "pause.do": "Sæt på pause",
   "pause.doPay": "Betal {fee}, og sæt på pause",
   "pause.done": "Din pause starter {day}.",

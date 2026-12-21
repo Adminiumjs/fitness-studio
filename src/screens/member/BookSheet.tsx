@@ -174,7 +174,7 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
       return;
     }
     void send("holding" in withWhat ? "holding" : "pack" in withWhat ? "pack" : "single", async () => {
-      const made = await port.book({ sessionId, forId, with: withWhat, spotId: spot, key });
+      const made = await port.book({ sessionId, forId, with: withWhat, spotId: spot, price: "dropIn" in withWhat ? (answer.buy.dropIn?.price ?? null) : "pack" in withWhat ? (answer.buy.intro?.price ?? null) : null, key });
       if (made.kind === "pay") {
         window.location.assign(made.url);
         return;
