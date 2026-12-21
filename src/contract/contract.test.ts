@@ -1,0 +1,332 @@
+/**
+ * FITNESS STUDIO'S CONTRACT WITH ADMINIUM, ON EVERY ENGINE.
+ *
+ * This repo's own `manifest.json` and sample, installed on a BUILT Adminium on SQLite, PostgreSQL and MySQL:
+ *
+ *   1. the plan: installable, the add-ons it suggests offered and none of them needed;
+ *   2. the install from nothing: every table made, no rule skipped;
+ *   3. the sample added: every table holds the bundle's rows, and what Adminium works out is what the sample says;
+ *   4. strangers read no staff table;
+ *   5. each role reaches its own location or its own classes, and no pay;
+ *   6. the rules that hold already: places, spots, one booking a person, the cut-off, marks and fees, one instructor;
+ *   7. the update with nothing changed, and the sample removed.
+ *
+ * It runs where an Adminium checkout with its built server and dashboard is (`ADMINIUM_REPO`), and says why it skipped when
+ * it is not; `ADMINIUM_REQUIRE_CONTRACT=1` makes that a failure. PostgreSQL and MySQL run with `TEST_POSTGRES_URL` and
+ * `TEST_MYSQL_URL`. It takes four ports from `CONTRACT_PORT_BASE` (5041).
+ */
+import { randomBytes } from "node:crypto";
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { sampleRows } from "../data/sample.ts";
+import { linked } from "../data/worked.ts";
+import { KEY, VERSION } from "../manifest/build.ts";
+import { TABLES } from "../manifest/tables.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
+
+const why = missing();
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
+const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5041);
+const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
+const PREFIX = `${KEY}_`;
+type Data = Record<string, unknown>;
+const NEXT = VERSION.replace(/\d+$/, (n) => String(Number(n) + 1));
+
+interface Install { server: Server; owner: Caller; connectionId: string; tableIds: Record<string, string> }
+
+const data = (at: Install, ref: string) => `/api/v1/data/${at.connectionId}/${encodeURIComponent(at.tableIds[ref]!)}`;
+async function rowsOf(at: Install, ref: string, caller: Caller = at.owner): Promise<Data[]> {
+  const out: Data[] = [];
+  for (let offset = 0; ; offset += 200) {
+    const page = ok(await caller.get<{ data: Data[] }>(`${data(at, ref)}?limit=200&offset=${String(offset)}`)).data;
+    out.push(...page);
+    if (page.length < 200) return out;
+  }
+}
+const create = (at: Install, ref: string, values: Data, caller: Caller = at.owner) => caller.post<{ data: Data }>(data(at, ref), { values });
+const change = (at: Install, ref: string, id: unknown, values: Data, caller: Caller = at.owner) => caller.patch<{ data: Data }>(`${data(at, ref)}/${String(id)}`, { values });
+const iso = (hours: number) => new Date(Math.floor(Date.now() / 60_000) * 60_000 + hours * 3_600_000).toISOString();
+
+describe.skipIf(why !== null)(`the contract with a built Adminium${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available]) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      let at: Install;
+      let before: Record<string, number> = {};
+      const sample = sampleRows();
+
+      beforeAll(async () => {
+        const server = await boot(engine as Engine, PORT_BASE, `fit_contract_${engine}${SUFFIX}`);
+        const owner = new Caller(server.base, { origin: server.base });
+        await owner.signIn(ADMIN.email, ADMIN.password);
+        const connections = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
+        const connectionId = connections.connections.find((c) => c.name === "northwind")!.id;
+        ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: "Europe/Berlin", currency: "EUR" }));
+        at = { server, owner, connectionId, tableIds: {} };
+      }, 240_000);
+      afterAll(async () => {
+        await at?.server.stop();
+      });
+
+      const counts = async () => {
+        const out: Record<string, number> = {};
+        for (const ref of Object.keys(at.tableIds).sort()) out[ref] = (await rowsOf(at, ref)).length;
+        return out;
+      };
+      const upload = async (bundle: { buffer: Buffer; integrity: string }) => {
+        const reply = await at.owner.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(bundle.integrity)}`, bundle.buffer);
+        expect([200, 201], JSON.stringify(reply.body).slice(0, 800)).toContain(reply.status);
+      };
+
+      it("plans the install: installable, no add-on needed", async () => {
+        const app = appBundle();
+        await upload(app);
+        const plan = ok(await at.owner.post<{ plan: { installable: boolean; addOns: { key: string; need: string }[] } }>("/api/v1/apps/plan", { key: app.key, version: app.version, connectionId: at.connectionId })).plan;
+        expect(plan.installable, JSON.stringify(plan).slice(0, 1500)).toBe(true);
+        for (const addOn of plan.addOns) expect(addOn.need, addOn.key).not.toBe("requires");
+      }, 120_000);
+
+      it("installs from nothing: every table made, no rule skipped", async () => {
+        const app = appBundle();
+        const body = { key: app.key, version: app.version, connectionId: at.connectionId };
+        const plan = ok(await at.owner.post<{ plan: { checksum: string } }>("/api/v1/apps/plan", body)).plan;
+        const installed = ok(await at.owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum }));
+        expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
+        const schema = ok(await at.owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${at.connectionId}/schema`));
+        at.tableIds = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX)).map((t) => [t.name.slice(PREFIX.length), t.id]));
+        expect(Object.keys(at.tableIds).sort()).toEqual(TABLES.map((t) => t.ref).sort());
+      }, 240_000);
+
+      it("adds Hafenlicht Studio: every table holds the bundle's rows", async () => {
+        const started = Date.now();
+        const { jobId } = ok(await at.owner.post<{ jobId: string }>(`/api/v1/apps/${KEY}/sample-data`));
+        const job = await until(async () => {
+          // SQLite writes on the server's own thread: while it does, a question may go unanswered and is asked again.
+          const reply = await at.owner.get<{ data: { status: string; lastError?: string } }>(`/api/v1/jobs/${jobId}`).catch(() => null);
+          if (reply === null) return undefined;
+          const found = ok(reply).data;
+          return found.status === "succeeded" || found.status === "failed" ? found : undefined;
+        }, "the sample to be added", 600_000, 1_000);
+        expect(job.lastError ?? null, job.lastError).toBeNull();
+        console.info(`[contract] ${engine}: the sample took ${String(Math.round((Date.now() - started) / 1000))} s`);
+        before = await counts();
+        for (const [ref, n] of Object.entries(before)) expect(n, ref).toBe(sample.get(ref)?.length ?? 0);
+      }, 700_000);
+
+      it("works out what the sample says: every copy, formula and total", async () => {
+        const wrong: string[] = [];
+        for (const table of TABLES) {
+          const said = sample.get(table.ref);
+          if (said === undefined) continue;
+          const worked = table.columns.filter((c) => ["formula", "rollup"].some((rule) => c.rules?.[rule] !== undefined));
+          if (worked.length === 0) continue;
+          // Ids are handed out in the bundle's order.
+          const got = (await rowsOf(at, table.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"]));
+          said.forEach((row, i) => {
+            for (const c of worked) {
+              const want = row[c.ref] ?? null;
+              const have = got[i]?.[c.ref] ?? null;
+              if (linked(want) !== null) continue;
+              const same = typeof want === "number" ? have !== null && Math.abs(Number(have) - want) < 0.005 : (want ?? "") === (have ?? "");
+              if (!same) wrong.push(`${table.ref}[${row["@label"] ?? String(i)}].${c.ref}: sample ${String(want)}, Adminium ${String(have)}`);
+            }
+          });
+        }
+        expect(wrong.slice(0, 40), `${String(wrong.length)} differ`).toEqual([]);
+      }, 300_000);
+
+      it("lets no stranger read a staff table", async () => {
+        const stranger = new Caller(at.server.base);
+        for (const ref of ["people", "bookings", "guardian_links", "orders", "payments", "pay_rules", "notes"]) expect((await stranger.get(`${data(at, ref)}?limit=1`)).status, ref).toBe(401);
+      }, 60_000);
+
+      describe("staff, each at their own location", () => {
+        const callers: Record<string, Caller> = {};
+        const users: Record<string, string> = {};
+        let place: Record<string, unknown> = {};
+
+        beforeAll(async () => {
+          place = Object.fromEntries((await rowsOf(at, "locations")).map((l) => [String(l["name"]), l["id"]]));
+          const roles = ok(await at.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+          for (const [key, name] of Object.entries({ manager: "Studio manager", desk: "Front desk", instructor: "Instructor" })) {
+            const email = `${key}.${engine}@fitness-staff.dev`;
+            const invited = ok(await at.owner.post<{ invite: { token: string }; user: { id: string } }>("/api/v1/users", { email, name: `${name} ${engine}`, roleIds: [roles.find((r) => r.name === name)!.id] }), 201);
+            const password = `${randomBytes(18).toString("base64url")}Aa1!`;
+            ok(await new Caller(at.server.base, { origin: at.server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
+            const caller = new Caller(at.server.base, { origin: at.server.base });
+            await caller.signInToScreens(email, password, KEY);
+            // Before a second factor the role reads nothing.
+            expect((await caller.get(`${data(at, "sessions")}?limit=1`)).status, key).not.toBe(200);
+            await caller.setUpSecondFactor(password);
+            callers[key] = caller;
+            const all = ok(await at.owner.get<{ users: { id: string; email: string }[] }>("/api/v1/users?limit=200"));
+            users[key] = all.users.find((u) => u.email === email)!.id;
+          }
+          ok(await create(at, "location_staff", { location_id: place["Ottensen"], user_id: users["manager"], as: "manager" }), 201);
+          ok(await create(at, "location_staff", { location_id: place["Winterhude"], user_id: users["desk"], as: "desk" }), 201);
+          const anna = (await rowsOf(at, "instructors")).find((i) => i["name"] === "Anna Petersen")!;
+          ok(await change(at, "instructors", anna["id"], { user_id: users["instructor"] }));
+        }, 240_000);
+
+        it("a manager and a front desk read their own location's classes, bookings, payments and fees", async () => {
+          for (const [key, name] of [["manager", "Ottensen"], ["desk", "Winterhude"]] as const) {
+            for (const ref of ["sessions", "bookings", "payments", "timetable_slots", "fees"]) {
+              const mine = await rowsOf(at, ref, callers[key]!);
+              const theirs = (await rowsOf(at, ref)).filter((r) => String(r["location_id"]) === String(place[name]));
+              expect(mine.length, `${key} ${ref}`).toBe(theirs.length);
+              expect(new Set(mine.map((r) => String(r["location_id"]))), `${key} ${ref}`).toEqual(new Set([String(place[name])]));
+            }
+          }
+        }, 180_000);
+
+        it("neither reads a pay rule, nor what a class pays", async () => {
+          for (const key of ["manager", "desk"]) {
+            expect((await callers[key]!.get(`${data(at, "pay_rules")}?limit=1`)).status, key).toBe(403);
+            const [one] = ok(await callers[key]!.get<{ data: Data[] }>(`${data(at, "sessions")}?limit=1`)).data;
+            for (const c of ["pay", "pay_base", "pay_per_head", "payee_code"]) expect(one![c] ?? null, `${key} ${c}`).toBeNull();
+          }
+        }, 60_000);
+
+        it("an instructor reads their own classes, who is in them, and their own pay rule", async () => {
+          const anna = (await rowsOf(at, "instructors")).find((i) => i["name"] === "Anna Petersen")!;
+          const mine = await rowsOf(at, "sessions", callers["instructor"]!);
+          expect(mine.length).toBeGreaterThan(50);
+          expect(new Set(mine.map((s) => String(s["instructor_id"])))).toEqual(new Set([String(anna["id"])]));
+          const ids = new Set(mine.map((s) => String(s["id"])));
+          for (const b of await rowsOf(at, "bookings", callers["instructor"]!)) expect(ids.has(String(b["session_id"]))).toBe(true);
+          expect((await rowsOf(at, "pay_rules", callers["instructor"]!)).map((p) => p["name"])).toEqual(["Anna Petersen's"]);
+          const people = await rowsOf(at, "people", callers["instructor"]!);
+          expect(people.length).toBeLessThan(160);
+          for (const p of people) expect([p["email"] ?? null, p["born_on"] ?? null]).toEqual([null, null]);
+          expect((await callers["instructor"]!.get(`${data(at, "orders")}?limit=1`)).status).toBe(403);
+        }, 180_000);
+
+        it("a front desk marks nobody of another location, and changes no price", async () => {
+          const other = (await rowsOf(at, "bookings")).find((b) => String(b["location_id"]) === String(place["Ottensen"]) && b["state"] === "booked")!;
+          expect([403, 404]).toContain((await change(at, "bookings", other["id"], { excused: true }, callers["desk"]!)).status);
+          const [plan] = await rowsOf(at, "membership_plans");
+          expect((await change(at, "membership_plans", plan!["id"], { price: 1 }, callers["desk"]!)).status).toBe(403);
+        }, 60_000);
+      });
+
+      describe("the rules a booking is held to", () => {
+        let person: Data[] = [];
+        let session: Data;
+        const book = (who: number, more: Data = {}, of: Data = session) => create(at, "bookings", { session_id: of["id"], person_id: person[who]!["id"], booked_by_id: person[who]!["id"], way: "free", channel: "desk", ...more });
+        const makeClass = async (hours: number, more: Data = {}) => {
+          const room = (await rowsOf(at, "rooms")).find((r) => r["name"] === (more["room"] ?? "Studio Elbe"))!;
+          const type = (await rowsOf(at, "class_types")).find((t) => t["name"] === "Vinyasa Yoga")!;
+          const { room: _room, ...rest } = more;
+          return create(at, "sessions", { class_type_id: type["id"], room_id: room["id"], starts_at: iso(hours), ends_at: iso(hours + 1), places: 2, online_places: 2, cancel_until: iso(hours - 12), fee_applies: 1, fee_amount: 10, ...rest });
+        };
+
+        beforeAll(async () => {
+          person = (await rowsOf(at, "people")).filter((p) => p["email"] !== null).slice(0, 6);
+          session = ok(await makeClass(24 * 90), 201).data;
+        }, 120_000);
+
+        it("a class takes its kind's name, its room's location and its kind's price", () => {
+          expect(session).toMatchObject({ title: "Vinyasa Yoga", kind: "class", state: "planned" });
+          expect(Number(session["drop_in_price"])).toBe(26);
+          expect(session["location_id"]).not.toBeNull();
+          expect(session["settles_at"]).not.toBeNull();
+        });
+
+        it("takes as many people as it has places, each once, and booking again is the same row", async () => {
+          const first = ok(await book(0), 201).data;
+          expect((await book(0)).status).toBe(409);
+          ok(await book(1), 201);
+          const full = await book(2);
+          expect([409, 422], JSON.stringify(full.body)).toContain(full.status);
+          expect(ok(await change(at, "bookings", first["id"], { state: "cancelled" })).data).toMatchObject({ state: "cancelled", holds_place: 0, gives_back: 1, marks: 0 });
+          const third = ok(await book(2), 201).data;
+          expect([409, 422]).toContain((await change(at, "bookings", first["id"], { state: "booked" })).status);
+          ok(await change(at, "bookings", third["id"], { state: "cancelled" }));
+          expect(ok(await change(at, "bookings", first["id"], { state: "booked" })).data).toMatchObject({ state: "booked", holds_place: 1 });
+          const now = (await rowsOf(at, "sessions")).find((s) => s["id"] === session["id"])!;
+          expect(Number(now["booked"])).toBe(2);
+        }, 120_000);
+
+        it("gives the last place to one of twenty who ask at once", async () => {
+          const one = ok(await makeClass(24 * 91, { places: 1 }), 201).data;
+          const many = (await rowsOf(at, "people")).slice(20, 40);
+          const replies = await Promise.all(many.map((p) => create(at, "bookings", { session_id: one["id"], person_id: p["id"], booked_by_id: p["id"], way: "free", channel: "desk" })));
+          expect(replies.filter((r) => r.status === 201).length, replies.map((r) => r.status).join(" ")).toBe(1);
+        }, 180_000);
+
+        it("never gives one spot to two people, and frees it with the booking", async () => {
+          const reformer = ok(await makeClass(24 * 92, { room: "Reformer Room", places: 10 }), 201).data;
+          const spot = (await rowsOf(at, "spots")).find((s) => s["name"] === "R7")!;
+          const first = ok(await book(0, { spot_id: spot["id"] }, reformer), 201).data;
+          expect(Number(first["spot_taken"])).toBe(7);
+          expect((await book(1, { spot_id: spot["id"] }, reformer)).status).toBe(409);
+          expect(ok(await change(at, "bookings", first["id"], { state: "cancelled" })).data["spot_taken"] ?? null).toBeNull();
+          ok(await book(1, { spot_id: spot["id"] }, reformer), 201);
+        }, 120_000);
+
+        it("past the cut-off a cancel is late: a mark and a flat fee for a membership, and neither once it is excused or for a pack", async () => {
+          const soon = ok(await makeClass(3, { places: 10 }), 201).data;
+          const member = ok(await book(0, { way: "membership" }, soon), 201).data;
+          expect((await change(at, "bookings", member["id"], { state: "cancelled" })).status).not.toBe(200);
+          expect(ok(await change(at, "bookings", member["id"], { state: "late_cancelled" })).data).toMatchObject({ marks: 1, charges_fee: 1, gives_back: 0 });
+          const mark = await until(async () => (await rowsOf(at, "strikes")).find((s) => s["booking_id"] === member["id"]), "the mark", 30_000, 500);
+          const fee = await until(async () => (await rowsOf(at, "fees")).find((f) => f["booking_id"] === member["id"]), "the fee", 30_000, 500);
+          expect([mark["kind"], Number(mark["counts"]), fee["state"], Number(fee["amount"])]).toEqual(["late_cancelled", 1, "waiting", 10]);
+          // Filled again: the class comes back and the mark no longer counts.
+          expect(ok(await change(at, "bookings", member["id"], { refilled: true })).data).toMatchObject({ marks: 0, gives_back: 1 });
+          expect(Number((await rowsOf(at, "strikes")).find((s) => s["id"] === mark["id"])!["counts"])).toBe(0);
+          for (const more of [{ way: "membership", excused: true }, { way: "free" }]) {
+            const b = ok(await book(more.way === "free" ? 1 : 2, more, soon), 201).data;
+            expect(ok(await change(at, "bookings", b["id"], { state: "late_cancelled" })).data).toMatchObject({ marks: 0, charges_fee: 0 });
+          }
+        }, 180_000);
+
+        it("lets somebody in once", async () => {
+          const soon = ok(await makeClass(5, { places: 10 }), 201).data;
+          const b = ok(await book(0, {}, soon), 201).data;
+          expect(ok(await change(at, "bookings", b["id"], { state: "attended", came_by: "desk" })).data["came_at"]).not.toBeNull();
+          expect((await change(at, "bookings", b["id"], { state: "attended" })).status).toBe(409);
+        }, 60_000);
+
+        it("gives an instructor one class at a time, and works out what it pays", async () => {
+          const ole = (await rowsOf(at, "instructors")).find((i) => i["name"] === "Ole Jensen")!;
+          const paid = ok(await makeClass(24 * 93, { instructor_id: ole["id"], places: 10, heads_counted: 9 }), 201).data;
+          expect(Number(paid["pay"])).toBe(34);
+          expect([409, 422]).toContain((await makeClass(24 * 93 + 0.5, { instructor_id: ole["id"], places: 10 })).status);
+          const sophie = (await rowsOf(at, "instructors")).find((i) => i["name"] === "Sophie Martin")!;
+          const step = ok(await makeClass(24 * 94, { instructor_id: sophie["id"], places: 20, heads_counted: 12 }), 201).data;
+          expect(Number(step["pay"])).toBe(38);
+          const felix = (await rowsOf(at, "instructors")).find((i) => i["name"] === "Felix Brenner")!;
+          const none = ok(await makeClass(24 * 95, { instructor_id: felix["id"] }), 201).data;
+          expect([Number(none["pay_missing"]), none["pay"] ?? null]).toEqual([1, null]);
+          // A rule given later: the class still says it is missing, never that it pays nothing, until its instructor is set again.
+          ok(await change(at, "instructors", felix["id"], { pay_rule_id: ole["pay_rule_id"] }));
+          const now = (await rowsOf(at, "sessions")).find((s) => s["id"] === none["id"])!;
+          expect([Number(now["pay_missing"]), now["pay"] ?? null]).toEqual([1, null]);
+          ok(await change(at, "sessions", none["id"], { instructor_id: null }));
+          expect(ok(await change(at, "sessions", none["id"], { instructor_id: felix["id"] })).data).toMatchObject({ pay_missing: 0 });
+          expect(Number((await rowsOf(at, "sessions")).find((s) => s["id"] === none["id"])!["pay"])).toBe(28);
+        }, 180_000);
+      });
+
+      it("updates to the next version with nothing changed: every row as it was", async () => {
+        const now = await counts();
+        const next = appBundle({ version: NEXT });
+        await upload(next);
+        const updated = await at.owner.post<{ from: string; to: string }>(`/api/v1/apps/${KEY}/update`, {});
+        expect(updated.status, JSON.stringify(updated.body).slice(0, 800)).toBe(200);
+        expect([updated.body.from, updated.body.to]).toEqual([VERSION, NEXT]);
+        expect(await counts()).toEqual(now);
+      }, 300_000);
+
+      it("removes the sample: only what was made since is left", async () => {
+        ok(await at.owner.post(`/api/v1/apps/${KEY}/sample-data/remove-plan`));
+        ok(await at.owner.post(`/api/v1/apps/${KEY}/sample-data/remove`, { keepChanged: false }));
+        await until(async () => (ok(await at.owner.get<{ loaded: boolean }>(`/api/v1/apps/${KEY}/sample-data`)).loaded ? undefined : true), "the sample to be removed", 600_000, 2_000);
+        const after = await counts();
+        for (const ref of ["people", "orders", "memberships", "payments"]) expect(after[ref]!, ref).toBeLessThanOrEqual(before[ref]! / 4);
+      }, 700_000);
+    });
+  });
+});
