@@ -1,0 +1,60 @@
+/** The rules of the app that a reader of the manifest would miss if they went. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { buildManifest } from "./build.ts";
+import { MAIL_KINDS } from "./mail-kinds.ts";
+import { PENDING } from "./pending.ts";
+
+interface Entry { table: string; methods: string[]; select: string[]; writable?: string[]; filters?: { column: string; op: string; value?: unknown }[]; claimedBy?: unknown; claim?: unknown; visibleWith?: unknown }
+const manifest = buildManifest() as { publicAccess: Entry[]; requiredSchema: { tables: { ref: string; columns: { ref: string; enum?: string[] }[]; states?: { moves: Record<string, unknown[]> } }[] } };
+const table = (ref: string) => manifest.requiredSchema.tables.find((t) => t.ref === ref)!;
+const OPEN = manifest.publicAccess.filter((e) => e.claimedBy === undefined && e.claim === undefined && e.visibleWith === undefined);
+
+describe("what a page may do", () => {
+  it("writes a member's own details and nothing else, until Adminium has the doors", () => {
+    const writes = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== "GET"));
+    expect(writes.map((e) => [e.table, e.methods, [...(e.writable ?? [])].sort()])).toEqual([["people", ["PATCH"], ["home_location_id", "language", "name", "phone"]]]);
+  });
+  it("shows a visitor no private and no children's class, and never who is in one", () => {
+    const timetable = OPEN.filter((e) => e.table === "sessions");
+    expect(timetable.length).toBe(1);
+    expect(timetable[0]!.filters).toContainEqual({ column: "kind", op: "eq", value: "class" });
+    for (const t of ["bookings", "waiting_list", "people", "strikes", "fees", "notes", "orders", "guardian_links"]) expect(OPEN.map((e) => e.table), t).not.toContain(t);
+  });
+  it("never serves a pass, a pay figure, a payee or a date of birth", () => {
+    for (const e of manifest.publicAccess) for (const c of e.select) expect(/^(pass_code|pay(_.*)?|pays_line|payee.*|born_on|staff_note)$/.test(c), `${e.table}.${c}`).toBe(false);
+  });
+});
+
+describe("money", () => {
+  it("has no cash, anywhere", () => {
+    expect(table("payments").columns.find((c) => c.ref === "method")!.enum).toEqual(["online", "bank", "till", "terminal"]);
+  });
+  it("keeps a cancelled class cancelled, and a settled one settled", () => {
+    expect(table("sessions").states!.moves).toMatchObject({ cancelled: [], settled: [] });
+  });
+});
+
+describe("what waits for Adminium", () => {
+  it("makes no table for what cannot be kept apart yet", () => {
+    for (const p of PENDING) for (const t of p.tables ?? []) expect(manifest.requiredSchema.tables.map((x) => x.ref), t).not.toContain(t);
+  });
+  it("says what the app does until then, once each", () => {
+    expect(new Set(PENDING.map((p) => p.id)).size).toBe(PENDING.length);
+    for (const p of PENDING) expect(p.untilThen.length, p.id).toBeGreaterThan(10);
+  });
+});
+
+describe("room to grow", () => {
+  it("stays well inside Adminium's limits: 128 public entries, 64 kinds of e-mail", () => {
+    expect(manifest.publicAccess.length).toBeLessThanOrEqual(64);
+    expect(Object.keys(MAIL_KINDS).length).toBeLessThanOrEqual(56);
+  });
+  it("names no plan, ticket or colleague in a public file", () => {
+    const text = readFileSync(join(import.meta.dirname, "..", "..", "manifest.json"), "utf8");
+    expect(text).not.toMatch(/\bplan 9\d\b|\bSA\d+\b|\bLA\d+\b|workplan/);
+  });
+});

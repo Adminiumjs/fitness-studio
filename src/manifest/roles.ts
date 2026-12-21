@@ -1,0 +1,191 @@
+/**
+ * The studio's staff roles, kept by Adminium on every read and write. The owner is the install's admin and needs none.
+ *
+ *   manager      runs their locations: the timetable, the classes, the members who train there, the money taken there. No
+ *                pay rule and no pay figure of anybody; their instructors' lines in Earnings.
+ *   desk         serves their locations: bookings, check-ins, members, purchase links, payments by hand. No price is
+ *                theirs to change, and nothing of pay is theirs to read.
+ *   instructor   their own classes: who is in, whether they came. Who a person is, never how to reach them beyond a phone
+ *                number, and their own pay.
+ *   kiosk        a tablet at the door: its own screen and nothing else.
+ *
+ * "Their" is worked out from the rows (`belongs.ts`), never from a screen. A manager, a front desk and an instructor sign
+ * in with a second factor.
+ */
+import { PAGE_TABLES } from "./pages.ts";
+import { DESK, INSTRUCTOR, KIOSK, MANAGER } from "./role-keys.ts";
+import { TABLES } from "./tables.ts";
+import type { Column } from "./columns.ts";
+
+const read = (table: string) => `table:@${table}:read`;
+const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
+const pii = (table: string) => `table:@${table}:read_pii`;
+type Limit = Record<string, unknown>;
+
+/** What the whole studio shares: the same at every location, and changed by the owner. */
+export const SHARED = [
+  "settings", "locations", "class_groups", "drop_ins", "class_types", "class_type_instructors", "instructors", "house_rules",
+  "membership_plans", "plan_class_types", "plan_locations", "pack_products", "pack_product_locations", "rooms", "spots", "spot_blocks", "closures",
+];
+/** What a role reaches at its own locations alone. */
+const AT_LOCATION = [
+  "timetable_slots", "slot_refusals", "sessions", "bookings", "waiting_list", "strikes", "fees", "devices", "people", "notes", "rule_signatures", "guardian_links",
+  "memberships", "membership_periods", "pauses", "orders", "order_lines", "booking_codes", "payments", "money_events", "owed", "withdrawals",
+];
+/** Written by Adminium alone. */
+const ENGINE_ONLY = new Set(["money_events", "membership_periods"]);
+
+const own = { reach: "own" };
+/** A role's limits, with "own rows" on every table of `tables` for each action it holds there. */
+function atOwn(permissions: string[], tables: string[], limits: Record<string, Limit> = {}): Record<string, Limit> {
+  const out: Record<string, Limit> = { ...limits };
+  for (const t of tables) {
+    const rows = Object.fromEntries(["read", "update", "delete"].filter((a) => permissions.includes(`table:@${t}:${a}`)).map((a) => [a, own]));
+    if (Object.keys(rows).length > 0) out[t] = { ...out[t], rows };
+  }
+  return out;
+}
+/** The pages a role is shown: those over the tables it reads. */
+const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, table]) => tables.includes(table)).map(([ref]) => `page:@${ref}:view`);
+
+const columnsOf = (table: string): Column[] => TABLES.find((t) => t.ref === table)!.columns;
+/** Every column of a table but some: a new column of pay must be named here before anybody but the owner reads it. */
+const allBut = (table: string, hidden: string[]) => {
+  for (const c of hidden) if (!columnsOf(table).some((column) => column.ref === c)) throw new Error(`${table} has no column "${c}"`);
+  return columnsOf(table).map((c) => c.ref).filter((c) => !hidden.includes(c));
+};
+
+/** A class's pay: the owner's and its own instructor's. */
+export const PAY_COLUMNS = ["pay_rule_id", "payee_code", "pay_employed", "pay_basis", "pay_base", "pay_per_head", "pay_above", "pay_bonus", "pay_bonus_from", "pay_scale_id", "pay_step_id", "pay_step", "pay", "pays_line"];
+const SESSION_SEEN = { readable: allBut("sessions", PAY_COLUMNS) };
+const INSTRUCTOR_SEEN = { readable: allBut("instructors", ["payee_id", "payee_code", "pay_rule_id", "employed", "self_billing", "small_trader", "second_factor"]) };
+
+// ── manager ─────────────────────────────────────────────────────────────────
+const MANAGER_WRITES = ["timetable_slots", "sessions", "closures", "rooms", "spots", "spot_blocks", "devices"];
+const MANAGER_TABLES = [...SHARED, ...AT_LOCATION, "outbox"];
+const MANAGER_PERMISSIONS = [
+  "app:@:staff",
+  ...MANAGER_TABLES.map(read),
+  ...MANAGER_WRITES.flatMap((t) => grant(t, "create", "update", "delete")),
+  ...grant("locations", "update"),
+  ...grant("slot_refusals", "update"),
+  ...["bookings", "waiting_list", "people", "orders"].flatMap((t) => grant(t, "create", "update")),
+  ...["strikes", "fees", "guardian_links", "memberships"].flatMap((t) => grant(t, "update")),
+  ...["order_lines", "booking_codes", "payments", "guardian_links"].flatMap((t) => grant(t, "create")),
+  ...grant("notes", "create", "update", "delete"),
+  "memberships:@:manage",
+  ...["people", "orders", "fees", "memberships", "outbox", "guardian_links", "rule_signatures", "notes", "bookings"].map(pii),
+  ...pagesFor(MANAGER_TABLES),
+];
+
+// ── front desk ──────────────────────────────────────────────────────────────
+const DESK_TABLES = [...SHARED, ...AT_LOCATION.filter((t) => !["slot_refusals", "money_events", "withdrawals"].includes(t))];
+const DESK_PERMISSIONS = [
+  "app:@:staff",
+  ...DESK_TABLES.map(read),
+  // A private, and the substitute of a class.
+  ...grant("sessions", "create", "update"),
+  ...["bookings", "waiting_list", "people", "orders"].flatMap((t) => grant(t, "create", "update")),
+  ...["strikes", "fees"].flatMap((t) => grant(t, "update")),
+  ...["order_lines", "booking_codes", "payments", "guardian_links", "notes"].flatMap((t) => grant(t, "create")),
+  "memberships:@:manage",
+  ...["people", "orders", "fees", "memberships", "guardian_links", "bookings"].map(pii),
+  ...pagesFor(DESK_TABLES),
+];
+
+// ── instructor ──────────────────────────────────────────────────────────────
+const INSTRUCTOR_SHARED = ["settings", "locations", "rooms", "spots", "spot_blocks", "closures", "class_groups", "class_types", "class_type_instructors", "instructors"];
+const INSTRUCTOR_OWN = ["sessions", "bookings", "waiting_list", "people", "pay_rules"];
+const INSTRUCTOR_PERMISSIONS = [
+  "app:@:staff",
+  ...[...INSTRUCTOR_SHARED, ...INSTRUCTOR_OWN, "pay_scales", "pay_steps"].map(read),
+  // Mark who came, mark the class taught, correct the count.
+  ...grant("bookings", "update"),
+  ...grant("sessions", "update"),
+  ...pagesFor(["sessions", "bookings"]),
+];
+
+/** What staff at the desk may change of a class: who teaches it and its note. Its time, room and places are the manager's. */
+const DESK_SESSION = { ...SESSION_SEEN, writable: ["instructor_id", "usual_instructor_id", "change_note", "state", "tell_members", "heads_counted"] };
+const EXCUSE = { writable: ["state", "excused", "spot_id", "came_by"] };
+const WAIVE_MARK = { writable: ["waived_at"] };
+const WAIVE_FEE = { writable: ["state"], writableValues: { state: ["waived"] } };
+const MEMBER_NOTE = { writable: ["staff_note"] };
+/** An order prepared at the desk is paid by its payment and given back by its own doors, never by typing a status. */
+const ORDER_PREPARED = { writable: ["person_id", "location_id", "pay_until"] };
+
+const WRITTEN = [
+  {
+    key: MANAGER,
+    secondFactor: true,
+    name: "Studio manager",
+    permissions: MANAGER_PERMISSIONS,
+    limits: atOwn(MANAGER_PERMISSIONS, [...AT_LOCATION, "outbox"], {
+      locations: { rows: { update: own } },
+      closures: { rows: { update: own, delete: own } },
+      rooms: { rows: { update: own, delete: own } },
+      spots: { rows: { update: own, delete: own } },
+      spot_blocks: { rows: { update: own, delete: own } },
+      sessions: { ...SESSION_SEEN },
+      instructors: INSTRUCTOR_SEEN,
+      bookings: EXCUSE,
+      strikes: WAIVE_MARK,
+      fees: WAIVE_FEE,
+      memberships: MEMBER_NOTE,
+      orders: ORDER_PREPARED,
+      // What the studio checked, and that it did. The guardian's and the teenager's own proofs are Adminium's.
+      guardian_links: { writable: ["state", "desk_confirmed_at", "desk_confirmed_by", "desk_check", "ended_by"] },
+    }),
+    // The pay lines of the instructors who teach at their locations, and nothing else of Earnings.
+    tables: [{ addOn: "earnings", table: "lines", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", via: "payee_id" } } } } }],
+  },
+  {
+    key: DESK,
+    secondFactor: true,
+    name: "Front desk",
+    permissions: DESK_PERMISSIONS,
+    limits: atOwn(DESK_PERMISSIONS, AT_LOCATION, {
+      sessions: DESK_SESSION,
+      instructors: INSTRUCTOR_SEEN,
+      bookings: EXCUSE,
+      strikes: WAIVE_MARK,
+      fees: WAIVE_FEE,
+      orders: ORDER_PREPARED,
+    }),
+  },
+  {
+    key: INSTRUCTOR,
+    secondFactor: true,
+    name: "Instructor",
+    permissions: INSTRUCTOR_PERMISSIONS,
+    limits: atOwn(INSTRUCTOR_PERMISSIONS, INSTRUCTOR_OWN, {
+      instructors: INSTRUCTOR_SEEN,
+      sessions: { writable: ["state", "heads_counted"], writableValues: { state: ["taught", "planned"] } },
+      bookings: { readable: ["id", "session_id", "person_id", "way", "spot_id", "state", "starts_at", "title", "location_id", "promoted", "excused", "holds_place", "came_at"], writable: ["state", "came_by"], writableValues: { state: ["attended", "no_show"], came_by: ["instructor"] } },
+      people: { readable: ["id", "name", "short_name", "photo", "phone", "minor", "state"] },
+      waiting_list: { readable: ["id", "session_id", "person_id", "state", "joined_at", "priority"] },
+    }),
+    tables: ["payees", "lines", "statements", "payouts"].map((table) => ({
+      addOn: "earnings",
+      table,
+      actions: ["read"],
+      limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", ...(table === "payees" ? {} : { via: "payee_id" }) } } } },
+    })),
+  },
+  // A tablet: it reaches the app's own check-in screen through a key of its own, and no table.
+  { key: KIOSK, name: "Check-in tablet", screensOnly: true, permissions: ["app:@:staff"] },
+];
+
+/** Columns Adminium works out are nobody's to write: a role that updates a table whole writes everything but those. */
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "band", "sequence", "format", "secondFactor"]);
+const workedOut = (c: Column) => Object.keys(c.rules ?? {}).some((rule) => WORKED_OUT.has(rule));
+
+export const ROLES = WRITTEN.map((role) => {
+  const limits: Record<string, Limit> = { ...((role as { limits?: Record<string, Limit> }).limits ?? {}) };
+  for (const t of TABLES) {
+    if (ENGINE_ONLY.has(t.ref) || !role.permissions.includes(`table:@${t.ref}:update`) || limits[t.ref]?.["writable"] !== undefined) continue;
+    if (!t.columns.some(workedOut)) continue;
+    limits[t.ref] = { ...limits[t.ref], writable: t.columns.filter((c) => c.role === undefined && !workedOut(c)).map((c) => c.ref) };
+  }
+  return { ...role, ...(Object.keys(limits).length === 0 ? {} : { limits }) };
+});
