@@ -15,10 +15,10 @@ const LINK = "→";
 export const link = (label: string): string => `${LINK}${label}`;
 export const linked = (cell: Cell | undefined): string | null => (typeof cell === "string" && cell.startsWith(LINK) ? cell.slice(LINK.length) : null);
 
-type Expr = number | string | Record<string, unknown>;
+export type Expr = number | string | Record<string, unknown>;
 const cents = (n: number) => Math.round((n + Number.EPSILON) * 1e6) / 1e6;
 
-function value(expr: Expr, row: Row): Cell {
+export function value(expr: Expr, row: Row): Cell {
   if (typeof expr === "number") return expr;
   if (typeof expr === "string") return row[expr] ?? null;
   const [op, raw] = Object.entries(expr)[0] as [string, unknown];
@@ -51,7 +51,7 @@ function value(expr: Expr, row: Row): Cell {
     default: throw new Error(`the sample does not work out "${op}"`);
   }
 }
-function holds(condition: Record<string, unknown>, row: Row): boolean {
+export function holds(condition: Record<string, unknown>, row: Row): boolean {
   const [op, raw] = Object.entries(condition)[0] as [string, never];
   const compare = (f: (a: number, b: number) => boolean) => {
     const [a, b] = (raw as Expr[]).map((e) => value(e, row));

@@ -6,6 +6,7 @@
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
 import type { Row } from "../data/rows.ts";
+import type { DeskDoors } from "./desk.ts";
 
 export type { Row, TableAction };
 export type StaffRole = "owner" | "manager" | "desk" | "instructor" | "kiosk";
@@ -34,9 +35,13 @@ export interface StaffPort {
   now(): number;
   zone(): string;
   currency(): string;
+  /** The add-ons attached and switched on, by key: their tables are read as `<key>/<table>` (`earnings/lines`). */
+  addOns(): readonly string[];
   /** The rows of a table this person may read, every page of them: narrow a long one (`sessions`, `bookings`) with `where`. */
   rows(table: string, query?: RowsQuery): Promise<Row[]>;
   create(table: string, values: Row): Promise<Row>;
   update(table: string, id: string, patch: Row): Promise<Row>;
   remove(table: string, id: string): Promise<void>;
+  /** What rows alone do not do: booking, passes, previews, Adminium's own member desk. */
+  readonly desk: DeskDoors;
 }

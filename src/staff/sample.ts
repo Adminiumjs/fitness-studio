@@ -8,9 +8,13 @@ import type { Row } from "../data/rows.ts";
 import { wireRows } from "../data/sample-rows.ts";
 import { SAMPLE_MOMENT, SAMPLE_ZONE } from "../data/sample.ts";
 import studio from "../data/studio.json" with { type: "json" };
+import type { StaffDoorId } from "./desk.ts";
+import { Keeper, SaveRefused } from "./keep.ts";
 import type { RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
+import { earningsRows } from "./sampleEarnings.ts";
+import { sampleDesk } from "./sampleDesk.ts";
 
-interface Role { key: string; permissions: string[]; limits?: Record<string, { readable?: string[]; rows?: Record<string, unknown> }> }
+interface Role { key: string; permissions: string[]; limits?: Record<string, { readable?: string[]; writable?: string[]; writableValues?: Record<string, string[]>; rows?: Record<string, unknown> }> }
 const PEOPLE = studio.staff as { id: string; name: string; role: string; locations: string[] | "all" }[];
 export const SAMPLE_STAFF = PEOPLE.map((p) => ({ id: p.id, name: p.name, role: p.role as StaffRole }));
 
@@ -25,13 +29,30 @@ const matches = (row: Row, query: RowsQuery): boolean =>
     return op === "gt" ? a > b : op === "gte" ? a >= b : op === "lt" ? a < b : a <= b;
   });
 
-export function sampleStaff(as = "katrin", now: number = SAMPLE_MOMENT): StaffPort {
+/** How a test or a look opens the sample: at which moment, with which doors shut, before the second factor is set up. */
+export interface SampleOptions {
+  now?: number;
+  without?: readonly StaffDoorId[];
+  secondFactorNeeded?: boolean;
+  /** Every read fails, as when Adminium can't be reached. */
+  offline?: boolean;
+  /** Changes to the rows before anybody reads them. */
+  prepare?: (tables: Map<string, Row[]>) => void;
+}
+
+export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPort {
+  const now = options.now ?? SAMPLE_MOMENT;
   const who = PEOPLE.find((p) => p.id === as) ?? PEOPLE[0]!;
   const role = (ROLES as unknown as Role[]).find((r) => r.key === who.role);
   const tables = wireRows();
-  let made = 0;
-  const can = (table: string, action: TableAction) => role === undefined || role.permissions.includes(`table:@${table}:${action}`);
-  const me: StaffMe = { id: who.id, name: who.name, email: `${who.id}@example.com`, role: who.role as StaffRole, can, secondFactorNeeded: false };
+  options.prepare?.(tables);
+  const keep = new Keeper(tables, () => now, who.name);
+  const can = (table: string, action: TableAction) => {
+    if (!table.includes("/")) return role === undefined || role.permissions.includes(`table:@${table}:${action}`);
+    // Earnings' lines, statements and payouts: the owner's all, a manager's the lines of their instructors, an instructor's their own.
+    return action === "read" && table.startsWith("earnings/") && (who.role === "owner" || who.role === "instructor" || (who.role === "manager" && table === "earnings/lines"));
+  };
+  const me: StaffMe = { id: who.id, name: who.name, email: `${who.id}@example.com`, role: who.role as StaffRole, can, secondFactorNeeded: options.secondFactorNeeded ?? false };
   const own = (table: string, row: Row): boolean => {
     if (role?.limits?.[table]?.rows?.["read"] === undefined) return true;
     const sessions = () => (tables.get("sessions") ?? []).filter((s) => s["instructor_id"] === who.id).map((s) => s["id"]);
@@ -51,10 +72,18 @@ export function sampleStaff(as = "katrin", now: number = SAMPLE_MOMENT): StaffPo
     const readable = role?.limits?.[table]?.readable;
     return readable === undefined ? { ...row } : Object.fromEntries(Object.entries(row).filter(([k]) => k === "id" || readable.includes(k)));
   };
-  const need = (table: string, action: TableAction) => {
-    if (!can(table, action)) throw new Error(`${who.name} may not ${action} "${table}"`);
-    if (!tables.has(table)) tables.set(table, []);
-    return tables.get(table)!;
+  const need = (table: string, action: TableAction): Row[] => {
+    if (options.offline === true) throw new TypeError("Failed to fetch");
+    if (!can(table, action)) throw new SaveRefused("FORBIDDEN", { table, action });
+    return keep.list(table);
+  };
+  /** A column this role may not change is refused, as Adminium refuses it. */
+  const writable = (table: string, patch: Row) => {
+    const limits = role?.limits?.[table];
+    for (const [column, v] of Object.entries(patch)) {
+      if (limits?.writable !== undefined && !limits.writable.includes(column)) throw new SaveRefused("FORBIDDEN_COLUMN", { table, column });
+      if (limits?.writableValues?.[column] !== undefined && !limits.writableValues[column].includes(String(v))) throw new SaveRefused("FORBIDDEN_VALUE", { table, column });
+    }
   };
   return {
     source: "sample",
@@ -62,20 +91,28 @@ export function sampleStaff(as = "katrin", now: number = SAMPLE_MOMENT): StaffPo
     now: () => now,
     zone: () => SAMPLE_ZONE,
     currency: () => "EUR",
-    rows: async (table, query = {}) => need(table, "read").filter((r) => own(table, r) && matches(r, query)).map((r) => seen(table, r)),
+    addOns: () => ["earnings", "offers", "forms", "holiday-calendars", "payments-stripe", "payments-paypal", "payments-gocardless"],
+    rows: async (table, query = {}) => {
+      if (table.startsWith("earnings/")) {
+        need(table, "read");
+        const place = who.role === "manager" ? (tables.get("instructor_locations") ?? []).filter((r) => (who.locations as string[]).includes(String(r["location_id"]))).map((r) => String(r["instructor_id"])) : null;
+        return earningsRows(keep, table.slice("earnings/".length)).filter((r) => (who.role === "instructor" ? r["payee_id"] === who.id : place === null || place.includes(String(r["payee_id"])))).filter((r) => matches(r, query));
+      }
+      return need(table, "read").filter((r) => own(table, r) && matches(r, query)).map((r) => seen(table, r));
+    },
     create: async (table, values) => {
-      const row = { ...values, id: `new-${String((made += 1))}` };
-      need(table, "create").push(row);
-      return seen(table, row);
+      need(table, "create");
+      return seen(table, keep.create(table, values));
     },
     update: async (table, id, patch) => {
-      const row = need(table, "update").find((r) => r["id"] === id && own(table, r));
-      if (row === undefined) throw new Error("no such row");
-      return seen(table, Object.assign(row, patch));
+      if (!need(table, "update").some((r) => String(r["id"]) === id && own(table, r))) throw new SaveRefused("NOT_FOUND", { table });
+      writable(table, patch);
+      return seen(table, keep.update(table, id, patch, who.role));
     },
     remove: async (table, id) => {
-      const rows = need(table, "delete");
-      rows.splice(rows.findIndex((r) => r["id"] === id && own(table, r)) >>> 0, 1);
+      if (!need(table, "delete").some((r) => String(r["id"]) === id && own(table, r))) throw new SaveRefused("NOT_FOUND", { table });
+      keep.remove(table, id);
     },
+    desk: sampleDesk(keep, () => now, { role: who.role, places: who.locations === "all" ? null : who.locations, who: who.id, ...(options.without === undefined ? {} : { without: options.without }) }),
   };
 }
