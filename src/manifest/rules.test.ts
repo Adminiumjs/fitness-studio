@@ -14,9 +14,12 @@ const table = (ref: string) => manifest.requiredSchema.tables.find((t) => t.ref 
 const OPEN = manifest.publicAccess.filter((e) => e.claimedBy === undefined && e.claim === undefined && e.visibleWith === undefined);
 
 describe("what a page may do", () => {
-  it("writes a member's own details and nothing else, until Adminium has the doors", () => {
+  it("writes a member's own details and a withdrawal, and nothing else until Adminium has the doors", () => {
     const writes = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== "GET"));
-    expect(writes.map((e) => [e.table, e.methods, [...(e.writable ?? [])].sort()])).toEqual([["people", ["PATCH"], ["home_location_id", "language", "name", "phone"]]]);
+    expect(writes.map((e) => [e.table, e.methods, [...(e.writable ?? [])].sort()])).toEqual([
+      ["withdrawal_notices", ["POST"], ["client_key", "email", "language", "name", "order_ref", "scope", "which"]],
+      ["people", ["PATCH"], ["home_location_id", "language", "name", "phone"]],
+    ]);
   });
   it("shows a visitor no private and no children's class, and never who is in one", () => {
     const timetable = OPEN.filter((e) => e.table === "sessions");

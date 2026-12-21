@@ -8,6 +8,7 @@ import { ISSUES } from "./issues.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
+import { emailTemplates, OUTBOX_WORD } from "./outbox.ts";
 import { PEOPLE } from "./people.ts";
 import { PUBLIC_ACCESS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
@@ -62,6 +63,8 @@ export function buildManifest(): Record<string, unknown> {
     memberships: MEMBERSHIPS,
     issues: ISSUES,
     legal: LEGAL,
+    outbox: OUTBOX_WORD,
+    emailTemplates: emailTemplates(),
     sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
   };
 }

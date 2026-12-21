@@ -11142,14 +11142,14 @@
             "type": "text",
             "maxLength": 40,
             "label": {
-              "en-US": "Order number, as typed",
-              "de-DE": "Bestellnummer, wie eingegeben",
-              "fr-FR": "Numéro de commande, tel que saisi",
-              "da-DK": "Ordrenummer, som skrevet",
-              "cs-CZ": "Číslo objednávky, jak bylo napsáno",
-              "ar-EG": "رقم الطلب كما كُتب",
-              "zh-CN": "订单号（按填写原样）",
-              "zh-TW": "訂單編號（依填寫原樣）"
+              "en-US": "Contract, as typed",
+              "de-DE": "Vertrag, wie eingegeben",
+              "fr-FR": "Contrat, tel que saisi",
+              "da-DK": "Aftale, som skrevet",
+              "cs-CZ": "Smlouva, jak byla napsána",
+              "ar-EG": "العقد كما كُتب",
+              "zh-CN": "合同（按填写原样）",
+              "zh-TW": "合約（依填寫原樣）"
             },
             "rules": {
               "personal": false,
@@ -11181,14 +11181,14 @@
               "enumLabels": {
                 "labels": {
                   "all": {
-                    "en-US": "The whole order",
-                    "de-DE": "Die ganze Bestellung",
-                    "fr-FR": "Toute la commande",
-                    "da-DK": "Hele bestillingen",
-                    "cs-CZ": "Celá objednávka",
-                    "ar-EG": "الطلب بالكامل",
-                    "zh-CN": "整个订单",
-                    "zh-TW": "整筆訂單"
+                    "en-US": "The whole contract",
+                    "de-DE": "Der ganze Vertrag",
+                    "fr-FR": "Tout le contrat",
+                    "da-DK": "Hele aftalen",
+                    "cs-CZ": "Celá smlouva",
+                    "ar-EG": "العقد بالكامل",
+                    "zh-CN": "整份合同",
+                    "zh-TW": "整份合約"
                   },
                   "some": {
                     "en-US": "Some items",
@@ -11501,6 +11501,7 @@
               "pack_ending",
               "first_visit",
               "withdrawal",
+              "withdrawal_notice",
               "owed",
               "proof_link",
               "house_rules",
@@ -11593,6 +11594,9 @@
                   },
                   "withdrawal": {
                     "en-US": "Withdrawal received"
+                  },
+                  "withdrawal_notice": {
+                    "en-US": "Withdrawal sent by form: receipt"
                   },
                   "owed": {
                     "en-US": "Payment came back"
@@ -11763,6 +11767,15 @@
             "references": "withdrawals",
             "label": {
               "en-US": "Withdrawal"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "notice_id",
+            "type": "fk",
+            "references": "withdrawal_notices",
+            "label": {
+              "en-US": "Withdrawal sent by form"
             },
             "nullable": true
           },
@@ -12786,6 +12799,62 @@
                 {
                   "column": "state",
                   "control": "select"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ref": "fit-withdrawal-notices",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.fit.withdrawal.notices",
+        "fallback": "Withdrawals sent by form"
+      },
+      "titles": {},
+      "nav": {
+        "group": "money",
+        "icon": "file-pen",
+        "order": 10
+      },
+      "bindings": {
+        "rows": "withdrawal_notices"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "name"
+                },
+                {
+                  "column": "order_ref"
+                },
+                {
+                  "column": "email",
+                  "control": "email"
+                },
+                {
+                  "column": "received_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "order_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "checked",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "staff_note",
+                  "control": "textarea",
+                  "span": 2
                 }
               ]
             }
@@ -14877,6 +14946,16 @@
           "column": "to_address",
           "holds": "email",
           "via": "person_id"
+        },
+        {
+          "table": "withdrawal_notices",
+          "column": "name",
+          "holds": "name"
+        },
+        {
+          "table": "withdrawal_notices",
+          "column": "email",
+          "holds": "email"
         }
       ]
     }
@@ -15367,6 +15446,49 @@
           "value": "current"
         }
       ]
+    },
+    {
+      "table": "withdrawal_notices",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "everySurface": true,
+      "select": [
+        "id",
+        "number",
+        "scope",
+        "received_at"
+      ],
+      "writable": [
+        "name",
+        "order_ref",
+        "scope",
+        "which",
+        "email",
+        "language",
+        "client_key"
+      ],
+      "requires": [
+        "name",
+        "order_ref",
+        "scope",
+        "email"
+      ],
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 2
+        },
+        "perIpHour": 3,
+        "perKeyHour": 30,
+        "plainText": [
+          "name"
+        ]
+      },
+      "clientKey": "client_key"
     },
     {
       "table": "people",
@@ -16186,6 +16308,703 @@
       "phone": "phone"
     }
   },
+  "outbox": {
+    "table": "outbox",
+    "columns": {
+      "kind": "kind",
+      "status": "status",
+      "to": "to_address",
+      "language": "language",
+      "due": "due_at",
+      "sentAt": "sent_at",
+      "error": "error",
+      "skipReason": "skip_reason",
+      "subjectOverride": "subject_override",
+      "bodyOverride": "body_override",
+      "repeatKey": "repeat_key"
+    },
+    "links": {
+      "withdrawal": "notice_id"
+    },
+    "recipient": {
+      "via": "person_id",
+      "table": "people",
+      "email": "email",
+      "name": "name",
+      "language": "language"
+    },
+    "settings": {
+      "table": "settings",
+      "name": "studio_name",
+      "replyTo": "email",
+      "phone": "phone"
+    },
+    "kinds": {
+      "withdrawal_notice": "fitness-withdrawal-notice"
+    },
+    "classes": {
+      "withdrawal_notice": "service"
+    },
+    "producers": [
+      {
+        "kind": "withdrawal_notice",
+        "link": "notice_id",
+        "onCreate": {
+          "table": "withdrawal_notices"
+        },
+        "recipient": {
+          "column": "email",
+          "name": "name",
+          "language": "language"
+        },
+        "dailyCap": 50
+      }
+    ]
+  },
+  "emailTemplates": [
+    {
+      "key": "fitness-withdrawal-notice",
+      "name": {
+        "en-US": "Withdrawal received",
+        "de-DE": "Widerruf eingegangen",
+        "fr-FR": "Rétractation reçue",
+        "da-DK": "Fortrydelse modtaget",
+        "cs-CZ": "Odstoupení přijato",
+        "ar-EG": "تم استلام الانسحاب",
+        "zh-CN": "已收到撤销",
+        "zh-TW": "已收到撤銷"
+      },
+      "vars": [
+        "appName",
+        "practice.address",
+        "practice.email",
+        "recipient.name",
+        "withdrawal.number",
+        "withdrawal.order_ref",
+        "withdrawal.received_at",
+        "withdrawal.scope.label",
+        "withdrawal.which"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "We received your withdrawal {{withdrawal.number}}",
+          "preheader": "Received {{withdrawal.received_at}}. This is your receipt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We received your withdrawal"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This is your receipt. It repeats what you sent us, as you typed it."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Reference",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Contract, as you typed it",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Withdrawing from",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Received",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} checks it against your contract and replies."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "You’re getting this e-mail because this address was given when a contract with {{appName}} was withdrawn from."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "de-DE": {
+          "subject": "Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen",
+          "preheader": "Eingegangen am {{withdrawal.received_at}}. Dies ist Ihre Eingangsbestätigung.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihr Widerruf ist bei uns eingegangen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dies ist Ihre Eingangsbestätigung. Sie wiederholt, was Sie uns geschickt haben, so wie Sie es eingegeben haben."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Referenz",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Ihr Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Vertrag, wie eingegeben",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Widerrufen wird",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Eingegangen",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} prüft ihn anhand der Bestellung und antwortet Ihnen."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Sie erhalten diese E-Mail, weil diese Adresse bei einem Widerruf eines Vertrags mit {{appName}} angegeben wurde."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "fr-FR": {
+          "subject": "Nous avons reçu votre rétractation {{withdrawal.number}}",
+          "preheader": "Reçue le {{withdrawal.received_at}}. Voici votre accusé de réception.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nous avons reçu votre rétractation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Voici votre accusé de réception. Il reprend ce que vous nous avez envoyé, tel que vous l’avez saisi."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Référence",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Nom",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Contrat, tel que saisi",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Rétractation de",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Reçue",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} la vérifie au regard de la commande et vous répond."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Vous recevez cet e-mail parce que cette adresse a été indiquée lors d’une rétractation d’un contrat avec {{appName}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "da-DK": {
+          "subject": "Vi har modtaget din fortrydelse {{withdrawal.number}}",
+          "preheader": "Modtaget {{withdrawal.received_at}}. Dette er din kvittering.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vi har modtaget din fortrydelse"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dette er din kvittering. Den gentager, hvad du sendte os, sådan som du skrev det."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Referencenummer",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Navn",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Aftale, som skrevet",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Fortrydelse af",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Modtaget",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} tjekker den mod bestillingen og svarer dig."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Du får denne e-mail, fordi denne adresse blev oplyst, da en aftale med {{appName}} blev fortrudt."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "cs-CZ": {
+          "subject": "Přijali jsme vaše odstoupení {{withdrawal.number}}",
+          "preheader": "Přijato {{withdrawal.received_at}}. Toto je vaše potvrzení o přijetí.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Přijali jsme vaše odstoupení"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Toto je vaše potvrzení o přijetí. Opakuje, co jste nám poslali, tak jak jste to napsali."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Číslo",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Jméno",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Smlouva, jak byla napsána",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Odstoupení od",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Přijato",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} ho porovná s objednávkou a odpoví vám."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Tento e-mail dostáváte, protože tato adresa byla uvedena při odstoupení od smlouvy s {{appName}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "ar-EG": {
+          "subject": "استلمنا طلب الانسحاب {{withdrawal.number}}",
+          "preheader": "استُلم في {{withdrawal.received_at}}. هذا إيصالك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "استلمنا طلب الانسحاب الخاص بك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "هذا إيصالك. يكرر ما أرسلته إلينا كما كتبته."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "المرجع",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "الاسم",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "العقد كما كُتب",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "الانسحاب من",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "تاريخ الاستلام",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "يراجعه {{appName}} مقابل الطلب ويرد عليك."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "تصلك هذه الرسالة لأن هذا العنوان ذُكر عند الانسحاب من عقد مع {{appName}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "zh-CN": {
+          "subject": "我们已收到您的撤销 {{withdrawal.number}}",
+          "preheader": "收到时间 {{withdrawal.received_at}}。这是您的回执。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我们已收到您的撤销"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "这是您的回执。它按您填写的原样重复您发给我们的内容。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "编号",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "合同（按填写原样）",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "撤销内容",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "收到时间",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} 会对照订单核对后回复您。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此邮件，是因为在撤销与 {{appName}} 的合同时填写了此地址。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        },
+        "zh-TW": {
+          "subject": "我們已收到您的撤銷 {{withdrawal.number}}",
+          "preheader": "收到時間 {{withdrawal.received_at}}。這是您的回執。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我們已收到您的撤銷"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "這是您的回執。它依您填寫的原樣重述您寄給我們的內容。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "編號",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "合約（依填寫原樣）",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "撤銷內容",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "收到時間",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{appName}} 會對照訂單核對後回覆您。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此郵件，是因為在撤銷與 {{appName}} 的合約時填寫了此地址。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address}} · {{practice.email}}"
+        }
+      }
+    }
+  ],
   "sampleData": {
     "file": "seeds/fitness-studio.sample.json",
     "people": [

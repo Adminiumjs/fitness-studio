@@ -6,7 +6,7 @@
  *   1. the plan: installable, the add-ons it suggests offered and none of them needed;
  *   2. the install from nothing: every table made, no rule skipped;
  *   3. the sample added: every table holds the bundle's rows, and what Adminium works out is what the sample says;
- *   4. strangers read no staff table;
+ *   4. strangers read no staff table, and may send a withdrawal;
  *   5. each role reaches its own location or its own classes, and no pay;
  *   6. the rules that hold already: places, spots, one booking a person, the cut-off, marks and fees, one instructor;
  *   7. the update with nothing changed, and the sample removed.
@@ -17,8 +17,12 @@
  */
 import { randomBytes } from "node:crypto";
 
+import { createPublicClient } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { liveSource } from "../data/live.ts";
+import { TooMany } from "../data/port.ts";
+import { rawCalls } from "../data/raw.ts";
 import { sampleRows } from "../data/sample.ts";
 import { linked } from "../data/worked.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
@@ -140,6 +144,32 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const stranger = new Caller(at.server.base);
         for (const ref of ["people", "bookings", "guardian_links", "orders", "payments", "pay_rules", "notes"]) expect((await stranger.get(`${data(at, ref)}?limit=1`)).status, ref).toBe(401);
       }, 60_000);
+
+      it("takes a withdrawal from somebody who is not signed in, as typed, and sends its receipt at once", async () => {
+        ok(await at.owner.put("/api/v1/public-api", { enabled: true }));
+        const doc = ok(await new Caller(at.server.base).get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`));
+        const asPage = { baseUrl: at.server.base, publishableKey: doc.publishableKey, fetch: ((url: string, init: RequestInit = {}) => { const headers = new Headers(init.headers); headers.set("origin", at.server.base); return fetch(url, { ...init, headers }); }) as typeof fetch };
+        const client = createPublicClient(asPage)!;
+        const port = liveSource(client, rawCalls({ ...asPage, client }), { zone: "Europe/Berlin", offsetMs: 0, currency: "EUR" });
+        const notice = { name: "Nora Kühn", contract: "Ten Classes", email: `nora.${engine}@fitness-members.dev` };
+        const key = crypto.randomUUID();
+        const receipt = await port.withdrawNotice(notice, "de-DE", key);
+        expect(receipt).toMatchObject({ ...notice, number: expect.stringMatching(/^WD-\d{4}$/) as unknown });
+        expect(Math.abs(Date.parse(receipt.receivedAt) - Date.now())).toBeLessThan(120_000);
+        // The same press again is the same declaration.
+        expect((await port.withdrawNotice(notice, "de-DE", key)).number).toBe(receipt.number);
+        const kept = (await rowsOf(at, "withdrawal_notices")).filter((r) => r["email"] === notice.email);
+        expect(kept).toHaveLength(1);
+        expect(kept[0]).toMatchObject({ order_ref: "Ten Classes", scope: "all", language: "de-DE", order_id: null });
+        const mail = await until(async () => (await rowsOf(at, "outbox")).find((m) => m["notice_id"] === kept[0]!["id"]), "the receipt", 30_000, 500);
+        expect(mail).toMatchObject({ kind: "withdrawal_notice", to_address: notice.email });
+        const letter = await until(async () => ((await (await fetch(`${at.server.sink}/messages`)).json()) as Record<string, unknown>[]).map((m) => JSON.stringify(m)).find((m) => m.includes(notice.email)), "the receipt in the mailbox", 60_000, 500);
+        for (const words of [`Ihr Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
+        expect(letter).not.toContain("{{");
+        // Too often from one address: said so, and nothing more is kept.
+        await port.withdrawNotice(notice, "de-DE", crypto.randomUUID());
+        await expect(port.withdrawNotice(notice, "de-DE", crypto.randomUUID())).rejects.toBeInstanceOf(TooMany);
+      }, 120_000);
 
       describe("staff, each at their own location", () => {
         const callers: Record<string, Caller> = {};
