@@ -691,6 +691,7 @@ export class SampleWorld implements MemberPort {
         const booked = this.made.find((b) => b.id === m.ref || this.fees.some((f) => f.id === m.ref && f.booking === b.id));
         return {
           id: m.id, what: ship !== undefined ? this.plan(ship.plan).name : pack !== undefined ? this.product(pack.product).name : booked !== undefined ? this.session(booked.session).title : m.product,
+          flatFee: this.fees.some((f) => f.id === m.ref),
           span: ship !== undefined ? { from, to: addDays(addMonths(from, 1), -1) } : null, forName: whose === me ? null : firstOf(this.name(whose)), paidAt: at(m.at), service: SERVICES[m.provider ?? ""] ?? null, amount: euros(m.gross), document: true,
         };
       });
@@ -737,6 +738,11 @@ export class SampleWorld implements MemberPort {
     if (accept && m.offer !== null) m.price = m.offer.to;
     m.offer = null;
   }
+  async keep(id: string): Promise<{ url: string | null }> {
+    const m = this.mine(id);
+    Object.assign(m, { state: "active", endsOn: null, cancelledAt: null });
+    return { url: null };
+  }
   async manage(): Promise<{ url: string | null }> {
     return { url: null };
   }
@@ -770,7 +776,8 @@ export class SampleWorld implements MemberPort {
     return {
       kind: plan === undefined ? "pack" : "plan", id: thing.id, forId: input.forId, price: thing.price,
       services: [{ service: "stripe", noticeDays: null, pause: plan?.pause != null }, { service: "paypal", noticeDays: null, pause: false }, { service: "gocardless", noticeDays: 3, pause: false }],
-      asksEarly: this.studioRow.profile !== "us", early: dates(this.today), later: dates(addDays(this.today, 14)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
+      asksEarly: this.studioRow.profile !== "us", early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
+      later: dates(addDays(this.today, 15)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
       health: plan !== undefined, prepared: link === undefined ? null : { at: at(link.at) },
     };
   }

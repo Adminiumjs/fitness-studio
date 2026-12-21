@@ -90,7 +90,7 @@ describe("money, as Adminium would answer it", () => {
     const plan = (await w.prices()).plans.find((p) => p.id === "unlimited-12")!;
     expect(plan.minimumTotal).toBe(1467);
     const terms = (await w.joinTerms({ what: { plan: plan.id }, forId: null }))!;
-    expect(terms.later).toMatchObject({ startsOn: "2026-10-29", minimumEnds: "2027-10-28", firstCharge: { amount: 158, on: "2026-10-29" } });
+    expect(terms.later).toMatchObject({ startsOn: "2026-10-30", minimumEnds: "2027-10-29", firstCharge: { amount: 158, on: "2026-10-30" } });
     expect(terms.early.startsOn).toBe("2026-10-15");
   });
   it("a pause runs from the next renewal, and the minimum term stays where it is", async () => {

@@ -449,7 +449,9 @@ export interface OwedView {
 }
 export interface Receipt {
   id: string;
+  /** What was paid for: a plan, a pack, a class; `flatFee` when it was the fee for one. */
   what: string;
+  flatFee: boolean;
   /** The days it paid for, on a membership. */
   span: { from: Day; to: Day } | null;
   forName: string | null;
@@ -508,7 +510,7 @@ export interface JoinTerms {
   services: { service: Service; noticeDays: number | null; pause: boolean }[];
   /**
    * Whether an early start must be asked for: then it is offered unticked, and without the tick the contract starts on
-   * the fifteenth day. Where the law asks nothing, it starts at once.
+   * the fifteenth day after this one. Where the law asks nothing, it starts at once.
    */
   asksEarly: boolean;
   /** With the tick it starts today; without it on the fifteenth day. */
@@ -690,6 +692,8 @@ export interface MemberPort {
   pause(membershipId: string, periods: number): Promise<{ url: string | null }>;
   answerPrice(membershipId: string, accept: boolean): Promise<void>;
   manage(membershipId: string): Promise<{ url: string | null }>;
+  /** Take a cancellation back while the membership still runs. */
+  keep(membershipId: string): Promise<{ url: string | null }>;
   pay(what: { fee: string } | { owed: string }): Promise<{ url: string | null }>;
   receipt(id: string): Promise<Blob>;
   joinTerms(input: JoinInput): Promise<JoinTerms | null>;

@@ -35,8 +35,8 @@ describe("the contract", () => {
     const { page } = await openMember("join", { as: "tim", rest: "p-unlimited-12" });
     const tick = field(page, /^I expressly ask for my membership to start/);
     expect(tick.checked).toBe(false);
-    expect(textOf(page.querySelector("[data-early]"))).toContain("Your membership starts on Thu 29 Oct. You can book from then.");
-    expect(facts(page)).toContain("12 months, to Thu 28 Oct 2027");
+    expect(textOf(page.querySelector("[data-early]"))).toContain("Your membership starts on Fri 30 Oct. You can book from then.");
+    expect(facts(page)).toContain("12 months, to Fri 29 Oct 2027");
     await press(tick);
     expect(textOf(page.querySelector("[data-early]"))).toContain("Starts today. If you withdraw within 14 days you pay for the days used.");
     expect(facts(page)).toContain("12 months, to Thu 14 Oct 2027");
@@ -60,8 +60,8 @@ describe("the contract", () => {
     await type(field(page, "Type your full name to sign"), "Tim Berger");
     await press(control(main(page), "Join and pay"));
     expect(textOf(main(page))).toContain("You joined Unlimited 12");
-    expect(textOf(main(page))).toContain("It starts on Thu 29 Oct.");
-    expect((await world.wallet()).memberships).toMatchObject([{ state: "scheduled", startsOn: "2026-10-29" }]);
+    expect(textOf(main(page))).toContain("It starts on Fri 30 Oct.");
+    expect((await world.wallet()).memberships).toMatchObject([{ state: "scheduled", startsOn: "2026-10-30" }]);
     expect((await world.account()).health).toEqual({ given: null });
   });
   it("nothing is sent while the house rules are unsigned", async () => {
@@ -84,7 +84,7 @@ describe("a pack, a child, a link from the desk", () => {
   it("a pack says how the right to withdraw ends, and from when it can be used", async () => {
     const { page } = await openMember("join", { as: "daniel", rest: "k-ten-classes" });
     expect(textOf(main(page))).toContain("I lose my right to withdraw once all classes in the pack are used");
-    expect(textOf(main(page))).toContain("Without it, your pack is usable from Thu 29 Oct.");
+    expect(textOf(main(page))).toContain("Without it, your pack is usable from Fri 30 Oct.");
     expect(facts(page)).toContain("Within 14 days; the right ends once every class is used");
     expect(textOf(main(page))).not.toContain("health");
   });
@@ -110,7 +110,7 @@ describe("each country's facts", () => {
   it("the United Kingdom: what renews, the first charge, the total, how to end it, the reminders, the cooling-off", async () => {
     const { page } = await openMember("join", { as: "tim", rest: "p-unlimited-12", profile: "uk" });
     const text = facts(page);
-    for (const words of ["Before you join: the key facts", "It continuesuntil you end it.", "First full charge€158.00 on Thu 29 Oct 2026 (€119.00 + joining fee €39.00)", "Minimum total€1,467.00 if you do nothing", "or e-mail hallo@hafenlicht.example", "the first by Thu 22 Apr 2027", "Cooling-off14 days: until Thu 29 Oct 2026."]) expect(text).toContain(words);
+    for (const words of ["Before you join: the key facts", "It continuesuntil you end it.", "First full charge€158.00 on Fri 30 Oct 2026 (€119.00 + joining fee €39.00)", "Minimum total€1,467.00 if you do nothing", "or e-mail hallo@hafenlicht.example", "the first by Fri 23 Apr 2027", "Cooling-off14 days: until Thu 29 Oct 2026."]) expect(text).toContain(words);
   });
   it("the United States: no early start to ask for; it starts today, and says how to end it", async () => {
     const { page } = await openMember("join", { as: "tim", rest: "p-unlimited-12", profile: "us" });

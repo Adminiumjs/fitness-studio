@@ -189,7 +189,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
           return { id: String(l["id"]), name: str(l["name"]) ?? "", forName: null, from: null, classes: num(l["classes"]) ?? 0, left: num(l["classes"]) ?? 0, usableFrom: null, until: null, boughtAt: at, orderId: String(o["id"]), withdrawUntil: open ? until : null, state: o["state"] === "withdrawn" ? "withdrawn" : o["state"] === "paid" ? "ready" : "ended", endedAt: null };
         }),
       ),
-      receipts: paid.map((o): Receipt => ({ id: String(o["id"]), what: what(o), span: null, forName: null, paidAt: String(o["paid_at"]), service: null, amount: num(o["total"]) ?? 0, document: false })),
+      receipts: paid.map((o): Receipt => ({ id: String(o["id"]), what: what(o), flatFee: false, span: null, forName: null, paidAt: String(o["paid_at"]), service: null, amount: num(o["total"]) ?? 0, document: false })),
     };
   };
 
@@ -355,6 +355,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (accept) await client.memberships.acceptPrice(membershipId);
     },
     manage: (membershipId) => client.memberships.manage(membershipId),
+    keep: (membershipId) => client.memberships.undoCancel(membershipId),
     pay: async (what) => ({ url: (await client.payments.start(await ref("fee" in what ? "fees" : "owed"), "fee" in what ? what.fee : what.owed)).payUrl }),
     receipt: async () => {
       throw new Error("no document");

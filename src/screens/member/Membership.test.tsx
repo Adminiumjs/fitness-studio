@@ -1,0 +1,114 @@
+// @vitest-environment happy-dom
+/** What somebody holds and owes, each state in its words, and only the buttons that are theirs. */
+import { afterEach, describe, expect, it } from "vitest";
+
+import { app } from "../../state/app.ts";
+import { clean, control, dialog, field, has, openMember, press, textOf } from "../../testing/render.tsx";
+
+afterEach(clean);
+const main = (page: HTMLElement) => page.querySelector<HTMLElement>("main")!;
+const open = async (as: string, more = {}) => {
+  const opened = await openMember("membership", { as, ...more });
+  return { ...opened, text: textOf(main(opened.page)) };
+};
+
+describe("a membership says where it stands", () => {
+  it.each([
+    ["daniel", "Active · paid through Mon 2 NovCard on Stripe's page · renews on the 3rdMinimum term to Tue 2 Feb 2027 · then one month's notice"],
+    ["ingrid", "Paused until Mon 30 Nov"],
+    ["ingrid", "Pause Sun 11 Oct – Mon 30 Nov · fee €15.00 paid Mon 5 Oct · 1 of 2 pauses this year"],
+    ["hannah", "Starts Tue 27 Oct"],
+    ["hannah", "First charge €89.00 on Tue 27 Oct · joined online Tue 13 Oct, 21:16"],
+    ["ben", "You cancelled Thu 1 Oct, 19:48. You can book until Sat 31 Oct."],
+    ["greta", "SEPA mandate MD-THFBLFTT · next debit Mon 2 Nov · By e-mail, 3 days before each debit"],
+    ["greta", "Minimum term to Fri 31 Jul 2026 (passed)"],
+    ["moritz-engel", "Payment due"],
+  ])("%s", async (who, words) => {
+    expect((await open(who)).text).toContain(words);
+  });
+  it("pausing isn't offered where the payment service can't, and the page says so", async () => {
+    const { page, text } = await open("ilse-wulf");
+    expect(text).toContain("Pausing isn't available for memberships paid by GoCardless. Ask the studio.");
+    expect(has(page, "Pause my membership")).toBe(false);
+  });
+});
+
+describe("whose buttons they are", () => {
+  it("Jana manages her own plan and the one she pays for Paula", async () => {
+    const { text } = await open("jana");
+    expect(text).toContain("Kids Dance · for Paula");
+    expect(text).toContain("Five Classes · for Lotta3 of 5 left · until 16 Oct 2027");
+  });
+  it("Lotta sees what was bought for her, and no button to manage, pay or cancel", async () => {
+    const { page, text } = await open("lotta");
+    expect(text).toContain("Classes for youFrom Jana, for youFive Classes3 of 5 left · until 16 Oct 2027");
+    expect(text).toContain("Buying, paying and cancelling stay with Jana.");
+    expect(main(page).querySelectorAll("button, a").length).toBe(0);
+  });
+});
+
+describe("what is owed", () => {
+  it("a fee not sent yet has no pay button; one that was has", async () => {
+    const marco = await open("marco");
+    expect(marco.text).toContain("The studio may still let it go until Fri 16 Oct, 07:50; then the pay link comes.");
+    expect(has(marco.page, /^Pay /)).toBe(false);
+    const yusuf = await open("yusuf");
+    expect(yusuf.text).toContain("Pay link sent Tue 13 Oct, 07:50.");
+    expect(yusuf.text).toContain("You may show that we lost nothing or much less.");
+    await press(control(yusuf.page, "Pay the flat fee of €10.00 for Reformer Flow"));
+    expect(textOf(main(yusuf.page))).toContain("Nothing to pay.");
+  });
+  it("a debit that came back: what for, the bank's charge, and that booking waits for it", async () => {
+    const { page, text } = await open("moritz-engel");
+    expect(text).toContain("A debit came back: €89.00, and €3.00 your bank charged us. Pay to book again.");
+    await press(control(page, "Pay €92.00"));
+    expect(textOf(main(page))).not.toContain("came back");
+  });
+});
+
+describe("a new price", () => {
+  it("nothing changes without a yes: both answers stand side by side, and keeping says what may follow", async () => {
+    const { page, text, world } = await open("ella");
+    expect(text).toContain("Eight a Month will cost €95.00 from Tue 1 Dec. Accept the new price, or keep €89.00");
+    await press(control(page, "Keep my price"));
+    expect(textOf(main(page))).toContain("You keep €89.00.");
+    expect(world.memberships.find((m) => m.id === "m014")!.price).toBe(89);
+  });
+  it("accepted", async () => {
+    const { page } = await open("ella");
+    await press(control(page, "Accept"));
+    expect(textOf(main(page))).toContain("Accepted. Eight a Month is €95.00 from Tue 1 Dec.");
+  });
+});
+
+describe("the pause sheet", () => {
+  it("says how many are left, from when, until when, the fee, and that the minimum term stays", async () => {
+    const { page, world } = await open("felipe");
+    await press(control(page, "Pause my membership"));
+    const text = textOf(dialog());
+    for (const words of ["Pauses a year2 · 2 left", "at your next renewal, Thu 12 Nov", "Pause feePaid before the pause starts€15.00", "Your minimum term end stays Mon 11 Oct 2027.", "Ask at least 7 days before it starts. No classes and no charges while paused."]) expect(text).toContain(words);
+    await press(field(dialog(), /^2 months/));
+    await press(control(dialog(), "Pay €15.00 and pause"));
+    expect(world.memberships.find((m) => m.id === "m008")!.pause).toMatchObject({ from: "2026-11-12", until: "2027-01-11" });
+  });
+  it("isn't there while Adminium has no such door", async () => {
+    expect(has((await open("felipe", { without: ["pause"] })).page, "Pause my membership")).toBe(false);
+  });
+});
+
+describe("the two ways out", () => {
+  it("cancelling is always there; withdrawing for fourteen days", async () => {
+    const felipe = await open("felipe");
+    expect(felipe.text).toContain("Withdraw from contractWithin 14 days of buying or joining online · until Mon 26 Oct");
+    const daniel = await open("daniel");
+    expect(daniel.text).not.toContain("Withdraw from contract");
+    await press(control(main(daniel.page), "Cancel a contract"));
+    expect(app.get().view).toBe("cancel");
+  });
+  it("after a withdrawal: what comes back, by when, and that it did", async () => {
+    const { text } = await open("nora");
+    expect(text).toContain("Refund €198.00 by Tue 27 Oct");
+    expect(text).toContain("Refunded Wed 14 Oct, 10:40 to the way you paid.");
+    expect(text).toContain("Ended Tue 13 Oct, 18:22 · withdrawn");
+  });
+});

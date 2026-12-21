@@ -853,3 +853,19 @@
     font-size: 15px;
   }
 }
+
+/* On a phone the two columns are one, and what must be paid comes first. */
+@media (max-width: 767px) {
+  .fs .split.flow {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fs .split.flow > .col {
+    display: contents;
+  }
+
+  .fs .split.flow .first {
+    order: -1;
+  }
+}
