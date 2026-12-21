@@ -134,7 +134,7 @@ export class Keeper {
       for (const c of t.columns) {
         const rules = (c.rules ?? {}) as Rules;
         const copy = rules["copy"] as Copy | undefined;
-        if (copy !== undefined && (before === null || before[copy.via] !== row[copy.via] || copy.mode === "always")) {
+        if (copy !== undefined && (before === null || before[copy.via] !== row[copy.via] || copy.follow === true)) {
           const typed = before === null && copy.mode !== "always" && (row[c.ref] ?? null) !== null;
           if (!typed) set(c.ref, this.find(this.refOf(table, copy.via), row[copy.via])?.[copy.from] ?? null);
         }

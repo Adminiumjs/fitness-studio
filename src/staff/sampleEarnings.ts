@@ -24,6 +24,9 @@ export function earningsRows(keep: Keeper, table: string): Row[] {
       });
       return [...settled, ...corrections];
     }
+    // Felix has a payee and no code here yet: the missing pay rule is one thing, whom it is paid to another.
+    case "payees":
+      return keep.list("instructors").filter((i) => i["employed"] !== true).map((i): Row => ({ id: i["id"], name: i["name"], kind: "staff", code: str(i["payee_code"]) ?? "HL-PAY-08", self_billed: i["self_billing"], active: true }));
     case "statements":
       return extra.statements.map((s): Row => ({ id: s.no, number: s.no, payee_id: s.instructor, period_to: `${s.month}-30`, issued_on: s.issued, line_count: s.lines, total: s.total, paid: s.total, unpaid: 0, self_billed: true, currency: "EUR" }));
     case "payouts":

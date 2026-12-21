@@ -23,5 +23,7 @@ export const STAFF_SCREENS: Partial<Record<StaffView, ComponentType<ScreenProps>
   members: lazy(() => import("../screens/staff/Members.tsx")),
   member: lazy(() => import("../screens/staff/Member.tsx")),
   pricelist: lazy(() => import("../screens/staff/Prices.tsx")),
+  instructors: lazy(() => import("../screens/staff/Instructors.tsx")),
+  mypay: lazy(() => import("../screens/staff/MyPay.tsx")),
   session: lazy(() => import("../screens/staff/Session.tsx")),
 };

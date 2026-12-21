@@ -45,8 +45,10 @@ export const SURFACE_NAV = [
   { id: "schedule", path: "timetable", view: "schedule", side: "staff", icon: "calendar-days", labelKey: "staffnav.timetable", requires: "table:@timetable_slots:create" },
   { id: "members", path: "members", view: "members", side: "staff", icon: "users-round", labelKey: "staffnav.members", requires: "table:@people:create" },
   { id: "pricelist", path: "prices", view: "pricelist", side: "staff", icon: "tag", labelKey: "staffnav.prices", requires: "table:@orders:create" },
+  { id: "instructors", path: "instructors", view: "instructors", side: "staff", icon: "id-card", labelKey: "staffnav.instructors", requires: "table:@timetable_slots:create" },
   { id: "places", path: "locations", view: "places", side: "staff", icon: "building-2", labelKey: "places.title", requires: "table:@rooms:create" },
   { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
+  { id: "mypay", path: "my-pay", view: "mypay", side: "staff", icon: "hand-coins", labelKey: "staffnav.mypay" },
 ] as const satisfies readonly Entry[];
 
 /** A row's id, or a short code, as it stands in an address. */
@@ -66,6 +68,7 @@ export const SURFACE_PARAMS = [
   { id: "places-tab", path: "locations", view: "places", side: "staff", rest: /^(kinds|spots)$/ },
   { id: "members-list", path: "members", view: "members", side: "staff", rest: MEMBER_LISTS },
   { id: "member", path: "members", view: "member", side: "staff", rest: /^(?!(?:lapsed|blocked|scheduled|owes|requests|withdrawals)$)[A-Za-z0-9_-]{1,64}$/ },
+  { id: "pay-tab", path: "instructors", view: "instructors", side: "staff", rest: /^(lines|statements)$/ },
   { id: "newprice", path: "prices", view: "pricelist", side: "staff", rest: ID },
   { id: "session", path: "sessions", view: "session", side: "staff", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

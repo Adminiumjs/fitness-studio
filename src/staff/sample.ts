@@ -4,7 +4,7 @@
  * rows of their own locations, an instructor those of their own classes. Adminium does the judging on a live install.
  */
 import { ROLES } from "../manifest/roles.ts";
-import type { Row } from "../data/rows.ts";
+import { str, type Row } from "../data/rows.ts";
 import { wireRows } from "../data/sample-rows.ts";
 import { SAMPLE_MOMENT, SAMPLE_ZONE } from "../data/sample.ts";
 import { EXTRA } from "../data/sample-extra.ts";
@@ -35,6 +35,7 @@ const matches = (row: Row, query: RowsQuery): boolean =>
 function ahead(tables: Map<string, Row[]>): void {
   for (const m of studio.memberships as { id: string; plan: string; member: string; payer: string; state: string; since: string; location: string }[])
     if (m.state === "scheduled") tables.get("memberships")!.push({ id: m.id, person_id: m.member, payer_id: m.payer === m.member ? null : m.payer, email: null, plan_id: m.plan, next_plan_id: null, status: "scheduled", paid_through: null, renews_at: null, way: "provider", joined_at: instantIn(m.since.slice(0, 10), m.since.slice(11, 16), SAMPLE_ZONE), starts_at: instantIn(EXTRA.starts[m.id]!, "01:00", SAMPLE_ZONE), location_id: m.location, channel: "online", staff_note: null });
+  for (const i of tables.get("instructors")!) Object.assign(i, { second_factor: true, ...(str(i["payee_code"]) === null ? {} : { payee_id: i["id"] }) });
   if ((tables.get("withdrawal_notices") ?? []).length === 0) tables.set("withdrawal_notices", [{ id: "wn1", number: "W-2026-0001", name: "Kira Dittmer", order_ref: "The intro offer I bought last week", scope: "all", which: null, email: "kira.dittmer@example.com", language: "en-US", received_at: instantIn("2026-10-14", "20:12", SAMPLE_ZONE), order_id: null, checked: false, checked_at: null, checked_by: null, staff_note: null }]);
 }
 /** A save of these moves the classes made from them. */

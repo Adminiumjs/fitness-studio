@@ -23,6 +23,10 @@ export const payoutsOf = async (port: StaffPort): Promise<Payout[]> =>
 export const classesOf = async (port: StaffPort, lines: readonly PayLine[]): Promise<Map<string, Row>> =>
   new Map((await rowsFor(port, "sessions", "id", [...new Set(lines.map((l) => l.session).filter((x): x is string => x !== null))])).map((r) => [String(r["id"]), r]));
 
+export interface Payee { id: string; name: string; code: string }
+export const payeesOf = async (port: StaffPort): Promise<Payee[]> =>
+  (port.addOns().includes("earnings") && port.me().can("earnings/payees", "read") ? await port.rows("earnings/payees") : []).filter((r) => str(r["code"]) !== null).map((r) => ({ id: String(r["id"]), name: str(r["name"]) ?? "", code: String(r["code"]) }));
+
 /** What a rule pays for so many people: a base with a sum a head and a bonus, or a step of its table. */
 export function payFor(rule: Row, steps: readonly Row[], heads: number): number {
   if (rule["basis"] === "scale") {
