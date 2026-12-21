@@ -31,6 +31,9 @@ export const MEMBER_SCREENS: Partial<Record<MemberView, ComponentType<MemberScre
   claim: lazy(() => import("../screens/member/Claim.tsx")),
   account: lazy(() => import("../screens/member/Account.tsx")),
   family: lazy(() => import("../screens/member/Family.tsx")),
+  cancel: lazy(() => import("../screens/member/Cancel.tsx")),
+  withdraw: lazy(() => import("../screens/member/Withdraw.tsx")),
+  proof: lazy(() => import("../screens/member/Proof.tsx")),
   legal: lazy(() => import("../screens/member/Legal.tsx")),
   help: lazy(() => import("../screens/member/Help.tsx")),
 };

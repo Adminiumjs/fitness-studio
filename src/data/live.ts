@@ -4,6 +4,7 @@
  * Reads go through the entries of `src/manifest/public.ts`. A door that waits (`doors.ts`) throws `WaitingDoor` and its
  * part is not drawn; the calls behind it are written to the door's published shape, so opening it is one line there.
  */
+import { cancelFieldProblem } from "@adminiumjs/legal-kit";
 import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn } from "../i18n/format.ts";
@@ -11,7 +12,7 @@ import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePrev
 import { isLive, type DoorId } from "./doors.ts";
 import {
   firstOf, Late, Refused, SignInError, WaitingDoor,
-  type BookAnswer, type Booking, type Child, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type PriceList, type Receipt,
+  type BookAnswer, type Booking, type Child, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
   type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
 } from "./port.ts";
 import { dropInsOf, houseOf, idOf, num, packsOf, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
@@ -364,9 +365,11 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     join: async (input) => wait("plan" in input.what ? "join" : "sell"),
 
     cancelContract: async (form, language) => {
-      // "Kids Dance · Paula": the plan, and the first name of whoever it is for.
-      const [plan = "", member] = form.contract.split("·").map((x) => x.trim());
-      const receipt = await client.memberships.cancelForm({ kind: form.kind, name: form.name, email: form.email, locale: language, ...(form.reason === null ? {} : { reason: form.reason }), ...(plan === "" ? {} : { plan }), ...(member === undefined || member === "" ? {} : { member }), ...(form.endsOn === null ? {} : { endsOn: form.endsOn }) });
+      // Adminium knows a plan by its key, the person by its name. What names none of them is sent as typed: the studio
+      // is then asked to look, and nothing is guessed.
+      const plans = form.contract === "" ? [] : await port.prices().then((x) => x.plans, () => [] as Plan[]);
+      const contract = contractOf(form.contract, plans);
+      const receipt = await client.memberships.cancelForm({ kind: form.kind, name: form.name, email: form.email, locale: language, ...(form.reason === null ? {} : { reason: form.reason }), ...contract, ...(form.endsOn === null ? {} : { endsOn: form.endsOn }) });
       return { ...form, receivedAt: receipt.receivedAt, sentTo: receipt.sentTo };
     },
     withdrawable: async (): Promise<Withdrawable[]> => {
@@ -417,6 +420,20 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     inviteGuardian: async () => wait("family"),
   };
   return port;
+}
+
+/** "Kids Dance · Paula", typed: the plan it names, and the first name of whoever it is for. */
+export function contractOf(typed: string, plans: readonly Pick<Plan, "id" | "name">[]): { plan?: string; member?: string } {
+  const flat = (x: string) => x.replace(/\s+/g, " ").trim().toLowerCase();
+  const byName = (x: string) => plans.find((p) => flat(p.name) === flat(x));
+  if (typed.trim() === "") return {};
+  const whole = byName(typed);
+  if (whole !== undefined) return { plan: whole.id };
+  const cut = typed.lastIndexOf("·");
+  const plan = cut < 0 ? undefined : byName(typed.slice(0, cut));
+  const member = typed.slice(cut + 1).trim();
+  if (plan === undefined || member === "" || cancelFieldProblem("member", member, false) !== null) return { plan: typed.trim() };
+  return { plan: plan.id, member };
 }
 
 /** Adminium wants a sign-in from minutes ago before it hands out or empties somebody's data. */

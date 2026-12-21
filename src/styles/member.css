@@ -869,3 +869,33 @@
     order: -1;
   }
 }
+
+/* A declaration, as it was sent. */
+.fs .said {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) 1fr;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+
+.fs .said dt {
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
+.fs .said dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A receipt on paper: the page's own words, without the menus and buttons around them. */
+@media print {
+  .fs :is(.m-head, .m-tabs, .m-foot, .m-for, .m-ann, .skip, .no-print) {
+    display: none !important;
+  }
+
+  .fs .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
