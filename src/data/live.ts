@@ -8,7 +8,7 @@ import { cancelFieldProblem } from "@adminiumjs/legal-kit";
 import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn } from "../i18n/format.ts";
-import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePreview, type Sheet } from "./answers.ts";
+import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePreview, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
 import { isLive, type DoorId } from "./doors.ts";
 import {
   firstOf, Late, Refused, SignInError, WaitingDoor,
@@ -129,13 +129,20 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       }),
     );
   };
+  /** What each booking to come was made with, by name: the booking door says it, the rows alone do not. */
+  const named = async (list: Booking[], forId: string | null): Promise<Booking[]> => {
+    if (!isLive("book") || list.length === 0) return list;
+    const { data } = await raw.send<{ data: SheetBooking[] }>("GET", `/public/book/${await ref("bookings")}/mine`, { forId }).catch(() => ({ data: [] as SheetBooking[] }));
+    const names = new Map(data.map((b) => [b.id, b.name]));
+    return list.map((b) => ({ ...b, used: names.get(b.id) ?? b.used }));
+  };
   const around = async (session: Session, forId: string | null): Promise<Around> => {
-    const [{ house, spotRows }, rules, packs] = await Promise.all([facts(), all("house_rules"), port.prices()]);
+    const [{ house, spotRows }, rules] = await Promise.all([facts(), all("house_rules")]);
     const person = forId === null ? null : (await me())?.children.find((c) => c.id === forId);
     const rule = rules[0];
     return {
-      session, house, age: person?.age ?? null, now: now(), intro: packs.packs.find((p) => p.intro) ?? null, other: (id) => seen.get(id) ?? null,
-      spots: spotRows.filter((r) => idOf(r["room_id"]) === session.roomId).map((r) => ({ id: String(r["id"]), number: num(r["number"]) ?? 0, name: str(r["name"]) ?? "", row: num(r["row"]) ?? 1, col: num(r["col"]) ?? 1, kind: spotKindOf(r["kind"]) })),
+      session, house, age: person?.age ?? null, now: now(), other: (id) => seen.get(id) ?? null,
+      spots: spotRows.filter((r) => idOf(r["room_id"]) === session.roomId).map((r) => ({ id: String(r["id"]), name: str(r["name"]) ?? "", row: num(r["row"]) ?? 1, col: num(r["col"]) ?? 1, kind: spotKindOf(r["kind"]) })),
       rules: rule === undefined ? null : { version: num(rule["version"]) ?? 1, body: str(rule["body"]) ?? "", publishedAt: str(rule["published_at"]) ?? "" },
     };
   };
@@ -150,10 +157,13 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const refused = async (error: unknown, sessionId: string, forId: string | null): Promise<never> => {
     const r = refusedWith(error);
     if (r === null) throw error;
-    if (r.session !== undefined) await classes([r.session]);
+    await classesOf(r);
     throw new Refused(refusalOf(r, await around(await classOf(sessionId), forId)));
   };
 
+  const classesOf = async (r: SheetRefusal): Promise<void> => {
+    if (typeof r.params["session"] === "string") await classes([r.params["session"]]);
+  };
   const dropInIdOf = async (session: Session): Promise<string | null> => {
     const type = (await facts()).house.types.find((t) => t.id === session.typeId);
     return type?.dropIn == null ? null : ((await port.prices()).dropIns.find((d) => d.name === type.dropIn!.name)?.id ?? null);
@@ -231,8 +241,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
 
     bookings: async () => {
       const [mine, following] = await Promise.all([all("bookings"), links()]);
-      const theirs = await Promise.all(following.map(async (l) => bookingsOf(await ofChild("bookings", l.person.key), l.person.key)));
-      return [...(await bookingsOf(mine, null)), ...theirs.flat()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+      const theirs = await Promise.all(following.map(async (l) => named(await bookingsOf(await ofChild("bookings", l.person.key), l.person.key), l.person.key)));
+      return [...(await named(await bookingsOf(mine, null), null)), ...theirs.flat()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     },
     waiting: async () => {
       const [mine, following] = await Promise.all([all("waiting_list"), links()]);
@@ -241,26 +251,25 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       return rows.flatMap(({ r, forId }): Waiting[] => {
         const s = seen.get(String(r["session_id"]));
         if (s === undefined || Date.parse(s.startsAt) <= now()) return [];
-        return [{ id: String(r["id"]), sessionId: s.id, forId, position: num(r["position"]) ?? 0, of: s.waiting, state: r["state"] === "offered" ? "offered" : "waiting", offerUntil: str(r["offer_until"]), spot: null, cutoffAt: s.listCutoffAt, uses: null, way: null, freeUntil: null }];
+        return [{ id: String(r["id"]), sessionId: s.id, forId, position: num(r["position"]) ?? 0, of: s.waiting, state: r["state"] === "offered" ? "offered" : "waiting", offerUntil: str(r["offer_until"]), spot: null, cutoffAt: null, uses: null, way: null, freeUntil: null }];
       });
     },
     mayBook: async (sessionId, forId): Promise<BookAnswer> => {
       need("book");
       const session = await classOf(sessionId);
       const s = await sheet(sessionId, forId);
-      if (s.refusal?.session !== undefined) await classes([s.refusal.session]);
+      if (s.refusal !== null) await classesOf(s.refusal);
       return answerOf(s, await around(session, forId), forId, await dropInIdOf(session));
     },
     sign: async () => wait("sign"),
     book: async (input) => {
       need("book");
       if ("pack" in input.with) wait("sell");
-      const spotRow = input.spotId === null ? undefined : (await facts()).spotRows.find((r) => String(r["id"]) === input.spotId);
       const way = "holding" in input.with ? { id: input.with.holding } : { way: "single" };
       const held = "holding" in input.with ? (await sheet(input.sessionId, input.forId)).ways.find((w) => w.id === (input.with as { holding: string }).holding) : undefined;
       try {
         const { data } = await raw.send<{ data: { booking: Row; payUrl?: string | null } }>("POST", `/public/book/${await ref("bookings")}/${encodeURIComponent(input.sessionId)}`, {
-          body: { ...way, ...(held === undefined ? {} : { way: held.way }), ...(spotRow === undefined ? {} : { spot: num(spotRow["number"]) }), key: input.key }, forId: input.forId,
+          body: { ...way, ...(held === undefined ? {} : { way: held.way }), ...(input.spotId === null ? {} : { spot: input.spotId }), key: input.key }, forId: input.forId,
         });
         if (data.payUrl != null) return { kind: "pay", url: data.payUrl };
         return { kind: "booked", booking: (await bookingsOf([{ session_id: input.sessionId, ...data.booking }], input.forId))[0]! };
@@ -284,19 +293,21 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     mayCancel: async (booking) => {
       need("book");
-      const answer = cancelOf(await sheet(booking.sessionId, booking.forId), booking.used);
+      const answer = cancelOf(await sheet(booking.sessionId, booking.forId));
       if (answer === null) throw new Refused({ why: "over" });
       return answer;
     },
-    cancel: async (booking, answer) => {
+    cancel: async (booking, answer, reasonToShow) => {
       need("book");
       try {
-        await raw.send("POST", `/public/book/${await ref("bookings")}/${encodeURIComponent(booking.sessionId)}/cancel`, { body: { accept: answer.outcome === "free" ? "free" : "late" }, forId: booking.forId });
+        const { data } = await raw.send<{ data: { gaveBack: { kind: string; by: "adminium" | "studio" } | null } }>("POST", `/public/book/${await ref("bookings")}/${encodeURIComponent(booking.sessionId)}/cancel`, { body: { accept: answer.outcome === "free" ? "free" : "late", ...(reasonToShow ? { reasonToShow: true } : {}) }, forId: booking.forId });
+        return { byStudio: data.gaveBack?.by === "studio" };
       } catch (error) {
         if (refusedWith(error)?.reason === "late") throw new Late(await port.mayCancel(booking));
-        await refused(error, booking.sessionId, booking.forId);
+        return refused(error, booking.sessionId, booking.forId);
       }
     },
+    saveBorn: async () => wait("age"),
     offer: async (sessionId) => {
       need("list");
       const s = await sheet(sessionId, null);
@@ -312,7 +323,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const way = offer.holding !== null ? { holding: offer.holding.key } : offer.dropIn !== null ? { dropIn: offer.dropIn.id } : null;
       if (way === null) return { kind: "taken" };
       try {
-        const done = await port.book({ sessionId, forId: null, with: way, spotId: null, key: `offer-${sessionId}-${offer.until ?? ""}` });
+        const done = await port.book({ sessionId, forId: null, with: way, spotId: null, key: `take-offer-${sessionId}-${String(offer.until === null ? 0 : Date.parse(offer.until))}` });
         return done.kind === "pay" ? done : { ...done, paid: null };
       } catch (error) {
         if (error instanceof Refused && error.refusal.why === "full") return { kind: "taken" };

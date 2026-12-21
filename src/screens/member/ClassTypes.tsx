@@ -18,7 +18,7 @@ export default function ClassTypes({ house }: MemberScreenProps) {
             <Cover icon={x.icon} level={x.level} />
             <div className="pad col" style={{ gap: 8 }}>
               <h2 className="h3">
-                <Go href={hrefOf("type", x.id)} onGo={() => go("type", x.id)}>
+                <Go className="link" href={hrefOf("type", x.id)} onGo={() => go("type", x.id)}>
                   {x.name}
                 </Go>
               </h2>

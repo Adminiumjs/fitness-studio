@@ -11,7 +11,7 @@ const open = (more = {}) => openMember("claim", { as: "leonie", rest: "s1016-180
 
 it("says what freed, until when it is theirs, what they'd pay and who sells it", async () => {
   const text = main((await open()).page);
-  for (const words of ["Reformer Strong", "with Ole (sub)", "Yours until 16:10", "Offered Thu 15 Oct, 15:40 · spot R8", "Reformer drop-in", "€34.00", "Sold by Hafenlicht Studio. Prices include 19% VAT.", "Free to cancel until Fri 16 Oct, 06:00.", "Places that free up between 22:00 and 07:00 are open to everyone in the morning."]) expect(text).toContain(words);
+  for (const words of ["Reformer Strong", "with Ole (sub)", "Yours until 16:10", "Offered Thu 15 Oct, 15:40 · spot R8", "Reformer drop-in", "€34.00", "Sold by Hafenlicht Studio. Prices include 19% VAT.", "Free to cancel until Fri 16 Oct, 06:00.", "Places that free up between 22:00 and 07:00 are open to everyone."]) expect(text).toContain(words);
 });
 it("taken: booked on the spot, with what was paid and when the pass appears", async () => {
   const { page, world } = await open();

@@ -39,7 +39,7 @@ export const MEMBER_SCREENS: Partial<Record<MemberView, ComponentType<MemberScre
 };
 
 export function MemberApp() {
-  const { locale, dir } = useI18n();
+  const { t, locale, dir } = useI18n();
   const { port, studio, house, view, rest, offline, theme, toast } = useApp((s) => s);
   useEffect(() => {
     if (toast === null) return;
@@ -57,7 +57,10 @@ export function MemberApp() {
       <FormatProvider zone={studio?.zone ?? "UTC"} currency={studio?.currency ?? "EUR"}>
         <Shell>
           {offline ? (
-            <Offline onRetry={() => void refresh()} />
+            <>
+              <h1 className="vh">{t("state.offline")}</h1>
+              <Offline onRetry={() => void refresh()} />
+            </>
           ) : studio === null || house === null ? (
             <Loading />
           ) : Screen === undefined ? (

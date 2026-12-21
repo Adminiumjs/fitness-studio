@@ -899,3 +899,20 @@
     break-inside: avoid;
   }
 }
+
+/* Links that stand by themselves are big enough to press; those inside a sentence keep its line. */
+.fs :is(.link, .sess-name) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.fs p .link {
+  display: inline;
+  min-height: 0;
+}
+
+/* What the keyboard comes to is never left under the header or the bar at the foot. */
+html {
+  scroll-padding-block: 76px 88px;
+}

@@ -19,7 +19,7 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
   const f = useFormat();
   const asked = useAsync(() => port.mayCancel(booking), [port, booking.id]);
   const [newer, setNewer] = useState<CancelAnswer | null>(null);
-  const [excused, setExcused] = useState(false);
+  const [reason, setReason] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const answer = newer ?? (asked.status === "ready" ? asked.value : null);
@@ -28,9 +28,9 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
     setBusy(true);
     setProblem(null);
     try {
-      await port.cancel(booking, answer, excused);
+      const { byStudio } = await port.cancel(booking, answer, reason);
       await refreshMine();
-      say(t("cancel.done", { title: booking.title }));
+      say(`${t("cancel.done", { title: booking.title })}${byStudio ? ` ${t("cancel.byStudio")}` : ""}`);
       onClose();
     } catch (error) {
       if (error instanceof Late) {
@@ -46,8 +46,6 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
     switch (a.outcome) {
       case "free":
         return { tone: "t-pos", words: <>{a.way === "pack" ? t("cancel.freePack", { name }) : a.way === "single" ? t("cancel.freeSingle") : t("cancel.free")} {a.until !== null ? rich("cancel.until", { when: f.when(a.until) }) : null}</> };
-      case "list-takes-it":
-        return { tone: "t-pos", words: rich("cancel.listTakes") };
       case "late-credit":
         return { tone: "t-warn", words: rich("cancel.credit", { name: <span key="n">{name}</span> }) };
       case "late-fee":
@@ -83,7 +81,7 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
           <Note tone={loss(answer).tone} icon={loss(answer).tone === "t-pos" ? "circle-check" : "triangle-alert"}>{loss(answer).words}</Note>
           {answer.excusable && port.has("excuse") ? (
             <div className="card pad-s" style={{ background: "var(--surface-2)", boxShadow: "none" }}>
-              <Check checked={excused} onChange={setExcused} label={t("cancel.excuse")} sub={t("cancel.excuseSub")} />
+              <Check checked={reason} onChange={setReason} label={t("cancel.excuse")} sub={t("cancel.excuseSub")} />
             </div>
           ) : null}
         </>

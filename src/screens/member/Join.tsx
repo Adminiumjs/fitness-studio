@@ -13,6 +13,7 @@ import { useState, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { hrefOf } from "../../app/address.ts";
+import { BornQuestion } from "../../components/BornQuestion.tsx";
 import { isFullName, RulesList, RulesWords } from "../../components/HouseRules.tsx";
 import { KeyFacts, type Fact } from "../../components/KeyFacts.tsx";
 import { SoldBy } from "../../components/parts.tsx";
@@ -83,6 +84,13 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
   const offer: Plan | PackProduct | undefined = plan ?? pack;
   if (offer === undefined) return <NotFound />;
 
+  if (x.askBorn)
+    return (
+      <div className="narrow col">
+        <h1 className="h1">{offer.name}</h1>
+        <BornQuestion port={port} forId={null} name={null} why="buy" onKept={terms.reload} />
+      </div>
+    );
   if (done !== null)
     return (
       <div className="narrow col">

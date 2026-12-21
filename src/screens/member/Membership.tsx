@@ -186,7 +186,7 @@ export default function Membership({ port, studio }: MemberScreenProps) {
           </Card>
           <Card>
             <h2 className="h3">{t("price.packs")}</h2>
-            {packs.length === 0 ? <Nothing title={t("money.noPacks")} action={<Go href={hrefOf("prices")} onGo={() => go("prices")}>{t("price.see")}</Go>}>{t("money.noPacksSub")}</Nothing> : packs.map((p) => (
+            {packs.length === 0 ? <Nothing title={t("money.noPacks")} action={<Go className="link" href={hrefOf("prices")} onGo={() => go("prices")}>{t("price.see")}</Go>}>{t("money.noPacksSub")}</Nothing> : packs.map((p) => (
               <div key={p.id} className="row">
                 {p.state === "withdrawn" ? <Icon name="ticket" size={18} style={{ color: "var(--fg-muted)" }} /> : null}
                 <span className="grow">

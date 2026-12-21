@@ -21,7 +21,7 @@ export const PENDING: Pending[] = [
   { id: "sign", what: "The house rules signed on the page, for oneself or for one's child, with the moment written by Adminium", untilThen: "Signed on paper or at the desk; `rule_signatures` is read by its person and written by nobody" },
   { id: "feed", what: "A private calendar address with one member's own classes, which they can replace", untilThen: "The member side offers no calendar" },
   { id: "sell", what: "A pack, an intro offer or a single class bought on the page, and a purchase the desk prepared opened by its link; an intro offer only for a person with no earlier booking or purchase", untilThen: "The page shows the prices and nobody buys there" },
-  { id: "age", what: "A minor worked out from the date of birth, refused at every door that sells", untilThen: "`people.minor` is set by staff" },
+  { id: "age", what: "A minor worked out from the date of birth, refused at every door that sells; the date kept once by its person, or by a guardian for their child, at the first purchase", untilThen: "`people.minor` is set by staff" },
   { id: "pause", what: "A pause members make themselves", untilThen: "Staff pause a membership in Adminium; `pauses` stays empty" },
   { id: "child-membership", what: "A membership whose member is a child and whose payer is the guardian", untilThen: "`memberships.payer_id` is filled by nobody" },
   { id: "start-date", what: "A membership that starts on day 15 when nobody asked to start early", untilThen: "A membership starts at once" },

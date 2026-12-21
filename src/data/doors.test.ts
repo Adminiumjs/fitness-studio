@@ -27,7 +27,7 @@ const CALLS: Record<DoorId, ((p: MemberPort) => Promise<unknown>)[]> = {
   family: [(p) => p.addChild("Paula Weber", "2019-05-02"), (p) => p.inviteTeen("1", "a@example.com"), (p) => p.inviteGuardian("a@example.com")],
   health: [(p) => p.saveHealth("x"), (p) => p.dropHealth()],
   proof: [(p) => p.proof("1"), (p) => p.sendProof("1", new File([], "a.pdf"))],
-  age: [(p) => p.confirmAge(true)],
+  age: [(p) => p.confirmAge(true), (p) => p.saveBorn("1990-01-01", null)],
 };
 
 describe("a door that waits", () => {

@@ -5,6 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 
+import { BornQuestion } from "../../components/BornQuestion.tsx";
 import { RulesCard, useSignature } from "../../components/HouseRules.tsx";
 import { SessionHead, SoldBy } from "../../components/parts.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
@@ -80,7 +81,9 @@ export function RefusalState({ refusal, session, name }: { refusal: Refusal; ses
         </Note>
       );
     case "owes":
-      return <State tone="t-danger" icon="circle-alert" title={rich("state.owes", { amount: f.money(refusal.amount) })} />;
+      return <State tone="t-danger" icon="circle-alert" title={refusal.amount === null ? t("state.owesSome") : rich("state.owes", { amount: f.money(refusal.amount) })} />;
+    case "born":
+      return null;
     case "already":
       return <State tone="t-pos" icon="circle-check" title={t("refuse.already")} />;
     case "limit":
@@ -215,6 +218,7 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
   // ── the house rules come first, for whoever may go on ──
   if (answer.may !== "no" && (answer.rules !== null || signedAt !== null) && !past) {
     const rules = answer.rules;
+    if (signedAt === null && !port.has("sign")) return wrap(t("rules.before"), <>{head}<Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note></>);
     if (rules !== null || signedAt !== null)
       return wrap(
         t("rules.before"),
@@ -269,11 +273,12 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
       <>
         {head}
         {answer.refusal !== null ? <RefusalState refusal={answer.refusal} session={session} name={child === null ? null : firstOf(child.name)} /> : null}
+        {answer.refusal?.why === "born" ? <BornQuestion port={port} forId={forId} name={child === null ? null : firstOf(child.name)} why="class" onKept={asked.reload} /> : null}
         {answer.refusal?.why === "not-open" && !me.member && answer.refusal.membersOpenAt !== null ? <p className="tiny">{rich("refuse.earlier", { when: f.when(answer.refusal.opensAt) })}</p> : null}
         {answer.refusal?.why === "ask" && me.paidBy !== null ? <p className="sub">{t("book.askGuardian", { name: me.paidBy })}</p> : null}
         {alert}
       </>,
-      answer.refusal?.why === "same-time" || answer.refusal?.why === "already" ? (
+      answer.refusal?.why === "born" ? undefined : answer.refusal?.why === "same-time" || answer.refusal?.why === "already" ? (
         <Btn wide onClick={() => go("classes")}>{t("book.toMine")}</Btn>
       ) : answer.refusal?.why === "owes" ? (
         <Btn kind="primary" wide onClick={() => go("membership")}>{t("state.owesDo")}</Btn>
@@ -281,6 +286,9 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
         <Btn wide onClick={close}>{t("book.back")}</Btn>
       ),
     );
+
+  if (mine === undefined && answer.askBorn)
+    return wrap(title, <>{head}{answer.refusal !== null ? <RefusalState refusal={answer.refusal} session={session} name={null} /> : <span className="eyebrow">{t("book.nothing")}</span>}<BornQuestion port={port} forId={forId} name={null} why="buy" onKept={asked.reload} /></>);
 
   if (mine === undefined) {
     const buy = (what: Bought, label: string, primary: boolean, id: string) => (

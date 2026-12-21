@@ -72,7 +72,7 @@ export class SampleWorld implements MemberPort {
   readonly people = new Map<string, Person>();
   private readonly links: { guardian: string; child: string; since: Moment }[];
   private readonly teens: Record<string, { invitedAt: Moment; since: Moment | null; email: string }> = {};
-  private readonly signed = new Map<string, Moment>();
+  readonly signed = new Map<string, Moment>();
   private readonly rulesNow: RulesText;
   readonly made: Made[];
   readonly waits: Waits[];
@@ -84,6 +84,8 @@ export class SampleWorld implements MemberPort {
   readonly requests = Object.fromEntries(Object.entries(EXTRA.requests).map(([k, v]) => [k, { ...v }]));
   private readonly health = new Map<string, HealthView>();
   private readonly seenAge = new Set<string>();
+  /** Whose date of birth nobody knows yet: asked at their first purchase. The sample's own adults gave theirs at the desk. */
+  readonly ageless = new Set<string>();
   private kept = true;
   private feedNo = 1;
   private n = 0;
@@ -244,17 +246,21 @@ export class SampleWorld implements MemberPort {
     if (days[0] === undefined) return null;
     return addDays(addMonths(days[0], Math.round(this.product(pack.product).validDays / 30.4)), -1);
   }
+  /** A membership's months run from its own start day, never from the first of the calendar's. */
+  private monthOf(m: HeldMembership, day: string): { from: string; to: string } {
+    let n = 0;
+    while (addMonths(m.start, n + 1) <= day) n += 1;
+    return { from: addMonths(m.start, n), to: addMonths(m.start, n + 1) };
+  }
   private monthUse(m: HeldMembership, day: string): number {
-    let from = m.start;
-    while (addMonths(from, 1) <= day) from = addMonths(from, 1);
-    const to = addMonths(from, 1);
-    return this.made.filter((b) => b.with === m.id && TAKES.has(b.state)).filter((b) => { const d = dayIn(this.session(b.session).startsAt, SAMPLE_ZONE); return d >= from && d < to; }).length;
+    const { from, to } = this.monthOf(m, day);
+    return this.made.filter((b) => b.with === m.id && this.spends(b)).filter((b) => { const d = dayIn(this.session(b.session).startsAt, SAMPLE_ZONE); return d >= from && d < to; }).length;
   }
   private weekUse(m: HeldMembership, day: string): number {
     const back = (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
     const from = addDays(day, -back);
     const to = addDays(from, 7);
-    return this.made.filter((b) => b.with === m.id && TAKES.has(b.state)).filter((b) => { const d = dayIn(this.session(b.session).startsAt, SAMPLE_ZONE); return d >= from && d < to; }).length;
+    return this.made.filter((b) => b.with === m.id && this.spends(b)).filter((b) => { const d = dayIn(this.session(b.session).startsAt, SAMPLE_ZONE); return d >= from && d < to; }).length;
   }
   private late(way: "membership" | "pack" | "single"): LateCost {
     if (way === "pack") return { kind: "credit" };
@@ -273,7 +279,7 @@ export class SampleWorld implements MemberPort {
       const plan = this.plan(m.plan);
       const count = plan.perMonth === null ? this.weekUse(m, day) : this.monthUse(m, day);
       if (plan.perMonth !== null && count >= plan.perMonth) {
-        spent = { of: plan.perMonth, again: addMonths(m.start, 1) };
+        spent = { of: plan.perMonth, again: this.monthOf(m, day).to };
         return [];
       }
       return [{ key: m.id, way: "membership", name: plan.name, left: null, until: m.endsOn, used: plan.perMonth === null ? { count, of: null, per: "week" } : { count, of: plan.perMonth, per: "month" }, late: this.late("membership") }];
@@ -322,6 +328,7 @@ export class SampleWorld implements MemberPort {
     const type = this.houseFacts.types.find((t) => t.id === session.typeId);
     const born = this.people.get(person)?.born ?? null;
     if (type !== undefined && (type.ageFrom !== null || type.ageTo !== null)) {
+      if (born === null && this.ageless.has(person)) return { why: "born" };
       const age = born === null ? null : ageOn(born, dayIn(session.startsAt, SAMPLE_ZONE));
       if (age === null || age < (type.ageFrom ?? 0) || age > (type.ageTo ?? 200)) return { why: "age", from: type.ageFrom, to: type.ageTo, age };
     }
@@ -404,6 +411,7 @@ export class SampleWorld implements MemberPort {
       this.people.set(id, { id, name: at0, email: email.trim(), phone: null, born: null, home: this.houseFacts.locations[0]!.id, language: "en-US" });
       this.who = id;
       this.seenAge.add(id);
+      this.ageless.add(id);
     }
     this.kept = keep;
     return { ok: true };
@@ -449,13 +457,37 @@ export class SampleWorld implements MemberPort {
     const first = this.holdings(w.person, s).holdings[0];
     return {
       id: w.id, sessionId: w.session, forId: this.forIdOf(w.person), position: line.findIndex((x) => x.id === w.id) + 1, of: line.length, state: w.state === "offered" ? "offered" : "waiting", offerUntil: w.offerUntil, spot: w.spot,
-      cutoffAt: s.listCutoffAt, uses: first?.name ?? null, way: first?.way ?? null, freeUntil: after(s.startsAt, -studio.studio.promotedFreeCancelMinutesBefore),
+      cutoffAt: this.listCutoff(s), uses: first?.name ?? null, way: first?.way ?? null, freeUntil: this.promotedFree(s),
     };
   }
   async waiting(): Promise<Waiting[]> {
     const me = this.self;
     const whose = new Set([me, ...this.childrenOf(me)]);
     return this.waits.filter((w) => whose.has(w.person) && (w.state === "waiting" || w.state === "offered") && !this.past(this.session(w.session).startsAt)).map((w) => this.waitView(w));
+  }
+  /**
+   * The last moment at which a freed place still books somebody: before the list stops, and early enough that whoever
+   * is booked can be told in the day and still say no for nothing. A place freed later in the night is anybody's.
+   */
+  private listCutoff(s: Session): Moment | null {
+    if (!s.listOn || s.listCutoffAt === null) return null;
+    const free = this.promotedFree(s);
+    const late = new Date(Date.parse(free) - studio.studio.claimMinutes * 60_000).toISOString();
+    const quiet = this.studioRow.quiet;
+    if (quiet === null) return late < s.listCutoffAt ? late : s.listCutoffAt;
+    const last = late < s.listCutoffAt ? late : s.listCutoffAt;
+    const day = dayIn(last, SAMPLE_ZONE);
+    const [morning, evening] = [instantIn(day, quiet.to, SAMPLE_ZONE), instantIn(day, quiet.from, SAMPLE_ZONE)];
+    if (last >= morning && last < evening) return last;
+    // In the night: told in the morning, and that is too late when the morning is past `late`.
+    const told = last < morning ? morning : instantIn(addDays(day, 1), quiet.to, SAMPLE_ZONE);
+    if (told <= late) return last;
+    return last < morning ? instantIn(addDays(day, -1), quiet.from, SAMPLE_ZONE) : evening;
+  }
+  /** Until when somebody the list booked may cancel for nothing: never earlier than anybody else. */
+  private promotedFree(s: Session): Moment {
+    const late = after(s.startsAt, -studio.studio.promotedFreeCancelMinutesBefore);
+    return s.cancelUntil !== null && s.cancelUntil > late ? s.cancelUntil : late;
   }
   private answer(person: string, session: Session): BookAnswer {
     const { holdings, spent } = this.holdings(person, session);
@@ -464,7 +496,8 @@ export class SampleWorld implements MemberPort {
     const buys = this.guardianOf(person) === null;
     const dropIn = buys ? (this.dropInList.find((d) => d.name === type?.dropIn?.name) ?? null) : null;
     const intro = buys && !this.boughtBefore(person) && type?.kind === "class" ? (this.packList.find((p) => p.intro) ?? null) : null;
-    const listOpen = session.listOn && session.listCutoffAt !== null && !this.past(session.listCutoffAt);
+    const cutoff = this.listCutoff(session);
+    const listOpen = cutoff !== null && !this.past(cutoff);
     const line = this.onList(session.id);
     // Nothing covers it and nothing is sold to them: only the studio can help.
     if (refusal === null && holdings.length === 0 && dropIn === null && intro === null) refusal = { why: "ask" };
@@ -472,8 +505,8 @@ export class SampleWorld implements MemberPort {
     return {
       sessionId: session.id, forId: this.forIdOf(person), may: bookable ? "book" : refusal?.why === "full" && listOpen ? "wait" : "no", refusal, holdings,
       spots: this.spots(session, person), cancel: { until: session.cancelUntil, free: session.cancelUntil !== null && !this.past(session.cancelUntil) },
-      buy: holdings.length > 0 ? { intro: null, dropIn: null } : { intro, dropIn }, rules: this.signed.has(person) ? null : this.rulesNow,
-      list: listOpen ? { waiting: line.length, position: line.length + 1, cutoffAt: session.listCutoffAt!, freeUntil: after(session.startsAt, -studio.studio.promotedFreeCancelMinutesBefore) } : null,
+      buy: holdings.length > 0 || this.ageless.has(person) ? { intro: null, dropIn: null } : { intro, dropIn }, askBorn: buys && holdings.length === 0 && this.ageless.has(person), rules: this.signed.has(person) ? null : this.rulesNow,
+      list: listOpen ? { waiting: line.length, position: line.length + 1, cutoffAt: cutoff, freeUntil: this.promotedFree(session) } : null,
     };
   }
   async mayBook(sessionId: string, forId: string | null): Promise<BookAnswer> {
@@ -543,19 +576,17 @@ export class SampleWorld implements MemberPort {
   }
   /** Who the list books by itself: something they hold covers it, the rules are signed, nothing stops them. */
   private firstEligible(session: Session): Waits | undefined {
-    if (session.listCutoffAt === null || this.past(session.listCutoffAt)) return undefined;
+    const cutoff = this.listCutoff(session);
+    if (cutoff === null || this.past(cutoff)) return undefined;
     return this.onList(session.id).find((w) => w.state === "waiting" && this.holdings(w.person, session).holdings.length > 0 && this.signed.has(w.person) && this.blockedUntil(w.person) === null);
   }
   async mayCancel(booking: Booking): Promise<CancelAnswer> {
     this.need("book");
     const b = this.own(booking.id);
     const v = this.view(b);
-    const session = this.session(b.session);
     const free = v.cancelUntil !== null && !this.past(v.cancelUntil);
-    const full = session.free <= 0;
-    const taken = !free && full && this.firstEligible(session) !== undefined;
     const late = b.way === "free" ? "late-nothing" : b.way === "pack" ? "late-credit" : b.way === "single" ? "late-price" : this.studioRow.fee === null ? "late-nothing" : "late-fee";
-    return { outcome: free ? "free" : taken ? "list-takes-it" : late, way: b.way, used: v.used, fee: this.studioRow.fee, until: v.cancelUntil, excusable: !free && !taken && b.way === "membership" };
+    return { outcome: free ? "free" : late, way: b.way, used: v.used, fee: this.studioRow.fee, until: v.cancelUntil, excusable: late === "late-fee" && !free };
   }
   private own(bookingId: string): Made {
     const b = this.made.find((x) => x.id === bookingId);
@@ -563,7 +594,7 @@ export class SampleWorld implements MemberPort {
     this.forWhom(this.forIdOf(b.person));
     return b;
   }
-  async cancel(booking: Booking, read: CancelAnswer, _excused: boolean): Promise<void> {
+  async cancel(booking: Booking, read: CancelAnswer, _reasonToShow: boolean): Promise<{ byStudio: boolean }> {
     this.need("book");
     const b = this.own(booking.id);
     const answer = await this.mayCancel(booking);
@@ -573,10 +604,17 @@ export class SampleWorld implements MemberPort {
     b.state = answer.outcome === "free" ? "cancelled" : "late_cancelled";
     b.refilled = next !== undefined && b.state === "late_cancelled";
     this.recount(b.session);
-    if (next === undefined) return;
+    if (next === undefined) return { byStudio: false };
     const h = this.holdings(next.person, session).holdings[0]!;
     next.state = "booked";
     this.put(b.session, next.person, h.way, h.key, b.spot, true);
+    return { byStudio: false };
+  }
+  async saveBorn(born: string, forId: string | null): Promise<void> {
+    this.need("age");
+    const id = this.forWhom(forId);
+    this.people.set(id, { ...this.people.get(id)!, born });
+    this.ageless.delete(id);
   }
   async offer(sessionId: string): Promise<Offer | null> {
     this.need("list");
@@ -776,7 +814,7 @@ export class SampleWorld implements MemberPort {
     return {
       kind: plan === undefined ? "pack" : "plan", id: thing.id, forId: input.forId, price: thing.price,
       services: [{ service: "stripe", noticeDays: null, pause: plan?.pause != null }, { service: "paypal", noticeDays: null, pause: false }, { service: "gocardless", noticeDays: 3, pause: false }],
-      asksEarly: this.studioRow.profile !== "us", early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
+      asksEarly: this.studioRow.profile !== "us", askBorn: this.who !== null && this.ageless.has(this.who), early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
       later: dates(addDays(this.today, 15)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
       health: plan !== undefined, prepared: link === undefined ? null : { at: at(link.at) },
     };

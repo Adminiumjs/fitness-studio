@@ -145,3 +145,22 @@ describe("the keyboard", () => {
     expect(document.activeElement).toBe(button);
   });
 });
+
+describe("a date of birth nobody knows", () => {
+  it("is asked once before the first purchase, and buying goes on from there", async () => {
+    const { sheet, world } = await sheetFor("tim", "s1017-1000-ref", { prepare: (w) => { w.ageless.add("tim"); w.signed.set("tim", "2026-10-10T08:00:00Z"); } });
+    expect(textOf(sheet)).toContain("When were you born?");
+    expect(textOf(sheet)).not.toMatch(/€34|Pay and book/);
+    await press(control(sheet, "Continue"));
+    expect(textOf(dialog())).toContain("Give a date of birth in the past.");
+    await type(field(dialog(), "Date of birth"), "1991-04-02");
+    await press(control(dialog(), "Continue"));
+    expect(world.ageless.has("tim")).toBe(false);
+    expect(textOf(dialog())).toContain("€34.00");
+  });
+  it("while Adminium can't keep it, the sheet says whom to tell and sells nothing", async () => {
+    const { sheet } = await sheetFor("tim", "s1017-1000-ref", { without: ["age"], prepare: (w) => { w.ageless.add("tim"); w.signed.set("tim", "2026-10-10T08:00:00Z"); } });
+    expect(textOf(sheet)).toContain("The studio needs your date of birth before you can go on. Tell them: hallo@hafenlicht.example");
+    expect(sheet.querySelector("input")).toBeNull();
+  });
+});

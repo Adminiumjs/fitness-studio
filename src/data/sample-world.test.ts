@@ -70,7 +70,7 @@ describe("booking and cancelling", () => {
     const w = as("svenja-paulsen");
     const booking = (await w.bookings()).find((b) => b.sessionId === "s1015-1800-ref")!;
     const answer = await w.mayCancel(booking);
-    expect(answer.outcome).toBe("list-takes-it");
+    expect(answer.outcome).toBe("late-fee");
     await w.cancel(booking, answer, false);
     w.signInAs("lena");
     expect((await w.bookings()).find((b) => b.sessionId === "s1015-1800-ref")).toMatchObject({ spot: "R7", promoted: true, state: "booked" });
@@ -106,5 +106,32 @@ describe("money, as Adminium would answer it", () => {
   });
   it("no health answer is in the sample", async () => {
     expect((await as("lena").account()).health).toEqual({ given: null });
+  });
+});
+
+describe("until when the list books", () => {
+  it("a class in the evening: two hours before it", async () => {
+    const [w] = await as("lena").waiting();
+    expect(w).toMatchObject({ sessionId: "s1015-1800-ref", cutoffAt: "2026-10-15T14:00:00.000Z" });
+  });
+  it("one at seven in the morning: ten the evening before, since nobody is booked asleep and marked for it", async () => {
+    const w = as("lena");
+    const early = (await w.sessions("2026-10-16", "2026-10-23")).find((s) => s.startsAt.endsWith("T05:00:00.000Z") && s.listOn)!;
+    w.waits.push({ id: "early", session: early.id, person: "lena", joinedAt: "2026-10-15T10:00:00Z", state: "waiting", offeredAt: null, offerUntil: null, spot: null });
+    const cutoff = (await w.waiting()).find((x) => x.id === "early")!.cutoffAt!;
+    expect(Date.parse(early.startsAt) - Date.parse(cutoff)).toBe(9 * 3_600_000);
+  });
+});
+describe("a membership's months", () => {
+  it("run from its own start day, and say when the next begins", async () => {
+    const w = as("ella");
+    const m = w.memberships.find((x) => x.member === "ella")!;
+    m.start = "2026-04-20";
+    const inMonth = (await w.sessions("2026-10-16", "2026-10-25")).filter((s) => s.locationId === "L2" || s.locationId === "L1");
+    const [before, after_] = [inMonth.find((s) => s.startsAt < "2026-10-18")!, inMonth.find((s) => s.startsAt > "2026-10-21")!];
+    for (let i = 0; i < 8; i += 1) w.made.push({ id: `x${String(i)}`, session: before.id, person: "nobody", way: "membership", with: m.id, by: "ella", spot: null, state: "attended", desk: true, promoted: false, refilled: false });
+    const full = await w.mayBook(inMonth.find((s) => s.startsAt < "2026-10-18" && s.id !== before.id && s.free > 0)!.id, null);
+    expect(full.refusal).toEqual({ why: "limit", per: "month", of: 8, again: "2026-10-20" });
+    expect((await w.mayBook(after_.id, null)).holdings[0]?.used).toMatchObject({ count: 0, of: 8 });
   });
 });

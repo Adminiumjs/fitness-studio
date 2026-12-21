@@ -60,17 +60,19 @@ describe("cancelling says exactly what is lost", () => {
   });
   it("late, with a pack: the class", async () => {
     const { text } = await open("nina-vollmer", /^Cancel Vinyasa/);
-    expect(text).toContain("You keep no credit back. The class stays used on your Ten Classes.");
+    expect(text).toContain("You keep no credit back. The class stays used on your Ten Classes. It goes back if somebody takes your place.");
     expect(text).not.toContain("a reason I can show");
   });
   it("late, with a membership: the flat fee, and the reason one can show", async () => {
     const { text } = await open("greta", /^Cancel Vinyasa/);
     expect(text).toContain("Included in Eight a Month · free cancelling ended Thu 15 Oct, 07:00");
-    expect(text).toContain("This is a membership booking: a flat fee of €10.00 may be sent as a pay link after class. No fee if someone from the waiting list takes your place.");
+    expect(text).toContain("This is a membership booking: a flat fee of €10.00 may be sent as a pay link after class. No fee if somebody takes your place.");
     expect(field(dialog(), /^I can't come for a reason I can show/).checked).toBe(false);
   });
-  it("late, while somebody waits who can take it: nothing", async () => {
-    expect((await open("svenja-paulsen", /^Cancel Reformer Flow/)).text).toContain("You lose nothing: the waiting list will take your place.");
+  it("late, while somebody waits: nothing is promised, and it says what happens if they take it", async () => {
+    const { text } = await open("svenja-paulsen", /^Cancel Reformer Flow/);
+    expect(text).toContain("No fee if somebody takes your place.");
+    expect(text).not.toContain("You lose nothing");
   });
   it("when the free time runs out in between, nothing is cancelled and the new cost is shown", async () => {
     const { world } = await open("lena", /^Cancel Reformer Flow, Sun/);

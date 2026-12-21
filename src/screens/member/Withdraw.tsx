@@ -68,7 +68,7 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
     return (
       <div className="narrow col">
         <h1 className="h1">{t("withdraw.title")}</h1>
-        <Nothing title={t("back.none")} action={<Go href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go>}>{t("back.noneSub")}</Nothing>
+        <Nothing title={t("back.none")} action={<Go className="link" href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go>}>{t("back.noneSub")}</Nothing>
         {law}
       </div>
     );

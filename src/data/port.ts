@@ -254,7 +254,10 @@ export type Refusal =
   | { why: "paused"; plan: string; until: Day }
   | { why: "age"; from: number | null; to: number | null; age: number | null }
   | { why: "same-time"; title: string; startsAt: Moment; endsAt: Moment; room: string }
-  | { why: "owes"; amount: number }
+  /** Something is still to pay; Adminium says how much only where it knows. */
+  | { why: "owes"; amount: number | null }
+  /** The class is for an age and nobody knows theirs: the page asks for the date of birth. */
+  | { why: "born" }
   | { why: "already" }
   | { why: "limit"; per: "week" | "month"; of: number; again: Day }
   | { why: "over" }
@@ -282,6 +285,8 @@ export interface BookAnswer {
   cancel: { until: Moment | null; free: boolean };
   /** What can be bought right here when nothing covers it. */
   buy: { intro: PackProduct | null; dropIn: DropIn | null };
+  /** They may buy only once their date of birth is known: asked here, at the first purchase. */
+  askBorn: boolean;
   /** House rules to sign first. */
   rules: RulesText | null;
   /** The waiting list: how many wait, the place they would take, until when it moves, and until when a cancel is then free. */
@@ -338,7 +343,7 @@ export interface Waiting {
 }
 /** Adminium's answer to "what happens if this booking is cancelled now?". */
 export interface CancelAnswer {
-  outcome: "free" | "late-credit" | "late-fee" | "late-price" | "late-nothing" | "list-takes-it";
+  outcome: "free" | "late-credit" | "late-fee" | "late-price" | "late-nothing";
   way: Way;
   used: string | null;
   fee: number | null;
@@ -513,6 +518,8 @@ export interface JoinTerms {
    * the fifteenth day after this one. Where the law asks nothing, it starts at once.
    */
   asksEarly: boolean;
+  /** Nobody may buy before their date of birth is known: asked on the page first. */
+  askBorn: boolean;
   /** With the tick it starts today; without it on the fifteenth day. */
   early: JoinDates;
   later: JoinDates;
@@ -676,9 +683,12 @@ export interface MemberPort {
   mayCancel(booking: Booking): Promise<CancelAnswer>;
   /**
    * Cancel, having read `answer`: when the free time ran out between the two, nothing is cancelled and `Late` is thrown
-   * with the new answer.
+   * with the new answer. `reasonToShow`: they have a reason the studio may ask to see; the fee waits for its answer.
+   * `byStudio`: the price comes back from the studio itself, since it was not paid online.
    */
-  cancel(booking: Booking, answer: CancelAnswer, excused: boolean): Promise<void>;
+  cancel(booking: Booking, answer: CancelAnswer, reasonToShow: boolean): Promise<{ byStudio: boolean }>;
+  /** Keep a date of birth, once: one's own, or one's child's. */
+  saveBorn(born: Day, forId: string | null): Promise<void>;
   offer(sessionId: string): Promise<Offer | null>;
   takeOffer(sessionId: string): Promise<OfferDone>;
   passOffer(sessionId: string): Promise<void>;

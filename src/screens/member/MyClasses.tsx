@@ -104,7 +104,7 @@ export default function MyClasses({ port, house }: MemberScreenProps) {
   const pastRow = (b: Booking) => {
     const came = b.state === "attended" || (b.state === "booked" && b.fee === null);
     const missed = b.state === "no_show";
-    const fee = b.fee === null || b.fee.state === "waived" || b.fee.state === "refunded" ? null : b.fee.state === "paid" ? rich("mine.feePaid", { amount: f.money(b.fee.amount) }) : b.fee.state === "unpaid" ? rich("mine.feeOpen", { amount: f.money(b.fee.amount) }) : rich("mine.feeMay", { amount: f.money(b.fee.amount), when: f.when(b.fee.after ?? b.endsAt) });
+    const fee = me.paidBy !== null || b.fee === null || b.fee.state === "waived" || b.fee.state === "refunded" ? null : b.fee.state === "paid" ? rich("mine.feePaid", { amount: f.money(b.fee.amount) }) : b.fee.state === "unpaid" ? rich("mine.feeOpen", { amount: f.money(b.fee.amount) }) : rich("mine.feeMay", { amount: f.money(b.fee.amount), when: f.when(b.fee.after ?? b.endsAt) });
     const [tone, icon, word] = came ? (["pos", "check", "slot.came"] as const) : missed ? (["warn", "circle-minus", "mine.missed"] as const) : b.state === "late_cancelled" ? (["warn", "calendar-x", "mine.late"] as const) : b.state === "class_cancelled" ? (["fg-muted", "calendar-x", "slot.cancelled"] as const) : (["fg-muted", "calendar-x", "mine.cancelled"] as const);
     return (
       <li key={b.id} className="card pad-s row">
