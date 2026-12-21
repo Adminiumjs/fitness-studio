@@ -166,3 +166,274 @@
 .fs.staff[data-embedded="true"] :is(.s-aside, .s-menu) {
   display: none;
 }
+
+/* ── the dense parts ── */
+.fs .s-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fs .s-cols {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 16px;
+  align-items: start;
+}
+
+.fs .s-cols > * {
+  min-width: 0;
+}
+
+.fs .s-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.fs .s-tbl {
+  overflow-x: auto;
+}
+
+.fs .s-tbl .tbl th {
+  position: static;
+}
+
+.fs .s-tbl td[role="rowheader"] {
+  font-weight: inherit;
+}
+
+.fs .s-th {
+  display: none;
+}
+
+.fs .s-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.fs .s-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fs .s-facts > div {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.fs .s-facts dt {
+  width: 150px;
+  flex-shrink: 0;
+  color: var(--fg-muted);
+}
+
+.fs .s-facts dd {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs .s-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-control);
+}
+
+.fs .s-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fg-muted);
+}
+
+.fs input:checked + .s-switch {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.fs input:checked + .s-switch::after {
+  inset-inline: auto 2px;
+  background: var(--accent-fg);
+}
+
+.fs input:disabled + .s-switch {
+  border-style: dashed;
+}
+
+.fs input.vh:focus-visible + .s-switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fs [data-locked] {
+  cursor: default;
+}
+
+.fs.staff .sheet-foot {
+  flex-direction: row;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fs .s-quote {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 12px 14px;
+}
+
+/* An instructor's three pages stand at the foot of a phone. */
+.fs .s-tabs {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .fs .s-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .fs .s-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fs .s-tbl .tbl,
+  .fs .s-tbl :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .fs .s-tbl thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fs .s-tbl tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fs .s-tbl .tbl td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 4px 0;
+    border: none;
+  }
+
+  .fs .s-tbl td[data-main] {
+    font-size: 14.5px;
+  }
+
+  .fs .s-tbl td[data-empty] {
+    display: none;
+  }
+
+  .fs .s-th {
+    display: inline;
+    font-size: 12px;
+    color: var(--fg-subtle);
+  }
+
+  .fs .s-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 6;
+  }
+
+  .fs .s-tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  .fs .s-tabs a[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .fs.staff .s-main {
+    padding-bottom: 32px;
+  }
+}
+
+.fs.staff[data-embedded="true"] .s-tabs {
+  display: none;
+}
+
+.fs .s-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fs .s-days .btn {
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 4px;
+}
+
+.fs .btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.fs .line-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+  text-align: start;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fs .line-btn[disabled] {
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+@media (max-width: 767px) {
+  .fs .s-days .btn .tiny {
+    display: none;
+  }
+}

@@ -462,6 +462,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       if (options.role !== "owner") throw new SaveRefused("FORBIDDEN");
       return requests.map((r) => ({ ...r, fallbackAt: r.fallbackAt ?? endsWhen(row("memberships", r.member)) }));
     },
+    waitingRequests: async () => requests.filter((r) => r.state === "open" && reaches(keep.find("memberships", r.member)?.["location_id"])).length,
     decide: async (id, decision) => {
       const r = requests.find((x) => x.id === id)!;
       r.state = decision.accept ? "accepted" : "refused";

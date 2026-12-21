@@ -96,7 +96,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       waiting: reply.requests.some((r) => r.state === "open"),
     };
   };
-  const settingsIds = async (): Promise<string[]> => (await transport.get<{ data: { tables: { settings: { id: string; appKey?: string | null } }[] } }>("/api/v1/payments/memberships")).data.tables.filter((t) => t.settings.appKey === undefined || t.settings.appKey === APP_KEY).map((t) => t.settings.id);
+  const settingsIds = async (): Promise<string[]> => (await transport.get<{ data: { tables: { settings: { id: string; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.filter((t) => t.settings.appKey === APP_KEY).map((t) => t.settings.id);
 
   const desk: DeskDoors = {
     open: isOpen,
@@ -160,6 +160,15 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
         out.push(...data.requests.map((r) => ({ id: r.id, member: r.memberKey ?? "", receivedAt: r.receivedAt, wishedOn: r.wishedOn, fallbackAt: r.fallbackAt, reason: r.reason, viaPage: r.source !== "letter", state: r.state, currency: r.currency })));
       }
       return out;
+    },
+    waitingRequests: async () => {
+      try {
+        const { data } = await transport.get<{ data: { tables: { settings: { appKey: string }; counts: { requests?: number } }[] } }>("/api/v1/payments/memberships");
+        return data.tables.filter((t) => t.settings.appKey === APP_KEY).reduce((n, t) => n + (t.counts.requests ?? 0), 0);
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return null;
+        throw error;
+      }
     },
     decide: async (id, decision) => {
       await send("/api/v1/payments/memberships/request", "POST", decision.accept ? { id, decision: "accept", end: decision.end, refund: null } : { id, decision: "refuse", note: decision.note });

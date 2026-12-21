@@ -9,7 +9,7 @@ import "./staff.css";
 import { STAFF_SCREENS } from "../app/staffScreens.ts";
 import { Avatar, Icon, IconBtn } from "../components/ui.tsx";
 import { useI18n } from "../i18n/index.tsx";
-import { PARENT, ROLE_MENU } from "./nav.ts";
+import { ROLE_MENU, underOf } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
 
@@ -37,7 +37,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
               href={`#${i.view}`}
               title={t(i.label)}
               aria-label={t(i.label)}
-              aria-current={i.view === (PARENT[view] ?? view) ? "page" : undefined}
+              aria-current={i.view === underOf(me.role, view) ? "page" : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 goStaff(i.view);
@@ -69,6 +69,16 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
           </div>
         ) : null}
         {children}
+        {me.role === "instructor" ? (
+          <nav className="s-tabs" aria-label={t("staff.menu")}>
+            {items.map((i) => (
+              <a key={i.view} href={`#${i.view}`} aria-current={i.view === underOf(me.role, view) ? "page" : undefined} onClick={(e) => { e.preventDefault(); goStaff(i.view); }}>
+                <Icon name={i.icon} size={20} />
+                {t(i.label)}
+              </a>
+            ))}
+          </nav>
+        ) : null}
       </div>
     </div>
   );

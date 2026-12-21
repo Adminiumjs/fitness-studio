@@ -214,6 +214,8 @@ export interface DeskDoors {
   panel(membership: string): Promise<MemberPanel | null>;
   act(id: string, input: MemberActionInput): Promise<void>;
   requests(): Promise<SeriousRequest[]>;
+  /** How many requests wait for the owner at the caller's locations: the number alone. Null when Adminium does not tell this person. */
+  waitingRequests(): Promise<number | null>;
   decide(id: string, decision: { accept: true; end: "now" | "asked" } | { accept: false; note: string }): Promise<void>;
   proof(request: string): Promise<{ name: string; at: string; closesAt: string; open: () => Promise<Blob> } | null>;
   priceChanges(): Promise<PriceAnswers[]>;

@@ -19,8 +19,10 @@ export interface StaffState {
   theme: "light" | "dark";
   toast: ReactNode | null;
   menuOpen: boolean;
+  /** Moves on after each write, so every read on the page is asked again. */
+  version: number;
 }
-export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, studio: "", places: [], place: null, embedded: false, theme: "light", toast: null, menuOpen: false });
+export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, studio: "", places: [], place: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
 export const useStaff = <T,>(pick: (s: StaffState) => T): T => useStore(staff, pick);
 
 export const goStaff = (view: StaffView, rest: string | null = null): void => {
@@ -28,3 +30,4 @@ export const goStaff = (view: StaffView, rest: string | null = null): void => {
   if (typeof window !== "undefined") window.scrollTo?.(0, 0);
 };
 export const tell = (toast: ReactNode): void => staff.set({ toast });
+export const changed = (): void => staff.set((s) => ({ version: s.version + 1 }));

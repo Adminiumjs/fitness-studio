@@ -40,6 +40,8 @@ export const SURFACE_NAV = [
   { id: "help", path: "help", view: "help", side: "customer", labelKey: "help.title" },
   // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "staffnav.today" },
+  { id: "sessions", path: "sessions", view: "sessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.sessions", requires: "table:@bookings:create" },
+  { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
 ] as const satisfies readonly Entry[];
 
 /** A row's id, or a short code, as it stands in an address. */
@@ -53,4 +55,5 @@ export const SURFACE_PARAMS = [
   { id: "claim", path: "claim", view: "claim", side: "customer", rest: ID },
   { id: "proof", path: "proof", view: "proof", side: "customer", rest: ID },
   { id: "legal", path: "legal", view: "legal", side: "customer", rest: ID },
+  { id: "session", path: "sessions", view: "session", side: "staff", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

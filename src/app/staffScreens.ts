@@ -15,4 +15,7 @@ export interface ScreenProps {
 }
 export const STAFF_SCREENS: Partial<Record<StaffView, ComponentType<ScreenProps>>> = {
   today: lazy(() => import("../screens/staff/Today.tsx")),
+  sessions: lazy(() => import("../screens/staff/Sessions.tsx")),
+  mysessions: lazy(() => import("../screens/staff/Sessions.tsx")),
+  session: lazy(() => import("../screens/staff/Session.tsx")),
 };

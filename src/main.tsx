@@ -9,6 +9,7 @@ import { connectToHost } from "@adminiumjs/app-kit/embed";
 import { linkFromFragment } from "@adminiumjs/public-client";
 
 import "./styles/tempo.css";
+import "./styles/parts.css";
 import "./styles/looks.css";
 
 import type { MemberPort } from "./data/port.ts";

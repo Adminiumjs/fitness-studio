@@ -269,53 +269,6 @@
   gap: 16px;
 }
 
-/* ── sheets: from the bottom on a phone, from the side beyond ── */
-.fs .sheet-wrap {
-  position: fixed;
-  inset: 0;
-  background: var(--scrim);
-  display: flex;
-  align-items: flex-end;
-  z-index: 40;
-}
-
-.fs .sheet {
-  width: 100%;
-  max-height: 92dvh;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-}
-
-.fs .sheet:focus {
-  outline: none;
-  box-shadow: var(--shadow-lg);
-}
-
-.fs .sheet-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px 8px;
-}
-
-.fs .sheet-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 6px 16px 16px;
-  overflow: auto;
-  flex: 1;
-}
-
-.fs .sheet-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-}
-
 /* ── the timetable ── */
 .fs .week {
   display: none;
@@ -444,32 +397,6 @@
   padding-block: 3px;
 }
 
-/* ── the spot map ── */
-.fs .spots {
-  display: grid;
-  gap: 6px;
-}
-
-.fs .spots .spot {
-  min-width: 0;
-  cursor: pointer;
-}
-
-.fs .spots .spot[aria-disabled="true"] {
-  cursor: default;
-}
-
-.fs .spots .spot bdi {
-  font-size: 14px;
-}
-
-.fs .spots .spot span {
-  font-size: 10.5px;
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.2;
-}
-
 /* ── key facts, set apart right above the button ── */
 .fs .facts {
   border: 2px solid var(--accent);
@@ -591,37 +518,6 @@
 
   .fs .cards {
     grid-template-columns: var(--cards, repeat(3, minmax(0, 1fr)));
-  }
-
-  .fs .sheet-wrap {
-    align-items: stretch;
-    justify-content: flex-end;
-  }
-
-  .fs .sheet {
-    width: 480px;
-    max-height: none;
-    border-radius: 0;
-    border-block: none;
-    border-inline-end: none;
-  }
-
-  .fs .sheet-head {
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .fs .sheet-body {
-    padding: 20px;
-    gap: 16px;
-  }
-
-  .fs .sheet-foot {
-    padding: 14px 20px;
-  }
-
-  .fs .spots {
-    gap: 8px;
   }
 }
 
