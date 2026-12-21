@@ -80,8 +80,8 @@ async function bootStaff(): Promise<void> {
   const [{ staff, goStaff }, { StaffApp }] = await Promise.all([import("./staff/state.ts"), import("./app/StaffApp.tsx")]);
   let theme: "light" | "dark" = dark() ? "dark" : "light";
   if (SAMPLE) {
-    const { sampleStaff } = await import("./staff/sample.ts");
-    staff.set({ port: sampleStaff(new URLSearchParams(location.search).get("as") ?? undefined) });
+    const { openStaffSample } = await import("./dev/open-staff.ts");
+    openStaffSample(new URLSearchParams(location.search));
     await setLanguage(pickLanguage(keptLanguage(), ...browserLanguages()));
   } else {
     const [{ loadStaffConfig }, { liveStaff }] = await Promise.all([import("@adminiumjs/app-kit/staff"), import("./staff/live.ts")]);
@@ -107,10 +107,9 @@ async function bootStaff(): Promise<void> {
   const port = staff.get().port!;
   // The studio's name and the locations they work at; without them the frame stands and says less.
   await Promise.all([
-    port.rows("settings").then((rows) => staff.set({ studio: String(rows[0]?.["studio_name"] ?? "") })),
-    port.rows("locations").then((rows) => {
-      const places = rows.map((r) => ({ id: String(r["id"]), name: String(r["name"]) }));
-      staff.set({ places, place: port.me().role === "owner" || port.me().role === "instructor" ? null : (places[0]?.id ?? null) });
+    port.me().role === "kiosk" ? undefined : port.rows("settings").then((rows) => staff.set({ studio: String(rows[0]?.["studio_name"] ?? "") })),
+    port.me().role === "kiosk" ? undefined : import("./staff/facts.ts").then(({ placesOf }) => placesOf(port)).then((places) => {
+      staff.set({ places, place: places.length > 1 ? null : (places[0]?.id ?? null) });
     }),
   ]).catch(() => undefined);
   render(<StaffApp />);

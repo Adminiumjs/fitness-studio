@@ -57,14 +57,14 @@ export default function Sessions({ port }: ScreenProps) {
               rowKey={(c) => c.id}
               columns={[
                 { head: t("s.time"), figure: true, cell: (c) => f.span(c.startsAt, c.endsAt) },
-                { head: t("s.class"), main: true, cell: (c) => <Link view="session" rest={c.id}><b>{c.title}</b></Link> },
+                { head: t("s.class"), main: true, cell: (c) => <Link view="session" rest={c.id} className="s-plain">{c.title}</Link> },
                 { head: t("s.room"), cell: (c) => `${nameIn(d.house.rooms, c.roomId)}, ${nameIn(d.house.places, c.placeId)}` },
                 ...(mine ? [] : [{ head: t("s.instructor"), cell: (c: (typeof shown)[number]) => (c.teacherId === null ? <None /> : c.sub ? t("s.withSub", { name: nameIn(d.house.teachers, c.teacherId) }) : nameIn(d.house.teachers, c.teacherId)) }]),
                 { head: t("s.booked"), figure: true, cell: (c) => `${String(c.booked)} / ${String(c.places)}` },
                 { head: t("s.in"), figure: true, cell: (c) => (isPast(port, c.startsAt) ? c.heads : <None />) },
                 { head: t("s.waiting"), figure: true, cell: (c) => c.waiting },
                 { head: "", cell: (c) => <StateChip klass={c} port={port} /> },
-                { head: "", cell: (c) => <IconBtn small kind="quiet" icon="chevron-right" label={t("today.open", { title: c.title, time: f.time(c.startsAt) })} onClick={() => goStaff("session", c.id)} /> },
+                { head: "", wide: true, cell: (c) => <IconBtn small kind="quiet" icon="chevron-right" label={t("today.open", { title: c.title, time: f.time(c.startsAt) })} onClick={() => goStaff("session", c.id)} /> },
               ]}
             />
           )}

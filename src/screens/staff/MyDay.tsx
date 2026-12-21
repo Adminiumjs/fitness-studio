@@ -73,7 +73,7 @@ export default function MyDay({ port }: ScreenProps) {
             <Panel title={t("today.next")}>
               {d.next.length === 0 ? <p className="sub">{t("today.nothingNext")}</p> : <ul className="col" style={{ gap: 10 }}>{d.next.map((c) => <ClassCard key={c.id} port={port} house={d.house} klass={c} onTaught={setTaught} dated />)}</ul>}
               {d.away.map((c) => (
-                <p key={c.id} className="tiny row" style={{ gap: 8 }}><Icon name="shuffle" style={{ color: "var(--info)" }} /><span>{rich("today.away", { name: <bdi>{nameIn(d.house.teachers, c.teacherId)}</bdi>, title: c.title, when: f.when(c.startsAt) })}</span></p>
+                <p key={c.id} className="tiny row" style={{ gap: 8 }}><Icon name="shuffle" style={{ color: "var(--info)" }} /><span>{rich("today.away", { name: <bdi>{nameIn(d.house.teachers, c.teacherId)}</bdi>, title: <bdi>{c.title}</bdi>, when: f.when(c.startsAt) })}</span></p>
               ))}
             </Panel>
             {hasEarnings(port) ? (

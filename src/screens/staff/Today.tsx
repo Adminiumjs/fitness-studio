@@ -117,14 +117,14 @@ function DeskDay({ port }: ScreenProps) {
                     rowKey={(c) => c.id}
                     columns={[
                       { head: t("s.time"), figure: true, cell: (c) => f.span(c.startsAt, c.endsAt) },
-                      { head: t("s.class"), main: true, cell: (c) => <><Link view="session" rest={c.id}><b>{c.title}</b></Link>{c.sub ? <span className="tiny" style={{ display: "block" }}>{t("s.withSub", { name: nameIn(d.house.teachers, c.teacherId).split(" ")[0]! })}</span> : null}</> },
+                      { head: t("s.class"), main: true, cell: (c) => <><Link view="session" rest={c.id} className="s-plain">{c.title}</Link>{c.sub ? <span className="tiny" style={{ display: "block" }}>{t("s.withSub", { name: nameIn(d.house.teachers, c.teacherId).split(" ")[0]! })}</span> : null}</> },
                       { head: t("s.room"), cell: (c) => <>{nameIn(d.house.rooms, c.roomId)}{place === null ? <span className="tiny" style={{ display: "block" }}>{nameIn(d.house.places, c.placeId)}</span> : null}</> },
                       { head: t("s.instructor"), cell: (c) => nameIn(d.house.teachers, c.teacherId) || <None /> },
                       { head: t("s.booked"), figure: true, cell: (c) => `${String(c.booked)} / ${String(c.places)}` },
                       { head: t("s.in"), figure: true, cell: (c) => (c.came > 0 || isPast(port, c.startsAt) ? c.came : <None />) },
                       { head: t("s.waiting"), figure: true, cell: (c) => c.waiting },
                       { head: "", cell: (c) => <StateChip klass={c} port={port} /> },
-                      { head: "", cell: (c) => <IconBtn small kind="quiet" icon="chevron-right" label={t("today.open", { title: c.title, time: f.time(c.startsAt) })} onClick={() => goStaff("session", c.id)} /> },
+                      { head: "", wide: true, cell: (c) => <IconBtn small kind="quiet" icon="chevron-right" label={t("today.open", { title: c.title, time: f.time(c.startsAt) })} onClick={() => goStaff("session", c.id)} /> },
                     ]}
                   />
                   <p className="tiny">{t("today.counts")}</p>
@@ -151,7 +151,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
     <Panel title={t("needs.title")} right={<Count n={n} tone={n > 0 ? "t-warn" : "t-n"} />}>
       <ul>
         {d.unsigned.map(({ klass, people }) => (
-          <Item key={klass.id} icon="scroll-text" tone="var(--warn)" title={rich("needs.rules", { n: people.length, title: klass.title, time: f.time(klass.startsAt) })} sub={<><bdi>{people.join(", ")}</bdi> · {t("needs.rulesSub")}</>} action={<Btn small onClick={() => goStaff("session", klass.id)}>{t("needs.openClass")}</Btn>} />
+          <Item key={klass.id} icon="scroll-text" tone="var(--warn)" title={rich("needs.rules", { n: people.length, title: <bdi>{klass.title}</bdi>, time: f.time(klass.startsAt) })} sub={<><bdi>{people.join(", ")}</bdi> · {t("needs.rulesSub")}</>} action={<Btn small onClick={() => goStaff("session", klass.id)}>{t("needs.openClass")}</Btn>} />
         ))}
         {d.owed.map((o) => (
           <Item key={o.person} icon="credit-card" tone="var(--danger)" title={rich("needs.owed", { name: <bdi>{o.name}</bdi>, amount: f.money(o.amount) })} sub={t("needs.owedSub")} action={<Btn small onClick={() => goStaff("member", o.person)}>{t("s.open")}</Btn>} />

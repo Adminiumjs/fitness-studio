@@ -3,7 +3,7 @@ import {
   ArrowUp, Baby, Ban, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, CalendarX, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, CirclePause, Clock, Compass, Copy,
   DoorOpen, Download, Dumbbell, Eraser, ExternalLink, FileCheck, FileText, FileUp, Gift, Globe, HandCoins, Hourglass, House, IdCard, Inbox, Info, Landmark, Languages, Layers, LayoutGrid, ListChecks, ListFilter, LoaderCircle, Lock, LogOut, MailCheck, MapPin, Megaphone, Menu,
   Moon, Paperclip, Pencil, Phone, Plus, Printer, QrCode, ReceiptText, RefreshCw, Repeat, ScanLine, Search, Send, Settings, Shield, ShieldCheck, Smartphone, Sparkles, Star, Sun, Tag, Ticket, Trash2, TriangleAlert, Undo2, UserPlus, UserRound, UserRoundCheck, UsersRound, WifiOff, X,
-  ArrowRight, BadgeCheck, Bell, Camera, CircleDot, CreditCard, GripVertical, KeyRound, Link, LockOpen, Mail, MailOpen, Palette, Play, Scale, ScrollText, ShieldAlert, Shuffle, StickyNote, Store, Timer, Trash, TrendingUp, UserX,
+  ArrowRight, BadgeCheck, Bell, Camera, CircleDot, CreditCard, Ellipsis, GripVertical, KeyRound, Link, LockOpen, Mail, MailOpen, Palette, Play, Scale, ScrollText, ShieldAlert, Shuffle, StickyNote, Store, Timer, Trash, TrendingUp, UserX,
   type LucideIcon,
 } from "lucide-react";
 
@@ -15,7 +15,7 @@ export const ICONS = {
   paperclip: Paperclip, pencil: Pencil, phone: Phone, plus: Plus, printer: Printer, "qr-code": QrCode, "receipt-text": ReceiptText, "refresh-cw": RefreshCw, repeat: Repeat, "scan-line": ScanLine, search: Search, send: Send, settings: Settings, shield: Shield, "shield-check": ShieldCheck, smartphone: Smartphone,
   sparkles: Sparkles, star: Star, sun: Sun, tag: Tag, ticket: Ticket, "trash-2": Trash2, "triangle-alert": TriangleAlert, "undo-2": Undo2, "user-plus": UserPlus, "user-round": UserRound, "user-round-check": UserRoundCheck, "users-round": UsersRound, "wifi-off": WifiOff, x: X,
   // the staff side
-  "arrow-right": ArrowRight, "badge-check": BadgeCheck, bell: Bell, camera: Camera, "circle-dot": CircleDot, "credit-card": CreditCard, "grip-vertical": GripVertical, "key-round": KeyRound, link: Link, "lock-open": LockOpen, mail: Mail, "mail-open": MailOpen, palette: Palette, play: Play, scale: Scale, "scroll-text": ScrollText, "shield-alert": ShieldAlert, shuffle: Shuffle, "sticky-note": StickyNote, store: Store, timer: Timer, trash: Trash, "trending-up": TrendingUp, "user-x": UserX,
+  "arrow-right": ArrowRight, "badge-check": BadgeCheck, bell: Bell, camera: Camera, "circle-dot": CircleDot, "credit-card": CreditCard, ellipsis: Ellipsis, "grip-vertical": GripVertical, "key-round": KeyRound, link: Link, "lock-open": LockOpen, mail: Mail, "mail-open": MailOpen, palette: Palette, play: Play, scale: Scale, "scroll-text": ScrollText, "shield-alert": ShieldAlert, shuffle: Shuffle, "sticky-note": StickyNote, store: Store, timer: Timer, trash: Trash, "trending-up": TrendingUp, "user-x": UserX,
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof ICONS;
 

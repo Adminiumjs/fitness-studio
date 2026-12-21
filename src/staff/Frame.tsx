@@ -18,7 +18,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
   const { studio, view, embedded, theme, menuOpen } = useStaff((s) => s);
   const items = me.role === null ? [] : ROLE_MENU[me.role].filter((i) => STAFF_SCREENS[i.view] !== undefined);
   return (
-    <div className="fs staff" data-side="staff" data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
+    <div className="fs staff" data-side="staff" data-role={me.role ?? undefined} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
       <aside id="staff-menu" className="s-aside" aria-label={t("staff.menu")} data-open={menuOpen}>
         <div className="s-brand">
           <span className="logo" aria-hidden="true">

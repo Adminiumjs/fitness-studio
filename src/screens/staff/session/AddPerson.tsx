@@ -84,7 +84,7 @@ export function AddPerson({ port, house, klass, walkIn = false, who, onClose }: 
   };
   return (
     <Sheet
-      title={rich(walkIn ? "walkin.head" : "add.head", { title: klass.title, time: f.time(klass.startsAt) })}
+      title={rich(walkIn ? "walkin.head" : "add.head", { title: <bdi>{klass.title}</bdi>, time: f.time(klass.startsAt) })}
       onClose={onClose}
       foot={
         open ? (
@@ -126,7 +126,7 @@ export function AddPerson({ port, house, klass, walkIn = false, who, onClose }: 
               </div>
               {sheet.refusal !== null ? <RefusalNote refusal={sheet.refusal} name={first} /> : (
                 <>
-                  {sheet.prepared !== null ? <Note icon="link">{rich("walkin.prepared", { what: sheet.prepared.name, amount: f.money(sheet.prepared.amount), when: f.when(sheet.prepared.sentAt) })}</Note> : null}
+                  {sheet.prepared !== null ? <Note icon="link">{rich("walkin.prepared", { what: <bdi>{sheet.prepared.name}</bdi>, amount: f.money(sheet.prepared.amount), when: f.when(sheet.prepared.sentAt) })}</Note> : null}
                   {sheet.ways.length === 0 ? <Note tone="t-warn" icon="circle-alert">{t("refusal.nothing")}</Note> : null}
                   {sheet.ways.length > 1 || sheet.ways[0]?.canBook === false || sheet.ways[0]?.way !== "single" ? (
                     <Choices legend={t("walkin.with")}>

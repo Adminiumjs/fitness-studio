@@ -31,14 +31,14 @@ export function Substitute({ port, house, klass, onClose }: { port: StaffPort; h
     await port.update("sessions", klass.id, { instructor_id: who, usual_instructor_id: who === usual ? null : usual, tell_members: told });
   });
   return (
-    <Ask title={rich("sub.head", { title: klass.title, when: f.when(klass.startsAt) })} yes={t("sub.save")} no={t("s.cancel")} busy={p.busy} disabled={who === klass.teacherId || who === null || isPast(port, klass.endsAt)} error={p.error} onNo={onClose} onYes={() => void save().then((ok) => { if (ok) { tell(t("sub.done")); onClose(); } })}>
+    <Ask title={rich("sub.head", { title: <bdi>{klass.title}</bdi>, when: f.when(klass.startsAt) })} yes={t("sub.save")} no={t("s.cancel")} busy={p.busy} disabled={who === klass.teacherId || who === null || isPast(port, klass.endsAt)} error={p.error} onNo={onClose} onYes={() => void save().then((ok) => { if (ok) { tell(t("sub.done")); onClose(); } })}>
       <p className="sub">{nameIn(house.rooms, klass.roomId)}, {nameIn(house.places, klass.placeId)}{usual === null ? null : <> · {rich("sub.onTimetable", { name: <bdi>{nameIn(house.teachers, usual)}</bdi> })}</>}</p>
       <Pending read={read} />
       {read.status === "ready" ? (
         <Choices legend={t("sub.who")}>
           {read.value.ids.map((id) => {
             const taken = read.value.busy.get(id);
-            return <Radio key={id} name="sub" checked={who === id} onChange={() => setWho(id)} label={<bdi>{nameIn(house.teachers, id)}</bdi>} sub={taken !== undefined ? rich("sub.busy", { title: taken.title, time: f.time(taken.startsAt) }) : id === usual ? t("sub.usual") : t("sub.teaches", { title: klass.title })} />;
+            return <Radio key={id} name="sub" checked={who === id} onChange={() => setWho(id)} label={<bdi>{nameIn(house.teachers, id)}</bdi>} sub={taken !== undefined ? rich("sub.busy", { title: <bdi>{taken.title}</bdi>, time: f.time(taken.startsAt) }) : id === usual ? t("sub.usual") : t("sub.teaches", { title: klass.title })} />;
           })}
         </Choices>
       ) : null}

@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { SpotGrid } from "../../components/SpotGrid.tsx";
-import { Btn, Chip, Icon, Mono, Note } from "../../components/ui.tsx";
+import { Btn, Chip, Icon, IconBtn, Mono, Note } from "../../components/ui.tsx";
 import type { Spot } from "../../data/port.ts";
 import { idOf, num, spotKindOf, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn } from "../../i18n/format.ts";
@@ -177,7 +177,7 @@ function Roster({ d, port, opens, missed, onSeat, onHealth }: { d: Room; port: S
         </>
       ) : live && s.state === "no_show" ? <Btn small disabled={p.busy} aria-label={t("roster.cameWho", { name: s.name })} onClick={() => void mark(s, "attended")}>{t("roster.came")}</Btn>
         : live && s.state === "attended" && canMiss ? <Btn small kind="quiet" disabled={p.busy} aria-label={t("roster.missedWho", { name: s.name })} onClick={() => void mark(s, "no_show")}>{t("roster.notThere")}</Btn> : null}
-      {instructor || s.state === "attended" ? null : <Btn small kind="quiet" aria-label={t("roster.moreWho", { name: s.name })} onClick={() => onSeat(s)}>{t("roster.more")}</Btn>}
+      {instructor || s.state === "attended" ? null : <IconBtn small kind="quiet" icon="ellipsis" label={t("roster.moreWho", { name: s.name })} onClick={() => onSeat(s)} />}
     </span>
   );
   return (

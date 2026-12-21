@@ -120,3 +120,17 @@ export function lapsedOf(port: StaffPort, visits: Map<string, string>, people: r
     return last !== undefined && dayIn(last, port.zone()) < limit;
   });
 }
+
+/**
+ * The locations this person works at. Every location can be read by all staff, and who works where only by the owner: so a
+ * manager's and a front desk's own are told by the weekly classes, the tablets and the classes they may read.
+ */
+export async function placesOf(port: StaffPort): Promise<{ id: string; name: string }[]> {
+  const all = (await port.rows("locations")).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)).map((r) => ({ id: String(r["id"]), name: str(r["name"]) ?? "" }));
+  const role = port.me().role;
+  if (role !== "manager" && role !== "desk") return all;
+  const soon = instantIn(addDays(todayOf(port), -7), "00:00", port.zone());
+  const seen = await Promise.all([port.rows("timetable_slots"), port.rows("devices"), port.rows("sessions", { where: [{ column: "starts_at", op: "gte", value: soon }] })]);
+  const own = new Set(seen.flat().map((r) => String(r["location_id"])));
+  return own.size === 0 ? all : all.filter((p) => own.has(p.id));
+}

@@ -60,6 +60,8 @@ export interface Column<R> {
   figure?: boolean;
   /** The row's own name: read out with each cell, and the line's head on a phone. */
   main?: boolean;
+  /** Left out on a phone. */
+  wide?: boolean;
 }
 /** A table that turns into a card a row on a phone, each figure beside its heading. The roles stay said, since a restyled table loses them. */
 export function Table<R>({ columns, rows, rowKey, label }: { columns: Column<R>[]; rows: readonly R[]; rowKey: (row: R) => string; label: string }) {
@@ -81,7 +83,7 @@ export function Table<R>({ columns, rows, rowKey, label }: { columns: Column<R>[
               {columns.map((c, i) => {
                 const inside = c.cell(r);
                 return (
-                  <td key={i} role={c.main === true ? "rowheader" : "cell"} data-main={c.main === true ? "" : undefined} data-empty={inside === null ? "" : undefined}>
+                  <td key={i} role={c.main === true ? "rowheader" : "cell"} data-main={c.main === true ? "" : undefined} data-wide={c.wide === true ? "" : undefined} data-empty={inside === null ? "" : undefined}>
                     {typeof c.head === "string" && c.head !== "" && c.main !== true ? (
                       <span className="s-th" aria-hidden="true">
                         {c.head}

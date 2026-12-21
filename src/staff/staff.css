@@ -156,6 +156,7 @@
 
   .fs .s-head {
     padding: 12px 14px;
+    position: static;
   }
 
   .fs .s-main {
@@ -299,6 +300,15 @@
   padding: 12px 14px;
 }
 
+.fs .s-plain {
+  color: inherit;
+  font-weight: 700;
+}
+
+.fs .s-plain:hover {
+  color: var(--accent);
+}
+
 /* An instructor's three pages stand at the foot of a phone. */
 .fs .s-tabs {
   display: none;
@@ -329,32 +339,45 @@
   }
 
   .fs .s-tbl tr {
-    padding: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 12px 0;
     border-bottom: 1px solid var(--border);
   }
 
   .fs .s-tbl .tbl td {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 6px;
     height: auto;
-    padding: 4px 0;
+    padding: 0;
     border: none;
   }
 
-  .fs .s-tbl td[data-main] {
+  .fs .s-tbl .tbl td[data-main] {
+    order: -1;
+    flex: 1 1 100%;
     font-size: 14.5px;
   }
 
-  .fs .s-tbl td[data-empty] {
+  .fs .s-tbl .tbl td:is([data-empty], [data-wide]) {
     display: none;
+  }
+
+  .fs .s-tbl .tbl td:has(.btn) {
+    flex: 1 1 100%;
+    margin-top: 4px;
   }
 
   .fs .s-th {
     display: inline;
     font-size: 12px;
     color: var(--fg-subtle);
+  }
+
+  .fs.staff[data-role="instructor"] .s-menu {
+    display: none;
   }
 
   .fs .s-tabs {
@@ -435,5 +458,11 @@
 @media (max-width: 767px) {
   .fs .s-days .btn .tiny {
     display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .fs .s-tbl td[data-main] a {
+    white-space: nowrap;
   }
 }
