@@ -12,7 +12,7 @@ describe("the list", () => {
     const { page } = await openMember("classes", { as: "lena" });
     const text = main(page);
     expect(text).toContain("Reformer Flow · Sun 18 Oct 10:00 · R6Reformer Room, Ottensen · 1 of Ten ClassesFree to cancel until Sat 17 Oct, 22:00");
-    expect(text).toContain("1st of 2If a place frees before 16:00 we book you with 1 of your Ten Classes and tell you. After that the list closes.If we book you, you can still cancel free until 17:00.");
+    expect(text).toContain("1st of 2If a place frees up before 16:00, we book you in with 1 of your Ten Classes and let you know. After that the list closes.If we book you in, you can still cancel for free until 17:00.");
     expect(text).toContain("Ten Classes · 7 left, until 14 Oct 2027");
     expect(text).toContain("Mat Pilates · Thu 15 Oct 07:001 of Ten ClassesAttended");
   });
@@ -41,7 +41,7 @@ describe("the list", () => {
     expect(has(page, "Find a class")).toBe(true);
   });
   it("a visitor is asked who they are", async () => {
-    expect(main((await openMember("classes")).page)).toContain("Sign in to see what is yours.");
+    expect(main((await openMember("classes")).page)).toContain("Sign in to see this page.");
   });
 });
 
@@ -60,26 +60,26 @@ describe("cancelling says exactly what is lost", () => {
   });
   it("late, with a pack: the class", async () => {
     const { text } = await open("nina-vollmer", /^Cancel Vinyasa/);
-    expect(text).toContain("You keep no credit back. The class stays used on your Ten Classes. It goes back if somebody takes your place.");
-    expect(text).not.toContain("a reason I can show");
+    expect(text).toContain("The credit isn’t given back. The class counts as used on your Ten Classes, unless somebody takes your place.");
+    expect(text).not.toContain("I can show why");
   });
   it("late, with a membership: the flat fee, and the reason one can show", async () => {
     const { text } = await open("greta", /^Cancel Vinyasa/);
-    expect(text).toContain("Included in Eight a Month · free cancelling ended Thu 15 Oct, 07:00");
-    expect(text).toContain("This is a membership booking: a flat fee of €10.00 may be sent as a pay link after class. No fee if somebody takes your place.");
-    expect(field(dialog(), /^I can't come for a reason I can show/).checked).toBe(false);
+    expect(text).toContain("Included in Eight a Month · free cancellation ended Thu 15 Oct, 07:00");
+    expect(text).toContain("This booking uses your membership: you may get a pay link for a flat fee of €10.00 after the class. There is no fee if somebody takes your place.");
+    expect(field(dialog(), /^I can’t come, and I can show why/).checked).toBe(false);
   });
   it("late, while somebody waits: nothing is promised, and it says what happens if they take it", async () => {
     const { text } = await open("svenja-paulsen", /^Cancel Reformer Flow/);
-    expect(text).toContain("No fee if somebody takes your place.");
+    expect(text).toContain("There is no fee if somebody takes your place.");
     expect(text).not.toContain("You lose nothing");
   });
   it("when the free time runs out in between, nothing is cancelled and the new cost is shown", async () => {
     const { world } = await open("lena", /^Cancel Reformer Flow, Sun/);
     world.setNow("2026-10-18T06:00:00Z");
     await press(control(dialog(), "Cancel my place"));
-    expect(textOf(dialog())).toContain("The free time ran out just now. Nothing was cancelled yet");
-    expect(textOf(dialog())).toContain("You keep no credit back.");
+    expect(textOf(dialog())).toContain("Free cancellation just ended, so nothing was cancelled yet.");
+    expect(textOf(dialog())).toContain("The credit isn’t given back.");
   });
 });
 

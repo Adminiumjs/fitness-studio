@@ -34,7 +34,7 @@ describe("the cancel page", () => {
       "label:Name", "input:text",
       "label:E-mail for the confirmation", "input:email",
       "label:Which membership", "input:text",
-      "legend:Wished end date", "label:as early as possible", "input:radio", "label:on a date", "input:radio",
+      "legend:Preferred end date", "label:as early as possible", "input:radio", "label:on this date", "input:radio",
       "button:Cancel now",
     ]);
     expect([...main(page).querySelectorAll("[data-field]")].map((x) => x.getAttribute("data-field"))).toEqual(["kind", "name", "email", "contract", "end"]);
@@ -67,11 +67,11 @@ describe("the cancel page", () => {
     await type(field(page, "Name"), "Jo Maier");
     await type(field(page, "E-mail for the confirmation"), "jo@example.com");
     await type(field(page, "Which membership"), "Flex Unlimited");
-    await press(field(page, "on a date"));
+    await press(field(page, "on this date"));
     await type(field(page, "Date"), "2026-12-31");
     await press(control(main(page), "Cancel now"));
     const text = textOf(main(page));
-    for (const words of ["We received your cancellationThu 15 Oct, 15:40", "ReceivedThu 15 Oct, 15:40", "ReasonI moved to another country.", "NameJo Maier", "Which membershipFlex Unlimited", "Wished end dateThu 31 Dec 2026", "We sent a confirmation to j…@example.com."]) expect(text).toContain(words);
+    for (const words of ["We received your cancellationThu 15 Oct, 15:40", "ReceivedThu 15 Oct, 15:40", "ReasonI moved to another country.", "NameJo Maier", "Which membershipFlex Unlimited", "Preferred end dateThu 31 Dec 2026", "We sent a confirmation to j…@example.com."]) expect(text).toContain(words);
     const print = vi.fn();
     vi.stubGlobal("print", print);
     window.print = print;
@@ -154,7 +154,7 @@ describe("withdrawing", () => {
     await type(field(page, "Where we send the receipt"), "nora.kuehn@example.com");
     const send = vi.spyOn(world, "withdrawNotice").mockRejectedValueOnce(new TooMany()).mockRejectedValueOnce(new Error("away"));
     await press(control(page, "Confirm withdrawal"));
-    expect(alert(page)).toContain("This was sent too often from here.");
+    expect(alert(page)).toContain("Too many of these were sent from here.");
     await press(control(page, "Confirm withdrawal"));
     expect(alert(page)).toContain("This didn't reach the studio.");
     // The same words sent again are the same declaration.
@@ -184,7 +184,7 @@ describe("the proof page", () => {
   };
   it("a file is there: who sees it, and that it can be replaced", async () => {
     const { page } = await open();
-    expect(textOf(main(page))).toContain("Received: certificate.pdf, Tue 13 Oct, 10:22. The studio owner decides and writes to you.");
+    expect(textOf(main(page))).toContain("Received: certificate.pdf, Tue 13 Oct, 10:22. The studio owner will decide and write to you.");
     await press(control(page, "Replace the file"));
     await press(control(page, "Send the document"));
     expect(alert(page)).toBe("Choose a file first.");
@@ -197,7 +197,7 @@ describe("the proof page", () => {
   });
   it("asks for no reason and no diagnosis", async () => {
     const { page } = await open({ prepare: (w: { requests: Record<string, { file: unknown }> }) => void (w.requests["REQ-0007"]!.file = null) });
-    expect(textOf(main(page))).toContain("It doesn't need to name the reason.");
+    expect(textOf(main(page))).toContain("It doesn't need to say why.");
     expect(textOf(main(page))).toContain("This link works until Wed 11 Nov, 08:14.");
   });
   it("decided, and expired after thirty days", async () => {
