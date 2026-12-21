@@ -21,6 +21,8 @@ export const STAFF_DOORS = {
   preview: { waits: "timetable" },
   /** A purchase prepared at the desk, opened by its link. */
   sell: { waits: "sell" },
+  /** A pack held to some locations. */
+  packPlaces: { waits: "pack-scope" },
   /** Health answers members chose to share with whoever teaches them. */
   health: { waits: "special" },
   /** The proof of a serious reason. */
@@ -155,6 +157,7 @@ export type MemberActionInput =
   | { action: "pause" | "resume" | "cancel" | "undo-cancel" }
   | { action: "change"; plan: string }
   | { action: "cancel-now"; refund: string | null }
+  | { action: "move-price" }
   | { action: "record-cancel"; receivedAt: string; kind: "ordinary" | "serious"; reason: string | null; endsOn: string | null };
 /** A request to end a membership for a serious reason: the owner's alone. */
 export interface SeriousRequest {

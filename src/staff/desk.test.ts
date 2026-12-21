@@ -25,7 +25,8 @@ describe("the doors that wait", () => {
       ["holidays", () => desk.holidays()], ["sell", () => desk.prepare({ person: "1", pack: "1" })], ["health", () => desk.health("1", "1")], ["proof", () => desk.proof("1")],
     ];
     for (const [door, call] of calls) await expect(call(), door).rejects.toMatchObject({ door });
-    expect(new Set(calls.map(([d]) => d))).toEqual(new Set(STAFF_DOOR_IDS));
+    // A pack's locations are typed on Prices: nothing is asked of Adminium there.
+    expect(new Set([...calls.map(([d]) => d), "packPlaces"])).toEqual(new Set(STAFF_DOOR_IDS));
   });
   it("a shut door of the sample waits as well", async () => {
     await expect(sampleStaff("mia", { without: ["book"] }).desk.sheet(FULL, { person: "lena" })).rejects.toBeInstanceOf(DoorWaits);
@@ -36,6 +37,7 @@ describe("the doors that wait", () => {
   it.todo("sign: the house rules signed on the tablet, stamped by Adminium");
   it.todo("timetable: `STAFF_DOORS.preview` opened on an Adminium with the word: the preview of a changed weekly class and of a closure");
   it.todo("sell: a purchase prepared at the desk and opened by its link; a pack paid at the desk");
+  it.todo("pack-scope: a pack sold for some locations is refused at the others");
   it.todo("special: health answers shared with whoever teaches the class");
   it.todo("proof-door: the proof of a serious reason, deleted at the decision");
   it.todo("holidays: public holidays copied into closures");

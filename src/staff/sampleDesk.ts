@@ -475,6 +475,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
         for (const p of keep.list("pauses").filter((x) => x["membership_id"] === id && x["state"] === "running")) keep.update("pauses", String(p["id"]), { state: "over" }, "owner");
       } else if (input.action === "undo-cancel") m["status"] = "active";
       else if (input.action === "change") m["next_plan_id"] = input.plan;
+      else if (input.action === "move-price") offers.set(id, { person: String(m["person_id"]), answer: "waiting" });
       else if (input.action === "cancel-now") {
         m["status"] = "ended";
         m["paid_through"] = day;
