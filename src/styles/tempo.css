@@ -718,6 +718,10 @@ body {
   font-weight: 600;
 }
 
+.fs .col > .chip {
+  align-self: flex-start;
+}
+
 /* ── what a person can't see and a reader hears ── */
 .fs .vh {
   position: absolute;

@@ -48,7 +48,7 @@ export const spotKindOf = (v: unknown): SpotKind => SPOT_KINDS.find((k) => k ===
 
 export function houseOf(rows: { locations: Row[]; rooms: Row[]; spots: Row[]; class_types: Row[]; drop_ins: Row[]; instructors: Row[]; closures: Row[] }): House {
   const locations: Location[] = [...rows.locations].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", address: str(r["address"]), phone: str(r["phone"]), email: str(r["email"]), directions: str(r["directions"]) }));
-  const rooms: Room[] = rows.rooms.map((r) => {
+  const rooms: Room[] = [...rows.rooms].sort(by("position")).map((r) => {
     const spot = rows.spots.find((s) => idOf(s["room_id"]) === id(r));
     return { id: id(r), locationId: String(r["location_id"]), name: str(r["name"]) ?? "", pickSpot: yes(r["pick_spot"]), spotKind: spot === undefined ? null : spotKindOf(spot["kind"]) };
   });

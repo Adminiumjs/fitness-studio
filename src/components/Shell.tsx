@@ -171,7 +171,7 @@ export function Brand() {
       <span className="logo" aria-hidden="true">
         {studio.logo !== null ? <img src={studio.logo} alt="" /> : <Icon name="sun" size={18} />}
       </span>
-      <span>{studio.name}</span>
+      <span dir="auto">{studio.name}</span>
     </Go>
   );
 }
@@ -263,7 +263,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="btn btn-sm skip" href="#main">
         {t("shell.skip")}
       </a>
-      <header className="m-head" data-slot="header">
+      <header className="m-head" data-slot="header" data-visitor={me === null}>
         <Brand />
         {plain ? null : (
           <nav className="m-nav" aria-label={t("shell.main")}>

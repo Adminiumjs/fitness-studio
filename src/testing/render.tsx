@@ -20,7 +20,7 @@ let root: Root | null = null;
 let page: HTMLElement | null = null;
 /** Let every read that is on its way land. */
 export async function settle(): Promise<void> {
-  for (let i = 0; i < 6; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  for (let i = 0; i < 4 || (i < 400 && document.querySelector(".spin") !== null); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, i < 4 ? 0 : 10)); });
 }
 export async function clean(): Promise<void> {
   if (root !== null) await act(async () => root!.unmount());

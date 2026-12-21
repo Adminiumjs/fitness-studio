@@ -106,6 +106,8 @@ export interface Format {
   when: (moment: string) => string;
   /** "18:00–18:50". */
   span: (from: string, to: string) => string;
+  /** "Thu 15 Oct, 18:00–18:50". */
+  slot: (from: string, to: string) => string;
   money: (amount: number) => string;
 }
 
@@ -113,6 +115,7 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
   const dayOf = (at: string) => dayIn(at, zone);
   const time = (at: string) => timeIn(at, zone);
   const day = (at: string) => dayText(locale, dayOf(at));
+  const comma = arabic(locale) ? "،" : ",";
   return {
     zone,
     dayOf,
@@ -120,7 +123,8 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     day,
     date: (at) => dateText(locale, dayOf(at)),
     dayYear: (at) => dayYearText(locale, dayOf(at)),
-    when: (at) => `${day(at)}${arabic(locale) ? "،" : ","} ${time(at)}`,
+    when: (at) => `${day(at)}${comma} ${time(at)}`,
+    slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
     span: (from, to) => `${time(from)}–${time(to)}`,
     money: (amount) => moneyText(locale, currency, amount),
   };

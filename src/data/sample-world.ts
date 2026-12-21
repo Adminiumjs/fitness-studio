@@ -456,16 +456,18 @@ export class SampleWorld implements MemberPort {
   }
   private answer(person: string, session: Session): BookAnswer {
     const { holdings, spent } = this.holdings(person, session);
-    const refusal = this.refusal(person, session, holdings, spent);
+    let refusal = this.refusal(person, session, holdings, spent);
     const type = this.houseFacts.types.find((t) => t.id === session.typeId);
     const buys = this.guardianOf(person) === null;
-    const dropIn = buys && type?.dropIn != null ? (this.dropInList.find((d) => d.name === type.dropIn!.name) ?? null) : null;
+    const dropIn = buys ? (this.dropInList.find((d) => d.name === type?.dropIn?.name) ?? null) : null;
     const intro = buys && !this.boughtBefore(person) && type?.kind === "class" ? (this.packList.find((p) => p.intro) ?? null) : null;
     const listOpen = session.listOn && session.listCutoffAt !== null && !this.past(session.listCutoffAt);
     const line = this.onList(session.id);
+    // Nothing covers it and nothing is sold to them: only the studio can help.
+    if (refusal === null && holdings.length === 0 && dropIn === null && intro === null) refusal = { why: "ask" };
     const bookable = refusal === null || ((refusal.why === "scheduled" || refusal.why === "paused" || refusal.why === "limit") && dropIn !== null);
     return {
-      sessionId: session.id, forId: this.forIdOf(person), may: bookable ? "book" : refusal.why === "full" && listOpen ? "wait" : "no", refusal, holdings,
+      sessionId: session.id, forId: this.forIdOf(person), may: bookable ? "book" : refusal?.why === "full" && listOpen ? "wait" : "no", refusal, holdings,
       spots: this.spots(session, person), cancel: { until: session.cancelUntil, free: session.cancelUntil !== null && !this.past(session.cancelUntil) },
       buy: holdings.length > 0 ? { intro: null, dropIn: null } : { intro, dropIn }, rules: this.signed.has(person) ? null : this.rulesNow,
       list: listOpen ? { waiting: line.length, position: line.length + 1, cutoffAt: session.listCutoffAt!, freeUntil: after(session.startsAt, -studio.studio.promotedFreeCancelMinutesBefore) } : null,

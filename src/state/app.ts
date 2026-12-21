@@ -18,7 +18,7 @@ export interface AppState {
   /** The screen's own part of the address (a class type's id), or null. */
   rest: string | null;
   /** Where a visitor goes once signed in. */
-  after: { view: MemberView; rest: string | null } | null;
+  after: { view: MemberView; rest: string | null; sheet?: string } | null;
   /** A class to open the book sheet on. */
   sheet: string | null;
   studio: Studio | null;

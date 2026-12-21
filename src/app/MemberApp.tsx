@@ -19,6 +19,9 @@ export interface MemberScreenProps {
   rest: string | null;
 }
 export const MEMBER_SCREENS: Partial<Record<MemberView, ComponentType<MemberScreenProps>>> = {
+  timetable: lazy(() => import("../screens/member/Timetable.tsx")),
+  types: lazy(() => import("../screens/member/ClassTypes.tsx")),
+  type: lazy(() => import("../screens/member/ClassPage.tsx")),
   legal: lazy(() => import("../screens/member/Legal.tsx")),
   help: lazy(() => import("../screens/member/Help.tsx")),
 };

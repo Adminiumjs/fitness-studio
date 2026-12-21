@@ -11,7 +11,7 @@
 .fs .m-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   padding: 8px 12px;
   background: var(--surface-header);
   backdrop-filter: blur(8px);
@@ -182,6 +182,11 @@
 
 .fs .m-foot-places b {
   color: var(--fg);
+}
+
+.fs .m-foot-places a {
+  color: inherit;
+  font-weight: inherit;
 }
 
 .fs .legal a {
@@ -703,4 +708,148 @@
 
 .fs .ask p {
   padding-bottom: 12px;
+}
+
+/* A filter is a button to look at and a list to use: the browser's own, laid over it. */
+.fs .filter {
+  position: relative;
+}
+
+.fs .filter select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.fs .filter:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fs .filter.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fs .closed {
+  background: var(--surface-2);
+  box-shadow: none;
+  gap: 6px;
+}
+
+.fs .sess-time > * {
+  display: block;
+}
+
+.fs .sess-dash {
+  display: none;
+}
+
+.fs .sess-who > span + span::before {
+  content: " · ";
+}
+
+.fs .peek-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fs .peek-row > :nth-child(n + 3) {
+  display: none;
+}
+
+.fs .pageh > .grow {
+  min-width: 220px;
+}
+
+@media (min-width: 1024px) {
+  .fs .sess-dash {
+    display: inline;
+  }
+
+  .fs .week .sess-who > span,
+  .fs .peek .sess-who > span {
+    display: block;
+    line-height: 1.3;
+  }
+
+  .fs .week .sess-who > span + span::before,
+  .fs .peek .sess-who > span + span::before {
+    content: none;
+  }
+
+  .fs .peek-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+
+  .fs .peek-row > :nth-child(n + 3) {
+    display: flex;
+  }
+}
+
+.fs .cover {
+  height: 120px;
+}
+
+.fs .cover.tall {
+  height: 150px;
+}
+
+.fs .cover-chip {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+}
+
+.fs .next-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.fs .next-when {
+  font-weight: 600;
+}
+
+.fs .next-act {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (min-width: 768px) {
+  .fs .cover.tall {
+    height: 220px;
+  }
+
+  .fs .next-when {
+    width: 150px;
+  }
+
+  .fs .next-act {
+    min-width: 200px;
+  }
+}
+
+/* A visitor's phone header holds a "Sign in" button too: the place gives up its arrow so the studio's name fits. */
+@media (max-width: 430px) {
+  .fs .m-head[data-visitor="true"] .m-pop svg:last-child {
+    display: none;
+  }
+
+  .fs .m-head[data-visitor="true"] .m-brand {
+    gap: 7px;
+    font-size: 15px;
+  }
 }

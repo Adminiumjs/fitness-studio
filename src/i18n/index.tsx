@@ -30,10 +30,11 @@ export function translator(locale: string): T {
   return (key, params) => fill(wordFor(locale, key), params);
 }
 
-/** A figure, code, date or time: the figures' face, never broken by the direction of the text around it. */
-export const Mono = ({ children }: { children: ReactNode }) => (
-  <bdi className="m">{children}</bdi>
-);
+/**
+ * A figure, code, date or time: the figures' face, never broken by the direction of the text around it. That face has no
+ * Arabic letters, so a date written in Arabic keeps the text's own.
+ */
+export const Mono = ({ children }: { children: ReactNode }) => <bdi className={typeof children === "string" && /[\u0600-\u06ff]/.test(children) ? undefined : "m"}>{children}</bdi>;
 
 /** `*so*` in a sentence is bold; `{name}` takes what was given. */
 export function richly(raw: string, params: Record<string, ReactNode> = {}): ReactNode {
