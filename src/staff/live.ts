@@ -2,7 +2,8 @@
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
 import { num, str } from "../data/rows.ts";
-import { DoorWaits, isOpen, type DeskDoors, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
+import type { Sheet } from "../data/answers.ts";
+import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Preview, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
 import type { Row, RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 
@@ -71,6 +72,49 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const waits = (door: StaffDoorId) => async (): Promise<never> => {
     throw new DoorWaits(door);
   };
+  /** A door written against the Adminium that has it, and shut until this build says it is there (`STAFF_DOORS`). */
+  const gate = <A extends unknown[], R>(door: StaffDoorId, run: (...args: A) => Promise<R>) => (...args: A): Promise<R> => (isOpen(door) ? run(...args) : waits(door)());
+
+  // ── the desk's booking door ──
+  const refused = (error: unknown): never => {
+    const e = error as { code?: string; details?: { reason?: string } & Record<string, unknown> };
+    if (e.code === "BOOK_REFUSED" && typeof e.details?.reason === "string") throw new DeskRefused(e.details.reason, e.details);
+    throw error;
+  };
+  const named = (who: Who): Record<string, string> => ("person" in who ? { person: who.person } : { email: who.exact.trim() });
+  const readSheet = async (session: string, who: Who, payer?: string): Promise<DeskSheet> => {
+    const ask = new URLSearchParams({ session, ...named(who), ...(payer === undefined ? {} : { payer }) });
+    type Reply = Sheet & { person: string; payers: { id: string; name: string | null }[] };
+    let sheet: Reply;
+    try {
+      sheet = (await transport.get<{ data: Reply }>(`${await path("bookings")}/book?${ask.toString()}`)).data;
+    } catch (error) {
+      if ((error as { status?: number }).status === 404 && "exact" in who) throw new DeskRefused("nobody");
+      return refused(error);
+    }
+    const [[person], [klass], spots] = await Promise.all([rows("people", { where: [{ column: "id", op: "eq", value: sheet.person }] }), rows("sessions", { where: [{ column: "id", op: "eq", value: session }] }), sheet.spots === null ? [] : rows("spots")]);
+    const gone = new Set([...(sheet.spots?.taken ?? []), ...(sheet.spots?.out ?? []).map((o) => o.id)]);
+    return {
+      person: { id: sheet.person, name: str(person?.["name"]) ?? sheet.payers.find((p) => p.id === sheet.person)?.name ?? "", home: str(person?.["home_location_id"]) },
+      payers: sheet.payers.map((p) => ({ id: p.id, name: p.name ?? "" })), refusal: sheet.refusal?.reason === "rules" ? null : sheet.refusal, booking: sheet.booking, ways: sheet.ways, signed: sheet.rules.signed,
+      spots: sheet.spots === null ? null : spots.filter((s) => String(s["room_id"]) === String(klass?.["room_id"]) && !gone.has(String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "" })),
+      prepared: null,
+    };
+  };
+
+  // ── the timetable's preview: a save tried and not made ──
+  const HANDS: Record<string, string> = { time_by_hand: "time", room_by_hand: "room", places_by_hand: "places", kind_by_hand: "kind" };
+  const tried = async (table: string, values: Row, id: string | null): Promise<Preview> => {
+    interface Reply { timetable?: { rows: { id: string | number | null; what: Preview["rows"][number]["what"]; day: string | null; start: string | null; from?: { start: string | null }; because?: string; resource?: string; byHand?: string[]; held: number }[]; counts: Preview["counts"]; elsewhere: number } }
+    const { timetable } = await send<Reply>(`${await path(table)}${id === null ? "" : `/${encodeURIComponent(id)}`}/dry-run`, "POST", { values });
+    if (timetable === undefined) throw new DoorWaits("preview");
+    const titles = new Map((await rows("sessions", { where: [{ column: "id", op: "in", value: timetable.rows.map((r) => r.id).filter((x) => x !== null) }] })).map((s) => [String(s["id"]), str(s["title"])]));
+    return {
+      counts: timetable.counts, elsewhere: timetable.elsewhere,
+      rows: timetable.rows.map((r) => ({ id: r.id === null ? null : String(r.id), what: r.what, startsAt: r.start, from: r.from?.start ?? null, because: r.because ?? (r.resource === undefined ? null : r.resource === "room_id" ? "room" : "instructor"), byHand: (r.byHand ?? []).map((h) => HANDS[h] ?? h), held: r.held, title: r.id === null ? null : (titles.get(String(r.id)) ?? null) })),
+    };
+  };
+
   const panelOf = async (membership: string): Promise<MemberPanel | null> => {
     const ask = `connectionId=${encodeURIComponent(await transport.connection())}&table=${encodeURIComponent(await transport.tableId(tables["memberships"] ?? "memberships"))}&memberKey=${encodeURIComponent(membership)}`;
     interface Reply {
@@ -100,16 +144,29 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
 
   const desk: DeskDoors = {
     open: isOpen,
-    sheet: waits("book"),
-    book: waits("book"),
-    giveUp: waits("book"),
-    moveSpot: waits("book"),
+    sheet: gate("book", readSheet),
+    book: gate("book", async (ask) => {
+      const outside = ask.pays !== undefined && ask.pays.by !== "link" ? ask.pays : null;
+      interface Reply { data: { booking: Row; used: { name: string | null }; warnings: string[] } }
+      const { data } = await send<Reply>(`${await path("bookings")}/book`, "POST", {
+        session: ask.session, person: ask.person, key: crypto.randomUUID(), ...(ask.payer === undefined ? {} : { payer: ask.payer }), ...(ask.way === undefined ? {} : { way: ask.way }), ...(ask.id == null ? {} : { id: ask.id }), ...(ask.spot == null ? {} : { spot: ask.spot }), ...(ask.pays?.by === "link" ? { payByLink: true } : {}),
+      }).catch(refused);
+      if (outside !== null) await send(await path("payments"), "POST", { values: { booking_id: data.booking["id"], location_id: data.booking["location_id"], amount: num(data.booking["total"]), method: outside.by, till_receipt: outside.by === "till" ? outside.receipt : null, paid_at: new Date(now()).toISOString() } });
+      return { booking: String(data.booking["id"]), used: data.used.name, held: data.booking["state"] === "held", signed: !data.warnings.includes("rules") };
+    }),
+    giveUp: gate("book", async ({ session, person, excused }) => {
+      const { data } = await send<{ data: { late: boolean; gaveBack: unknown } }>(`${await path("bookings")}/book/cancel`, "POST", { session, person, ...(excused === true ? { excused: true } : {}) }).catch(refused);
+      return { late: data.late, gaveBack: data.gaveBack !== null };
+    }),
+    moveSpot: gate("book", async (ask) => {
+      await send(`${await path("bookings")}/book/spot`, "POST", ask).catch(refused);
+    }),
     verdicts: waits("list"),
     look: waits("pass"),
     kiosk: waits("pass"),
     signRules: waits("sign"),
-    previewSlot: waits("preview"),
-    previewClosure: waits("preview"),
+    previewSlot: gate("preview", (values, id) => tried("timetable_slots", values, id)),
+    previewClosure: gate("preview", (values, id) => tried("closures", values, id)),
     holidays: waits("holidays"),
     prepare: waits("sell"),
     health: waits("health"),

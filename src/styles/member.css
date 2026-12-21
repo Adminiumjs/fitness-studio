@@ -391,12 +391,6 @@
   width: 100%;
 }
 
-.fs .chip-wrap {
-  white-space: normal;
-  line-height: 1.3;
-  padding-block: 3px;
-}
-
 /* ── key facts, set apart right above the button ── */
 .fs .facts {
   border: 2px solid var(--accent);

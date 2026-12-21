@@ -127,7 +127,7 @@ export interface Kiosk {
 export type Fate = "made" | "moved" | "changed" | "removed" | "kept" | "refused";
 /** What saving a weekly class or a closure would do, a class at a time. */
 export interface Preview {
-  rows: { id: string | null; what: Fate; day: string; start: string; from: string | null; because: string | null; byHand: string[]; held: number; title: string | null }[];
+  rows: { id: string | null; what: Fate; startsAt: string | null; from: string | null; because: string | null; byHand: string[]; held: number; title: string | null }[];
   counts: Record<Fate, number> & { held: number };
   /** Classes at locations the caller may not read. */
   elsewhere: number;

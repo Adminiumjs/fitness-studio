@@ -29,6 +29,15 @@ const matches = (row: Row, query: RowsQuery): boolean =>
     return op === "gt" ? a > b : op === "gte" ? a >= b : op === "lt" ? a < b : a <= b;
   });
 
+/** A save of these moves the classes made from them. */
+const FOLLOWED = ["timetable_slots", "closures"];
+/** What somebody changes on one class stays as they left it. */
+const handsOf = (patch: Row, before: Row): Row => ({
+  ...("starts_at" in patch && patch["starts_at"] !== before["starts_at"] ? { time_by_hand: true } : {}),
+  ...("room_id" in patch && patch["room_id"] !== before["room_id"] ? { room_by_hand: true } : {}),
+  ...("places" in patch && patch["places"] !== before["places"] ? { places_by_hand: true } : {}),
+});
+
 /** How a test or a look opens the sample: at which moment, with which doors shut, before the second factor is set up. */
 export interface SampleOptions {
   now?: number;
@@ -81,10 +90,13 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
   const writable = (table: string, patch: Row) => {
     const limits = role?.limits?.[table];
     for (const [column, v] of Object.entries(patch)) {
+      // Comes with the word for the timetable (`preview` in `STAFF_DOORS`): the day a change of a weekly class holds from.
+      if (table === "timetable_slots" && column === "changes_from") continue;
       if (limits?.writable !== undefined && !limits.writable.includes(column)) throw new SaveRefused("FORBIDDEN_COLUMN", { table, column });
       if (limits?.writableValues?.[column] !== undefined && !limits.writableValues[column].includes(String(v))) throw new SaveRefused("FORBIDDEN_VALUE", { table, column });
     }
   };
+  const world = sampleDesk(keep, () => now, { role: who.role, places: who.locations === "all" ? null : who.locations, who: who.id, ...(options.without === undefined ? {} : { without: options.without }) });
   return {
     source: "sample",
     me: () => me,
@@ -102,17 +114,23 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     },
     create: async (table, values) => {
       need(table, "create");
-      return seen(table, keep.create(table, values));
+      const then = FOLLOWED.includes(table) ? world.follow(table, values, null) : null;
+      const row = keep.create(table, values);
+      then?.(row);
+      return seen(table, row);
     },
     update: async (table, id, patch) => {
       if (!need(table, "update").some((r) => String(r["id"]) === id && own(table, r))) throw new SaveRefused("NOT_FOUND", { table });
       writable(table, patch);
-      return seen(table, keep.update(table, id, patch, who.role));
+      const then = FOLLOWED.includes(table) ? world.follow(table, patch, id) : null;
+      const row = keep.update(table, id, table === "sessions" ? { ...patch, ...handsOf(patch, keep.find(table, id)!) } : patch, who.role);
+      then?.(row);
+      return seen(table, row);
     },
     remove: async (table, id) => {
       if (!need(table, "delete").some((r) => String(r["id"]) === id && own(table, r))) throw new SaveRefused("NOT_FOUND", { table });
       keep.remove(table, id);
     },
-    desk: sampleDesk(keep, () => now, { role: who.role, places: who.locations === "all" ? null : who.locations, who: who.id, ...(options.without === undefined ? {} : { without: options.without }) }),
+    desk: world.desk,
   };
 }

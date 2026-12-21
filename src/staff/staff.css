@@ -684,3 +684,77 @@
 .fs .k-rules :is(li, p) {
   font-size: 16px;
 }
+
+/* ── the week as it repeats ── */
+.fs .s-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fs .s-week > section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fs .s-week h3 {
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fs .s-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.fs .s-slot[data-kind="kids"] {
+  border-inline-start-color: var(--accent-2);
+}
+
+.fs .s-slot > span:not(.chip) {
+  color: var(--fg-muted);
+}
+
+.fs .s-slot .chip {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  white-space: normal;
+}
+
+.fs .s-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1199px) {
+  .fs .s-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .fs .s-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs .s-week > section:not(:has(.s-slot)) {
+    display: none;
+  }
+}

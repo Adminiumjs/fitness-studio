@@ -9,7 +9,7 @@ import { num, str, yes, type Row } from "../data/rows.ts";
 import { EXTRA } from "../data/sample-extra.ts";
 import studio from "../data/studio.json" with { type: "json" };
 import { SAMPLE_ZONE } from "../data/sample.ts";
-import { addDays, dayIn, instantIn, mondayOf, timeIn } from "../i18n/format.ts";
+import { addDays, dayIn, instantIn, mondayOf } from "../i18n/format.ts";
 import { DeskRefused, DoorWaits, STAFF_DOOR_IDS, type Booked, type DeskBooking, type DeskDoors, type DeskSheet, type Entry, type Fate, type HeldPack, type MemberAction, type MemberPanel, type Preview, type SeriousRequest, type StaffDoorId, type Verdict, type Who } from "./desk.ts";
 import { SaveRefused, type Keeper } from "./keep.ts";
 import extra from "./sample-extra.json" with { type: "json" };
@@ -31,7 +31,12 @@ export interface SampleDeskOptions {
   who: string;
 }
 
-export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskOptions): DeskDoors {
+export interface SampleDesk {
+  desk: DeskDoors;
+  /** A weekly class or a closure saved: the classes follow, as Adminium's own run makes them. Called before the save. */
+  follow(table: string, values: Row, id: string | null): (saved: Row) => void;
+}
+export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskOptions): SampleDesk {
   const shut = new Set(options.without ?? []);
   const door = <A extends unknown[], T>(id: StaffDoorId, run: (...args: A) => T) => async (...args: A): Promise<Awaited<T>> => {
     if (shut.has(id)) throw new DoorWaits(id);
@@ -332,7 +337,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       const ends = new Date(Date.parse(starts) + (num(slot["minutes"]) ?? 50) * 60_000).toISOString();
       const one = made.find((s) => mondayOf(String(s["slot_on"])) === monday);
       const wanted = yes(slot["active"]) && day >= String(slot["from_on"]) && (slot["until_on"] == null || day <= String(slot["until_on"])) && !closedOn(day, location);
-      const says = (what: Fate, because: string | null = null, byHand: string[] = []) => rows.push({ id: one === undefined ? null : String(one["id"]), what, day, start: String(slot["starts"]), from: one === undefined ? null : `${dayOf(one["starts_at"])} ${timeIn(String(one["starts_at"]), SAMPLE_ZONE)}`, because, byHand, held: one === undefined ? 0 : heldIn(one), title: str(keep.find("class_types", slot["class_type_id"])?.["name"]) });
+      const says = (what: Fate, because: string | null = null, byHand: string[] = []) => rows.push({ id: one === undefined ? null : String(one["id"]), what, startsAt: starts, from: one === undefined || String(one["starts_at"]) === starts ? null : String(one["starts_at"]), because, byHand, held: one === undefined ? 0 : heldIn(one), title: str(keep.find("class_types", slot["class_type_id"])?.["name"]) });
       if (day < since || Date.parse(starts) <= now() || (one !== undefined && (one["state"] !== "planned" || Date.parse(String(one["starts_at"])) <= now()))) continue;
       if (!wanted) {
         if (one !== undefined) says(heldIn(one) > 0 ? "kept" : "removed", heldIn(one) > 0 ? "held" : null);
@@ -351,7 +356,25 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
   const previewClosure = (values: Row, id: string | null): Preview => {
     const c: Row = { ...(id === null ? {} : row("closures", id)), ...values };
     const inside = keep.list("sessions").filter((s) => s["state"] === "planned" && Date.parse(String(s["starts_at"])) > now() && (c["location_id"] == null || s["location_id"] === c["location_id"]) && dayOf(s["starts_at"]) >= String(c["from_on"]) && dayOf(s["starts_at"]) <= String(c["to_on"]));
-    return tally(inside.filter((s) => reaches(s["location_id"])).map((s) => ({ id: String(s["id"]), what: heldIn(s) > 0 || s["slot_id"] == null ? "kept" : "removed", day: dayOf(s["starts_at"]), start: timeIn(String(s["starts_at"]), SAMPLE_ZONE), from: null, because: heldIn(s) > 0 ? "held" : s["slot_id"] == null ? "made-by-hand" : null, byHand: [], held: heldIn(s), title: str(s["title"]) })));
+    return tally(inside.filter((s) => reaches(s["location_id"])).map((s) => ({ id: String(s["id"]), what: heldIn(s) > 0 || s["slot_id"] == null ? "kept" : "removed", startsAt: String(s["starts_at"]), from: null, because: heldIn(s) > 0 ? "held" : s["slot_id"] == null ? "made-by-hand" : null, byHand: [], held: heldIn(s), title: str(s["title"]) })));
+  };
+
+  const follow = (table: string, values: Row, id: string | null) => {
+    if (shut.has("preview")) return () => undefined;
+    const plan = table === "closures" ? previewClosure(values, id) : previewSlot(values, id);
+    return (saved: Row) => {
+      const rule = (starts: string, hours: number) => new Date(Date.parse(starts) - hours * 3_600_000).toISOString();
+      for (const r of plan.rows) {
+        if (r.what === "removed") keep.remove("sessions", r.id!);
+        if (table === "closures" || r.startsAt === null) continue;
+        const ends = new Date(Date.parse(r.startsAt) + (num(saved["minutes"]) ?? 50) * 60_000).toISOString();
+        const release = instantIn(addDays(mondayOf(dayOf(r.startsAt)), -1), str(keep.setting("release_time")) ?? "12:00", SAMPLE_ZONE);
+        const carried = { class_type_id: saved["class_type_id"], room_id: saved["room_id"], instructor_id: saved["instructor_id"], places: saved["places"], online_places: saved["online_places"] ?? saved["places"], starts_at: r.startsAt, ends_at: ends, slot_on: dayOf(r.startsAt), cancel_until: rule(r.startsAt, setting("cancel_hours")), list_cutoff_at: rule(r.startsAt, setting("list_cutoff_hours")) };
+        if (r.what === "made") keep.create("sessions", { ...carried, slot_id: saved["id"], opens_at: release, members_open_at: rule(release, setting("members_earlier_hours")), list_on: true, fee_applies: 1, fee_amount: keep.setting("fee_amount") });
+        else if (r.what === "moved" || r.what === "changed") keep.update("sessions", r.id!, carried, "owner");
+        else if (r.what === "refused" && !keep.list("slot_refusals").some((x) => x["slot_id"] === saved["id"] && x["slot_on"] === dayOf(r.startsAt))) keep.create("slot_refusals", { slot_id: saved["id"], slot_on: dayOf(r.startsAt), reason: r.because === "room" ? "room" : "instructor" });
+      }
+    };
   };
 
   // ── memberships ──
@@ -491,6 +514,6 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     },
     signOut: async () => undefined,
   };
-  return all;
+  return { desk: all, follow };
 }
 export const ALL_STAFF_DOORS = STAFF_DOOR_IDS;

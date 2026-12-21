@@ -34,7 +34,7 @@ describe("the doors that wait", () => {
   it.todo("list: whether each person waiting would be booked now");
   it.todo("look-up: a pass read at the desk and on the tablet, never showing the code");
   it.todo("sign: the house rules signed on the tablet, stamped by Adminium");
-  it.todo("timetable: the preview of a changed weekly class and of a closure");
+  it.todo("timetable: `STAFF_DOORS.preview` opened on an Adminium with the word: the preview of a changed weekly class and of a closure");
   it.todo("sell: a purchase prepared at the desk and opened by its link; a pack paid at the desk");
   it.todo("special: health answers shared with whoever teaches the class");
   it.todo("proof-door: the proof of a serious reason, deleted at the decision");
@@ -100,6 +100,6 @@ describe("the desk of the sample studio", () => {
     const jonas = sampleStaff("jonas");
     const p = await jonas.desk.previewSlot({ starts: "18:30" }, "T13");
     expect(p.counts.moved).toBeGreaterThan(0);
-    expect(p.rows.every((r) => r.start === "18:30")).toBe(true);
+    expect(p.rows.every((r) => r.startsAt?.endsWith("T16:30:00.000Z") === true || r.startsAt?.endsWith("T17:30:00.000Z") === true)).toBe(true);
   });
 });

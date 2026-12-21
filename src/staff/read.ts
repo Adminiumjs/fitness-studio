@@ -75,4 +75,8 @@ export function sayError(t: T, error: unknown): string {
 const REFUSALS = ["full", "blocked", "owes", "age", "age-unknown", "booked", "overlap", "over", "week", "month", "starts", "paused", "past-due", "ends", "spot-taken", "nothing", "nobody", "not-booked"] as const;
 export type Reason = (typeof REFUSALS)[number];
 /** Adminium's word for a refusal as a sentence of the desk; an unknown one says to look in Adminium. */
-export const refusalKey = (reason: string): MessageKey => (REFUSALS.includes(reason as Reason) ? `refusal.${reason as Reason}` : reason === "started" || reason === "closed" ? "refusal.over" : reason === "spot" ? "refusal.spot-taken" : "refusal.other");
+export const refusalKey = (reason: string): MessageKey => (REFUSALS.includes(reason as Reason) ? `refusal.${reason as Reason}` : (ALIKE[reason] ?? "refusal.other"));
+const ALIKE: Record<string, MessageKey> = {
+  started: "refusal.over", closed: "refusal.over", spot: "refusal.spot-taken", cover: "refusal.nothing", "no-membership": "refusal.nothing", "no-pack": "refusal.nothing", "pack-cover": "refusal.nothing", "pack-from": "refusal.nothing",
+  "pack-ends": "refusal.nothing", "used-up": "refusal.nothing", pack: "refusal.nothing", "not-sold": "refusal.nothing",
+};
