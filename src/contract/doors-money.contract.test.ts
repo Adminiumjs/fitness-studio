@@ -158,8 +158,9 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
 
       it("a pack withdrawn from takes what is booked ahead with it, once, and no late cancel of it comes back", async () => {
         const wim = await member("Wim Zurueck", {}, true);
-        await staff.desk.port.desk.prepare({ person: String(wim.row["id"]), pack: String(at.five["id"]) });
-        const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(wim.row["id"]))!;
+        // As the desk prepares one, by this day's clock: a page's own week would be over by now.
+        const order = await make("orders", { person_id: wim.row["id"], channel: "link", proved: true, pay_until: iso(now() + 7 * DAY) });
+        await make("order_lines", { order_id: order["id"], kind: "pack", pack_product_id: at.five["id"] });
         // Ticked "at once" by its buyer, and paid outside.
         await refusedWith(wim.port.join({ what: { link: String(order["id"]) }, forId: null }, { service: null, early: true, signature: null, health: null }));
         await make("payments", { order_id: order["id"], amount: 120, method: "bank", paid_at: iso(now()) });
