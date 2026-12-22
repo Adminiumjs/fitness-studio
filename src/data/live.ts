@@ -14,7 +14,7 @@ import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type Sheet, ty
 import { isLive, type DoorId } from "./doors.ts";
 import { healthOf } from "./health.ts";
 import {
-  firstOf, Late, Refused, SignInError, TooMany, WaitingDoor,
+  firstOf, Late, NotWithdrawn, Refused, SignInError, TooMany, WaitingDoor,
   type BookAnswer, type Booking, type Child, type HealthView, type JoinDates, type JoinTerms, type LinkAsk, type Pass, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
   type ProofPage, type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
   Changed,
@@ -62,6 +62,13 @@ const said = (error: unknown): never => {
   if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
   if (error instanceof PublicApiError && error.code === "PUBLIC_LIMIT_REACHED") throw new TooMany();
   if (error instanceof PublicApiError && !error.isTransient && error.status >= 400 && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" }, error);
+  throw error;
+};
+
+/** Why a withdrawal wasn't made, where Adminium says it. */
+const notWithdrawn = (error: unknown): never => {
+  if (error instanceof PublicApiError && error.code === "PUBLIC_SLOT_BUSY") throw new NotWithdrawn("busy", error);
+  if (error instanceof PublicApiError && error.code === "PUBLIC_WITHDRAW_REFUSED") throw new NotWithdrawn(reasonOf(error) === "already" ? "already" : "closed", error);
   throw error;
 };
 
@@ -632,10 +639,10 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     withdraw: async (what, name, email, language) => {
       if (what.kind === "membership") {
-        await client.memberships.withdraw(what.id);
+        await client.memberships.withdraw(what.id).catch(notWithdrawn);
         return { receivedAt: new Date(now()).toISOString(), what: what.name, used: null, of: null, paid: null, refund: null, sentTo: email };
       }
-      const { withdrawal, refund } = await client.payments.withdraw(await ref("orders"), what.id, { legal: { name, email, language } });
+      const { withdrawal, refund } = await client.payments.withdraw(await ref("orders"), what.id, { legal: { name, email, language } }).catch(notWithdrawn);
       return { receivedAt: str(withdrawal["received_at"]) ?? new Date(now()).toISOString(), what: what.name, used: num(withdrawal["classes_used"]), of: num(withdrawal["classes_sold"]), paid: what.price, refund: refund === null ? null : Number(refund), sentTo: str(withdrawal["email"]) ?? email };
     },
     withdrawNotice: async (notice, language, key) => {

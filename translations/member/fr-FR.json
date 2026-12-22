@@ -193,6 +193,8 @@
   "refuse.overSub": "Il a commencé, est terminé ou a été annulé.",
   "refuse.ask": "Impossible de réserver en ligne",
   "refuse.askSub": "Demandez au studio : il peut voir ce que vous avez.",
+  "refuse.gone": "Ce qui payait ce cours n’existe plus",
+  "refuse.goneSub": "La carte ou l’abonnement a été rendu ou est terminé. Une annulation tardive faite avec ne peut pas être retirée.",
   "book.askGuardian": "Vous réservez avec ce que {name} a acheté pour vous. Besoin de plus de cours ? Demandez à {name}.",
   "book.back": "Retour au planning",
   "book.toMine": "Voir mes cours",
@@ -778,5 +780,9 @@
   "back.next": "Le studio retrouve votre contrat et vous écrit. Ce qui vous est dû est versé par votre moyen de paiement, sous 14 jours.",
   "back.often": "Trop d’envois depuis ici. Réessayez plus tard ou écrivez à {email} : un e-mail compte aussi.",
   "back.oftenPlain": "Trop d’envois depuis ici. Réessayez plus tard.",
-  "back.other": "Mon contrat n’est pas ici"
+  "back.other": "Mon contrat n’est pas ici",
+  "back.cancels": "Les cours réservés avec ce contrat et pas encore commencés sont annulés. Vous ne payez que ceux que vous avez utilisés.",
+  "back.busy": "Il est en cours d’utilisation, la rétractation n’est donc pas encore faite. Appuyez à nouveau dans un instant.",
+  "back.already": "Vous vous êtes déjà rétracté de ce contrat. Vous le trouvez sous Abonnement.",
+  "back.closed": "La rétractation n’est plus possible : les 14 jours sont passés, ou tous les cours ont été utilisés."
 }

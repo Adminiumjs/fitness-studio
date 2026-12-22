@@ -279,6 +279,8 @@ export type Refusal =
   | { why: "already" }
   | { why: "limit"; per: "week" | "month"; of: number; again: Day }
   | { why: "over" }
+  /** The pack was given back, or the membership has ended: nothing is booked with it, and no late cancel of it taken back. */
+  | { why: "gone" }
   /** They hold something that covers it, and not this time or place; or nothing at all, and nothing is sold. */
   | { why: "ask" };
 
@@ -621,6 +623,14 @@ export interface NoticeReceipt extends Notice {
 }
 /** Asked too often from one address or one place: nothing was kept. */
 export class TooMany extends Error {}
+/** A withdrawal that wasn't made: `busy`, pressed again it may be; `already`, it was before; `closed`, its time or its classes are over. */
+export class NotWithdrawn extends Error {
+  readonly why: "busy" | "already" | "closed";
+  constructor(why: "busy" | "already" | "closed", cause?: unknown) {
+    super(why, { cause });
+    this.why = why;
+  }
+}
 /** The page a member sends a proof on. */
 export interface ProofPage {
   plan: string;

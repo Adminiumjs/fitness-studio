@@ -5,7 +5,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { contractOf } from "../../data/live.ts";
-import { TooMany } from "../../data/port.ts";
+import { NotWithdrawn, TooMany } from "../../data/port.ts";
 import { MESSAGES } from "../../i18n/messages.ts";
 import { app } from "../../state/app.ts";
 import { clean, control, field, has, openMember, press, settle, textOf, type } from "../../testing/render.tsx";
@@ -119,6 +119,16 @@ describe("withdrawing", () => {
     const text = textOf(main(page));
     for (const words of ["We received your withdrawalThu 15 Oct, 15:40", "Classes used3 of 10", "Refund€154.00 = €220.00 × 7/10", "A copy went to l…@example.com."]) expect(text).toContain(words);
     expect((await world.wallet()).withdrawals.length).toBe(1);
+  });
+  it("says that what is booked ahead goes with it, and why it wasn't made when it wasn't", async () => {
+    const { page, world } = await openMember("withdraw", { as: "lena" });
+    expect(textOf(main(page))).toContain("Classes you have booked with it that haven’t begun are cancelled.");
+    const said = { busy: "Press again in a moment.", already: "You have withdrawn from this already.", closed: "You can’t withdraw from this any more" } as const;
+    for (const [reason, words] of Object.entries(said)) {
+      world.withdraw = async () => { throw new NotWithdrawn(reason as keyof typeof said); };
+      await press(control(page, "Confirm withdrawal"));
+      expect(textOf(main(page).querySelector('[role="alert"]'))).toContain(words);
+    }
   });
   it("nothing left to withdraw from: said, with the way to cancel", async () => {
     const { page } = await openMember("withdraw", { as: "daniel" });

@@ -193,6 +193,8 @@
   "refuse.overSub": "It has started, ended or been cancelled.",
   "refuse.ask": "This can’t be booked online",
   "refuse.askSub": "Ask the studio: they can see what you have.",
+  "refuse.gone": "What paid for this class is gone",
+  "refuse.goneSub": "The pack or membership was given back or has ended. A late cancel made with it can’t be taken back.",
   "book.askGuardian": "You book with the classes {name} bought for you. Need more? Ask {name}.",
   "book.back": "Back to the timetable",
   "book.toMine": "See My classes",
@@ -778,5 +780,9 @@
   "back.next": "The studio will find your contract and write to you. Anything you are owed is paid back the way you paid, within 14 days.",
   "back.often": "Too many of these were sent from here. Try again later, or write to {email}: an e-mail counts too.",
   "back.oftenPlain": "Too many of these were sent from here. Try again later.",
-  "back.other": "My contract isn’t here"
+  "back.other": "My contract isn’t here",
+  "back.cancels": "Classes you have booked with it that haven’t begun are cancelled. You pay only for the ones you have used.",
+  "back.busy": "It is being used at this moment, so it isn’t withdrawn yet. Press again in a moment.",
+  "back.already": "You have withdrawn from this already. You find it under Membership.",
+  "back.closed": "You can’t withdraw from this any more: the 14 days have passed, or every class of it is used."
 }

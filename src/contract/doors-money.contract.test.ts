@@ -156,6 +156,30 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
         expect(String(pack["usable_from"]).slice(0, 10)).toBe(first);
       }, 300_000);
 
+      it("a pack withdrawn from takes what is booked ahead with it, once, and no late cancel of it comes back", async () => {
+        const wim = await member("Wim Zurueck", {}, true);
+        await staff.desk.port.desk.prepare({ person: String(wim.row["id"]), pack: String(at.five["id"]) });
+        const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(wim.row["id"]))!;
+        // Ticked "at once" by its buyer, and paid outside.
+        await refusedWith(wim.port.join({ what: { link: String(order["id"]) }, forId: null }, { service: null, early: true, signature: null, health: null }));
+        await make("payments", { order_id: order["id"], amount: 120, method: "bank", paid_at: iso(now()) });
+        await set("orders", order["id"], { state: "paid" });
+        await until(async () => ((await wim.port.wallet()).packs[0]?.left === 5 ? true : undefined), "the pack", 60_000, 500);
+        const [ahead, soon] = [await klass({ at: now() + 3 * DAY + HOUR }), await klass({ at: now() + 9 * HOUR })];
+        for (const s of [ahead, soon]) await books(wim, s);
+        await gone(wim, soon);
+        const [what] = await wim.port.withdrawable();
+        expect(what).toMatchObject({ kind: "pack", id: String(order["id"]) });
+        expect(await wim.port.withdraw(what!, "Wim Zurueck", String(wim.row["email"]), "en-US")).toMatchObject({ used: 0, of: 5, refund: 120 });
+        expect((await one(wim, ahead)).state).toBe("cancelled");
+        await expect(wim.port.withdraw(what!, "Wim Zurueck", String(wim.row["email"]), "en-US")).rejects.toMatchObject({ why: "already" });
+        await until(async () => ((await wim.port.wallet()).packs[0]!.state === "withdrawn" ? true : undefined), "the wallet says so", 30_000, 1_000);
+        // Nothing pays for either class any more; the late one can't be had back.
+        expect(await wim.port.mayBook(String(soon["id"]), null)).toMatchObject({ may: "no", holdings: [] });
+        expect((await wim.port.mayBook(String(ahead["id"]), null)).holdings).toEqual([]);
+        expect((await rows("withdrawals")).filter((w) => String(w["order_id"]) === String(order["id"]))).toHaveLength(1);
+      }, 300_000);
+
       it("a buyer reads their order without what a withdrawal would give back, which falls as each class begins", async () => {
         const kim = await member("Kim Liest", {}, true);
         await buys(kim);

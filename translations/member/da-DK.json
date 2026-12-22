@@ -193,6 +193,8 @@
   "refuse.overSub": "Det er begyndt, slut eller aflyst.",
   "refuse.ask": "Det kan ikke bookes online",
   "refuse.askSub": "Spørg studiet: de kan se, hvad du har.",
+  "refuse.gone": "Det, der betalte for holdet, findes ikke mere",
+  "refuse.goneSub": "Klippekortet eller medlemskabet er givet tilbage eller slut. En sen afmelding med det kan ikke trækkes tilbage.",
   "book.askGuardian": "Du booker med det, {name} har købt til dig. Mangler du flere hold? Spørg {name}.",
   "book.back": "Tilbage til skemaet",
   "book.toMine": "Se mine hold",
@@ -778,5 +780,9 @@
   "back.next": "Studiet finder din aftale og skriver til dig. Det, du har til gode, betales tilbage samme vej inden 14 dage.",
   "back.often": "Det er sendt for mange gange herfra. Prøv igen senere, eller skriv til {email}: en e-mail gælder også.",
   "back.oftenPlain": "Det er sendt for mange gange herfra. Prøv igen senere.",
-  "back.other": "Min aftale er her ikke"
+  "back.other": "Min aftale er her ikke",
+  "back.cancels": "Hold, du har booket med den, og som ikke er begyndt, bliver aflyst for dig. Du betaler kun for dem, du har brugt.",
+  "back.busy": "Den bliver brugt lige nu, så fortrydelsen er ikke sket endnu. Tryk igen om et øjeblik.",
+  "back.already": "Du har allerede fortrudt denne aftale. Du finder den under Medlemskab.",
+  "back.closed": "Du kan ikke fortryde længere: De 14 dage er gået, eller alle hold er brugt."
 }
