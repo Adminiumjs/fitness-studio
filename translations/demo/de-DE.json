@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} ist für diese Demo erfunden. Nichts wird verschickt und niemand zahlt etwas.",
+  "demo.screen.lena": "Lena · Mitglied",
+  "demo.screen.jana": "Jana · Elternteil",
+  "demo.screen.desk": "Empfang · Kurs",
+  "demo.screen.kiosk": "Check-in-Tablet",
+  "demo.screen.anna": "Anna · Kursleitung",
+  "demo.screen.today": "Heute",
+  "demo.move.cancel": "Ein Mitglied sagt den Kurs um {time} ab",
+  "demo.move.pass": "Ihren Pass öffnen",
+  "demo.move.scan": "Lenas Pass vorzeigen",
+  "demo.move.taught": "Kurs von {time} als gehalten markieren",
+  "demo.move.kids": "{class} für {child} buchen",
+  "demo.clock.later": "{hours} Stunden später",
+  "demo.clock.reset": "Zurück zu {when}",
+  "demo.told": "*Du bist dabei: {title}, {when}, Platz {spot}.* Ein Kurs aus {pack} ist genutzt, noch {left}.",
+  "demo.filled": "*{by} hat spät abgesagt, und die Warteliste hat den Platz gefüllt.* {name} ist mit {pack} auf Platz {spot} gebucht (noch {left}) und weiß Bescheid.",
+  "demo.filledPlain": "*{by} hat spät abgesagt, und die Warteliste hat den Platz gefüllt.* {name} ist auf Platz {spot} gebucht und weiß Bescheid.",
+  "demo.spared": "{by} verliert nichts und bekommt keinen Vermerk, weil der Platz neu besetzt ist."
+}

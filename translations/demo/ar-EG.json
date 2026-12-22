@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} استوديو مُختلَق لهذا العرض. لا يُرسَل شيء ولا يُخصم من أحد.",
+  "demo.screen.lena": "Lena · عضوة",
+  "demo.screen.jana": "Jana · وليّة أمر",
+  "demo.screen.desk": "الاستقبال · حصة",
+  "demo.screen.kiosk": "جهاز تسجيل الحضور",
+  "demo.screen.anna": "Anna · مدربة",
+  "demo.screen.today": "اليوم",
+  "demo.move.cancel": "عضو يلغي حصة {time}",
+  "demo.move.pass": "افتح تذكرتها",
+  "demo.move.scan": "اعرض تذكرة Lena",
+  "demo.move.taught": "سجّل حصة {time} كمُدرَّسة",
+  "demo.move.kids": "احجز {class} لـ {child}",
+  "demo.clock.later": "بعد {hours} ساعة",
+  "demo.clock.reset": "العودة إلى {when}",
+  "demo.told": "*لك مكان: {title}، {when}، المكان {spot}.* استُخدمت حصة من {pack}، والمتبقي {left}.",
+  "demo.filled": "*ألغى {by} متأخرًا، وملأت قائمة الانتظار المكان.* حُجز لـ {name} المكان {spot} من {pack} (المتبقي {left}) ووصلها الخبر.",
+  "demo.filledPlain": "*ألغى {by} متأخرًا، وملأت قائمة الانتظار المكان.* حُجز المكان {spot} لـ {name} ووصل الخبر.",
+  "demo.spared": "لا يخسر {by} شيئًا ولا تُسجَّل عليه علامة، لأن المكان امتلأ."
+}

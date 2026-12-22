@@ -103,7 +103,8 @@ describe("the desk of the sample studio", () => {
     await mia.update("bookings", String(b!["id"]), { state: "no_show" });
     const fees = await mia.rows("fees", { where: [{ column: "booking_id", op: "eq", value: b!["id"] }] });
     expect(fees).toHaveLength(1);
-    expect(fees[0]).toMatchObject({ amount: 10, state: "waiting" });
+    // A day after the class it can no longer be waived.
+    expect(fees[0]).toMatchObject({ amount: 10, state: "waiting", waive_until: new Date(clock("2026-10-16T18:00")).toISOString() });
   });
   it("only the owner reads a serious reason", async () => {
     expect((await sampleStaff("katrin").desk.requests())[0]).toMatchObject({ member: "m010", state: "open" });

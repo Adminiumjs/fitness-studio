@@ -40,8 +40,10 @@ export class Keeper {
   readonly tables: Map<string, Row[]>;
   private readonly now: () => number;
   private readonly who: string;
-  private made = 0;
-  constructor(tables: Map<string, Row[]>, now: () => number, who: string) {
+  /** Counts the rows made. Two people at one studio share it, so no two rows get the same id. */
+  private readonly made: { n: number };
+  constructor(tables: Map<string, Row[]>, now: () => number, who: string, made: { n: number } = { n: 0 }) {
+    this.made = made;
     this.tables = tables;
     this.now = now;
     this.who = who;
@@ -124,6 +126,14 @@ export class Keeper {
   private work(table: string, row: Row, before: Row | null): void {
     const t = tableOf.get(table)!;
     for (const c of t.columns) this.stamp(table, c, before, row);
+    this.figure(t, row, before);
+    // A moment counted from a copied one is there only once the copy is.
+    const late = before === null ? t.columns.filter((c) => c.rules?.["stamp"] !== undefined && (row[c.ref] ?? null) === null) : [];
+    for (const c of late) this.stamp(table, c, before, row);
+    if (late.some((c) => (row[c.ref] ?? null) !== null)) this.figure(t, row, before);
+  }
+  private figure(t: Table, row: Row, before: Row | null): void {
+    const table = t.ref;
     for (let pass = 0; pass < 6; pass += 1) {
       let moved = false;
       const set = (column: string, next: unknown) => {
@@ -184,12 +194,12 @@ export class Keeper {
   // ── writes ──
   create(table: string, values: Row): Row {
     const t = tableOf.get(table)!;
-    const row: Row = { id: `new-${table}-${String((this.made += 1))}` };
+    const row: Row = { id: `new-${table}-${String((this.made.n += 1))}` };
     for (const c of t.columns) {
       if (c.role === "pk") continue;
       const from = (c.rules?.["default"] as { from?: { column: string } } | undefined)?.from;
       const code = c.rules?.["code"] as { prefix?: string } | undefined;
-      row[c.ref] = values[c.ref] ?? (code !== undefined ? `${code.prefix ?? ""}${String(100_000 + this.made)}` : c.default === "now" ? new Date(this.now()).toISOString() : from !== undefined ? this.setting(from.column) : (c.default ?? null));
+      row[c.ref] = values[c.ref] ?? (code !== undefined ? `${code.prefix ?? ""}${String(100_000 + this.made.n)}` : c.default === "now" ? new Date(this.now()).toISOString() : from !== undefined ? this.setting(from.column) : (c.default ?? null));
     }
     this.unique(t, row);
     this.work(table, row, null);

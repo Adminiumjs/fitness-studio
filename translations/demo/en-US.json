@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} is made up for this demo. Nothing is sent and nobody is charged.",
+  "demo.screen.lena": "Lena · member",
+  "demo.screen.jana": "Jana · guardian",
+  "demo.screen.desk": "Desk · class",
+  "demo.screen.kiosk": "Check-in tablet",
+  "demo.screen.anna": "Anna · instructor",
+  "demo.screen.today": "Today",
+  "demo.move.cancel": "A member cancels the {time} class",
+  "demo.move.pass": "Open her pass",
+  "demo.move.scan": "Hold up Lena’s pass",
+  "demo.move.taught": "Mark the {time} class as taught",
+  "demo.move.kids": "Book {class} for {child}",
+  "demo.clock.later": "{hours} hours later",
+  "demo.clock.reset": "Back to {when}",
+  "demo.told": "*You’re in: {title}, {when}, spot {spot}.* One class of your {pack} is used, {left} left.",
+  "demo.filled": "*{by} cancelled late, and the waiting list filled the place.* {name} is booked on spot {spot} with {pack} ({left} left) and has been told.",
+  "demo.filledPlain": "*{by} cancelled late, and the waiting list filled the place.* {name} is booked on spot {spot} and has been told.",
+  "demo.spared": "{by} loses nothing and gets no mark, because the place was filled."
+}

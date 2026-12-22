@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio}是為本示範虛構的。不會寄出任何內容，也不會向任何人收費。",
+  "demo.screen.lena": "Lena · 會員",
+  "demo.screen.jana": "Jana · 監護人",
+  "demo.screen.desk": "前台 · 課程",
+  "demo.screen.kiosk": "簽到平板",
+  "demo.screen.anna": "Anna · 教練",
+  "demo.screen.today": "今天",
+  "demo.move.cancel": "一位會員取消 {time} 的課",
+  "demo.move.pass": "開啟她的通行碼",
+  "demo.move.scan": "出示 Lena 的通行碼",
+  "demo.move.taught": "將 {time} 的課標為已授課",
+  "demo.move.kids": "為 {child} 預約 {class}",
+  "demo.clock.later": "{hours} 小時後",
+  "demo.clock.reset": "回到 {when}",
+  "demo.told": "*你有名額了：{title}，{when}，位置 {spot}。*已使用 {pack} 的一次課，剩 {left} 次。",
+  "demo.filled": "*{by}取消得較晚，候補名單補上了名額。*{name}已用 {pack} 預約位置 {spot}（剩 {left} 次），並已收到通知。",
+  "demo.filledPlain": "*{by}取消得較晚，候補名單補上了名額。*{name}已預約位置 {spot}，並已收到通知。",
+  "demo.spared": "{by}沒有任何損失，也不計標記，因為名額已被補上。"
+}

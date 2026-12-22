@@ -74,6 +74,7 @@ pages on an Adminium that has none of the open doors yet.
 | `npm run dev` | The sample studio, for working on a screen. |
 | `npm run build` | Write `manifest.json`, check the types, build the sample to `dist/`. |
 | `npm run build:surface` | Build the two sides Adminium serves, to `dist-surface/`. |
+| `npm run build:demo` | Build the sample for the demo card on adminium.dev, to `dist/`, and check its size. |
 | `npm run manifest` | Write `manifest.json` from `src/manifest/`. |
 | `npm run sample` | Write the sample to `seeds/` and `db/`. |
 | `npm test` | Run the tests. Those that need a built Adminium are skipped without one. |

@@ -14,7 +14,7 @@ import type { StaffDoorId } from "./desk.ts";
 import { Keeper, SaveRefused } from "./keep.ts";
 import type { RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
 import { earningsRows } from "./sampleEarnings.ts";
-import { sampleDesk } from "./sampleDesk.ts";
+import { heldPacks, sampleDesk, type HeldPacks } from "./sampleDesk.ts";
 
 interface Role { key: string; permissions: string[]; limits?: Record<string, { readable?: string[]; writable?: string[]; writableValues?: Record<string, string[]>; rows?: Record<string, unknown> }> }
 const PEOPLE = studio.staff as { id: string; name: string; role: string; locations: string[] | "all" }[];
@@ -47,9 +47,21 @@ const handsOf = (patch: Row, before: Row): Row => ({
   ...("places" in patch && patch["places"] !== before["places"] ? { places_by_hand: true } : {}),
 });
 
+/** One studio several people's screens are open on: what one of them does, the others find. */
+export interface SharedStudio extends HeldPacks { tables: Map<string, Row[]>; made: { n: number } }
+export function openStudio(): SharedStudio {
+  const tables = wireRows();
+  ahead(tables);
+  return { tables, made: { n: 0 }, ...heldPacks() };
+}
+
 /** How a test or a look opens the sample: at which moment, with which doors shut, before the second factor is set up. */
 export interface SampleOptions {
   now?: number;
+  /** A clock that moves, instead of one moment. */
+  clock?: () => number;
+  /** A studio others are open on too; without one, a studio of this page's own. */
+  studio?: SharedStudio;
   without?: readonly StaffDoorId[];
   secondFactorNeeded?: boolean;
   /** Every read fails, as when Adminium can't be reached. */
@@ -59,13 +71,13 @@ export interface SampleOptions {
 }
 
 export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPort {
-  const now = options.now ?? SAMPLE_MOMENT;
+  const now = options.clock ?? (() => options.now ?? SAMPLE_MOMENT);
+  const shared = options.studio ?? openStudio();
   const who = PEOPLE.find((p) => p.id === as) ?? PEOPLE[0]!;
   const role = (ROLES as unknown as Role[]).find((r) => r.key === who.role);
-  const tables = wireRows();
-  ahead(tables);
+  const tables = shared.tables;
   options.prepare?.(tables);
-  const keep = new Keeper(tables, () => now, who.name);
+  const keep = new Keeper(tables, now, who.name, shared.made);
   const can = (table: string, action: TableAction) => {
     if (!table.includes("/")) return role === undefined || role.permissions.includes(`table:@${table}:${action}`);
     // Earnings' lines, statements and payouts: the owner's all, a manager's the lines of their instructors, an instructor's their own.
@@ -110,11 +122,11 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
       if (limits?.writableValues?.[column] !== undefined && !limits.writableValues[column].includes(String(v))) throw new SaveRefused("FORBIDDEN_VALUE", { table, column });
     }
   };
-  const world = sampleDesk(keep, () => now, { role: who.role, places: who.locations === "all" ? null : who.locations, who: who.id, ...(options.without === undefined ? {} : { without: options.without }) });
+  const world = sampleDesk(keep, now, { held: shared, role: who.role, places: who.locations === "all" ? null : who.locations, who: who.id, ...(options.without === undefined ? {} : { without: options.without }) });
   return {
     source: "sample",
     me: () => me,
-    now: () => now,
+    now,
     zone: () => SAMPLE_ZONE,
     currency: () => "EUR",
     addOns: () => ["earnings", "offers", "forms", "holiday-calendars", "payments-stripe", "payments-paypal", "payments-gocardless"],

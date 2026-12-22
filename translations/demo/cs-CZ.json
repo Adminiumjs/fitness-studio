@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} je pro tuto ukázku vymyšlené. Nic se neposílá a nikdo nic neplatí.",
+  "demo.screen.lena": "Lena · členka",
+  "demo.screen.jana": "Jana · zákonná zástupkyně",
+  "demo.screen.desk": "Recepce · lekce",
+  "demo.screen.kiosk": "Tablet pro odbavení",
+  "demo.screen.anna": "Anna · lektorka",
+  "demo.screen.today": "Dnes",
+  "demo.move.cancel": "Někdo zruší lekci v {time}",
+  "demo.move.pass": "Otevřít její propustku",
+  "demo.move.scan": "Ukázat Leninu propustku",
+  "demo.move.taught": "Označit lekci v {time} jako odučenou",
+  "demo.move.kids": "Rezervovat {class}: {child}",
+  "demo.clock.later": "O {hours} hodin později",
+  "demo.clock.reset": "Zpět na {when}",
+  "demo.told": "*Máte místo: {title}, {when}, místo {spot}.* Z {pack} je použit jeden vstup, zbývá {left}.",
+  "demo.filled": "*{by}: pozdní zrušení, místo obsadila čekací listina.* {name} má místo {spot} z {pack} (zbývá {left}) a už o tom ví.",
+  "demo.filledPlain": "*{by}: pozdní zrušení, místo obsadila čekací listina.* {name} má místo {spot} a už o tom ví.",
+  "demo.spared": "{by} o nic nepřichází a nemá žádný záznam, protože místo se obsadilo."
+}

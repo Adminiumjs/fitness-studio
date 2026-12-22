@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} est inventé pour cette démo. Rien n'est envoyé et personne n'est débité.",
+  "demo.screen.lena": "Lena · membre",
+  "demo.screen.jana": "Jana · responsable légale",
+  "demo.screen.desk": "Accueil · cours",
+  "demo.screen.kiosk": "Tablette d'accueil",
+  "demo.screen.anna": "Anna · professeure",
+  "demo.screen.today": "Aujourd'hui",
+  "demo.move.cancel": "Un membre annule le cours de {time}",
+  "demo.move.pass": "Ouvrir son pass",
+  "demo.move.scan": "Présenter le pass de Lena",
+  "demo.move.taught": "Marquer le cours de {time} comme donné",
+  "demo.move.kids": "Réserver {class} pour {child}",
+  "demo.clock.later": "{hours} heures plus tard",
+  "demo.clock.reset": "Retour à {when}",
+  "demo.told": "*C'est bon : {title}, {when}, place {spot}.* Un cours de {pack} est utilisé, {left} restants.",
+  "demo.filled": "*{by} a annulé tard, et la liste d'attente a rempli la place.* {name} est inscrite à la place {spot} avec {pack} ({left} restants) et a été prévenue.",
+  "demo.filledPlain": "*{by} a annulé tard, et la liste d'attente a rempli la place.* La place {spot} est réservée pour {name}, qui a été prévenu.",
+  "demo.spared": "{by} ne perd rien et n'a aucune marque, car la place a été reprise."
+}

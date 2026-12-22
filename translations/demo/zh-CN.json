@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio}是为本演示虚构的。不会发送任何内容，也不会向任何人收费。",
+  "demo.screen.lena": "Lena · 会员",
+  "demo.screen.jana": "Jana · 监护人",
+  "demo.screen.desk": "前台 · 课程",
+  "demo.screen.kiosk": "签到平板",
+  "demo.screen.anna": "Anna · 教练",
+  "demo.screen.today": "今天",
+  "demo.move.cancel": "一位会员取消 {time} 的课",
+  "demo.move.pass": "打开她的通行码",
+  "demo.move.scan": "出示 Lena 的通行码",
+  "demo.move.taught": "将 {time} 的课标为已授课",
+  "demo.move.kids": "为 {child} 预约 {class}",
+  "demo.clock.later": "{hours} 小时后",
+  "demo.clock.reset": "回到 {when}",
+  "demo.told": "*你有名额了：{title}，{when}，位置 {spot}。*已使用 {pack} 的一次课，剩 {left} 次。",
+  "demo.filled": "*{by}取消得较晚，候补名单补上了名额。*{name}已用 {pack} 预约位置 {spot}（剩 {left} 次），并已收到通知。",
+  "demo.filledPlain": "*{by}取消得较晚，候补名单补上了名额。*{name}已预约位置 {spot}，并已收到通知。",
+  "demo.spared": "{by}没有任何损失，也不计标记，因为名额已被补上。"
+}
