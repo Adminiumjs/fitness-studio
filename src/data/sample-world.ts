@@ -14,6 +14,7 @@ import {
   type MembershipAction, type MembershipView, type Moment, type Notice, type NoticeReceipt, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
   type Refusal, type RulesText, type Service, type Session, type Spot, type Studio, type Waiting, type Wallet, type Withdrawable, type WithdrawReceipt,
 } from "./port.ts";
+import { StillPaying } from "./paying.ts";
 import { dropInsOf, houseOf, packsOf, placesLeft, plansOf, sessionOf, spotKindOf, studioOf, type Row } from "./rows.ts";
 import { addMonths } from "../lib/months.ts";
 import { linesOf } from "./health.ts";
@@ -958,6 +959,10 @@ export class SampleWorld implements MemberPort {
     return { blob: new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), filename: "my-data.json" };
   }
   async erase(): Promise<{ kept: number }> {
+    const mine = this.memberships.filter((m) => m.payer === this.self);
+    if (mine.some((m) => m.state !== "ended" && m.state !== "ending")) throw new StillPaying({ reason: "running", until: null });
+    const ending = mine.filter((m) => m.state === "ending" && m.endsOn !== null && m.endsOn > (m.paidThrough ?? "") && m.endsOn > this.today).map((m) => m.endsOn!).sort().at(-1);
+    if (ending !== undefined) throw new StillPaying({ reason: "ends-later", until: ending });
     const kept = (await this.wallet()).packs.filter((p) => (p.left ?? 0) > 0 && p.state !== "withdrawn").length;
     this.who = null;
     return { kept };

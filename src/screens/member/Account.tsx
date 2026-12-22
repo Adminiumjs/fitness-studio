@@ -7,8 +7,9 @@ import { HealthCard } from "../../components/HealthCard.tsx";
 import { LinkAsks } from "../../components/LinkAsks.tsx";
 import { RulesList, RulesWords } from "../../components/HouseRules.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, Card, Check, Field, Icon, LineLink, Note, Radio, TextField } from "../../components/ui.tsx";
+import { Btn, Card, Check, Field, Go, Icon, LineLink, Note, Radio, TextField } from "../../components/ui.tsx";
 import { SignInError, type Me, type MemberPort } from "../../data/port.ts";
+import { PayingUnread, StillPaying } from "../../data/paying.ts";
 import { LANGUAGES, matchLanguage, NATIVE } from "../../i18n/locale.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -93,8 +94,17 @@ export default function Account({ port, house }: MemberScreenProps) {
   const teen = me.paidBy !== null;
   const now = matchLanguage(locale) ?? "en-US";
 
-  const failed = (error: unknown) =>
+  const failed = (error: unknown) => {
+    if (error instanceof StillPaying) {
+      const { reason, until } = error.paying;
+      const why = reason === "running" ? t("account.payingRunning")
+        : reason === "ends-later" ? (until === null ? t("account.payingLaterPlain") : rich("account.payingLater", { day: f.dayYear(until) }))
+        : until === null ? t("account.payingStarting") : rich("account.payingStartingAt", { when: f.when(until) });
+      return setProblem(<>{why} <Go className="link" href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go></>);
+    }
+    if (error instanceof PayingUnread) return setProblem(t("account.payingUnread"));
     setProblem(error instanceof SignInError && error.problem === "step-up" ? <>{t("account.stepUp")} <button type="button" className="link" onClick={() => signInThen("account")}>{t("nav.signIn")}</button></> : t("common.notSaved"));
+  };
   const run = async (id: string, work: () => Promise<void>) => {
     setBusy(id);
     setProblem(null);
@@ -192,8 +202,7 @@ export default function Account({ port, house }: MemberScreenProps) {
       {erasing ? (
         <Sheet title={t("account.eraseTitle")} onClose={() => setErasing(false)} foot={<><Btn kind="danger" wide icon="eraser" busy={busy === "erase"} onClick={() => void erase()}>{t("account.eraseDo")}</Btn><Btn kind="quiet" wide onClick={() => setErasing(false)}>{t("account.eraseKeep")}</Btn></>}>
           <p>{t("account.eraseText")}</p>
-          <Note tone="t-warn" icon="triangle-alert">{t("account.eraseContract")}</Note>
-          {wrong}
+          {wrong ?? <Note tone="t-warn" icon="triangle-alert">{t("account.eraseContract")}</Note>}
         </Sheet>
       ) : null}
     </>

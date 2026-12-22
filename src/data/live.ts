@@ -19,6 +19,7 @@ import {
   type ProofPage, type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
   Changed,
 } from "./port.ts";
+import { payingRefused, PayingUnread, StillPaying, stillPaying } from "./paying.ts";
 import { dropInsOf, houseOf, idOf, num, packsOf, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
 import { DoorError, type Raw } from "./raw.ts";
 
@@ -724,7 +725,23 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const file = await client.downloadMyData().catch(fresh);
       return { blob: file.blob, filename: file.filename ?? "my-data.zip" };
     },
-    erase: async () => ({ kept: (await client.forgetMe().catch(fresh)).keptBalances }),
+    erase: async () => {
+      // Asked anew, never as it was read before: whoever still pays keeps their account, and nothing is sent.
+      const plans = new Map<string, Plan>();
+      const held = await client.memberships.mine().then(async ({ memberships }) => {
+        if (memberships.some((m) => m.status === "cancelling" || m.status === "trialing")) for (const plan of (await port.prices()).plans) plans.set(plan.id, plan);
+        return memberships;
+      }).catch((error: unknown) => { throw new PayingUnread("memberships", { cause: error }); });
+      const day = (at: string) => dayIn(at, clock.zone);
+      const paying = stillPaying(held, { plan: (id) => plans.get(id), termEnd, day, today: today() });
+      if (paying !== null) throw new StillPaying(paying);
+      const { keptBalances } = await client.forgetMe().catch((error: unknown) => {
+        const refused = payingRefused(error, day);
+        if (refused !== null) throw new StillPaying(refused, error);
+        return fresh(error);
+      });
+      return { kept: keptBalances };
+    },
     addChild: async (name, born) => void (await client.family.addChild({ name: name.trim(), born }).catch(said)),
     inviteTeen: async (childId, email) => void (await client.family.inviteLogin(childId, email.trim()).catch(said)),
     takeBackLogin: async (childId) => void (await client.family.takeBackLogin(childId).catch(said)),

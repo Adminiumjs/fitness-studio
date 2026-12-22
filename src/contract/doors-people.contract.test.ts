@@ -1,6 +1,7 @@
 /** THE OTHER DOORS: families, a later start, a pause, the pass, the desk, the weekly timetable, health answers and a serious reason. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { StillPaying } from "../data/paying.ts";
 import { type Session } from "../data/port.ts";
 import { dayIn } from "../i18n/format.ts";
 import { KEY } from "../manifest/build.ts";
@@ -332,6 +333,37 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         const pdf = new File([new TextEncoder().encode("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF")], "letter.pdf", { type: "application/pdf" });
         expect(await jo.port.sendProof(String(asked["id"]), pdf)).toMatchObject({ state: "sent" });
         await expect(other.port.sendProof(String(asked["id"]), pdf)).rejects.toThrow();
+      }, 300_000);
+
+      it("nobody who still pays for a membership deletes their account: nothing is sent; whoever pays for none does", async () => {
+        const deletes = (m: Member) => vi.spyOn(m.client, "forgetMe");
+        const kept = async (m: Member) => { expect(await row("people", m.row["id"])).toMatchObject({ name: m.row["name"], email: m.row["email"] }); expect((await m.port.me())?.id).toBe(String(m.row["id"])); };
+        const own = await member("Olaf Zahlt", {}, true);
+        const held = await joined(own);
+        const sent = deletes(own);
+        await expect(own.port.erase()).rejects.toMatchObject({ paying: { reason: "running", until: null } });
+        // Cancelled, and bound for a year: the service charges until then.
+        await own.client.memberships.cancel(held.id);
+        const [left] = (await own.client.memberships.mine()).memberships;
+        expect(left).toMatchObject({ status: "cancelling" });
+        const refused = await own.port.erase().then(() => null, (error: unknown) => error as StillPaying);
+        expect(refused).toMatchObject({ paying: { reason: "ends-later" } });
+        expect(refused!.paying.until! > dayIn(left!.paidThrough!, ZONE)).toBe(true);
+        expect(sent).not.toHaveBeenCalled();
+        await kept(own);
+        // A child's, paid by the guardian.
+        const gerd = await member("Gerd Zahlt", {}, true);
+        await gerd.port.addChild("Gesa Zahlt", "2019-05-02");
+        await joined(gerd, at.dance, true, (await gerd.port.me())!.children[0]!.id);
+        const his = deletes(gerd);
+        await expect(gerd.port.erase()).rejects.toMatchObject({ paying: { reason: "running" } });
+        expect(his).not.toHaveBeenCalled();
+        await kept(gerd);
+        // Nothing running: deleted, and signed out.
+        const nils = await member("Nils Geht", {}, true);
+        expect(await nils.port.erase()).toEqual({ kept: 0 });
+        expect((await row("people", nils.row["id"]))["email"]).toBeNull();
+        expect(await nils.port.me()).toBeNull();
       }, 300_000);
 
       it("public holidays are there to copy, and a member's own classes in a calendar of their own", async () => {
