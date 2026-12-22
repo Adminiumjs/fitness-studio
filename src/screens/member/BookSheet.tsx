@@ -90,6 +90,8 @@ export function RefusalState({ refusal, session, name }: { refusal: Refusal; ses
       return <State tone="t-info" icon="calendar-check" title={t(refusal.per === "week" ? "refuse.limitWeek" : "refuse.limitMonth", { of: refusal.of })}>{rich("refuse.limitAgain", { day: f.day(refusal.again) })}</State>;
     case "over":
       return <State tone="t-n" icon="clock" title={t("refuse.over")}>{t("refuse.overSub")}</State>;
+    case "gone":
+      return <State tone="t-n" icon="undo-2" title={t("refuse.gone")}>{t("refuse.goneSub")}</State>;
     case "ask":
       return <State tone="t-n" icon="info" title={t("refuse.ask")}>{t("refuse.askSub")}</State>;
   }

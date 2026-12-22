@@ -59,6 +59,9 @@ describe("the sheet", () => {
     expect(answerOf({ ...full, ways: [unknown], buys: "ask-born" }, around, null, "d1")).toMatchObject({ may: "wait", askBorn: true });
     expect(answerOf({ ...full, ways: [sheet.ways[1]!, unknown], buys: "ask-born" }, around, null, "d1")).toMatchObject({ may: "wait", askBorn: false });
   });
+  it("a late cancel whose pack was given back can't be taken back, and says why", () => {
+    for (const reason of ["pack", "ends"]) expect(answerOf({ ...sheet, refusal: { reason, params: {} }, back: { way: "pack" } }, around, null, "d1")).toMatchObject({ may: "no", refusal: { why: "gone" } });
+  });
   it("house rules not signed come first, with the text to sign", () => {
     expect(answerOf({ ...sheet, rules: { signed: false }, refusal: { reason: "rules", params: {} }, ways: [] }, around, null, "d1")).toMatchObject({ may: "book", refusal: null, rules: { version: 4 } });
   });

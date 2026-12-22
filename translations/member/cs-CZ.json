@@ -193,6 +193,8 @@
   "refuse.overSub": "Už začala, skončila nebo byla zrušena.",
   "refuse.ask": "Online to rezervovat nelze",
   "refuse.askSub": "Zeptejte se studia, uvidí, co máte.",
+  "refuse.gone": "To, čím byla lekce zaplacena, už neplatí",
+  "refuse.goneSub": "Permanentka nebo členství bylo vráceno nebo skončilo. Pozdní zrušení s ním nelze vzít zpět.",
   "book.askGuardian": "Rezervujete z toho, co pro vás koupil/a {name}. Potřebujete víc lekcí? Řekněte: {name}.",
   "book.back": "Zpět na rozvrh",
   "book.toMine": "Zobrazit moje lekce",
@@ -778,5 +780,9 @@
   "back.next": "Studio vaši smlouvu dohledá a napíše vám. Co vám náleží, se vrátí stejnou cestou, jakou jste platili, do 14 dnů.",
   "back.often": "Odtud se odesílalo příliš často. Zkuste to později nebo napište na {email}: platí i e-mail.",
   "back.oftenPlain": "Odtud se odesílalo příliš často. Zkuste to později.",
-  "back.other": "Moje smlouva tu není"
+  "back.other": "Moje smlouva tu není",
+  "back.cancels": "Lekce, které máte takto rezervované a ještě nezačaly, se zruší. Platíte jen ty, které jste využili.",
+  "back.busy": "Právě se používá, odstoupení proto ještě neproběhlo. Za chvíli stiskněte znovu.",
+  "back.already": "Od této smlouvy jste už odstoupili. Najdete ji v části Členství.",
+  "back.closed": "Odstoupit už nelze: uplynulo 14 dní, nebo jsou všechny lekce využité."
 }

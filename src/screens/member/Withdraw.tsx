@@ -9,7 +9,7 @@ import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { hrefOf } from "../../app/address.ts";
 import { Loading, Nothing, Offline } from "../../components/States.tsx";
 import { Btn, Go, Icon, Mono, Note, Radio, TextField } from "../../components/ui.tsx";
-import type { WithdrawReceipt } from "../../data/port.ts";
+import { NotWithdrawn, type WithdrawReceipt } from "../../data/port.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { go, refreshMine, useApp } from "../../state/app.ts";
@@ -28,7 +28,7 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
   const [which, setWhich] = useState<string | null>(null);
   const [wrong, setWrong] = useState<{ name?: string; email?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<NotWithdrawn["why"] | "lost" | null>(null);
   const [sent, setSent] = useState<WithdrawReceipt | null>(null);
   const [typed, setTyped] = useState(false);
   const law = <p className="tiny">{t("back.law")}</p>;
@@ -83,14 +83,16 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
     setWrong(next);
     if (Object.keys(next).length > 0) return;
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const receipt = await port.withdraw(chosen, name.trim(), email.trim(), locale);
       setSent(receipt);
       window.scrollTo?.(0, 0);
       await refreshMine();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(error instanceof NotWithdrawn ? error.why : "lost");
+      // Classes booked ahead with it may be cancelled by now, whatever came of the rest.
+      await refreshMine().catch(() => undefined);
     } finally {
       setBusy(false);
     }
@@ -104,7 +106,8 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
         {read.value.map((w) => <Radio key={w.id} name="contract" checked={w.id === chosen.id} onChange={() => setWhich(w.id)} label={rich(w.kind === "pack" ? "back.bought" : "back.joined", { name: <span key="n">{w.name}</span>, when: f.when(w.madeAt) })} sub={rich("back.until", { amount: f.money(w.price), day: f.day(w.until) })} />)}
       </fieldset>
       <TextField label={t("back.email")} type="email" autoComplete="email" dir="ltr" error={wrong.email} value={email} onChange={(e) => setEmail(e.target.value)} />
-      {failed ? <Note tone="t-danger" icon="circle-alert" alert>{studio.email === null ? t("leave.failedPlain") : rich("leave.failed", { email: studio.email })}</Note> : null}
+      <p className="tiny">{t("back.cancels")}</p>
+      {failed !== null ? <Note tone="t-danger" icon="circle-alert" alert>{failed !== "lost" ? t(`back.${failed}`) : studio.email === null ? t("leave.failedPlain") : rich("leave.failed", { email: studio.email })}</Note> : null}
       <Btn kind="primary" type="submit" busy={busy} style={{ minHeight: 48, alignSelf: "flex-start" }}>{t("back.do")}</Btn>
       {law}
     </form>

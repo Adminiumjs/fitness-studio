@@ -193,6 +193,8 @@
   "refuse.overSub": "Er hat begonnen, ist vorbei oder wurde abgesagt.",
   "refuse.ask": "Das lässt sich online nicht buchen",
   "refuse.askSub": "Frag das Studio: Dort kann man nachsehen, was du hast.",
+  "refuse.gone": "Womit dieser Kurs bezahlt war, gibt es nicht mehr",
+  "refuse.goneSub": "Die Karte oder Mitgliedschaft wurde zurückgegeben oder ist beendet. Eine späte Absage damit lässt sich nicht zurücknehmen.",
   "book.askGuardian": "Du buchst mit den Kursen, die {name} für dich gekauft hat. Brauchst du mehr? Frag {name}.",
   "book.back": "Zurück zum Kursplan",
   "book.toMine": "Zu meinen Kursen",
@@ -778,5 +780,9 @@
   "back.next": "Das Studio sucht deinen Vertrag heraus und schreibt dir. Was dir zusteht, kommt innerhalb von 14 Tagen auf deinem Zahlungsweg zurück.",
   "back.often": "Von hier kamen zu viele Anfragen. Versuch es später noch einmal oder schreib an {email}: Eine E-Mail gilt auch.",
   "back.oftenPlain": "Von hier kamen zu viele Anfragen. Versuch es später noch einmal.",
-  "back.other": "Mein Vertrag ist nicht dabei"
+  "back.other": "Mein Vertrag ist nicht dabei",
+  "back.cancels": "Kurse, die du damit gebucht hast und die noch nicht begonnen haben, werden abgesagt. Du zahlst nur die, die du genutzt hast.",
+  "back.busy": "Es wird gerade benutzt, deshalb ist der Widerruf noch nicht erfolgt. Drück gleich noch einmal.",
+  "back.already": "Du hast diesen Vertrag schon widerrufen. Du findest es unter Mitgliedschaft.",
+  "back.closed": "Hier ist kein Widerruf mehr möglich: Die 14 Tage sind vorbei oder alle Kurse sind genutzt."
 }
