@@ -62,7 +62,8 @@ export const id: Column = { ref: "id", type: "int", role: "pk" };
 export const createdAt: Column = { ref: "created_at", type: "timestamptz", role: "created_at", default: "now", label: l("Created") };
 
 /** A screen's per-action key: a retried create finds the row the first try saved. */
-export const clientKey: Column = { ref: "client_key", type: "text", maxLength: 36, nullable: true, unique: true, label: l("Action key") };
+/** Adminium keeps the key hashed, which is longer than what a page sends. */
+export const clientKey: Column = { ref: "client_key", type: "text", maxLength: 64, nullable: true, unique: true, label: l("Action key") };
 
 export const opt = { nullable: true } as const;
 

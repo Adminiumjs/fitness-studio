@@ -292,7 +292,7 @@ CREATE TABLE fitness_house_rules (
 CREATE TABLE fitness_people (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "client_key" VARCHAR(36) UNIQUE,
+  "client_key" VARCHAR(64) UNIQUE,
   "name" VARCHAR(120),
   "email" VARCHAR(254) UNIQUE,
   "phone" VARCHAR(32),
@@ -740,7 +740,7 @@ CREATE TABLE fitness_pack_products (
 CREATE TABLE fitness_orders (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "client_key" VARCHAR(36) UNIQUE,
+  "client_key" VARCHAR(64) UNIQUE,
   "ref" VARCHAR(12) UNIQUE,
   "bought_by_id" INTEGER REFERENCES fitness_people (id),
   "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
@@ -824,7 +824,7 @@ CREATE TABLE fitness_owed (
 CREATE TABLE fitness_payments (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "client_key" VARCHAR(36) UNIQUE,
+  "client_key" VARCHAR(64) UNIQUE,
   "ref" VARCHAR(12) UNIQUE,
   "order_id" INTEGER REFERENCES fitness_orders (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
@@ -940,7 +940,7 @@ CREATE TABLE fitness_outbox (
   "text_reason" VARCHAR(40),
   "created_by" VARCHAR(120),
   "for_day" DATE,
-  "client_key" VARCHAR(36) UNIQUE,
+  "client_key" VARCHAR(64) UNIQUE,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

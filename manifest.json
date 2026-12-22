@@ -4579,7 +4579,7 @@
           {
             "ref": "client_key",
             "type": "text",
-            "maxLength": 36,
+            "maxLength": 64,
             "nullable": true,
             "unique": true,
             "label": {
@@ -15735,7 +15735,7 @@
           {
             "ref": "client_key",
             "type": "text",
-            "maxLength": 36,
+            "maxLength": 64,
             "nullable": true,
             "unique": true,
             "label": {
@@ -18121,7 +18121,7 @@
           {
             "ref": "client_key",
             "type": "text",
-            "maxLength": 36,
+            "maxLength": 64,
             "nullable": true,
             "unique": true,
             "label": {
@@ -21006,7 +21006,7 @@
           {
             "ref": "client_key",
             "type": "text",
-            "maxLength": 36,
+            "maxLength": 64,
             "nullable": true,
             "unique": true,
             "label": {
