@@ -63,6 +63,9 @@ export function weekdayText(locale: string, day: string, width: "short" | "long"
   return formatter(latin(locale), { weekday: width, timeZone: "UTC" }).format(d);
 }
 
+/** "October 2026", of any day in it. */
+export const monthText = (locale: string, day: string): string => formatter(latin(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(atNoon(day));
+
 const NO_CENTS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 /** "€119.00" · "119,00 €". */
 export function moneyText(locale: string, currency: string, amount: number): string {
@@ -102,6 +105,8 @@ export interface Format {
   day: (at: string) => string;
   date: (at: string) => string;
   dayYear: (at: string) => string;
+  /** "October 2026". */
+  month: (at: string) => string;
   /** "Thu 15 Oct, 18:00". */
   when: (moment: string) => string;
   /** "18:00–18:50". */
@@ -125,6 +130,7 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     day,
     date: (at) => dateText(locale, dayOf(at)),
     dayYear: (at) => dayYearText(locale, dayOf(at)),
+    month: (at) => monthText(locale, dayOf(at)),
     when: (at) => `${day(at)}${comma} ${time(at)}`,
     slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,
     span: (from, to) => `${time(from)}–${time(to)}`,

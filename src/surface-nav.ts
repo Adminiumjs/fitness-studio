@@ -46,6 +46,7 @@ export const SURFACE_NAV = [
   { id: "members", path: "members", view: "members", side: "staff", icon: "users-round", labelKey: "staffnav.members", requires: "table:@people:create" },
   { id: "pricelist", path: "prices", view: "pricelist", side: "staff", icon: "tag", labelKey: "staffnav.prices", requires: "table:@orders:create" },
   { id: "instructors", path: "instructors", view: "instructors", side: "staff", icon: "id-card", labelKey: "staffnav.instructors", requires: "table:@timetable_slots:create" },
+  { id: "reports", path: "reports", view: "reports", side: "staff", icon: "chart-column", labelKey: "staffnav.reports", requires: "table:@timetable_slots:create" },
   { id: "places", path: "locations", view: "places", side: "staff", icon: "building-2", labelKey: "places.title", requires: "table:@rooms:create" },
   { id: "mysessions", path: "my-sessions", view: "mysessions", side: "staff", icon: "calendar-range", labelKey: "staffnav.mysessions" },
   { id: "mypay", path: "my-pay", view: "mypay", side: "staff", icon: "hand-coins", labelKey: "staffnav.mypay" },

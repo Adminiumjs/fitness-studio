@@ -802,3 +802,84 @@
 .fs .s-map .spot[aria-pressed="true"] {
   border: 2px solid var(--accent);
 }
+
+/* ── the figures ── */
+.fs .s-thirds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.fs .s-heats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+.fs .s-heat {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.fs .s-heat th {
+  padding: 2px;
+  color: var(--fg-muted);
+  font-weight: 700;
+}
+
+.fs .s-heat tbody th {
+  text-align: start;
+}
+
+.fs .s-heat td {
+  padding: 3px;
+}
+
+.fs .s-heat td > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 38px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.fs .s-heat td > span[data-new] {
+  border: 1px dashed var(--border-strong);
+}
+
+.fs .s-heat small {
+  overflow: hidden;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs .s-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 190px;
+}
+
+.fs .s-bars > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fs .s-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(34px, 70%);
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+}
