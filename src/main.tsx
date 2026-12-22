@@ -38,8 +38,10 @@ async function livePort(): Promise<MemberPort | null> {
     showStartupFailure(mount, config === null ? "startup.noConfig" : "startup.closed");
     return null;
   }
-  const [{ createPublicClient }, { rawCalls }, { liveSource }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/raw.ts"), import("./data/live.ts")]);
-  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true } });
+  const [{ createPublicClient }, { rawCalls }, { liveSource }, { keptSession }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/raw.ts"), import("./data/live.ts"), import("./data/kept-session.ts")]);
+  // Somebody who manages the studio's payments and walks its checkout in test mode: known by their own sign-in and this token.
+  const rehearsal = (config as { rehearsal?: { csrfToken?: string } }).rehearsal?.csrfToken;
+  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...keptSession(config.publishableKey), ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) });
   if (client === null) {
     showStartupFailure(mount, "startup.noConfig");
     return null;
@@ -56,7 +58,7 @@ async function livePort(): Promise<MemberPort | null> {
   }
   // Whoever chose to stay signed in on this device is, before the first screen asks who is here.
   await client.resume().catch(() => false);
-  return liveSource(client, rawCalls({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }), { zone: served.timezone, currency: served.currency, offsetMs: served.now === undefined ? 0 : Date.parse(served.now) - Date.now() });
+  return liveSource(client, rawCalls({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client, ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) }), { zone: served.timezone, currency: served.currency, offsetMs: served.now === undefined ? 0 : Date.parse(served.now) - Date.now() });
 }
 
 async function bootMember(): Promise<void> {

@@ -221,7 +221,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(await page.port.sendCode(email, "de-DE")).toBeUndefined();
         expect((await rows("people")).filter((p) => p["email"] === email)).toHaveLength(1);
         const answer = await page.client.create<Row>(Object.keys((await page.client.config()).refs).find((r) => /sign_ups/.test(r))!, { email });
-        expect(Object.keys(answer.data as Row)).toEqual(["id"]);
+        expect(JSON.stringify(answer)).not.toMatch(/person|email|name/);
       }, 120_000);
 
       it("a date of birth is asked once, before the first thing that costs money, and signs nobody up without it", async () => {

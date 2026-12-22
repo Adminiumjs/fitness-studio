@@ -22,7 +22,7 @@ export class DoorError extends Error {
   }
 }
 
-export function rawCalls(options: { baseUrl: string; publishableKey: string; client: Pick<PublicClient, "session">; fetch?: typeof fetch }): Raw {
+export function rawCalls(options: { baseUrl: string; publishableKey: string; client: Pick<PublicClient, "session">; csrfToken?: string; fetch?: typeof fetch }): Raw {
   const go = options.fetch ?? globalThis.fetch.bind(globalThis);
   const base = options.baseUrl.replace(/\/+$/, "");
   return {
@@ -35,6 +35,7 @@ export function rawCalls(options: { baseUrl: string; publishableKey: string; cli
           ...(session === null ? {} : { "x-adminium-public-session": session.token }),
           ...(forId == null ? {} : { "x-adminium-public-for": forId }),
           ...(body === undefined ? {} : { "content-type": "application/json" }),
+          ...(options.csrfToken === undefined ? {} : { "x-csrf-token": options.csrfToken }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
