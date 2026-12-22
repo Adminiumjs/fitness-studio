@@ -29,6 +29,9 @@ export function dayIn(moment: string, zone: string): string {
   return formatter("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone }).format(new Date(moment));
 }
 
+/** The last calendar day of a time that ends at `moment`: one that ends at midnight ends on the day before. */
+export const lastDayIn = (moment: string, zone: string): string => dayIn(DAY.test(moment) ? moment : new Date(Date.parse(moment) - 1).toISOString(), zone);
+
 /** "18:00" on the studio's wall. */
 export function timeIn(moment: string, zone: string): string {
   return formatter("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date(moment));

@@ -21,7 +21,7 @@ const sheet: Sheet = {
     { way: "pack", id: "88", name: "Ten Classes", left: 7, of: 10, until: "2027-10-14", canBook: true },
     starts, single,
   ],
-  rules: { signed: true }, spots: { taken: ["s2"], out: [{ id: "s3", until: "2026-10-19" }] }, cancel: { freeUntil: "2026-10-16T20:00:00Z", fee: "10.00" }, buys: "yes",
+  rules: { signed: true }, spots: { taken: ["s2"], out: [{ id: "s3", until: "2026-10-18" }] }, cancel: { freeUntil: "2026-10-16T20:00:00Z", fee: "10.00" }, buys: "yes",
 };
 
 describe("the sheet", () => {
@@ -35,7 +35,7 @@ describe("the sheet", () => {
     expect(a.refusal).toBeNull();
     expect(a.cancel).toEqual({ until: "2026-10-16T20:00:00Z", free: true });
   });
-  it("shows a spot taken, never by whom, and one out of order until its day", () => {
+  it("shows a spot taken, never by whom, and one out of order until the day it is back", () => {
     expect(answerOf(sheet, around, null, "d1").spots!.map((s) => [s.name, s.state, s.backOn])).toEqual([["R2", "taken", null], ["R3", "off", "2026-10-19"], ["R7", "free", null]]);
   });
   it("offers a single class only where nothing covers it, and nothing to somebody who may not buy", () => {

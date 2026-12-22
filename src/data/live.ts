@@ -7,7 +7,7 @@
 import { cancelFieldProblem } from "@adminiumjs/legal-kit";
 import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
-import { addDays, dayIn } from "../i18n/format.ts";
+import { addDays, dayIn, lastDayIn } from "../i18n/format.ts";
 import { yearsOn } from "../lib/age.ts";
 import { addMonths } from "../lib/months.ts";
 import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
@@ -261,6 +261,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     return mine.memberships.filter((m) => m.status !== "pending").map((m): MembershipView => {
       const plan = prices.plans.find((p) => p.id === m.plan);
       const day = (at: string | null | undefined) => (at == null ? null : dayIn(at, clock.zone));
+      // Adminium gives the moment after the last one that is paid: a time that ends at midnight ends on the day before.
+      const lastDay = (at: string | null | undefined) => (at == null ? null : lastDayIn(at, clock.zone));
       const service = serviceOf(m.service);
       const actions = m.actions.filter((a): a is MembershipView["actions"][number] => (SHOWN as readonly string[]).includes(a));
       const later = m.status === "scheduled" ? day(m.startsAt) : null;
@@ -270,7 +272,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       return {
         id: m.id, planId: m.plan, plan: plan?.name ?? "", forName: m.for == null ? null : (childName.get(m.for) ?? null), state: STATES[m.status] ?? "active", price: plan?.price ?? 0, joinedAt: m.startedAt,
         startsOn: later, firstCharge: later === null || plan === undefined ? null : { amount: plan.price + (service === "paypal" ? 0 : (plan.joiningFee ?? 0)), on: later },
-        paidThrough: day(m.paidThrough), endsOn: day(m.endsAt), cancelledAt: null, minimumEnds, minimumOver: minimumEnds !== null && minimumEnds < today(), service, mandate: null, renewalDay: m.renewsAt === null ? null : Number(dayIn(m.renewsAt, clock.zone).slice(8)),
+        paidThrough: lastDay(m.paidThrough), endsOn: lastDay(m.endsAt), cancelledAt: null, minimumEnds, minimumOver: minimumEnds !== null && minimumEnds < today(), service, mandate: null, renewalDay: m.renewsAt === null ? null : Number(dayIn(m.renewsAt, clock.zone).slice(8)),
         pause: m.pause == null ? null : { from: dayIn(m.pause.from, clock.zone), until: addDays(dayIn(m.pause.until, clock.zone), -1), fee: m.pause.fee === null ? null : Number(m.pause.fee), paidAt: null, used: null, perYear: plan?.pause?.perYear ?? 0 },
         priceOffer: m.priceOffer == null ? null : { from: Number(m.priceOffer.previous), to: Number(m.priceOffer.amount), on: dayIn(m.priceOffer.from, clock.zone), askedAt: m.startedAt },
         // Adminium says whether it can be withdrawn from; the day is counted from when it was made, or from its later start.

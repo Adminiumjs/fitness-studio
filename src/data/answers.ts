@@ -4,6 +4,7 @@
  */
 import type { BookLine } from "@adminiumjs/public-client";
 
+import { addDays } from "../i18n/format.ts";
 import { DoorError } from "./raw.ts";
 import type { BookAnswer, CancelAnswer, Holding, House, LateCost, Moment, PackProduct, Refusal, RulesText, Session, Spot, Way } from "./port.ts";
 
@@ -151,7 +152,7 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
     may: waitable ? "wait" : bookable ? "book" : "no",
     refusal: waitable ? { why: "full" } : (refusal ?? (bookable ? null : sheet.state === "full" ? { why: "full" } : { why: "ask" })),
     holdings,
-    spots: sheet.spots === null ? null : around.spots.map((s): Spot => { const out = sheet.spots!.out.find((o) => o.id === s.id); return { ...s, state: out !== undefined ? "off" : sheet.spots!.taken.includes(s.id) ? "taken" : "free", backOn: out?.until == null ? null : day(out.until) }; }),
+    spots: sheet.spots === null ? null : around.spots.map((s): Spot => { const out = sheet.spots!.out.find((o) => o.id === s.id); return { ...s, state: out !== undefined ? "off" : sheet.spots!.taken.includes(s.id) ? "taken" : "free", backOn: out?.until == null ? null : addDays(day(out.until), 1) }; }),
     cancel: { until, free: !isPast(until, around.now) },
     buy: { intro: sheet.newcomer === true && holdings.length === 0 && sheet.buys === "yes" && around.house.types.find((t) => t.id === around.session.typeId)?.kind === "class" ? around.intro : null, dropIn: single === undefined || dropInId === null || sheet.buys !== "yes" ? null : { id: dropInId, name: around.house.types.find((t) => t.id === around.session.typeId)?.dropIn?.name ?? "", price: amount(single.price) ?? 0, deskOnly: false } },
     askBorn,
