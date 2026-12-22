@@ -193,7 +193,9 @@
   align-items: start;
 }
 
+/* Positioned, so that what is read out and not seen inside it is cut with it and widens no page. */
 .fs .s-tbl {
+  position: relative;
   overflow-x: auto;
 }
 
