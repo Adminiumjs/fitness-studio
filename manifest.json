@@ -24962,7 +24962,7 @@
           }
         },
         "each": {
-          "from": "id",
+          "from": "person_id",
           "through": [
             {
               "table": "people",

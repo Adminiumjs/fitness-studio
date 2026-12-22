@@ -54,6 +54,9 @@ describe("who gets it", () => {
   it("never whoever only paid: no mail about a class reads who booked it or who pays", () => {
     for (const kind of CLASS) expect(JSON.stringify(of(kind)), kind).not.toMatch(/booked_by|payer|holder_email/);
   });
+  it("a mail heard from a child row starts from that row's own column, never from its number", () => {
+    for (const p of PRODUCERS as (Each & Record<string, { via?: string }>)[]) if (p["onChange"]?.via !== undefined || p["onCreate"]?.via !== undefined) expect(p.each?.from ?? "none").not.toBe("id");
+  });
   it("a fee: after the time in which it may be dropped, and it dies when the fee does", () => {
     expect(of("fee")).toMatchObject([{ onChange: { to: "unpaid" }, dropWhen: [{ in: ["paid"] }, { in: ["waived", "refunded"] }] }]);
   });

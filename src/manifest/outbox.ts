@@ -71,7 +71,7 @@ export const PRODUCERS: Producer[] = [
   { kind: "withdrawal", link: "withdrawal_id", onCreate: { table: "withdrawals" } },
   { ...receiptProducer({ kind: "withdrawal_notice", table: "withdrawal_notices" }), kind: "withdrawal_notice", link: "notice_id" },
   // Once a person, whichever class was their first; off until the studio wants it, and only to those who said yes to offers.
-  { kind: "first_visit", link: "about_id", onChange: { table: "bookings", via: "person_id", column: "state", to: "attended" }, gate: { setting: { table: "settings", column: "follow_up_on" } }, each: { from: "id", through: [THEMSELF] } },
+  { kind: "first_visit", link: "about_id", onChange: { table: "bookings", via: "person_id", column: "state", to: "attended" }, gate: { setting: { table: "settings", column: "follow_up_on" } }, each: { from: "person_id", through: [THEMSELF] } },
   // ── memberships, to whoever the contract is with ──
   { kind: "member_welcome", link: "membership_id", ...memberTo(["trial", "active"]) },
   { kind: "member_failed", link: "membership_id", ...memberTo("past_due"), repeat: true },
