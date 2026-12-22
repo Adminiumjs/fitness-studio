@@ -9,7 +9,7 @@ export const CS_CZ: MailWords = {
     payHow: "Zeptejte se studia, jak zaplatit.",
   },
   button: {
-    classes: "Zobrazit moje lekce", timetable: "Zobrazit rozvrh", prices: "Zobrazit ceny", membership: "Otevřít mé členství", account: "Otevřít můj účet", pay: "Zaplatit", claim: "Vzít si místo", buy: "Prohlédnout a koupit",
+    classes: "Zobrazit moje lekce", timetable: "Zobrazit rozvrh", prices: "Zobrazit ceny", membership: "Otevřít mé členství", account: "Otevřít můj účet", pay: "Zaplatit", claim: "Vzít si místo", buy: "Prohlédnout a koupit", document: "Poslat dokument",
     staff: "Otevřít studio",
   },
   why: {
@@ -50,6 +50,8 @@ export const CS_CZ: MailWords = {
     pause_booked: { s: "Pozastavení je domluvené: od {FD} do {UD}", p: "Během pozastavení se nic nestrhává.", h: "Pozastavení je domluvené", b: "Během pozastavení se nic nestrhává a nelze rezervovat lekce. Lekce rezervované na tu dobu se zdarma zruší." },
     pause_ending: { s: "Pozastavení končí {UD}", p: "Pak vaše členství pokračuje.", h: "Pozastavení končí {UD}", b: "Pak vaše členství pokračuje, přijde další platba a můžete znovu rezervovat." },
     resumed: { s: "Vaše členství pokračuje", p: "Můžete znovu rezervovat.", h: "Vítejte zpět", b: "Pozastavení skončilo a vaše členství pokračuje. Můžete znovu rezervovat." },
+    proof_link: { s: "Vaše výpověď {P} ve studiu {STUDIO}", p: "Můžete nám poslat dokument.", h: "Můžete nám poslat dokument", b: "Máme vaši žádost o okamžité ukončení {P}. Pokud k ní máte dokument, můžete ho do {UD} poslat přes svůj účet: jeden soubor, PDF nebo obrázek. Nemusíte.", only: "Uvidí ho jen majitel studia a smaže se, jakmile studio rozhodne. Neposílejte ho prosím e-mailem." },
+    debit_failed: { s: "Vaše banka vrátila platbu za {P}", p: "Zatím nemusíte nic dělat.", h: "Vaše banka vrátila platbu", b: "Vaše banka vrátila platbu {A} za {P}. Studio vám napíše, pokud ještě něco zbývá." },
     child_added: { s: "{NAME} je ve vašem účtu", p: "Rezervujete, platíte a podepisujete vy.", h: "{NAME} je ve vašem účtu", b: "{NAME}: rezervace, platby a podpisy teď vyřizujete vy. Pokud jste to nebyli vy, řekněte to prosím studiu." },
     guardian_confirm: { s: "Potvrďte prosím: pečujete o dítě ({NAME})", p: "Stačí jedno kliknutí ve vašem účtu.", h: "Potvrďte, že pečujete o dítě: {NAME}", b: "Studio vás zapsalo jako rodiče nebo zákonného zástupce ({NAME}). Potvrďte to prosím ve svém účtu. Pak můžete za dítě rezervovat, platit a podepisovat. Pokud to nesouhlasí, řekněte to prosím studiu." },
     link_asked: { s: "Někdo žádá o propojení se zástupcem", p: "Odpovíte jedním kliknutím ve svém účtu.", h: "Propojení čeká na souhlas", b: "Někdo požádal o propojení vašeho účtu s jiným účtem ve studiu {STUDIO}: rodič nebo zákonný zástupce a dítě nebo dospívající. Pokud se žádost týká vás, odpovězte ve svém účtu. Pokud jste o propojení žádali vy, nemusíte dělat nic." },

@@ -9,7 +9,7 @@ export const DE_DE: MailWords = {
     payHow: "Bitte frag das Studio, wie du zahlen kannst.",
   },
   button: {
-    classes: "Meine Kurse ansehen", timetable: "Zum Kursplan", prices: "Preise ansehen", membership: "Meine Mitgliedschaft öffnen", account: "Mein Konto öffnen", pay: "Jetzt zahlen", claim: "Platz nehmen", buy: "Ansehen und kaufen",
+    classes: "Meine Kurse ansehen", timetable: "Zum Kursplan", prices: "Preise ansehen", membership: "Meine Mitgliedschaft öffnen", account: "Mein Konto öffnen", pay: "Jetzt zahlen", claim: "Platz nehmen", buy: "Ansehen und kaufen", document: "Dokument schicken",
     staff: "Studio öffnen",
   },
   why: {
@@ -50,6 +50,8 @@ export const DE_DE: MailWords = {
     pause_booked: { s: "Deine Pause ist gebucht: {FD} bis {UD}", p: "Während der Pause wird nichts abgebucht.", h: "Deine Pause ist gebucht", b: "Während der Pause wird nichts abgebucht, und du kannst keine Kurse buchen. Kurse, die du für diese Zeit gebucht hast, werden kostenlos abgesagt." },
     pause_ending: { s: "Deine Pause endet am {UD}", p: "Danach läuft deine Mitgliedschaft weiter.", h: "Deine Pause endet am {UD}", b: "Danach läuft deine Mitgliedschaft weiter, die nächste Zahlung wird fällig, und du kannst wieder buchen." },
     resumed: { s: "Deine Mitgliedschaft läuft weiter", p: "Du kannst wieder buchen.", h: "Willkommen zurück", b: "Deine Pause ist vorbei, und deine Mitgliedschaft läuft weiter. Du kannst wieder buchen." },
+    proof_link: { s: "Deine Kündigung von {P} bei {STUDIO}", p: "Du kannst uns ein Dokument schicken.", h: "Du kannst uns ein Dokument schicken", b: "Wir haben deine Bitte, {P} sofort zu beenden. Wenn du ein Dokument dazu hast, kannst du es bis {UD} über dein Konto schicken: eine Datei, PDF oder Bild. Du musst es nicht.", only: "Nur die Inhaberin oder der Inhaber des Studios sieht es, und es wird gelöscht, sobald das Studio entschieden hat. Bitte schick es nicht per E-Mail." },
+    debit_failed: { s: "Deine Bank hat eine Zahlung für {P} zurückgebucht", p: "Du musst noch nichts tun.", h: "Deine Bank hat eine Zahlung zurückgebucht", b: "Deine Bank hat die Zahlung von {A} für {P} zurückgebucht. Das Studio schreibt dir, falls noch etwas offen ist." },
     child_added: { s: "{NAME} ist in deinem Konto", p: "Du buchst, zahlst und unterschreibst.", h: "{NAME} ist in deinem Konto", b: "Du buchst, zahlst und unterschreibst jetzt für {NAME}. Falls du das nicht warst, sag bitte dem Studio Bescheid." },
     guardian_confirm: { s: "Bitte bestätige: Du sorgst für {NAME}", p: "Ein Klick in deinem Konto genügt.", h: "Bitte bestätige, dass du für {NAME} sorgst", b: "Das Studio hat dich als sorgeberechtigte Person für {NAME} eingetragen. Bitte bestätige das in deinem Konto. Danach kannst du für {NAME} buchen, zahlen und unterschreiben. Falls das nicht stimmt, sag bitte dem Studio Bescheid." },
     link_asked: { s: "Jemand bittet um eine Verknüpfung", p: "Ein Klick in deinem Konto genügt als Antwort.", h: "Eine Verknüpfung wartet auf ein Ja", b: "Jemand möchte bei {STUDIO} dein Konto mit einem anderen verknüpfen: eine sorgeberechtigte Person und ein Kind oder einen Jugendlichen. Wenn du gefragt wurdest, antworte bitte in deinem Konto. Wenn du selbst darum gebeten hast, musst du nichts tun." },

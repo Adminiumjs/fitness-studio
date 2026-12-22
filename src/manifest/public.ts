@@ -161,7 +161,8 @@ export const PUBLIC_ACCESS = [
   { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "due_on", "waive_until", "asked_at"], claimedBy: { table: "people", column: "payer_id" }, level: "verified" },
   { table: "withdrawals", methods: ["GET"], select: ["id", "order_id", "received_at", "refund_by", "classes_used", "classes_sold", "kept", "refund", "refunded_at", "state"], ...mine },
   { table: "owed", methods: ["GET"], select: ["id", "ref", "had", "bank_charge", "amount", "due", "state", "created_at"], ...mine },
-  { table: "serious_requests", methods: ["GET"], select: ["id", "membership_id", "state", "created_at"], claimedBy: { table: "people", column: "person_id" }, level: "verified" },
+  // For the member, and for whoever pays for them: the mail about it goes to the payer.
+  ...["person_id", "payer_id"].map((column) => ({ table: "serious_requests", ...(column === "payer_id" ? { name: "requests_paid" } : {}), methods: ["GET"], select: ["id", "membership_id", "plan_name", "state", "created_at"], claimedBy: { table: "people", column }, level: "verified" })),
 
   // ── the tablet by the door: its own location, by the key it signs in with ──
   { table: "settings", key: KIOSK, methods: ["GET"], select: ["studio_name"] },

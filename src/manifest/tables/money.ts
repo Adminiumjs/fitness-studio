@@ -12,6 +12,7 @@ import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 import { at, bool, choice, clientKey, copied, createdAt, date, decimal, fk, flag, id, int, longText, money, opt, setting, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Table } from "../columns.ts";
 import { GIFT_CARDS, PACKS } from "../add-ons.ts";
 import { MAIL_KINDS, TEXT_KINDS } from "../mail-kinds.ts";
+import { MORE_ROOM } from "../outbox-room.ts";
 
 const zero = (column: string) => ({ coalesce: [column, 0] });
 const eq = (column: string, value: string | number | boolean) => ({ eq: [column, value] });
@@ -268,6 +269,8 @@ export const PAYMENTS_TABLE: Table = table(
     text("provider", 40, "Provider", opt),
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),
     bool("voided", "Voided", false),
+    // How often the bank took it back, for the mail about it.
+    ...(MORE_ROOM ? [int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "money_events", via: "payment_id", count: true, where: { column: "kind", eq: "dispute_lost" } } } })] : []),
     // What the studio itself took, so what it gives back itself.
     money("by_hand", "Taken by hand", { default: 0, rules: { formula: { if: [{ or: [eq("voided", true), eq("method", "online")] }, 0, "amount"] } } }),
   ],
@@ -354,6 +357,7 @@ export const OUTBOX: Table = table(
     fk("notice_id", "withdrawal_notices", "Withdrawal sent by form", true),
     fk("link_id", "guardian_links", "Guardian link", true),
     fk("rules_id", "house_rules", "House rules", true),
+    fk("request_id", "serious_requests", "Request to end for a serious reason", true),
     fk("instructor_id", "instructors", "Instructor", true),
     // Whom it is about, when nothing else says so: the person whose booking is paused, or whose first class it was.
     fk("about_id", "people", "About", true),

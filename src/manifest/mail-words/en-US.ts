@@ -17,7 +17,7 @@ export const EN_US = {
     payHow: "Please ask the studio how to pay.",
   },
   button: {
-    classes: "See my classes", timetable: "See the timetable", prices: "See the prices", membership: "Open my membership", account: "Open my account", pay: "Pay now", claim: "Take the place", buy: "Look at it and buy",
+    classes: "See my classes", timetable: "See the timetable", prices: "See the prices", membership: "Open my membership", account: "Open my account", pay: "Pay now", claim: "Take the place", buy: "Look at it and buy", document: "Send a document",
     staff: "Open the studio",
   },
   why: {
@@ -58,6 +58,8 @@ export const EN_US = {
     pause_booked: { s: "Your pause is booked: from {FD} to {UD}", p: "Nothing is charged during the pause.", h: "Your pause is booked", b: "During the pause nothing is charged and no classes can be booked. Classes you booked for that time are cancelled at no cost." },
     pause_ending: { s: "Your pause ends on {UD}", p: "After that your membership continues.", h: "Your pause ends on {UD}", b: "After that your membership continues, the next payment is due, and you can book again." },
     resumed: { s: "Your membership continues", p: "You can book again.", h: "Welcome back", b: "Your pause is over and your membership continues. You can book again." },
+    proof_link: { s: "Your cancellation of {P} at {STUDIO}", p: "You can send us one document.", h: "You can send us a document", b: "We have your request to end {P} at once. If you have a document for it, you can send it through your account until {UD}: one file, a PDF or a picture. You don’t have to.", only: "Only the studio’s owner sees it, and it is deleted once the studio has decided. Please don’t send it by e-mail." },
+    debit_failed: { s: "Your bank took back a payment for {P}", p: "You don’t have to do anything yet.", h: "Your bank took back a payment", b: "Your bank took back the payment of {A} for {P}. The studio writes to you if anything is still open." },
     child_added: { s: "{NAME} is in your account", p: "You book, pay and sign for them.", h: "{NAME} is in your account", b: "You now book, pay and sign for {NAME}. If you didn’t add them, please tell the studio." },
     guardian_confirm: { s: "Please confirm: you look after {NAME}", p: "One press in your account is enough.", h: "Please confirm that you look after {NAME}", b: "The studio noted you as the parent or guardian of {NAME}. Please confirm it in your account. After that you can book, pay and sign for them. If this isn’t right, please tell the studio." },
     link_asked: { s: "Somebody asks for a guardian link", p: "One press in your account answers it.", h: "A guardian link waits for a yes", b: "Somebody asked for a link between your account and another one at {STUDIO}: a parent or guardian, and a child or teenager. If you were asked, please answer it in your account. If you asked for it yourself, there is nothing to do." },

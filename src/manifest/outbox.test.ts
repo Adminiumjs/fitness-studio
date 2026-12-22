@@ -8,7 +8,8 @@ import { LOCALES } from "./labels.ts";
 import { MAIL_KINDS, TEXT_KINDS } from "./mail-kinds.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
 import { MAIL_GAPS, MAIL_WAITS } from "./outbox-waits.ts";
-import { OUTBOX_WORD, PRODUCERS } from "./outbox.ts";
+import { MORE_ROOM, OUTBOX_ROOM } from "./outbox-room.ts";
+import { OUTBOX_WORD, PRODUCERS, WITH_ROOM } from "./outbox.ts";
 import { PENDING } from "./pending.ts";
 import { SURFACE_NAV, SURFACE_PARAMS } from "../surface-nav.ts";
 import { textTemplates } from "./texts.ts";
@@ -22,12 +23,12 @@ const of = (kind: string) => PRODUCERS.filter((p) => p.kind === kind) as (Each &
 const reach = (kind: string) => new Set(of(kind).map((p) => (p.each === undefined ? "row" : p.each.through.map((h) => `${h.table}.${h.to}`).join(" > "))));
 
 describe("what is sent", () => {
-  it("has a producer and a template for every kind, within Adminium's 64", () => {
+  it("has a producer and a template for every kind, within what Adminium allows", () => {
     const kinds = [...Object.keys(MAIL_KINDS), ...Object.keys(TEXT_KINDS)];
     expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(kinds));
     expect([...templates.map((t) => t.key), ...textTemplates().map((t) => t.key)].sort()).toEqual(Object.values(OUTBOX_WORD.kinds).sort());
-    // One more fits. Three are waiting: two would have to share a producer, or Adminium allow more.
-    expect(PRODUCERS.length).toBeLessThanOrEqual(63);
+    expect(PRODUCERS.length).toBeLessThanOrEqual(OUTBOX_ROOM);
+    expect(PRODUCERS.length + (MORE_ROOM ? 0 : WITH_ROOM.length)).toBeLessThanOrEqual(96);
   });
   it("names no kind that waits, and each that waits says for what", () => {
     for (const w of MAIL_WAITS) {
@@ -88,7 +89,7 @@ describe("what it says", () => {
     for (const t of templates) for (const b of t.locales["en-US"]!.blocks.filter((x) => x.block === "email.button")) {
       const url = String(b.data["url"]);
       if (url === "{{pay_url}}") continue;
-      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace("/l-{{order.id}}", "")}`;
+      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace(/\/(l-)?\{\{(order|request)\.id\}\}$/, "")}`;
       expect(paths, `${t.key}: ${url}`).toContain(at);
     }
   });

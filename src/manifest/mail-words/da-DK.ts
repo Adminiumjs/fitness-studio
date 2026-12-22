@@ -9,7 +9,7 @@ export const DA_DK: MailWords = {
     payHow: "Spørg studiet, hvordan du betaler.",
   },
   button: {
-    classes: "Se mine hold", timetable: "Se skemaet", prices: "Se priserne", membership: "Åbn mit medlemskab", account: "Åbn min konto", pay: "Betal nu", claim: "Tag pladsen", buy: "Se det og køb",
+    classes: "Se mine hold", timetable: "Se skemaet", prices: "Se priserne", membership: "Åbn mit medlemskab", account: "Åbn min konto", pay: "Betal nu", claim: "Tag pladsen", buy: "Se det og køb", document: "Send et dokument",
     staff: "Åbn studiet",
   },
   why: {
@@ -50,6 +50,8 @@ export const DA_DK: MailWords = {
     pause_booked: { s: "Din pause er booket: fra {FD} til {UD}", p: "Der trækkes intet under pausen.", h: "Din pause er booket", b: "Under pausen trækkes der intet, og der kan ikke bookes hold. Hold, du har booket i den tid, afmeldes uden udgift." },
     pause_ending: { s: "Din pause slutter {UD}", p: "Derefter fortsætter dit medlemskab.", h: "Din pause slutter {UD}", b: "Derefter fortsætter dit medlemskab, den næste betaling forfalder, og du kan booke igen." },
     resumed: { s: "Dit medlemskab fortsætter", p: "Du kan booke igen.", h: "Velkommen tilbage", b: "Din pause er slut, og dit medlemskab fortsætter. Du kan booke igen." },
+    proof_link: { s: "Din opsigelse af {P} hos {STUDIO}", p: "Du kan sende os et dokument.", h: "Du kan sende os et dokument", b: "Vi har fået din anmodning om at stoppe {P} med det samme. Hvis du har et dokument til det, kan du sende det via din konto indtil {UD}: én fil, PDF eller billede. Du behøver ikke.", only: "Kun studiets ejer ser det, og det slettes, når studiet har truffet sin afgørelse. Send det ikke pr. e-mail." },
+    debit_failed: { s: "Din bank har ført en betaling for {P} tilbage", p: "Du skal ikke gøre noget endnu.", h: "Din bank har ført en betaling tilbage", b: "Din bank har ført betalingen på {A} for {P} tilbage. Studiet skriver til dig, hvis der stadig mangler noget." },
     child_added: { s: "{NAME} er i din konto", p: "Du booker, betaler og skriver under.", h: "{NAME} er i din konto", b: "Du booker, betaler og skriver nu under for {NAME}. Hvis det ikke var dig, så sig det til studiet." },
     guardian_confirm: { s: "Bekræft venligst: du passer på {NAME}", p: "Ét klik i din konto er nok.", h: "Bekræft, at du passer på {NAME}", b: "Studiet har noteret dig som forælder eller værge for {NAME}. Bekræft det i din konto. Derefter kan du booke, betale og skrive under for {NAME}. Hvis det ikke passer, så sig det til studiet." },
     link_asked: { s: "Nogen beder om en værgeforbindelse", p: "Ét klik i din konto er svar nok.", h: "En forbindelse venter på et ja", b: "Nogen har bedt om en forbindelse mellem din konto og en anden hos {STUDIO}: en forælder eller værge og et barn eller en teenager. Hvis du er blevet spurgt, så svar i din konto. Hvis du selv har bedt om det, skal du ikke gøre noget." },

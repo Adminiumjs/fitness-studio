@@ -717,6 +717,11 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(JSON.stringify(asked)).not.toContain("no longer train");
         const page = (await peter.port.proof(String(asked["id"])))!;
         expect(page).toMatchObject({ state: "open", plan: "Unlimited" });
+        // One mail, to the address on file, with the way to that page and without the reason.
+        const toSend = async (who: Member) => (await mailsTo(server, String(who.row["email"]))).filter((m) => m.text.includes("/proof/"));
+        const letter = await until(async () => (await toSend(peter))[0], "the mail with the way to send it", 90_000, 1_000);
+        expect(letter.text).toContain(`proof/${String(asked["id"])}`);
+        expect(letter.text + letter.html + letter.subject).not.toContain("no longer train");
         const pdf = new File([new TextEncoder().encode("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF")], "letter.pdf", { type: "application/pdf" });
         expect(await peter.port.sendProof(String(asked["id"]), pdf)).toMatchObject({ state: "sent", file: { name: "letter.pdf" } });
         const ownerPort = await portOf(owner);
@@ -733,6 +738,27 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await until(async () => ((await row("serious_requests", asked["id"]))["state"] === "decided" ? true : undefined), "the decision told", 60_000, 500);
         expect(await ownerPort.desk.proof(request!.id)).toBeNull();
         expect((await peter.port.proof(String(asked["id"])))!.state).toBe("decided");
+        expect(await toSend(peter)).toHaveLength(1);
+      }, 300_000);
+
+      it("for a child's membership the payer is written to, and opens the page; nobody else does", async () => {
+        const jo = await member("Jo Falk", {}, true);
+        const other = await member("Ina Moos", {}, true);
+        await jo.port.addChild("Nele Falk", "2017-03-09");
+        const child = await until(async () => (await rows("people")).find((r) => r["name"] === "Nele Falk"), "the child", 30_000, 500);
+        const own = await joined(jo);
+        const held = await joined(jo, at.dance, true, String(child["id"]));
+        expect(own.id).not.toBe(held.id);
+        ok(await owner.post("/api/v1/payments/memberships/action", { id: held.id, action: "record-cancel", receivedAt: iso(now()), kind: "extraordinary", reason: "We are moving to Rome.", endsOn: null, locale: "en-US" }));
+        const asked = await until(async () => (await rows("serious_requests")).find((r) => String(r["person_id"]) === String(child["id"])), "the request", 60_000, 500);
+        expect(String(asked["payer_id"])).toBe(String(jo.row["id"]));
+        const letter = await until(async () => (await mailsTo(server, String(jo.row["email"]))).find((m) => m.text.includes(`proof/${String(asked["id"])}`)), "the payer's mail", 90_000, 1_000);
+        expect(letter.text + letter.html).not.toContain("Rome");
+        expect(await jo.port.proof(String(asked["id"]))).toMatchObject({ state: "open", plan: "Kids Dance" });
+        expect(await other.port.proof(String(asked["id"]))).toBeNull();
+        const pdf = new File([new TextEncoder().encode("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF")], "letter.pdf", { type: "application/pdf" });
+        expect(await jo.port.sendProof(String(asked["id"]), pdf)).toMatchObject({ state: "sent" });
+        await expect(other.port.sendProof(String(asked["id"]), pdf)).rejects.toThrow();
       }, 300_000);
 
       it("public holidays are there to copy, and a member's own classes in a calendar of their own", async () => {

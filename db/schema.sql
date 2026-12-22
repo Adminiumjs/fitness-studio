@@ -6,9 +6,9 @@
 -- fails when this file and the manifest disagree.
 
 DROP TABLE IF EXISTS fitness_serious_reason_files CASCADE;
-DROP TABLE IF EXISTS fitness_serious_requests CASCADE;
 DROP TABLE IF EXISTS fitness_health_consents CASCADE;
 DROP TABLE IF EXISTS fitness_outbox CASCADE;
+DROP TABLE IF EXISTS fitness_serious_requests CASCADE;
 DROP TABLE IF EXISTS fitness_withdrawal_notices CASCADE;
 DROP TABLE IF EXISTS fitness_withdrawals CASCADE;
 DROP TABLE IF EXISTS fitness_money_events CASCADE;
@@ -917,9 +917,25 @@ CREATE TABLE fitness_withdrawal_notices (
   "staff_note" VARCHAR(500)
 );
 
+CREATE TABLE fitness_serious_requests (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "ref" VARCHAR(64) NOT NULL UNIQUE,
+  "membership_id" INTEGER NOT NULL REFERENCES fitness_memberships (id),
+  "person_id" INTEGER REFERENCES fitness_people (id),
+  "payer_id" INTEGER REFERENCES fitness_people (id),
+  "location_id" INTEGER REFERENCES fitness_locations (id),
+  "plan_id" INTEGER REFERENCES fitness_membership_plans (id),
+  "plan_name" VARCHAR(80),
+  "payer_email" VARCHAR(254),
+  "language" VARCHAR(16),
+  "proof_until" TIMESTAMPTZ,
+  "state" TEXT NOT NULL DEFAULT 'open' CHECK ("state" IN ('open', 'decided'))
+);
+
 CREATE TABLE fitness_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'purchase_link', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'house_rules', 'child_added', 'guardian_confirm', 'link_asked', 'of_age_asked', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'purchase_link', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'proof_link', 'house_rules', 'child_added', 'guardian_confirm', 'link_asked', 'of_age_asked', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
   "person_id" INTEGER REFERENCES fitness_people (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
   "waiting_id" INTEGER REFERENCES fitness_waiting_list (id),
@@ -934,6 +950,7 @@ CREATE TABLE fitness_outbox (
   "notice_id" INTEGER REFERENCES fitness_withdrawal_notices (id),
   "link_id" INTEGER REFERENCES fitness_guardian_links (id),
   "rules_id" INTEGER REFERENCES fitness_house_rules (id),
+  "request_id" INTEGER REFERENCES fitness_serious_requests (id),
   "instructor_id" INTEGER REFERENCES fitness_instructors (id),
   "about_id" INTEGER REFERENCES fitness_people (id),
   "to_address" VARCHAR(254),
@@ -961,17 +978,6 @@ CREATE TABLE fitness_health_consents (
   "consent_version" INTEGER NOT NULL,
   "given_by_id" INTEGER REFERENCES fitness_people (id),
   "confirmed_at" TIMESTAMPTZ NOT NULL
-);
-
-CREATE TABLE fitness_serious_requests (
-  id SERIAL PRIMARY KEY,
-  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "ref" VARCHAR(64) NOT NULL UNIQUE,
-  "membership_id" INTEGER NOT NULL REFERENCES fitness_memberships (id),
-  "person_id" INTEGER REFERENCES fitness_people (id),
-  "payer_id" INTEGER REFERENCES fitness_people (id),
-  "location_id" INTEGER REFERENCES fitness_locations (id),
-  "state" TEXT NOT NULL DEFAULT 'open' CHECK ("state" IN ('open', 'decided'))
 );
 
 CREATE TABLE fitness_serious_reason_files (
@@ -1094,6 +1100,11 @@ CREATE INDEX idx_money_events_payment_id ON fitness_money_events ("payment_id");
 CREATE INDEX idx_withdrawals_order_id ON fitness_withdrawals ("order_id");
 CREATE INDEX idx_withdrawals_person_id ON fitness_withdrawals ("person_id");
 CREATE INDEX idx_withdrawal_notices_order_id ON fitness_withdrawal_notices ("order_id");
+CREATE INDEX idx_serious_requests_membership_id ON fitness_serious_requests ("membership_id");
+CREATE INDEX idx_serious_requests_person_id ON fitness_serious_requests ("person_id");
+CREATE INDEX idx_serious_requests_payer_id ON fitness_serious_requests ("payer_id");
+CREATE INDEX idx_serious_requests_location_id ON fitness_serious_requests ("location_id");
+CREATE INDEX idx_serious_requests_plan_id ON fitness_serious_requests ("plan_id");
 CREATE INDEX idx_outbox_person_id ON fitness_outbox ("person_id");
 CREATE INDEX idx_outbox_booking_id ON fitness_outbox ("booking_id");
 CREATE INDEX idx_outbox_waiting_id ON fitness_outbox ("waiting_id");
@@ -1108,13 +1119,10 @@ CREATE INDEX idx_outbox_withdrawal_id ON fitness_outbox ("withdrawal_id");
 CREATE INDEX idx_outbox_notice_id ON fitness_outbox ("notice_id");
 CREATE INDEX idx_outbox_link_id ON fitness_outbox ("link_id");
 CREATE INDEX idx_outbox_rules_id ON fitness_outbox ("rules_id");
+CREATE INDEX idx_outbox_request_id ON fitness_outbox ("request_id");
 CREATE INDEX idx_outbox_instructor_id ON fitness_outbox ("instructor_id");
 CREATE INDEX idx_outbox_about_id ON fitness_outbox ("about_id");
 CREATE INDEX idx_health_consents_person_id ON fitness_health_consents ("person_id");
 CREATE INDEX idx_health_consents_given_by_id ON fitness_health_consents ("given_by_id");
-CREATE INDEX idx_serious_requests_membership_id ON fitness_serious_requests ("membership_id");
-CREATE INDEX idx_serious_requests_person_id ON fitness_serious_requests ("person_id");
-CREATE INDEX idx_serious_requests_payer_id ON fitness_serious_requests ("payer_id");
-CREATE INDEX idx_serious_requests_location_id ON fitness_serious_requests ("location_id");
 CREATE INDEX idx_serious_reason_files_request_id ON fitness_serious_reason_files ("request_id");
 CREATE INDEX idx_serious_reason_files_person_id ON fitness_serious_reason_files ("person_id");

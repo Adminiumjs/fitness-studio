@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { KEY } from "../manifest/build.ts";
 import { MAIL_KINDS, TEXT_KINDS, type MailKind } from "../manifest/mail-kinds.ts";
+import { MORE_ROOM } from "../manifest/outbox-room.ts";
 import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { inbox, joinOnDemo, signedIn, type Mail } from "../testing/member.ts";
 
@@ -331,6 +332,17 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         await act("rehearse", { step: "service-gives-up" });
         await told("member_lapsed");
         await act("rehearse", { step: "pay-outstanding" });
+        if (MORE_ROOM) {
+          await act("rehearse", { step: "dispute" });
+          const taken = await until(async () => (await rows("membership_periods")).find((p) => String(p["membership_id"]) === String(m["id"]) && Number(p["came_back"]) === 1), "the payment taken back", 60_000, 1_000);
+          await sent("debit_failed", taken, "period_id", ADMIN.email, lang);
+        }
+        // Asked by letter: where to send a document, and never the reason. Nothing goes once it is decided.
+        await act("action", { action: "record-cancel", receivedAt: iso(0), kind: "extraordinary", reason: "My knee is broken.", endsOn: null, locale: lang });
+        const request = await until(async () => (await rows("serious_requests")).find((r) => String(r["membership_id"]) === String(m["id"])), "the request", 60_000, 500);
+        const link = await sent("proof_link", request, "request_id", ADMIN.email, lang);
+        expect(link.text).toContain(`proof/${String(request["id"])}`);
+        expect(link.html + link.text + link.subject).not.toContain("knee");
         await act("action", { action: "cancel" });
         await told("member_ending");
         await act("action", { action: "cancel-now", refund: null });

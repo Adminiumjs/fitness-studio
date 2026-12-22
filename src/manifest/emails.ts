@@ -72,6 +72,9 @@ const MARKS: Record<OwnKind, Marks> = {
   pause_booked: ofPause,
   pause_ending: ofPause,
   resumed: ofPause,
+  // Named by the studio and the plan, and never by a reason.
+  proof_link: { "{P}": "{{request.plan_name}}", "{UD}": "{{request.proof_until.day_month}}" },
+  debit_failed: { "{P}": "{{period.plan_name}}", "{A}": "{{period.amount.money}}" },
   house_rules: {},
   child_added: ofChild,
   guardian_confirm: ofChild,
@@ -83,7 +86,7 @@ const MARKS: Record<OwnKind, Marks> = {
   staff_cancelled: ofClass,
   staff_no_pay_rule: { "{NAME}": "{{instructor.name}}" },
 };
-export const OWN_KINDS = Object.keys(MARKS) as OwnKind[];
+export const OWN_KINDS = (Object.keys(MARKS) as OwnKind[]).filter((kind) => kind in MAIL_KINDS);
 
 export const fillMarks = (text: string, marks: Marks): string => text.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? COMMON[mark] ?? mark);
 
@@ -189,6 +192,10 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
         button(w.button.membership, page("membership")),
         ...contract(tag, { terms: "order.legal.terms", withdrawalInfo: "order.legal.withdrawal_info", distance: "order.mail_distance", early: "order.mail_early", acceptedAt: "order.terms_accepted_at", earlyLabel: n.earlyUse, earlyWords: "early.askPack", received: n.received }),
       ];
+    case "proof_link":
+      return [heading, body(), button(w.button.document, page("proof/{{request.id}}")), note("only", words["only"]!)];
+    case "debit_failed":
+      return [heading, body(), membership];
     case "purchase_link":
       return [heading, body(), button(w.button.buy, page("join/l-{{order.id}}"))];
     case "owed":

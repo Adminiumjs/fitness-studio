@@ -1,9 +1,11 @@
+import { MORE_ROOM } from "./outbox-room.ts";
+
 /**
  * Every e-mail and text the studio sends of its own, by kind. Adminium writes some itself, and they are not here: the
  * sign-in code, the receipt of a cancelled contract, a decision about a serious reason, a new price and its reminder, and
  * the yearly question about health answers.
  */
-export const MAIL_KINDS = {
+const MAILS = {
   // a class: to the person and to their active guardians, never to whoever only pays
   booked: "Booked",
   reminder: "Reminder",
@@ -38,6 +40,7 @@ export const MAIL_KINDS = {
   pause_booked: "Pause booked",
   pause_ending: "Pause ending",
   resumed: "Membership running again",
+  proof_link: "Cancellation: where to send a document",
   // people
   house_rules: "House rules changed",
   child_added: "Child added",
@@ -50,6 +53,9 @@ export const MAIL_KINDS = {
   staff_cancelled: "Staff: class cancelled",
   staff_no_pay_rule: "Staff: no pay rule",
 };
+/** Written, and in the manifest once an outbox may hold more (`outbox-room.ts`). */
+export const MAILS_WITH_ROOM = { debit_failed: "Payment taken back by the bank" };
+export const MAIL_KINDS = { ...MAILS, ...(MORE_ROOM ? MAILS_WITH_ROOM : {}) } as typeof MAILS & typeof MAILS_WITH_ROOM;
 export type MailKind = keyof typeof MAIL_KINDS;
 /** A text beside an e-mail of the same event, only to a person who said yes to texts. */
 export const TEXT_KINDS = {

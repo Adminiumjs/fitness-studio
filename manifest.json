@@ -20120,6 +20120,7 @@
               "pause_booked",
               "pause_ending",
               "resumed",
+              "proof_link",
               "house_rules",
               "child_added",
               "guardian_confirm",
@@ -20456,6 +20457,16 @@
                     "ar-EG": "العضوية مستمرة مجددًا",
                     "zh-CN": "会籍已恢复",
                     "zh-TW": "會籍已恢復"
+                  },
+                  "proof_link": {
+                    "en-US": "Cancellation: where to send a document",
+                    "de-DE": "Kündigung: wohin mit einem Dokument",
+                    "fr-FR": "Résiliation : où envoyer un document",
+                    "da-DK": "Opsigelse: hvor et dokument sendes hen",
+                    "cs-CZ": "Výpověď: kam poslat dokument",
+                    "ar-EG": "الإلغاء: أين يُرسل المستند",
+                    "zh-CN": "取消：在何处发送文件",
+                    "zh-TW": "取消：在何處傳送文件"
                   },
                   "house_rules": {
                     "en-US": "House rules changed",
@@ -20812,6 +20823,22 @@
               "ar-EG": "قواعد الاستوديو",
               "zh-CN": "守则",
               "zh-TW": "守則"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "request_id",
+            "type": "fk",
+            "references": "serious_requests",
+            "label": {
+              "en-US": "Request to end for a serious reason",
+              "de-DE": "Kündigung aus wichtigem Grund",
+              "fr-FR": "Demande de résiliation pour motif sérieux",
+              "da-DK": "Anmodning om ophør af vægtig grund",
+              "cs-CZ": "Žádost o ukončení ze závažného důvodu",
+              "ar-EG": "طلب إنهاء لسبب جدي",
+              "zh-CN": "因重大理由终止的申请",
+              "zh-TW": "因重大理由終止的申請"
             },
             "nullable": true
           },
@@ -21459,6 +21486,123 @@
               "copy": {
                 "via": "membership_id",
                 "from": "location_id"
+              }
+            }
+          },
+          {
+            "ref": "plan_id",
+            "type": "fk",
+            "references": "membership_plans",
+            "label": {
+              "en-US": "Plan",
+              "de-DE": "Tarif",
+              "fr-FR": "Formule",
+              "da-DK": "Abonnement",
+              "cs-CZ": "Tarif",
+              "ar-EG": "الخطة",
+              "zh-CN": "方案",
+              "zh-TW": "方案"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "plan_id"
+              }
+            }
+          },
+          {
+            "ref": "plan_name",
+            "type": "text",
+            "maxLength": 80,
+            "label": {
+              "en-US": "Plan's name",
+              "de-DE": "Name des Tarifs",
+              "fr-FR": "Nom de la formule",
+              "da-DK": "Abonnementets navn",
+              "cs-CZ": "Název tarifu",
+              "ar-EG": "اسم الخطة",
+              "zh-CN": "方案名称",
+              "zh-TW": "方案名稱"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "plan_id",
+                "from": "name"
+              }
+            }
+          },
+          {
+            "ref": "payer_email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "Payer's e-mail",
+              "de-DE": "E-Mail der zahlenden Person",
+              "fr-FR": "E-mail du payeur",
+              "da-DK": "Betalerens e-mail",
+              "cs-CZ": "E-mail plátce",
+              "ar-EG": "البريد الإلكتروني للدافع",
+              "zh-CN": "付款人邮箱",
+              "zh-TW": "付款人電子郵件"
+            },
+            "nullable": true,
+            "semantic": "email",
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "email",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "language",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "proof_until",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "A document can be sent until",
+              "de-DE": "Dokument möglich bis",
+              "fr-FR": "Document possible jusqu'au",
+              "da-DK": "Dokument kan sendes indtil",
+              "cs-CZ": "Dokument lze poslat do",
+              "ar-EG": "يمكن إرسال مستند حتى",
+              "zh-CN": "可发送文件至",
+              "zh-TW": "可傳送文件至"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addMinutes": {
+                    "hours": 720
+                  }
+                },
+                "on": "create"
               }
             }
           },
@@ -26238,12 +26382,32 @@
       "select": [
         "id",
         "membership_id",
+        "plan_name",
         "state",
         "created_at"
       ],
       "claimedBy": {
         "table": "people",
         "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "serious_requests",
+      "name": "requests_paid",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "membership_id",
+        "plan_name",
+        "state",
+        "created_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "payer_id"
       },
       "level": "verified"
     },
@@ -27165,6 +27329,7 @@
       "membership": "membership_id",
       "rules": "rules_id",
       "guardian_link": "link_id",
+      "request": "request_id",
       "about": "about_id",
       "instructor": "instructor_id"
     },
@@ -27219,6 +27384,7 @@
       "pause_booked": "fitness-pause-booked",
       "pause_ending": "fitness-pause-ending",
       "resumed": "fitness-resumed",
+      "proof_link": "fitness-proof-link",
       "house_rules": "fitness-house-rules",
       "child_added": "fitness-child-added",
       "guardian_confirm": "fitness-guardian-confirm",
@@ -27271,6 +27437,7 @@
       "pause_booked": "service",
       "pause_ending": "service",
       "resumed": "service",
+      "proof_link": "service",
       "house_rules": "service",
       "child_added": "service",
       "guardian_confirm": "service",
@@ -28917,6 +29084,31 @@
             "column": "email"
           }
         }
+      },
+      {
+        "kind": "proof_link",
+        "link": "request_id",
+        "onCreate": {
+          "table": "serious_requests",
+          "where": {
+            "column": "state",
+            "eq": "open"
+          }
+        },
+        "recipient": {
+          "column": "payer_email",
+          "language": "language"
+        },
+        "holdSeconds": 5,
+        "dropWhen": [
+          {
+            "column": "state",
+            "in": [
+              "decided"
+            ],
+            "reason": "no-longer-needed"
+          }
+        ]
       },
       {
         "kind": "reminder_text",
@@ -47201,6 +47393,356 @@
               "data": {
                 "label": "查看課程表",
                 "url": "{{booking_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此郵件，是因為你在{{appName}}有帳戶。"
+        }
+      }
+    },
+    {
+      "key": "fitness-proof-link",
+      "name": {
+        "en-US": "Cancellation: where to send a document",
+        "de-DE": "Kündigung: wohin mit einem Dokument",
+        "fr-FR": "Résiliation : où envoyer un document",
+        "da-DK": "Opsigelse: hvor et dokument sendes hen",
+        "cs-CZ": "Výpověď: kam poslat dokument",
+        "ar-EG": "الإلغاء: أين يُرسل المستند",
+        "zh-CN": "取消：在何处发送文件",
+        "zh-TW": "取消：在何處傳送文件"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your cancellation of {{request.plan_name}} at {{appName}}",
+          "preheader": "You can send us one document.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You can send us a document"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "We have your request to end {{request.plan_name}} at once. If you have a document for it, you can send it through your account until {{request.proof_until.day_month}}: one file, a PDF or a picture. You don’t have to."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Send a document",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "Only the studio’s owner sees it, and it is deleted once the studio has decided. Please don’t send it by e-mail."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Deine Kündigung von {{request.plan_name}} bei {{appName}}",
+          "preheader": "Du kannst uns ein Dokument schicken.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du kannst uns ein Dokument schicken"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Wir haben deine Bitte, {{request.plan_name}} sofort zu beenden. Wenn du ein Dokument dazu hast, kannst du es bis {{request.proof_until.day_month}} über dein Konto schicken: eine Datei, PDF oder Bild. Du musst es nicht."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Dokument schicken",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "Nur die Inhaberin oder der Inhaber des Studios sieht es, und es wird gelöscht, sobald das Studio entschieden hat. Bitte schick es nicht per E-Mail."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast."
+        },
+        "fr-FR": {
+          "subject": "Votre résiliation de {{request.plan_name}} chez {{appName}}",
+          "preheader": "Vous pouvez nous envoyer un document.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vous pouvez nous envoyer un document"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nous avons reçu votre demande de mettre fin à {{request.plan_name}} immédiatement. Si vous avez un document à ce sujet, vous pouvez l’envoyer depuis votre compte jusqu’au {{request.proof_until.day_month}} : un seul fichier, PDF ou image. Ce n’est pas obligatoire."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Envoyer un document",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "Seul le propriétaire du studio le voit, et il est supprimé dès que le studio a décidé. Ne l’envoyez pas par e-mail."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nVous recevez cet e-mail parce que vous avez un compte chez {{appName}}."
+        },
+        "da-DK": {
+          "subject": "Din opsigelse af {{request.plan_name}} hos {{appName}}",
+          "preheader": "Du kan sende os et dokument.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du kan sende os et dokument"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vi har fået din anmodning om at stoppe {{request.plan_name}} med det samme. Hvis du har et dokument til det, kan du sende det via din konto indtil {{request.proof_until.day_month}}: én fil, PDF eller billede. Du behøver ikke."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Send et dokument",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "Kun studiets ejer ser det, og det slettes, når studiet har truffet sin afgørelse. Send det ikke pr. e-mail."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu får denne e-mail, fordi du har en konto hos {{appName}}."
+        },
+        "cs-CZ": {
+          "subject": "Vaše výpověď {{request.plan_name}} ve studiu {{appName}}",
+          "preheader": "Můžete nám poslat dokument.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Můžete nám poslat dokument"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Máme vaši žádost o okamžité ukončení {{request.plan_name}}. Pokud k ní máte dokument, můžete ho do {{request.proof_until.day_month}} poslat přes svůj účet: jeden soubor, PDF nebo obrázek. Nemusíte."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Poslat dokument",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "Uvidí ho jen majitel studia a smaže se, jakmile studio rozhodne. Neposílejte ho prosím e-mailem."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet ve studiu {{appName}}."
+        },
+        "ar-EG": {
+          "subject": "إلغاؤك لـ {{request.plan_name}} في {{appName}}",
+          "preheader": "يمكنك إرسال مستند إلينا.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "يمكنك إرسال مستند إلينا"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "وصلنا طلبك إنهاء {{request.plan_name}} فورًا. إن كان لديك مستند بشأنه فيمكنك إرساله من حسابك حتى {{request.proof_until.day_month}}: ملف واحد، PDF أو صورة. لست ملزمًا بذلك."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "إرسال مستند",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "لا يراه إلا مالك الاستوديو، ويُحذف فور اتخاذ الاستوديو قراره. يرجى عدم إرساله بالبريد الإلكتروني."
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا لدى {{appName}}."
+        },
+        "zh-CN": {
+          "subject": "你在{{appName}}取消{{request.plan_name}}",
+          "preheader": "你可以向我们发送一份文件。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你可以向我们发送一份文件"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "我们已收到你立即终止{{request.plan_name}}的请求。如果你有相关文件，可以在 {{request.proof_until.day_month}} 之前通过你的账户发送：一个文件，PDF 或图片。这不是必须的。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "发送文件",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "只有工作室负责人能看到它，工作室作出决定后即删除。请不要通过电子邮件发送。"
+                ],
+                "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此邮件，是因为你在{{appName}}有账户。"
+        },
+        "zh-TW": {
+          "subject": "你在{{appName}}取消{{request.plan_name}}",
+          "preheader": "你可以向我們傳送一份文件。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你可以向我們傳送一份文件"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "我們已收到你立即終止{{request.plan_name}}的請求。如果你有相關文件，可以在 {{request.proof_until.day_month}} 之前透過你的帳戶傳送：一個檔案，PDF 或圖片。這不是必須的。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "傳送文件",
+                "url": "{{booking_url}}proof/{{request.id}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "only",
+              "data": {
+                "paras": [
+                  "只有工作室負責人能看到它，工作室作出決定後即刪除。請不要透過電子郵件傳送。"
+                ],
+                "tone": "muted"
               }
             }
           ],

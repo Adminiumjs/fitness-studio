@@ -38,6 +38,12 @@ export const SERIOUS_REQUESTS: Table = table("serious_requests", "Request to end
   fk("person_id", "people", "Member", true, { rules: { copy: { via: "membership_id", from: "person_id" } } }),
   fk("payer_id", "people", "Paid by", true, { rules: { copy: { via: "membership_id", from: "payer_id" } } }),
   fk("location_id", "locations", "Sold at", true, { rules: { copy: { via: "membership_id", from: "location_id" } } }),
+  fk("plan_id", "membership_plans", "Plan", true, { rules: { copy: { via: "membership_id", from: "plan_id" } } }),
+  text("plan_name", 80, "Plan's name", { ...opt, rules: { personal: false, copy: { via: "plan_id", from: "name" } } }),
+  // Who is written to: the address and language of whoever pays, as they are now. The page closes thirty days after.
+  text("payer_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "membership_id", from: "email", mode: "always" } } }),
+  text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
+  at("proof_until", "A document can be sent until", { ...opt, rules: { stamp: { set: { addMinutes: { hours: 720 } }, on: "create" } } }),
   choice("state", "Status", { open: "Waiting for the owner", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
 ]);
 

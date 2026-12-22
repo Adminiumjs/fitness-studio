@@ -639,12 +639,14 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       }
     },
     proof: async (request): Promise<ProofPage | null> => {
-      const row = (await all("serious_requests")).find((r) => String(r["id"]) === request);
+      // Their own, or one of somebody they pay for.
+      const lists = Object.keys(await (refs ??= client.config().then((c) => c.refs))).filter((name) => /(^|_)serious_requests_verified(_\d+)?$/.test(name));
+      const row = (await Promise.all(lists.map((name) => all("serious_requests", undefined, name)))).flat().find((r) => String(r["id"]) === request);
       if (row === undefined) return null;
-      const [state, mine] = await Promise.all([client.proofs.state("serious_requests", request), membershipViews()]);
+      const state = await client.proofs.state("serious_requests", request);
       const until = state.until ?? new Date(Date.parse(String(row["created_at"])) + 30 * 86_400_000).toISOString();
       return {
-        plan: mine.find((m) => m.state !== "ended")?.plan ?? "", request, receivedAt: String(row["created_at"]), until,
+        plan: String(row["plan_name"] ?? ""), request, receivedAt: String(row["created_at"]), until,
         state: row["state"] === "decided" ? "decided" : !state.open ? "expired" : state.given ? "sent" : "open",
         file: state.given ? { name: null, at: null } : null,
       };

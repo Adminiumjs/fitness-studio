@@ -10,9 +10,7 @@ export interface MailWaits {
   producers: number;
 }
 export const MAIL_WAITS: MailWaits[] = [
-  { kind: "proof_link", pending: null, needs: "A link on a message to the request it is about: the row is there (`serious_requests`), the page is found under the account until then", producers: 1 },
   { kind: "mandate_active", pending: null, needs: "A mandate set up, replaced or refused, told to the app: the payment service's own events reach no table", producers: 1 },
-  { kind: "debit_failed", pending: null, needs: "A direct debit that failed late or was charged back, as a change of the payment's row", producers: 1 },
 ];
 /** Mails somebody else sends: no producer of this app's. Offers says that a pack is running low or ends soon, once the studio switches it on there. */
 export const MAILS_OF_OFFERS = ["running low", "ends soon"];

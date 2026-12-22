@@ -5,11 +5,12 @@
  * the payer as a payer, who may be a parent with no link any more and must not learn where a child will be. A child has no
  * address, so their own copy ends as "no e-mail on file" and the guardians' go. What is owed goes to whoever owes it, alone.
  *
- * An outbox holds 64 producers. What waits for Adminium is in `outbox-waits.ts`, with the producers it will need.
+ * How many producers an outbox may hold is in `outbox-room.ts`. What waits for Adminium is in `outbox-waits.ts`, with the producers it will need.
  */
 import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
 
 import { MAIL_KINDS, TEXT_KINDS, templateKey, type MailKind, type TextKind } from "./mail-kinds.ts";
+import { MORE_ROOM } from "./outbox-room.ts";
 
 type Producer = Record<string, unknown> & { kind: string; link: string };
 type Event = Record<string, unknown>;
@@ -39,6 +40,12 @@ const listTo = (state: string): Event => ({ onChange: { table: "waiting_list", c
 const memberTo = (status: string | string[]): Event => ({ onChange: { table: "memberships", column: "status", to: status }, recipient: { column: "email", language: "language" } });
 const pauseTo = (state: string): Event => ({ onChange: { table: "pauses", column: "state", to: state }, recipient: { column: "payer_email", language: "language" } });
 const INSTRUCTOR = { from: "instructor_id", user: { table: "instructors", column: "user_id" } };
+
+/** Written, and in once an outbox may hold more (`outbox-room.ts`). */
+export const WITH_ROOM: Producer[] = [
+  // The bank took a membership's payment back after it was paid: a debit returned late, or a charge disputed and lost. What is open then, the studio writes itself (`owed`).
+  { kind: "debit_failed", link: "period_id", onChange: { table: "membership_periods", column: "came_back", to: 1 }, recipient: { column: "holder_email", language: "language" } },
+];
 
 export const PRODUCERS: Producer[] = [
   // ── a class ──
@@ -102,6 +109,10 @@ export const PRODUCERS: Producer[] = [
   { kind: "staff_cancelled", link: "session_id", onChange: { table: "sessions", column: "state", to: "cancelled" }, staff: INSTRUCTOR },
   // To the studio's own address, once an instructor.
   { kind: "staff_no_pay_rule", link: "instructor_id", onCreate: { table: "sessions", via: "instructor_id", where: { column: "pay_missing", eq: 1 } }, recipient: { setting: { table: "settings", column: "email" } } },
+  // ── a cancellation for a serious reason ──
+  // Once, as the request opens; not if it was decided meanwhile. To whoever pays, and it says no reason.
+  { kind: "proof_link", link: "request_id", onCreate: { table: "serious_requests", where: { column: "state", eq: "open" } }, recipient: { column: "payer_email", language: "language" }, holdSeconds: 5, dropWhen: gone("decided") },
+  ...(MORE_ROOM ? WITH_ROOM : []),
   // ── texts, beside the e-mail, to the person's own number ──
   { kind: "reminder_text", link: "booking_id", ...REMINDER, optIn: true },
   { kind: "list_booked_text", link: "booking_id", onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] } },
@@ -116,7 +127,7 @@ export const OUTBOX_WORD = {
   table: "outbox",
   columns: { kind: "kind", status: "status", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was", textReason: "text_reason" },
   // The first that can be paid now is what "Pay now" opens.
-  links: { fee: "fee_id", owed: "owed_id", pause: "pause_id", booking: "booking_id", waiting: "waiting_id", session: "session_id", order: "order_id", returned: "withdrawal_id", withdrawal: "notice_id", membership: "membership_id", rules: "rules_id", guardian_link: "link_id", about: "about_id", instructor: "instructor_id" },
+  links: { fee: "fee_id", owed: "owed_id", pause: "pause_id", booking: "booking_id", waiting: "waiting_id", session: "session_id", order: "order_id", returned: "withdrawal_id", withdrawal: "notice_id", membership: "membership_id", ...(MORE_ROOM ? { period: "period_id" } : {}), rules: "rules_id", guardian_link: "link_id", request: "request_id", about: "about_id", instructor: "instructor_id" },
   recipient: { via: "person_id", table: "people", email: "email", name: "name", language: "language", phone: "phone", optIn: "reminders" },
   settings: { table: "settings", name: "studio_name", replyTo: "email", phone: "phone" },
   pages: { booking: "/", manage: "/account" },

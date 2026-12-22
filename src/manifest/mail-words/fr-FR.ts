@@ -9,7 +9,7 @@ export const FR_FR: MailWords = {
     payHow: "Demandez au studio comment payer.",
   },
   button: {
-    classes: "Voir mes cours", timetable: "Voir le planning", prices: "Voir les prix", membership: "Ouvrir mon abonnement", account: "Ouvrir mon compte", pay: "Payer", claim: "Prendre la place", buy: "Voir et acheter",
+    classes: "Voir mes cours", timetable: "Voir le planning", prices: "Voir les prix", membership: "Ouvrir mon abonnement", account: "Ouvrir mon compte", pay: "Payer", claim: "Prendre la place", buy: "Voir et acheter", document: "Envoyer un document",
     staff: "Ouvrir le studio",
   },
   why: {
@@ -50,6 +50,8 @@ export const FR_FR: MailWords = {
     pause_booked: { s: "Votre pause est réservée : du {FD} au {UD}", p: "Rien n’est débité pendant la pause.", h: "Votre pause est réservée", b: "Pendant la pause, rien n’est débité et aucun cours ne peut être réservé. Les cours réservés pour cette période sont annulés sans frais." },
     pause_ending: { s: "Votre pause se termine le {UD}", p: "Ensuite, votre abonnement continue.", h: "Votre pause se termine le {UD}", b: "Ensuite, votre abonnement continue, le prochain paiement est dû et vous pouvez réserver à nouveau." },
     resumed: { s: "Votre abonnement continue", p: "Vous pouvez réserver à nouveau.", h: "Bon retour parmi nous", b: "Votre pause est terminée et votre abonnement continue. Vous pouvez réserver à nouveau." },
+    proof_link: { s: "Votre résiliation de {P} chez {STUDIO}", p: "Vous pouvez nous envoyer un document.", h: "Vous pouvez nous envoyer un document", b: "Nous avons reçu votre demande de mettre fin à {P} immédiatement. Si vous avez un document à ce sujet, vous pouvez l’envoyer depuis votre compte jusqu’au {UD} : un seul fichier, PDF ou image. Ce n’est pas obligatoire.", only: "Seul le propriétaire du studio le voit, et il est supprimé dès que le studio a décidé. Ne l’envoyez pas par e-mail." },
+    debit_failed: { s: "Votre banque a repris un paiement pour {P}", p: "Vous n’avez rien à faire pour l’instant.", h: "Votre banque a repris un paiement", b: "Votre banque a repris le paiement de {A} pour {P}. Le studio vous écrit s’il reste quelque chose à payer." },
     child_added: { s: "{NAME} est dans votre compte", p: "Vous réservez, payez et signez.", h: "{NAME} est dans votre compte", b: "Vous réservez, payez et signez désormais pour {NAME}. Si ce n’était pas vous, prévenez le studio." },
     guardian_confirm: { s: "Merci de confirmer : vous vous occupez de {NAME}", p: "Un clic dans votre compte suffit.", h: "Confirmez que vous vous occupez de {NAME}", b: "Le studio vous a inscrit comme parent ou tuteur de {NAME}. Confirmez-le dans votre compte. Vous pourrez ensuite réserver, payer et signer pour {NAME}. Si c’est une erreur, prévenez le studio." },
     link_asked: { s: "Quelqu’un demande un lien de tutelle", p: "Un clic dans votre compte suffit pour répondre.", h: "Un lien attend une réponse", b: "Quelqu’un a demandé un lien entre votre compte et un autre chez {STUDIO} : un parent ou tuteur, et un enfant ou un adolescent. Si la demande vous est adressée, répondez-y dans votre compte. Si vous l’avez faite vous-même, vous n’avez rien à faire." },
