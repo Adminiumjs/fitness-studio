@@ -5,6 +5,9 @@
 -- by hand: change the manifest and regenerate. src/data/sample.test.ts
 -- fails when this file and the manifest disagree.
 
+DROP TABLE IF EXISTS fitness_serious_reason_files CASCADE;
+DROP TABLE IF EXISTS fitness_serious_requests CASCADE;
+DROP TABLE IF EXISTS fitness_health_consents CASCADE;
 DROP TABLE IF EXISTS fitness_outbox CASCADE;
 DROP TABLE IF EXISTS fitness_withdrawal_notices CASCADE;
 DROP TABLE IF EXISTS fitness_withdrawals CASCADE;
@@ -13,7 +16,6 @@ DROP TABLE IF EXISTS fitness_payments CASCADE;
 DROP TABLE IF EXISTS fitness_owed CASCADE;
 DROP TABLE IF EXISTS fitness_order_lines CASCADE;
 DROP TABLE IF EXISTS fitness_orders CASCADE;
-DROP TABLE IF EXISTS fitness_pack_product_locations CASCADE;
 DROP TABLE IF EXISTS fitness_pack_products CASCADE;
 DROP TABLE IF EXISTS fitness_fees CASCADE;
 DROP TABLE IF EXISTS fitness_strikes CASCADE;
@@ -204,6 +206,7 @@ CREATE TABLE fitness_class_types (
   "group_id" INTEGER REFERENCES fitness_class_groups (id),
   "wide_group_id" INTEGER REFERENCES fitness_class_groups (id),
   "drop_in_id" INTEGER REFERENCES fitness_drop_ins (id),
+  "free" BOOLEAN NOT NULL DEFAULT FALSE,
   "age_from" INTEGER,
   "age_to" INTEGER,
   "places" INTEGER,
@@ -294,7 +297,6 @@ CREATE TABLE fitness_people (
   "language" VARCHAR(16),
   "photo" VARCHAR(500),
   "born_on" DATE,
-  "minor" BOOLEAN NOT NULL DEFAULT FALSE,
   "home_location_id" INTEGER REFERENCES fitness_locations (id),
   "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'invited', 'blocked')),
   "blocked_until" TIMESTAMPTZ,
@@ -313,6 +315,8 @@ CREATE TABLE fitness_guardian_links (
   "guardian_proved_at" TIMESTAMPTZ,
   "child_accepted_at" TIMESTAMPTZ,
   "desk_confirmed_at" TIMESTAMPTZ,
+  "added_by_guardian_at" TIMESTAMPTZ,
+  "of_age_asked_at" TIMESTAMPTZ,
   "desk_confirmed_by" VARCHAR(120),
   "desk_check" VARCHAR(200),
   "invite_ends_at" TIMESTAMPTZ,
@@ -355,6 +359,7 @@ CREATE TABLE fitness_timetable_slots (
   "online_places" INTEGER,
   "from_on" DATE NOT NULL,
   "until_on" DATE,
+  "changes_from" DATE,
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
   "made_by" VARCHAR(120)
 );
@@ -363,9 +368,11 @@ CREATE TABLE fitness_closures (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "location_id" INTEGER REFERENCES fitness_locations (id),
+  "everywhere" BOOLEAN NOT NULL DEFAULT FALSE,
   "from_on" DATE NOT NULL,
   "to_on" DATE NOT NULL,
   "reason" VARCHAR(120) NOT NULL,
+  "holiday_id" INTEGER,
   "active" BOOLEAN NOT NULL DEFAULT TRUE,
   "made_by" VARCHAR(120)
 );
@@ -383,6 +390,10 @@ CREATE TABLE fitness_sessions (
   "wide_group_id" INTEGER REFERENCES fitness_class_groups (id),
   "drop_in_id" INTEGER REFERENCES fitness_drop_ins (id),
   "drop_in_price" NUMERIC(12, 2),
+  "drop_in_desk_only" BOOLEAN DEFAULT FALSE,
+  "free" BOOLEAN DEFAULT FALSE,
+  "age_from" INTEGER,
+  "age_to" INTEGER,
   "room_id" INTEGER NOT NULL REFERENCES fitness_rooms (id),
   "location_id" INTEGER REFERENCES fitness_locations (id),
   "instructor_id" INTEGER REFERENCES fitness_instructors (id),
@@ -402,6 +413,7 @@ CREATE TABLE fitness_sessions (
   "time_by_hand" BOOLEAN NOT NULL DEFAULT FALSE,
   "room_by_hand" BOOLEAN NOT NULL DEFAULT FALSE,
   "places_by_hand" BOOLEAN NOT NULL DEFAULT FALSE,
+  "kind_by_hand" BOOLEAN NOT NULL DEFAULT FALSE,
   "change_note" VARCHAR(200),
   "state" TEXT NOT NULL DEFAULT 'planned' CHECK ("state" IN ('planned', 'taught', 'settled', 'cancelled')),
   "taught_at" TIMESTAMPTZ,
@@ -410,6 +422,8 @@ CREATE TABLE fitness_sessions (
   "tell_members" BOOLEAN NOT NULL DEFAULT TRUE,
   "settles_at" TIMESTAMPTZ,
   "booked" INTEGER NOT NULL DEFAULT 0,
+  "booked_online" INTEGER NOT NULL DEFAULT 0,
+  "offered" INTEGER NOT NULL DEFAULT 0,
   "waiting" INTEGER NOT NULL DEFAULT 0,
   "came" INTEGER NOT NULL DEFAULT 0,
   "heads_counted" INTEGER,
@@ -463,6 +477,7 @@ CREATE TABLE fitness_membership_plans (
   "per_week" INTEGER,
   "per_month" INTEGER,
   "guardians_only" BOOLEAN NOT NULL DEFAULT FALSE,
+  "open_days" INTEGER,
   "pause_on" BOOLEAN NOT NULL DEFAULT FALSE,
   "pauses_a_year" INTEGER,
   "pause_min_periods" INTEGER,
@@ -495,7 +510,8 @@ CREATE TABLE fitness_memberships (
   "email" VARCHAR(254),
   "plan_id" INTEGER NOT NULL REFERENCES fitness_membership_plans (id),
   "next_plan_id" INTEGER REFERENCES fitness_membership_plans (id),
-  "status" TEXT NOT NULL DEFAULT 'pending' CHECK ("status" IN ('pending', 'trial', 'active', 'past_due', 'lapsed', 'paused', 'ending', 'ended')),
+  "status" TEXT NOT NULL DEFAULT 'pending' CHECK ("status" IN ('pending', 'scheduled', 'trial', 'active', 'past_due', 'lapsed', 'paused', 'ending', 'ended')),
+  "starts_at" TIMESTAMPTZ,
   "paid_through" DATE,
   "renews_at" TIMESTAMPTZ,
   "trial_ends_at" TIMESTAMPTZ,
@@ -506,6 +522,7 @@ CREATE TABLE fitness_memberships (
   "terms_accepted_at" TIMESTAMPTZ,
   "early_start" BOOLEAN NOT NULL DEFAULT FALSE,
   "joined_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "ended_at" TIMESTAMPTZ,
   "location_id" INTEGER REFERENCES fitness_locations (id),
   "channel" TEXT NOT NULL DEFAULT 'online' CHECK ("channel" IN ('online', 'link', 'desk')),
   "staff_note" VARCHAR(500)
@@ -549,26 +566,34 @@ CREATE TABLE fitness_pauses (
 CREATE TABLE fitness_bookings (
   id SERIAL PRIMARY KEY,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "client_key" VARCHAR(36) UNIQUE,
+  "client_key" VARCHAR(64) UNIQUE,
   "ref" VARCHAR(12) UNIQUE,
   "session_id" INTEGER NOT NULL REFERENCES fitness_sessions (id),
   "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
   "booked_by_id" INTEGER REFERENCES fitness_people (id),
+  "payer_id" INTEGER REFERENCES fitness_people (id),
+  "payer_link_id" INTEGER REFERENCES fitness_guardian_links (id),
+  "pays_themself" INTEGER NOT NULL DEFAULT 0,
   "way" TEXT NOT NULL CHECK ("way" IN ('membership', 'pack', 'single', 'free')),
   "membership_id" INTEGER REFERENCES fitness_memberships (id),
   "location_id" INTEGER REFERENCES fitness_locations (id),
+  "instructor_id" INTEGER REFERENCES fitness_instructors (id),
   "class_type_id" INTEGER REFERENCES fitness_class_types (id),
   "group_id" INTEGER REFERENCES fitness_class_groups (id),
   "wide_group_id" INTEGER REFERENCES fitness_class_groups (id),
   "title" VARCHAR(80),
   "starts_at" TIMESTAMPTZ,
+  "ends_at" TIMESTAMPTZ,
   "cancel_until" TIMESTAMPTZ,
   "promoted_free_until" TIMESTAMPTZ,
   "spot_id" INTEGER REFERENCES fitness_spots (id),
   "spot_number" INTEGER,
   "spot_taken" INTEGER,
   "state" TEXT NOT NULL DEFAULT 'booked' CHECK ("state" IN ('held', 'booked', 'attended', 'no_show', 'cancelled', 'late_cancelled', 'class_cancelled', 'lapsed')),
+  "stands" INTEGER,
+  "fills" INTEGER REFERENCES fitness_bookings (id),
   "holds_place" INTEGER NOT NULL DEFAULT 0,
+  "holds_online_place" INTEGER NOT NULL DEFAULT 0,
   "channel" TEXT NOT NULL DEFAULT 'online' CHECK ("channel" IN ('online', 'desk', 'list')),
   "made_by" VARCHAR(120),
   "held_until" TIMESTAMPTZ,
@@ -581,6 +606,10 @@ CREATE TABLE fitness_bookings (
   "promoted" BOOLEAN NOT NULL DEFAULT FALSE,
   "refilled" BOOLEAN NOT NULL DEFAULT FALSE,
   "excused" BOOLEAN NOT NULL DEFAULT FALSE,
+  "excused_asked_at" TIMESTAMPTZ,
+  "excuse_refused_at" TIMESTAMPTZ,
+  "reason_open" INTEGER NOT NULL DEFAULT 0,
+  "override_reason" VARCHAR(200),
   "pass_code" VARCHAR(20) UNIQUE,
   "list_price" NUMERIC(12, 2),
   "price" NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -593,11 +622,14 @@ CREATE TABLE fitness_bookings (
   "holder_email" VARCHAR(254),
   "proved" BOOLEAN DEFAULT FALSE,
   "gives_back" INTEGER NOT NULL DEFAULT 0,
+  "called_off" INTEGER NOT NULL DEFAULT 0,
+  "paid_by_hand" NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  "to_give_back" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "marks" INTEGER NOT NULL DEFAULT 0,
   "class_fee" INTEGER,
   "class_fee_amount" NUMERIC(12, 2),
   "charges_fee" INTEGER NOT NULL DEFAULT 0,
-  UNIQUE ("session_id", "person_id"),
+  UNIQUE ("session_id", "person_id", "stands"),
   UNIQUE ("session_id", "spot_taken")
 );
 
@@ -652,6 +684,8 @@ CREATE TABLE fitness_fees (
   "payer_email" VARCHAR(254),
   "title" VARCHAR(80),
   "class_at" TIMESTAMPTZ,
+  "still_charged" INTEGER,
+  "reason_open" INTEGER,
   "amount" NUMERIC(12, 2) NOT NULL,
   "paid" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "due" NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -677,16 +711,10 @@ CREATE TABLE fitness_pack_products (
   "class_type_id" INTEGER REFERENCES fitness_class_types (id),
   "group_id" INTEGER REFERENCES fitness_class_groups (id),
   "everywhere" BOOLEAN NOT NULL DEFAULT TRUE,
+  "only_at" VARCHAR(500),
   "intro" BOOLEAN NOT NULL DEFAULT FALSE,
   "position" INTEGER NOT NULL DEFAULT 0,
   "active" BOOLEAN NOT NULL DEFAULT TRUE
-);
-
-CREATE TABLE fitness_pack_product_locations (
-  id SERIAL PRIMARY KEY,
-  "pack_product_id" INTEGER NOT NULL REFERENCES fitness_pack_products (id),
-  "location_id" INTEGER NOT NULL REFERENCES fitness_locations (id),
-  UNIQUE ("pack_product_id", "location_id")
 );
 
 CREATE TABLE fitness_orders (
@@ -694,7 +722,9 @@ CREATE TABLE fitness_orders (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "client_key" VARCHAR(36) UNIQUE,
   "ref" VARCHAR(12) UNIQUE,
+  "bought_by_id" INTEGER REFERENCES fitness_people (id),
   "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
+  "for_person_id" INTEGER REFERENCES fitness_people (id),
   "buyer_name" VARCHAR(120),
   "buyer_email" VARCHAR(254),
   "proved" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -713,6 +743,9 @@ CREATE TABLE fitness_orders (
   "legal_version" VARCHAR(40),
   "terms_accepted_at" TIMESTAMPTZ,
   "early_use" BOOLEAN NOT NULL DEFAULT FALSE,
+  "ordered_on" DATE,
+  "usable_from" DATE,
+  "starts_at_once" INTEGER NOT NULL DEFAULT 0,
   "knows_used_up" BOOLEAN NOT NULL DEFAULT FALSE,
   "classes_sold" INTEGER NOT NULL DEFAULT 0,
   "classes_used" INTEGER NOT NULL DEFAULT 0,
@@ -734,12 +767,15 @@ CREATE TABLE fitness_order_lines (
   "covers" TEXT CHECK ("covers" IN ('item', 'category', 'type')),
   "class_type_id" INTEGER REFERENCES fitness_class_types (id),
   "group_id" INTEGER REFERENCES fitness_class_groups (id),
+  "everywhere" BOOLEAN DEFAULT TRUE,
+  "only_at" VARCHAR(500),
   "intro" BOOLEAN DEFAULT FALSE,
   "gift_amount" NUMERIC(12, 2),
   "to_name" VARCHAR(120),
   "to_email" VARCHAR(254),
   "message" VARCHAR(300),
-  "amount" NUMERIC(12, 2) NOT NULL DEFAULT 0
+  "amount" NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  UNIQUE ("order_id", "pack_product_id")
 );
 
 CREATE TABLE fitness_owed (
@@ -785,7 +821,8 @@ CREATE TABLE fitness_payments (
   "payment_ref" VARCHAR(120) UNIQUE,
   "provider" VARCHAR(40),
   "recorded_by" VARCHAR(120),
-  "voided" BOOLEAN NOT NULL DEFAULT FALSE
+  "voided" BOOLEAN NOT NULL DEFAULT FALSE,
+  "by_hand" NUMERIC(12, 2) NOT NULL DEFAULT 0
 );
 
 CREATE TABLE fitness_money_events (
@@ -871,6 +908,33 @@ CREATE TABLE fitness_outbox (
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE fitness_health_consents (
+  id SERIAL PRIMARY KEY,
+  "person_id" INTEGER NOT NULL REFERENCES fitness_people (id) UNIQUE,
+  "answer_id" VARCHAR(64),
+  "consent_version" INTEGER NOT NULL,
+  "given_by_id" INTEGER REFERENCES fitness_people (id),
+  "confirmed_at" TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE fitness_serious_requests (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "ref" VARCHAR(64) NOT NULL UNIQUE,
+  "membership_id" INTEGER NOT NULL REFERENCES fitness_memberships (id),
+  "person_id" INTEGER REFERENCES fitness_people (id),
+  "payer_id" INTEGER REFERENCES fitness_people (id),
+  "location_id" INTEGER REFERENCES fitness_locations (id),
+  "state" TEXT NOT NULL DEFAULT 'open' CHECK ("state" IN ('open', 'decided'))
+);
+
+CREATE TABLE fitness_serious_reason_files (
+  id SERIAL PRIMARY KEY,
+  "request_id" INTEGER NOT NULL REFERENCES fitness_serious_requests (id) UNIQUE,
+  "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
+  "file" VARCHAR(64)
+);
+
 CREATE INDEX idx_location_staff_location_id ON fitness_location_staff ("location_id");
 CREATE INDEX idx_devices_location_id ON fitness_devices ("location_id");
 CREATE INDEX idx_rooms_location_id ON fitness_rooms ("location_id");
@@ -932,12 +996,16 @@ CREATE INDEX idx_pauses_location_id ON fitness_pauses ("location_id");
 CREATE INDEX idx_bookings_session_id ON fitness_bookings ("session_id");
 CREATE INDEX idx_bookings_person_id ON fitness_bookings ("person_id");
 CREATE INDEX idx_bookings_booked_by_id ON fitness_bookings ("booked_by_id");
+CREATE INDEX idx_bookings_payer_id ON fitness_bookings ("payer_id");
+CREATE INDEX idx_bookings_payer_link_id ON fitness_bookings ("payer_link_id");
 CREATE INDEX idx_bookings_membership_id ON fitness_bookings ("membership_id");
 CREATE INDEX idx_bookings_location_id ON fitness_bookings ("location_id");
+CREATE INDEX idx_bookings_instructor_id ON fitness_bookings ("instructor_id");
 CREATE INDEX idx_bookings_class_type_id ON fitness_bookings ("class_type_id");
 CREATE INDEX idx_bookings_group_id ON fitness_bookings ("group_id");
 CREATE INDEX idx_bookings_wide_group_id ON fitness_bookings ("wide_group_id");
 CREATE INDEX idx_bookings_spot_id ON fitness_bookings ("spot_id");
+CREATE INDEX idx_bookings_fills ON fitness_bookings ("fills");
 CREATE INDEX idx_bookings_device_id ON fitness_bookings ("device_id");
 CREATE INDEX idx_booking_codes_booking_id ON fitness_booking_codes ("booking_id");
 CREATE INDEX idx_booking_codes_location_id ON fitness_booking_codes ("location_id");
@@ -954,9 +1022,9 @@ CREATE INDEX idx_fees_payer_id ON fitness_fees ("payer_id");
 CREATE INDEX idx_fees_location_id ON fitness_fees ("location_id");
 CREATE INDEX idx_pack_products_class_type_id ON fitness_pack_products ("class_type_id");
 CREATE INDEX idx_pack_products_group_id ON fitness_pack_products ("group_id");
-CREATE INDEX idx_pack_product_locations_pack_product_id ON fitness_pack_product_locations ("pack_product_id");
-CREATE INDEX idx_pack_product_locations_location_id ON fitness_pack_product_locations ("location_id");
+CREATE INDEX idx_orders_bought_by_id ON fitness_orders ("bought_by_id");
 CREATE INDEX idx_orders_person_id ON fitness_orders ("person_id");
+CREATE INDEX idx_orders_for_person_id ON fitness_orders ("for_person_id");
 CREATE INDEX idx_orders_location_id ON fitness_orders ("location_id");
 CREATE INDEX idx_order_lines_order_id ON fitness_order_lines ("order_id");
 CREATE INDEX idx_order_lines_pack_product_id ON fitness_order_lines ("pack_product_id");
@@ -992,3 +1060,11 @@ CREATE INDEX idx_outbox_owed_id ON fitness_outbox ("owed_id");
 CREATE INDEX idx_outbox_withdrawal_id ON fitness_outbox ("withdrawal_id");
 CREATE INDEX idx_outbox_notice_id ON fitness_outbox ("notice_id");
 CREATE INDEX idx_outbox_link_id ON fitness_outbox ("link_id");
+CREATE INDEX idx_health_consents_person_id ON fitness_health_consents ("person_id");
+CREATE INDEX idx_health_consents_given_by_id ON fitness_health_consents ("given_by_id");
+CREATE INDEX idx_serious_requests_membership_id ON fitness_serious_requests ("membership_id");
+CREATE INDEX idx_serious_requests_person_id ON fitness_serious_requests ("person_id");
+CREATE INDEX idx_serious_requests_payer_id ON fitness_serious_requests ("payer_id");
+CREATE INDEX idx_serious_requests_location_id ON fitness_serious_requests ("location_id");
+CREATE INDEX idx_serious_reason_files_request_id ON fitness_serious_reason_files ("request_id");
+CREATE INDEX idx_serious_reason_files_person_id ON fitness_serious_reason_files ("person_id");

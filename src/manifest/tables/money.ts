@@ -33,21 +33,14 @@ export const PACK_PRODUCTS: Table = table(
     fk("class_type_id", "class_types", "Kind of class", true, { rules: { requiredWhen: { column: "covers", in: ["item"] } } }),
     fk("group_id", "class_groups", "Group", true, { rules: { requiredWhen: { column: "covers", in: ["category", "type"] } } }),
     bool("everywhere", "At every location", true),
+    // Where it is good, when not everywhere: the locations' numbers with commas. A sold pack keeps the ones it was sold with.
+    text("only_at", 500, "Good at (locations)", { ...opt, rules: { personal: false, requiredWhen: { column: "everywhere", in: [false] } } }),
     // Once a person, before anything else they book or buy.
     bool("intro", "Intro offer", false),
     int("position", "Position", { default: 0 }),
     bool("active", "On sale", true),
   ],
   { keyField: "name" },
-);
-
-/** Where a pack is valid, when not everywhere. */
-export const PACK_PRODUCT_LOCATIONS: Table = table(
-  "pack_product_locations",
-  "Location a pack is valid at",
-  "Locations packs are valid at",
-  [id, fk("pack_product_id", "pack_products", "Pack"), fk("location_id", "locations", "Location")],
-  { unique: [["pack_product_id", "location_id"]] },
 );
 
 export const ORDER_STATES = { open: "To pay", paid: "Paid", lapsed: "Let go", withdrawn: "Withdrawn", refunded: "Refunded", returned: "Payment came back" };
@@ -61,12 +54,16 @@ export const ORDERS: Table = table(
     createdAt,
     clientKey,
     text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "OR-", length: 6 } } }),
-    fk("person_id", "people", "Bought by"),
+    // Whose it is: the buyer's own, or the child's a guardian bought it for on the page. Adminium keeps the two apart there:
+    // the child is the one named, and the guardian is stamped only through a link to them that is active now.
+    fk("bought_by_id", "people", "Bought as a guardian by", true),
+    fk("person_id", "people", "Bought by", false, { rules: { copy: { via: "bought_by_id", from: "id" } } }),
+    fk("for_person_id", "people", "For", true, { rules: { copy: { via: "person_id", from: "id" } } }),
     text("buyer_name", 120, "Buyer", { ...opt, semantic: "name", rules: { copy: { via: "person_id", from: "name", mode: "always" } } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "person_id", from: "email", mode: "always" } } }),
     bool("proved", "Signed in, or made at the desk", false),
     // The location the sale counts for: the buyer's own online, the desk's at the desk.
-    fk("location_id", "locations", "Sold at", true),
+    fk("location_id", "locations", "Sold at", true, { rules: { copy: { via: "person_id", from: "home_location_id" } } }),
     choice("channel", "Sold", { online: "Online", link: "By a purchase link from the desk", desk: "At the desk" }, { default: "online" }),
     text("prepared_by", 120, "Prepared by", { ...opt, rules: stampWho }),
     choice("state", "Status", ORDER_STATES, { default: "open", tones: { open: "info", paid: "pos", lapsed: "neutral", withdrawn: "neutral", refunded: "neutral", returned: "danger" } }),
@@ -76,13 +73,18 @@ export const ORDERS: Table = table(
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } }),
     money("paid", "Paid", { default: 0, rules: { rollup: { from: "payments", via: "order_id", sum: "amount", where: { column: "voided", eq: false } } } }),
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("total"), zero("paid")] }] } } }),
-    at("pay_until", "Pay by", opt),
+    // A page's order waits a day for its payment; one the desk prepared, as long as the desk says.
+    at("pay_until", "Pay by", { ...opt, rules: { stamp: { set: { addMinutes: { hours: 24 } }, on: { column: "channel", values: ["online"] } } } }),
     at("paid_at", "Paid on", { ...opt, rules: stampNow("state", ["paid"]) }),
     // ── the contract ──
     text("legal_version", 40, "Legal texts", { ...opt, rules: { legalVersion: { acceptedAt: "terms_accepted_at" } } }),
     at("terms_accepted_at", "Terms accepted", opt),
     // Two boxes, neither ticked for anybody: use it at once, and know that a pack used up can't be given back.
     bool("early_use", "Asked to use it within the withdrawal period", false),
+    // Not asked for at once: good from the day after the withdrawal period. The day of the order is not counted.
+    date("ordered_on", "Ordered on", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
+    date("usable_from", "Usable from", { ...opt, rules: { stamp: { set: { addDays: { date: "ordered_on", days: 15 } }, on: "create", strict: true } } }),
+    flag("starts_at_once", "Usable at once", { or: [eq("early_use", true), eq("channel", "desk")] }),
     bool("knows_used_up", "Knows a used-up pack can't be given back", false),
     int("classes_sold", "Classes bought", { default: 0, rules: { rollup: { from: "order_lines", via: "order_id", sum: "classes" } } }),
     int("classes_used", "Classes used", { default: 0 }),
@@ -127,6 +129,10 @@ const packSale = (id: string, covers: string[], target: string) => ({
     holder_name: { parent: "buyer_name" },
     proved: { parent: "proved" },
     valid_days: "valid_days",
+    usable_from: { parent: "usable_from" },
+    at_once: { parent: "starts_at_once" },
+    everywhere: "everywhere",
+    only_at: "only_at",
   },
 });
 
@@ -139,8 +145,8 @@ export const ORDER_LINES: Table = table(
     fk("order_id", "orders", "Order"),
     choice("kind", "Kind", { pack: "Pack", gift_card: "Gift card" }, { default: "pack" }),
     fk("pack_product_id", "pack_products", "Pack", true, { rules: { linkable: { where: [{ column: "active", eq: true }] }, requiredWhen: { column: "kind", in: ["pack"] } } }),
-    // The child a pack was bought for: only their bookings spend it.
-    fk("for_person_id", "people", "Only for", true),
+    // Whose bookings spend the pack: the buyer's own, or the child's it was bought for. Always filled for a pack.
+    fk("for_person_id", "people", "Only for", true, { rules: { requiredWhen: { column: "kind", in: ["pack"] }, copy: { via: "order_id", from: "for_person_id" } } }),
     // What was sold, as it was: a page names the pack and never a figure.
     text("name", 80, "Name", { ...opt, rules: { personal: false, ...copied("pack_product_id", "name") } }),
     money("pack_price", "Price", { ...opt, rules: copied("pack_product_id", "price") }),
@@ -149,6 +155,8 @@ export const ORDER_LINES: Table = table(
     choice("covers", "Covers", { item: "One kind of class", category: "A group", type: "A wider group" }, { ...opt, rules: copied("pack_product_id", "covers") }),
     fk("class_type_id", "class_types", "Kind of class", true, { rules: copied("pack_product_id", "class_type_id") }),
     fk("group_id", "class_groups", "Group", true, { rules: copied("pack_product_id", "group_id") }),
+    bool("everywhere", "At every location", true, { nullable: true, rules: copied("pack_product_id", "everywhere") }),
+    text("only_at", 500, "Good at (locations)", { ...opt, rules: { personal: false, ...copied("pack_product_id", "only_at") } }),
     bool("intro", "Intro offer", false, { nullable: true, rules: copied("pack_product_id", "intro") }),
     money("gift_amount", "Loaded", { ...opt, rules: { validation: { min: 1 }, requiredWhen: { column: "kind", in: ["gift_card"] } } }),
     text("to_name", 120, "To", { ...opt, semantic: "name" }),
@@ -158,6 +166,8 @@ export const ORDER_LINES: Table = table(
   ],
   {
     keep: KEPT_FOR_TAX,
+    // One of each pack an order: a line sent twice is one line.
+    unique: [["order_id", "pack_product_id"]],
     postings: [
       packSale("pack-of-one", ["item"], "class_type_id"),
       packSale("pack-of-a-group", ["category", "type"], "group_id"),
@@ -246,6 +256,8 @@ export const PAYMENTS_TABLE: Table = table(
     text("provider", 40, "Provider", opt),
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),
     bool("voided", "Voided", false),
+    // What the studio itself took, so what it gives back itself.
+    money("by_hand", "Taken by hand", { default: 0, rules: { formula: { if: [{ or: [eq("voided", true), eq("method", "online")] }, 0, "amount"] } } }),
   ],
   { keyField: "ref", keep: KEPT_FOR_TAX },
 );
@@ -349,4 +361,4 @@ export const OUTBOX: Table = table(
   ],
 );
 
-export const MONEY_TABLES: Table[] = [PACK_PRODUCTS, PACK_PRODUCT_LOCATIONS, ORDERS, ORDER_LINES, OWED, PAYMENTS_TABLE, MONEY_EVENTS, WITHDRAWALS, WITHDRAWAL_NOTICES, OUTBOX];
+export const MONEY_TABLES: Table[] = [PACK_PRODUCTS, ORDERS, ORDER_LINES, OWED, PAYMENTS_TABLE, MONEY_EVENTS, WITHDRAWALS, WITHDRAWAL_NOTICES, OUTBOX];

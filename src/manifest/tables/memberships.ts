@@ -13,6 +13,7 @@ export const PLAN_PERIODS = { day: "Daily", week: "Weekly", month: "Monthly", ye
 /** A membership's status, as Adminium writes it. */
 export const MEMBER_STATUSES = {
   pending: "Sign-up open",
+  scheduled: "Starts later",
   trial: "Trial",
   active: "Current",
   past_due: "Past due",
@@ -51,6 +52,8 @@ export const MEMBERSHIP_PLANS: Table = table(
     int("per_week", "Classes a week", { ...opt, rules: { validation: { min: 1, max: 100 } } }),
     int("per_month", "Classes a month", { ...opt, rules: { validation: { min: 1, max: 400 } } }),
     bool("guardians_only", "For children, joined by a guardian", false),
+    // Booked so many days ahead with this plan; empty: as the class says.
+    int("open_days", "Bookable ahead (days)", { ...opt, rules: { validation: { min: 1, max: 365 } } }),
     // ── a pause the member may make themself ──
     bool("pause_on", "Members may pause it", false),
     int("pauses_a_year", "Pauses a year", { ...opt, rules: { validation: { min: 1, max: 12 }, requiredWhen: { column: "pause_on", in: [true] } } }),
@@ -97,8 +100,10 @@ export const MEMBERSHIPS: Table = table(
     fk("next_plan_id", "membership_plans", "Next plan", true),
     choice("status", "Status", MEMBER_STATUSES, {
       default: "pending",
-      tones: { pending: "info", trial: "info", active: "pos", past_due: "warn", lapsed: "danger", paused: "neutral", ending: "warn", ended: "neutral" },
+      tones: { pending: "info", scheduled: "info", trial: "info", active: "pos", past_due: "warn", lapsed: "danger", paused: "neutral", ending: "warn", ended: "neutral" },
     }),
+    // Without the wish to start at once it starts after the withdrawal period, and nothing is paid before.
+    at("starts_at", "Starts", opt),
     date("paid_through", "Paid up to", opt),
     at("renews_at", "Renews", opt),
     at("trial_ends_at", "Trial ends", opt),
@@ -109,6 +114,7 @@ export const MEMBERSHIPS: Table = table(
     at("terms_accepted_at", "Terms accepted", opt),
     bool("early_start", "Asked to start within the withdrawal period", false),
     { ...createdAt, ref: "joined_at", label: l("Joined") },
+    at("ended_at", "Ended", { ...opt, rules: stampNow("status", ["ended", "lapsed"]) }),
     // ── the studio's own ──
     // Where it was sold, and how: a sale made at the desk carries no online withdrawal.
     fk("location_id", "locations", "Sold at", true),

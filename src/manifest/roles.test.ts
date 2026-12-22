@@ -57,7 +57,7 @@ describe("what no role may do", () => {
   });
   it("nobody types an order paid or a fee paid: a payment does that", () => {
     for (const key of ["manager", "desk"]) {
-      expect(role(key).limits!["orders"]!.writable).not.toContain("state");
+      expect(held(role(key), "update")).not.toContain("orders");
       expect((role(key).limits!["fees"] as { writableValues?: unknown }).writableValues).toEqual({ state: ["waived"] });
     }
   });

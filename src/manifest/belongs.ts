@@ -9,6 +9,8 @@
  *
  * Somebody who both runs one location and teaches at another reaches the location and their own classes, no more.
  */
+import { DESK, MANAGER } from "./role-keys.ts";
+
 /** Its location's staff, read straight from the listing by the location the row carries. */
 const viaLocation = [{ through: { table: "location_staff", link: "location_id", on: "location_id", user: "user_id" } }];
 const viaPerson = [{ via: "person_id" }];
@@ -29,6 +31,7 @@ export const LOCATION_ROWS = [
   "booking_codes",
   "membership_periods",
   "pauses",
+  "serious_requests",
 ];
 /** Rows of a class: its location's, and its instructor's. */
 export const CLASS_ROWS = ["sessions", "bookings", "waiting_list"];
@@ -39,7 +42,15 @@ export const BELONGS: Record<string, unknown[]> = {
   location_staff: [{ column: "user_id" }],
   locations: [{ through: { table: "location_staff", link: "location_id", user: "user_id" } }],
   ...Object.fromEntries(LOCATION_ROWS.map((ref) => [ref, viaLocation])),
-  sessions: [...viaLocation, { column: "instructor_id", person: "user_id" }],
+  // Its manager and its front desk may give a class to somebody else who teaches there, with an account or without one.
+  sessions: [
+    ...viaLocation,
+    {
+      column: "instructor_id",
+      person: "user_id",
+      standIn: { roles: [MANAGER, DESK], place: "location_id", among: { table: "instructor_locations", link: "instructor_id", place: "location_id" } },
+    },
+  ],
   bookings: [...viaLocation, { via: "session_id" }],
   waiting_list: [...viaLocation, { via: "session_id" }],
   // A payment counts for a location, and is also whoever's the thing it pays is: what is still to pay on a booking is
@@ -60,6 +71,11 @@ export const BELONGS: Record<string, unknown[]> = {
   guardian_links: [{ via: "child_id" }],
   instructor_locations: viaLocation,
   instructors: [{ column: "user_id" }, { through: { table: "instructor_locations", link: "instructor_id", via: "location_id" } }],
+  // Whoever teaches a person's booked class, from the day before it to its end: by the class's instructor alone, never by
+  // running the location. A stand-in reaches them as soon as the class is theirs.
+  health_consents: [
+    { through: { table: "bookings", link: "person_id", on: "person_id", user: "instructor_id", person: "user_id", near: { column: "starts_at", daysBefore: 1, daysAfter: 0 }, while: { column: "state", in: ["booked"] } } },
+  ],
   // The rule whoever signs in is paid by.
   pay_rules: [{ through: { table: "instructors", link: "pay_rule_id", user: "user_id" } }],
 };

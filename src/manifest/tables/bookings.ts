@@ -1,14 +1,19 @@
 /**
  * Booking a place, waiting for one, coming to class, and what a late cancel or a missed class leaves behind.
  *
- *   - One booking a person and class, ever: booking again after a cancel is the same row, moved back.
+ *   - One standing booking a person and class (`stands`). A cancel in time gives everything back, so booking again is a
+ *     new row; a late cancel keeps what paid, still stands, and may be taken back on its own row.
+ *   - Every place is booked by Adminium's own door (`BOOK`): what the person holds pays for it, in the same save.
+ *   - `booked_by_id` is who pressed; `payer_id` is whose membership or pack pays. A class mail never goes to the payer for
+ *     being the payer: a parent who still pays may follow the child no longer.
  *   - A booking says how it is paid (`way`): a membership, a pack, a single price, or nothing. A pack is spent as a code
  *     on the booking (Offers), in the same save as the place, and given back by the save that cancels it in time.
  *   - The flat fee is for a membership's booking alone. With a pack or a single price the class itself is what is lost,
  *     and a place that is filled again gives it back.
  *   - Nobody's reason is kept: an excused booking says yes, and nothing more.
  */
-import { addOnLink, at, bool, choice, clientKey, copied, createdAt, date, fk, flag, id, int, money, opt, reduction, setting, stampNow, stampWho, table, text, type Table } from "../columns.ts";
+import { BOOK } from "../book.ts";
+import { addOnLink, at, bool, choice, clientKey, copied, createdAt, date, fk, flag, followed, id, int, money, opt, reduction, setting, stampNow, stampWho, table, text, type Table } from "../columns.ts";
 import { PACKS } from "../add-ons.ts";
 
 export const BOOKING_STATES = {
@@ -35,21 +40,32 @@ export const BOOKINGS: Table = table(
   [
     id,
     createdAt,
-    clientKey,
+    // The page's own key for one press, kept hashed by Adminium.
+    { ...clientKey, maxLength: 64 },
     text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "BO-", length: 6 } } }),
     fk("session_id", "sessions", "Class"),
     fk("person_id", "people", "For"),
-    // Who booked it and whose membership or pack it spends: the person, or their guardian.
+    // Who booked it: the person, or their guardian.
     fk("booked_by_id", "people", "Booked by", true),
+    // Whose membership or pack pays, and whose fee it would be.
+    fk("payer_id", "people", "Paid for by", true),
+    // The payer's link to the person, when they are two: an ended link makes no fee.
+    fk("payer_link_id", "guardian_links", "Guardian link of the payer", true, {
+      rules: { linkBy: { table: "guardian_links", on: [{ column: "guardian_id", equals: "payer_id" }, { column: "child_id", equals: "person_id" }] } },
+    }),
+    flag("pays_themself", "Pays for themself", { same: ["payer_id", "person_id"] }),
     choice("way", "Paid with", WAYS),
     fk("membership_id", "memberships", "Membership", true),
     // ── the class as the booking reads it ──
     fk("location_id", "locations", "Location", true, { rules: { copy: { via: "session_id", from: "location_id", mode: "always", follow: true } } }),
+    // Who teaches it now: whoever reads a special answer of the person is reached through this link and no other.
+    fk("instructor_id", "instructors", "Instructor", true, { rules: followed("session_id", "instructor_id") }),
     fk("class_type_id", "class_types", "Kind of class", true, { rules: copied("session_id", "class_type_id") }),
     fk("group_id", "class_groups", "Group", true, { rules: copied("session_id", "group_id") }),
     fk("wide_group_id", "class_groups", "Wider group", true, { rules: copied("session_id", "wide_group_id") }),
     text("title", 80, "Class", { ...opt, rules: { personal: false, ...copied("session_id", "title") } }),
     at("starts_at", "Starts", { ...opt, rules: { copy: { via: "session_id", from: "starts_at", mode: "always", follow: true } } }),
+    at("ends_at", "Ends", { ...opt, rules: followed("session_id", "ends_at") }),
     at("cancel_until", "Free to cancel until", { ...opt, rules: { copy: { via: "session_id", from: "cancel_until", mode: "always", follow: true } } }),
     // Moved up from the list inside the late window: free to cancel until this moment, whatever the class says.
     at("promoted_free_until", "Moved up: free to cancel until", opt),
@@ -63,7 +79,15 @@ export const BOOKINGS: Table = table(
       default: "booked",
       tones: { held: "warn", booked: "info", attended: "pos", no_show: "danger", cancelled: "neutral", late_cancelled: "warn", class_cancelled: "neutral", lapsed: "neutral" },
     }),
+    // 1 while it has not given everything back, else empty: with the person and the class it names one row.
+    int("stands", "Stands", { ...opt, rules: { formula: { if: [eq("gives_back", 1), { div: [1, 0] }, 1] } } }),
+    // The late cancel this booking took the place of.
+    fk("fills", "bookings", "Takes the place of", true),
     int("holds_place", "Takes a place", { default: 0, rules: { formula: { if: [{ or: TAKES_A_PLACE.map((state) => eq("state", state)) }, 1, 0] } } }),
+    int("holds_online_place", "Takes a place bookable online", {
+      default: 0,
+      rules: { formula: { if: [{ and: [{ or: TAKES_A_PLACE.map((state) => eq("state", state)) }, { neq: ["channel", "desk"] }] }, 1, 0] } },
+    }),
     choice("channel", "Booked through", { online: "Online", desk: "Front desk", list: "Waiting list" }, { default: "online" }),
     text("made_by", 120, "Made at the desk by", { ...opt, rules: stampWho }),
     at("held_until", "Held until", { ...opt, rules: { stamp: { set: { addMinutes: { minutes: setting("hold_minutes") } }, on: { column: "state", values: ["held"] } } } }),
@@ -77,7 +101,15 @@ export const BOOKINGS: Table = table(
     bool("promoted", "Moved up from the waiting list", false),
     // The place of a late cancel was taken by somebody else: nothing is lost and no mark counts.
     bool("refilled", "Its place was filled again", false),
-    bool("excused", "Excused before class", false),
+    bool("excused", "Excused", false),
+    // "I have a reason I can show", said with the cancel, and never which. While nobody has answered, no fee is asked for.
+    at("excused_asked_at", "Has a reason to show", opt),
+    at("excuse_refused_at", "Reason not accepted", opt),
+    flag("reason_open", "Reason still to answer", {
+      and: [{ gt: [{ if: [{ isNull: "excused_asked_at" }, 0, 1] }, 0] }, { gt: [{ if: [{ isNull: "excuse_refused_at" }, 1, 0] }, 0] }, { neq: ["excused", true] }],
+    }),
+    // Why the desk set a rule aside when it booked.
+    text("override_reason", 200, "Why a rule was set aside", opt),
     // ── the pass: valid from a while before the class to its end, at its location. No list shows it. ──
     text("pass_code", 20, "Pass", { ...opt, unique: true, rules: { code: { length: 16, hiddenFromStaff: true, renew: { on: { column: "state", values: ["booked"] } } }, secret: true } }),
     // ── money ──
@@ -91,8 +123,8 @@ export const BOOKINGS: Table = table(
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("total"), zero("paid")] }] } } }),
     // Payable online: while the place is held, or afterwards for a class the desk booked and sent a link for.
     flag("pay_open", "Payable online", { and: [{ or: [eq("state", "held"), { and: [eq("state", "booked"), eq("channel", "desk")] }] }, { gt: [{ sub: [zero("total"), zero("paid")] }, 0] }] }),
-    // Whose pack and whose receipt: the address of whoever booked it.
-    text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "booked_by_id", from: "email", mode: "always" } } }),
+    // Whose pack and whose receipt: the payer's address.
+    text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "payer_id", from: "email", mode: "always" } } }),
     bool("proved", "Signed in, or made at the desk", false, { nullable: true }),
     // What a pack gives back: a cancel in time, a class the studio cancelled, a hold let go, or a late place filled again. An
     // excuse takes the mark and the fee away and nothing more: the class stays used.
@@ -104,6 +136,11 @@ export const BOOKINGS: Table = table(
         { and: [eq("state", "late_cancelled"), eq("refilled", true)] },
       ],
     }),
+    // What the pack is told: a class the studio called off gives it more time as well as the class.
+    flag("called_off", "Called off by the studio", eq("state", "class_cancelled")),
+    money("paid_by_hand", "Paid at the desk", { default: 0, rules: { rollup: { from: "payments", via: "booking_id", sum: "by_hand" } } }),
+    // Taken by hand, so given back by hand: the desk's list.
+    money("to_give_back", "To give back", { default: 0, rules: { formula: { if: [eq("gives_back", 1), zero("paid_by_hand"), 0] } } }),
     // A mark and a fee are for a membership's booking, neither excused nor filled again.
     flag("marks", "Leaves a mark", {
       and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false)],
@@ -116,7 +153,8 @@ export const BOOKINGS: Table = table(
   ],
   {
     keyField: "ref",
-    unique: [["session_id", "person_id"], ["session_id", "spot_taken"]],
+    unique: [["session_id", "person_id", "stands"], ["session_id", "spot_taken"]],
+    book: BOOK,
     // A place of the class, counted while it is taken; one being paid for counts until its timed move lets it go.
     capacity: {
       kind: "parent",
@@ -138,10 +176,12 @@ export const BOOKINGS: Table = table(
             { column: "class_type_id", as: "item" },
             { column: "group_id", as: "category" },
             { column: "wide_group_id", as: "type" },
+            // Where: a pack may be good at some locations only.
+            { column: "location_id", as: "tag" },
           ],
         },
       ],
-      order: { discount: "discount", customer: { link: "booked_by_id", address: "email", proved: "proved" } },
+      order: { discount: "discount", customer: { link: "payer_id", address: "email", proved: "proved" } },
       codes: { table: "booking_codes", via: "booking_id", typed: "typed", code: "code_id", voucher: "voucher_id", removed: "removed_at" },
       uses: "uses",
       frozen: { to: ["attended", "no_show", "cancelled", "late_cancelled", "class_cancelled", "lapsed"] },
@@ -152,7 +192,7 @@ export const BOOKINGS: Table = table(
         into: { addOn: "offers", ledger: "value", action: "redeem" },
         needs: PACKS,
         post: { on: { create: true } },
-        reverse: { on: { column: "gives_back", in: [1] } },
+        reverse: { on: { column: "gives_back", in: [1] }, map: { called_off: "called_off" } },
         map: {},
       },
     ],
@@ -224,8 +264,9 @@ export const STRIKES: Table = table(
 );
 
 /**
- * The flat fee of a late cancel or a missed class. It waits for a day in which the studio can waive it, then its pay link
- * goes out; the amount is never charged to a card by itself.
+ * The flat fee of a late cancel or a missed class. It waits for a day in which the studio can waive it, and longer while a
+ * reason somebody gave is not answered; then its pay link goes out. The amount is never charged to a card by itself. A
+ * booking that stops charging (excused, filled again, called off) takes its fee with it.
  */
 export const FEES: Table = table(
   "fees",
@@ -243,6 +284,8 @@ export const FEES: Table = table(
     // Said on the pay page: the class and its day, and never why.
     text("title", 80, "Class", { ...opt, rules: { personal: false, ...copied("booking_id", "title") } }),
     at("class_at", "Class on", { ...opt, rules: copied("booking_id", "starts_at") }),
+    int("still_charged", "The booking still charges it", { ...opt, rules: followed("booking_id", "charges_fee") }),
+    int("reason_open", "Reason still to answer", { ...opt, rules: followed("booking_id", "reason_open") }),
     money("amount", "Amount"),
     money("paid", "Paid", { default: 0, rules: { rollup: { from: "payments", via: "fee_id", sum: "amount", where: { column: "voided", eq: false } } } }),
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("amount"), zero("paid")] }] } } }),

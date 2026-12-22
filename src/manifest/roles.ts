@@ -25,15 +25,15 @@ type Limit = Record<string, unknown>;
 /** What the whole studio shares: the same at every location, and changed by the owner. */
 export const SHARED = [
   "settings", "locations", "class_groups", "drop_ins", "class_types", "class_type_instructors", "instructors", "house_rules",
-  "membership_plans", "plan_class_types", "plan_locations", "pack_products", "pack_product_locations", "rooms", "spots", "spot_blocks", "closures",
+  "membership_plans", "plan_class_types", "plan_locations", "pack_products", "rooms", "spots", "spot_blocks", "closures",
 ];
 /** What a role reaches at its own locations alone. */
 const AT_LOCATION = [
   "timetable_slots", "slot_refusals", "sessions", "bookings", "waiting_list", "strikes", "fees", "devices", "people", "notes", "rule_signatures", "guardian_links",
-  "memberships", "membership_periods", "pauses", "orders", "order_lines", "booking_codes", "payments", "money_events", "owed", "withdrawals",
+  "memberships", "membership_periods", "pauses", "orders", "order_lines", "booking_codes", "payments", "money_events", "owed", "withdrawals", "serious_requests",
 ];
 /** Written by Adminium alone. */
-const ENGINE_ONLY = new Set(["money_events", "membership_periods"]);
+const ENGINE_ONLY = new Set(["money_events", "membership_periods", "serious_requests"]);
 
 const own = { reach: "own" };
 /** A role's limits, with "own rows" on every table of `tables` for each action it holds there. */
@@ -69,9 +69,11 @@ const MANAGER_PERMISSIONS = [
   ...MANAGER_WRITES.flatMap((t) => grant(t, "create", "update", "delete")),
   ...grant("locations", "update"),
   ...grant("slot_refusals", "update"),
-  ...["bookings", "waiting_list", "people", "orders"].flatMap((t) => grant(t, "create", "update")),
+  ...["bookings", "waiting_list", "people"].flatMap((t) => grant(t, "create", "update")),
+  // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
+  ...grant("orders", "create"),
   ...["strikes", "fees", "guardian_links", "memberships"].flatMap((t) => grant(t, "update")),
-  ...["order_lines", "booking_codes", "payments", "guardian_links"].flatMap((t) => grant(t, "create")),
+  ...["order_lines", "payments", "guardian_links"].flatMap((t) => grant(t, "create")),
   ...grant("notes", "create", "update", "delete"),
   "memberships:@:manage",
   ...["people", "orders", "fees", "memberships", "outbox", "guardian_links", "rule_signatures", "notes", "bookings"].map(pii),
@@ -85,9 +87,11 @@ const DESK_PERMISSIONS = [
   ...DESK_TABLES.map(read),
   // A private, and the substitute of a class.
   ...grant("sessions", "create", "update"),
-  ...["bookings", "waiting_list", "people", "orders"].flatMap((t) => grant(t, "create", "update")),
+  ...["bookings", "waiting_list", "people"].flatMap((t) => grant(t, "create", "update")),
+  // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
+  ...grant("orders", "create"),
   ...["strikes", "fees"].flatMap((t) => grant(t, "update")),
-  ...["order_lines", "booking_codes", "payments", "guardian_links", "notes"].flatMap((t) => grant(t, "create")),
+  ...["order_lines", "payments", "guardian_links", "notes"].flatMap((t) => grant(t, "create")),
   "memberships:@:manage",
   ...["people", "orders", "fees", "memberships", "guardian_links", "bookings"].map(pii),
   ...pagesFor(DESK_TABLES),
@@ -102,17 +106,22 @@ const INSTRUCTOR_PERMISSIONS = [
   // Mark who came, mark the class taught, correct the count.
   ...grant("bookings", "update"),
   ...grant("sessions", "update"),
+  // Whose class is theirs to teach, from the day before: whether they answered health questions, and the answers in Forms.
+  read("health_consents"),
   ...pagesFor(["sessions", "bookings"]),
 ];
 
 /** What staff at the desk may change of a class: who teaches it and its note. Its time, room and places are the manager's. */
 const DESK_SESSION = { ...SESSION_SEEN, writable: ["instructor_id", "usual_instructor_id", "change_note", "state", "tell_members", "heads_counted"] };
-const EXCUSE = { writable: ["state", "excused", "spot_id", "came_by"] };
+/** A place is booked, given up and moved by Adminium's own door, which `create` opens. By hand: who came, and an excuse. */
+const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by"] };
+/** Its own locations and their rooms: a class put into another location's room would be that location's. */
+const OWN_PLACES = { locations: { rows: { read: own } }, rooms: { rows: { read: own } } };
 const WAIVE_MARK = { writable: ["waived_at"] };
+/** A closed day of one location: the whole studio is the owner's to close. */
+const ONE_PLACE = { creatable: ["location_id", "from_on", "to_on", "reason", "active", "holiday_id"], writable: ["location_id", "from_on", "to_on", "reason", "active", "holiday_id"] };
 const WAIVE_FEE = { writable: ["state"], writableValues: { state: ["waived"] } };
 const MEMBER_NOTE = { writable: ["staff_note"] };
-/** An order prepared at the desk is paid by its payment and given back by its own doors, never by typing a status. */
-const ORDER_PREPARED = { writable: ["person_id", "location_id", "pay_until"] };
 
 const WRITTEN = [
   {
@@ -121,9 +130,9 @@ const WRITTEN = [
     name: "Studio manager",
     permissions: MANAGER_PERMISSIONS,
     limits: atOwn(MANAGER_PERMISSIONS, [...AT_LOCATION, "outbox"], {
-      locations: { rows: { update: own } },
-      closures: { rows: { update: own, delete: own } },
-      rooms: { rows: { update: own, delete: own } },
+      locations: { rows: { read: own, update: own } },
+      closures: { rows: { update: own, delete: own }, ...ONE_PLACE },
+      rooms: { rows: { read: own, update: own, delete: own } },
       spots: { rows: { update: own, delete: own } },
       spot_blocks: { rows: { update: own, delete: own } },
       sessions: { ...SESSION_SEEN },
@@ -132,12 +141,14 @@ const WRITTEN = [
       strikes: WAIVE_MARK,
       fees: WAIVE_FEE,
       memberships: MEMBER_NOTE,
-      orders: ORDER_PREPARED,
       // What the studio checked, and that it did. The guardian's and the teenager's own proofs are Adminium's.
       guardian_links: { writable: ["state", "desk_confirmed_at", "desk_confirmed_by", "desk_check", "ended_by"] },
     }),
-    // The pay lines of the instructors who teach at their locations, and nothing else of Earnings.
-    tables: [{ addOn: "earnings", table: "lines", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", via: "payee_id" } } } } }],
+    // The pay lines of the instructors who teach at their locations, and nothing else of Earnings; the days to close on.
+    tables: [
+      { addOn: "earnings", table: "lines", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", via: "payee_id" } } } } },
+      { addOn: "holiday-calendars", table: "holidays", actions: ["read"] },
+    ],
   },
   {
     key: DESK,
@@ -145,12 +156,12 @@ const WRITTEN = [
     name: "Front desk",
     permissions: DESK_PERMISSIONS,
     limits: atOwn(DESK_PERMISSIONS, AT_LOCATION, {
+      ...OWN_PLACES,
       sessions: DESK_SESSION,
       instructors: INSTRUCTOR_SEEN,
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
       fees: WAIVE_FEE,
-      orders: ORDER_PREPARED,
     }),
   },
   {
@@ -162,15 +173,19 @@ const WRITTEN = [
       instructors: INSTRUCTOR_SEEN,
       sessions: { writable: ["state", "heads_counted"], writableValues: { state: ["taught", "planned"] } },
       bookings: { readable: ["id", "session_id", "person_id", "way", "spot_id", "state", "starts_at", "title", "location_id", "promoted", "excused", "holds_place", "came_at"], writable: ["state", "came_by"], writableValues: { state: ["attended", "no_show"], came_by: ["instructor"] } },
-      people: { readable: ["id", "name", "short_name", "photo", "phone", "minor", "state"] },
+      people: { readable: ["id", "name", "short_name", "photo", "phone", "state"] },
+      health_consents: { rows: { read: own } },
       waiting_list: { readable: ["id", "session_id", "person_id", "state", "joined_at", "priority"] },
     }),
-    tables: ["payees", "lines", "statements", "payouts"].map((table) => ({
-      addOn: "earnings",
-      table,
-      actions: ["read"],
-      limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", ...(table === "payees" ? {} : { via: "payee_id" }) } } } },
-    })),
+    tables: [
+      ...["payees", "lines", "statements", "payouts"].map((table) => ({
+        addOn: "earnings",
+        table,
+        actions: ["read"],
+        limit: { rows: { read: { reach: "own", host: { table: "instructors", column: "payee_id", ...(table === "payees" ? {} : { via: "payee_id" }) } } } },
+      })),
+      { addOn: "forms", table: "health_answers", actions: ["read"], limit: { rows: { read: { reach: "own", host: { table: "health_consents", column: "answer_id" } } } } },
+    ],
   },
   // A tablet: it reaches the app's own check-in screen through a key of its own, and no table.
   { key: KIOSK, name: "Check-in tablet", screensOnly: true, permissions: ["app:@:staff"] },

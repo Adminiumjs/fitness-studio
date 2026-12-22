@@ -14,6 +14,9 @@ const STARTS = { column: "starts_at" };
 const OPEN_CLASS = { linked: [{ via: "session_id", where: [{ column: "state", in: ["planned", "taught"] }] }] };
 const PLANNED_CLASS = { linked: [{ via: "session_id", where: [{ column: "state", eq: "planned" }] }] };
 
+/** The class was called off: whatever became of the booking, it is closed and everything given back. */
+const CLOSED = { to: "class_cancelled", roles: [MANAGER, DESK] };
+
 export const STATES: Record<string, Record<string, unknown>> = {
   // A cancelled class stays cancelled: its slot makes no other that day, and members were told.
   sessions: states(
@@ -36,22 +39,23 @@ export const STATES: Record<string, Record<string, unknown>> = {
     "state",
     "booked",
     {
-      held: [{ to: "booked", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "lapsed", requires: { noPaymentInFlight: true } }, "class_cancelled"],
+      held: [{ to: "booked", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "lapsed", requires: { noPaymentInFlight: true } }, { ...CLOSED, requires: { noPaymentInFlight: true } }],
       booked: [
         "attended",
-        { to: "no_show", requires: { time: { after: STARTS } } },
-        { to: "cancelled", requires: { time: { before: CUT_OFF } } },
-        { to: "late_cancelled", requires: { time: { after: CUT_OFF, before: STARTS } } },
-        { to: "class_cancelled", roles: [MANAGER, DESK] },
+        { to: "no_show", requires: { ...OPEN_CLASS, time: { after: STARTS } } },
+        // Paid a moment ago and not written down yet: the cancel is asked again, or its refund would find nothing to give.
+        { to: "cancelled", requires: { time: { before: CUT_OFF }, noPaymentInFlight: true } },
+        { to: "late_cancelled", requires: { time: { after: CUT_OFF, before: STARTS }, noPaymentInFlight: true } },
+        CLOSED,
       ],
       // The corrections: somebody marked missed who came, and the other way round.
-      attended: [{ to: "no_show", roles: [MANAGER, DESK, "instructor"], requires: OPEN_CLASS }],
-      no_show: [{ to: "attended", requires: OPEN_CLASS }],
-      // Booked again: the same row, before the class starts.
-      cancelled: [{ to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }],
-      late_cancelled: [{ to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }],
+      attended: [{ to: "no_show", roles: [MANAGER, DESK, "instructor"], requires: OPEN_CLASS }, CLOSED],
+      no_show: [{ to: "attended", requires: OPEN_CLASS }, CLOSED],
+      // A late cancel taken back is the same row, before the class starts. One in time gave everything back: a new one is made.
+      late_cancelled: [{ to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }, CLOSED],
+      cancelled: [],
       class_cancelled: [],
-      lapsed: [{ to: "held", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }, { to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }],
+      lapsed: [],
     },
     {
       starts: ["held"],
@@ -79,7 +83,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
     "state",
     "waiting",
     {
-      waiting: ["unpaid", "waived"],
+      // Asked for only while the booking still charges it and no reason somebody gave waits for an answer.
+      waiting: [{ to: "unpaid", requires: { where: [{ column: "still_charged", eq: 1 }, { column: "reason_open", eq: 0 }] } }, "waived"],
       unpaid: ["paid", { to: "waived", requires: { noPaymentInFlight: true } }],
       paid: ["refunded"],
       waived: [],
@@ -88,7 +93,6 @@ export const STATES: Record<string, Record<string, unknown>> = {
     { timed: [{ from: "waiting", to: "unpaid", at: { column: "waive_until" } }], noDelete: { when: ["unpaid", "paid", "waived", "refunded"] } },
   ),
   owed: states("state", "unpaid", { unpaid: ["paid", { to: "waived", requires: { noPaymentInFlight: true } }], paid: [], waived: [] }, { noDelete: { when: ["unpaid", "paid", "waived"] } }),
-  pauses: states("state", "booked", { unpaid: ["booked", "dropped"], booked: ["running", "dropped"], running: ["over"], over: [], dropped: [] }, { starts: ["unpaid"] }),
   orders: states(
     "state",
     "open",
@@ -102,6 +106,9 @@ export const STATES: Record<string, Record<string, unknown>> = {
     },
     {
       timed: [{ from: "open", to: "lapsed", at: { column: "pay_until" }, waitsForPayment: true }],
+      // What was agreed to is what was paid for: the ticks stay as they were, and so do the lines.
+      children: { order_lines: { via: "order_id", createIn: ["open"], changeIn: ["open"] } },
+      lock: { when: ["paid", "lapsed", "withdrawn", "refunded", "returned"], except: ["classes_used", "location_id"] },
       noDelete: { when: ["paid", "withdrawn", "refunded", "returned"] },
     },
   ),

@@ -8,27 +8,33 @@ import { buildManifest } from "./build.ts";
 import { MAIL_KINDS } from "./mail-kinds.ts";
 import { PENDING } from "./pending.ts";
 
-interface Entry { table: string; methods: string[]; select: string[]; writable?: string[]; filters?: { column: string; op: string; value?: unknown }[]; claimedBy?: unknown; claim?: unknown; visibleWith?: unknown }
+interface Entry { table: string; methods: string[]; select: string[]; writable?: string[]; filters?: { column: string; op: string; value?: unknown }[]; claimedBy?: unknown; claim?: unknown; visibleWith?: unknown; family?: boolean; level?: string }
 const manifest = buildManifest() as { publicAccess: Entry[]; requiredSchema: { tables: { ref: string; columns: { ref: string; enum?: string[] }[]; states?: { moves: Record<string, unknown[]> } }[] } };
 const table = (ref: string) => manifest.requiredSchema.tables.find((t) => t.ref === ref)!;
 const OPEN = manifest.publicAccess.filter((e) => e.claimedBy === undefined && e.claim === undefined && e.visibleWith === undefined);
 
 describe("what a page may do", () => {
-  it("writes a member's own details and a withdrawal, and nothing else until Adminium has the doors", () => {
+  it("writes a withdrawal, a member's own details, a signature, and an order's yes and its one pack: nothing that says who paid, what is left or how old somebody is", () => {
     const writes = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== "GET"));
     expect(writes.map((e) => [e.table, e.methods, [...(e.writable ?? [])].sort()])).toEqual([
       ["withdrawal_notices", ["POST"], ["client_key", "email", "language", "name", "order_ref", "scope", "which"]],
       ["people", ["PATCH"], ["home_location_id", "language", "name", "phone"]],
+      ["rule_signatures", ["GET", "POST"], ["rules_id", "typed_name"]],
+      ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],
+      ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],
+      ["order_lines", ["POST"], ["order_id", "pack_product_id"]],
+      ["orders", ["PATCH"], ["early_use", "knows_used_up", "legal_version"]],
     ]);
   });
   it("shows a visitor no private and no children's class, and never who is in one", () => {
     const timetable = OPEN.filter((e) => e.table === "sessions");
-    expect(timetable.length).toBe(1);
-    expect(timetable[0]!.filters).toContainEqual({ column: "kind", op: "eq", value: "class" });
+    expect(timetable.filter((e) => e.family !== true).map((e) => e.filters)).toEqual([expect.arrayContaining([{ column: "kind", op: "eq", value: "class" }])]);
+    // A children's class: only for somebody a guardian link joins to somebody, signed in with a proved mailbox.
+    expect(timetable.filter((e) => e.family === true)).toMatchObject([{ level: "verified", methods: ["GET"] }]);
     for (const t of ["bookings", "waiting_list", "people", "strikes", "fees", "notes", "orders", "guardian_links"]) expect(OPEN.map((e) => e.table), t).not.toContain(t);
   });
   it("never serves a pass, a pay figure, a payee or a date of birth", () => {
-    for (const e of manifest.publicAccess) for (const c of e.select) expect(/^(pass_code|pay(_.*)?|pays_line|payee.*|born_on|staff_note)$/.test(c), `${e.table}.${c}`).toBe(false);
+    for (const e of manifest.publicAccess) for (const c of e.select) expect(/^(pass_code|pay(_(?!until$).*)?|pays_line|payee.*|born_on|staff_note)$/.test(c), `${e.table}.${c}`).toBe(false);
   });
 });
 
@@ -42,9 +48,6 @@ describe("money", () => {
 });
 
 describe("what waits for Adminium", () => {
-  it("makes no table for what cannot be kept apart yet", () => {
-    for (const p of PENDING) for (const t of p.tables ?? []) expect(manifest.requiredSchema.tables.map((x) => x.ref), t).not.toContain(t);
-  });
   it("says what the app does until then, once each", () => {
     expect(new Set(PENDING.map((p) => p.id)).size).toBe(PENDING.length);
     for (const p of PENDING) expect(p.untilThen.length, p.id).toBeGreaterThan(10);

@@ -4,8 +4,11 @@
  */
 import { SAMPLE_FILE, samplePeople } from "../data/sample.ts";
 import { ADD_ONS } from "./add-ons.ts";
+import { AUTOMATIONS } from "./automations.ts";
+import { HEALTH } from "./health.ts";
 import { ISSUES } from "./issues.ts";
 import { untranslated } from "./labels.ts";
+import { LOOK_UP, PUBLIC_KEYS } from "./look-up.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { emailTemplates, OUTBOX_WORD } from "./outbox.ts";
@@ -58,10 +61,14 @@ export function buildManifest(): Record<string, unknown> {
     roles: ROLES,
     people: PEOPLE,
     recordClasses: RECORD_CLASSES,
+    publicKeys: PUBLIC_KEYS,
     publicAccess: PUBLIC_ACCESS,
+    lookUp: LOOK_UP,
+    health: HEALTH,
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,
+    automations: AUTOMATIONS,
     legal: LEGAL,
     outbox: OUTBOX_WORD,
     emailTemplates: emailTemplates(),

@@ -8,7 +8,7 @@
  * `slot_on` is the day the slot stands for. With the slot it names one class, so a slot moved to another time moves its
  * class and never makes a second one, and a class moved by hand is still that day's.
  */
-import { at, bool, choice, copied, createdAt, date, fk, flag, hhmm, id, int, money, opt, setting, stampNow, stampWho, table, text, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, copied, createdAt, date, fk, flag, hhmm, id, int, money, opt, setting, stampNow, stampWho, table, text, type Table } from "../columns.ts";
 import { EARNINGS } from "../add-ons.ts";
 import { CLASS_KINDS, WEEKDAY_VALUES } from "./studio.ts";
 
@@ -30,12 +30,14 @@ export const TIMETABLE_SLOTS: Table = table(
     int("online_places", "Places bookable online", { ...opt, rules: { validation: { min: 0, max: 500 } } }),
     date("from_on", "From"),
     date("until_on", "Until", { ...opt, rules: { notBefore: { column: "from_on" } } }),
+    // A change holds from this day: classes of earlier days stay as they are ("this and later classes").
+    date("changes_from", "Change holds from", opt),
     bool("active", "Runs", true),
     text("made_by", 120, "Added by", { ...opt, rules: stampWho }),
   ],
 );
 
-/** Days with no classes: at one location, or everywhere. */
+/** Days with no classes: at one location, or everywhere. Typed in, or taken from a holiday calendar. */
 export const CLOSURES: Table = table(
   "closures",
   "Closure",
@@ -43,10 +45,13 @@ export const CLOSURES: Table = table(
   [
     id,
     createdAt,
-    fk("location_id", "locations", "Location (empty: all of them)", true),
+    // One location, or the whole studio: only the owner ticks that, and a manager's closure names a location of theirs.
+    fk("location_id", "locations", "Location", true, { rules: { requiredWhen: { column: "everywhere", in: [false] } } }),
+    bool("everywhere", "At every location", false),
     date("from_on", "From"),
     date("to_on", "To", { rules: { notBefore: { column: "from_on" } } }),
     text("reason", 120, "Reason", { rules: { personal: false } }),
+    addOnLink("holiday_id", "holiday-calendars", "holidays", "Public holiday"),
     bool("active", "Closed", true),
     text("made_by", 120, "By", { ...opt, rules: stampWho }),
   ],
@@ -54,6 +59,44 @@ export const CLOSURES: Table = table(
 );
 
 export const SESSION_STATES = { planned: "Planned", taught: "Taught", settled: "Settled", cancelled: "Cancelled" };
+
+/** A booking rule of a class: its kind's own, else its location's, else the studio's. */
+const level = (column: string) => [{ via: "class_type_id", column }, { via: "location_id", column }, setting(column)];
+/**
+ * How the weekly slots make the classes, so many weeks ahead: what a class takes from its slot, what a change by hand
+ * keeps, which days are closed, where a class that could not be made is written down, and each rule worked out onto the
+ * class. A class called off by hand, or one somebody booked, is left to a person.
+ */
+const TIMETABLE = {
+  slots: { table: "timetable_slots", link: "slot_id", day: "slot_on", weekday: "weekday", starts: "starts", minutes: "minutes", from: "from_on", until: "until_on", active: "active", since: "changes_from", place: "location_id" },
+  time: { start: "starts_at", end: "ends_at", byHand: "time_by_hand" },
+  carries: [
+    { byHand: "room_by_hand", columns: [{ column: "room_id", from: "room_id" }] },
+    { byHand: "places_by_hand", columns: [{ column: "places", from: "places" }, { column: "online_places", from: "online_places" }] },
+    { byHand: "kind_by_hand", columns: [{ column: "class_type_id", from: "class_type_id" }], kept: true },
+  ],
+  person: { column: "instructor_id", from: "instructor_id", usual: "usual_instructor_id" },
+  ahead: setting("weeks_ahead"),
+  state: { column: "state", open: "planned", cancelled: "cancelled" },
+  held: ["booked", "waiting"],
+  place: "location_id",
+  closures: { table: "closures", from: "from_on", to: "to_on", active: "active", place: "location_id" },
+  refusals: {
+    table: "slot_refusals", link: "slot_id", day: "slot_on", reason: "reason", detail: "detail", seen: "seen",
+    reasons: [{ resource: "instructor_id", value: "instructor" }, { resource: "room_id", value: "room" }], other: "other",
+  },
+  refresh: ["instructor_id"],
+  rules: [
+    { column: "opens_at", opens: { days: level("open_days"), weekly: { when: setting("opening"), is: "weekly", weekday: setting("release_day"), time: setting("release_time") } } },
+    { column: "members_open_at", of: "opens_at", hoursBefore: [setting("members_earlier_hours")] },
+    { column: "cancel_until", hoursBefore: level("cancel_hours"), neverEarlier: true },
+    { column: "list_cutoff_at", hoursBefore: level("list_cutoff_hours") },
+    { column: "list_on", takes: [{ via: "class_type_id", column: "list_on" }] },
+    { column: "fee_applies", takes: [setting("fee_applies")] },
+    { column: "fee_amount", takes: [setting("fee_amount")] },
+    { column: "online_places", of: "places", less: [{ via: "class_type_id", column: "kept_for_walk_ins" }] },
+  ],
+};
 
 /** Nothing to write: a division by nothing is empty. */
 const NOTHING = { div: [1, 0] };
@@ -78,6 +121,10 @@ export const SESSIONS: Table = table(
     fk("wide_group_id", "class_groups", "Wider group", true, { rules: copied("class_type_id", "wide_group_id") }),
     fk("drop_in_id", "drop_ins", "Single class price", true, { rules: copied("class_type_id", "drop_in_id") }),
     money("drop_in_price", "Price for one class", { ...opt, rules: copied("drop_in_id", "price") }),
+    bool("drop_in_desk_only", "Sold at the desk only", false, { nullable: true, rules: copied("drop_in_id", "desk_only") }),
+    bool("free", "Free", false, { nullable: true, rules: copied("class_type_id", "free") }),
+    int("age_from", "From age", { ...opt, rules: copied("class_type_id", "age_from") }),
+    int("age_to", "To age", { ...opt, rules: copied("class_type_id", "age_to") }),
     fk("room_id", "rooms", "Room"),
     fk("location_id", "locations", "Location", true, { rules: { copy: { via: "room_id", from: "location_id", mode: "always" } } }),
     fk("instructor_id", "instructors", "Instructor", true),
@@ -100,6 +147,7 @@ export const SESSIONS: Table = table(
     bool("time_by_hand", "Time changed by hand", false),
     bool("room_by_hand", "Room changed by hand", false),
     bool("places_by_hand", "Places changed by hand", false),
+    bool("kind_by_hand", "Kind of class changed by hand", false),
     text("change_note", 200, "Why it changed", opt),
     // ── its life ──
     choice("state", "Status", SESSION_STATES, { default: "planned", tones: { planned: "info", taught: "pos", settled: "neutral", cancelled: "danger" } }),
@@ -111,6 +159,9 @@ export const SESSIONS: Table = table(
     at("settles_at", "Corrections until", { ...opt, rules: { stamp: { set: { moment: { column: "ends_at", plus: { hours: setting("settle_hours") } } }, on: { columns: ["ends_at"] } } } }),
     // ── who is in ──
     int("booked", "Booked", { default: 0, rules: { rollup: { from: "bookings", via: "session_id", sum: "holds_place" } } }),
+    // What a page counts: the places left online are the smaller of what is left online and what is left at all.
+    int("booked_online", "Booked online", { default: 0, rules: { rollup: { from: "bookings", via: "session_id", sum: "holds_online_place" } } }),
+    int("offered", "Places offered to the list", { default: 0, rules: { rollup: { from: "waiting_list", via: "session_id", count: true, where: { column: "state", eq: "offered" } } } }),
     int("waiting", "On the waiting list", { default: 0, rules: { rollup: { from: "waiting_list", via: "session_id", count: true, where: { column: "state", eq: "waiting" } } } }),
     int("came", "Came", { default: 0, rules: { rollup: { from: "bookings", via: "session_id", count: true, where: { column: "state", eq: "attended" } } } }),
     // Counted by the instructor, when nobody was checked in or the door missed somebody.
@@ -164,8 +215,9 @@ export const SESSIONS: Table = table(
   {
     keyField: "title",
     unique: [["slot_id", "slot_on"]],
-    // Nobody teaches two classes at once. That a room holds one class at a time waits for a second resource (`pending.ts`).
-    occupies: { resource: "instructor_id", start: "starts_at", end: "ends_at", countWhere: { column: "state", values: ["planned", "taught", "settled"] } },
+    // Nobody teaches two classes at once, and a room holds one.
+    occupies: { resource: ["instructor_id", "room_id"], start: "starts_at", end: "ends_at", countWhere: { column: "state", values: ["planned", "taught", "settled"] } },
+    timetable: TIMETABLE,
     // The instructor's line in Earnings, once: at the end of the corrections, never while the count can still move.
     postings: [
       {

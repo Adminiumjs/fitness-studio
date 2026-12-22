@@ -21,10 +21,9 @@ export const PEOPLE_TABLE: Table = table(
     text("phone", 32, "Phone", { ...opt, rules: { validation: { format: "phone" } } }),
     text("language", 16, "Language", opt),
     text("photo", 500, "Photo", { ...opt, semantic: "image" }),
-    // Asked of a child, and of anybody a class has an age for: by a guardian, or at the desk.
+    // Given once by the person at their first purchase, or by a guardian for their child; the desk changes it afterwards.
+    // Under the age of majority nobody buys. Adminium works the age out each time it is asked.
     date("born_on", "Date of birth", { ...opt, rules: { notAfter: "today" } }),
-    // Under the age of majority: buys nothing, and never confirms a guardian.
-    bool("minor", "Under the age of majority", false),
     fk("home_location_id", "locations", "Home location", true),
     choice("state", "Status", { active: "Active", invited: "Invited", blocked: "Blocked" }, { default: "active", tones: { active: "pos", invited: "info", blocked: "danger" } }),
     // No booking until then, after too many late cancels and missed classes.
@@ -37,7 +36,8 @@ export const PEOPLE_TABLE: Table = table(
 
 /**
  * A guardian's link to a child or a teenager: invited, active, ended. Active only with two proofs: the guardian proved
- * their mailbox, and the person accepted or the studio checked outside the app.
+ * their mailbox, and the person accepted or the studio checked outside the app; or, for a child a guardian added here
+ * themself, by that alone. When the child comes of age they are asked, and without their yes the link ends.
  */
 export const GUARDIAN_LINKS: Table = table(
   "guardian_links",
@@ -55,6 +55,9 @@ export const GUARDIAN_LINKS: Table = table(
     at("guardian_proved_at", "Guardian proved their mailbox", opt),
     at("child_accepted_at", "Teenager accepted", opt),
     at("desk_confirmed_at", "Studio confirmed", opt),
+    // Adminium's own proof, for a child their guardian added.
+    at("added_by_guardian_at", "Added by the guardian", opt),
+    at("of_age_asked_at", "Asked on coming of age", opt),
     text("desk_confirmed_by", 120, "Confirmed by", opt),
     text("desk_check", 200, "How the studio checked", opt),
     at("invite_ends_at", "Invitation ends", opt),

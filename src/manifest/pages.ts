@@ -57,7 +57,7 @@ const SPECS: PageSpec[] = [
   page("not-made", "Classes not made", "timetable", "triangle-alert", 4, "slot_refusals", [ref("slot_id"), day("slot_on"), sel("reason"), f("detail"), toggle("seen")]),
   page("bookings", "Bookings", "members", "ticket", 1, "bookings", [ref("session_id"), ref("person_id"), ref("booked_by_id"), sel("way"), ref("spot_id"), sel("state"), toggle("excused")]),
   page("waiting", "Waiting lists", "members", "list-ordered", 2, "waiting_list", [ref("session_id"), ref("person_id"), num("priority"), sel("state")]),
-  page("people", "People", "members", "users", 3, "people", [title("name"), f("email", "email"), f("phone"), day("born_on"), toggle("minor"), ref("home_location_id"), sel("state"), when("blocked_until")]),
+  page("people", "People", "members", "users", 3, "people", [title("name"), f("email", "email"), f("phone"), day("born_on"), ref("home_location_id"), sel("state"), when("blocked_until")]),
   page("guardians", "Guardian links", "members", "shield", 4, "guardian_links", [ref("guardian_id"), ref("child_id"), sel("state"), sel("started_by"), when("desk_confirmed_at"), f("desk_check")]),
   page("notes", "Notes", "members", "sticky-note", 5, "notes", [ref("person_id"), wide("body")]),
   page("marks", "Marks", "members", "flag", 6, "strikes", [ref("person_id"), ref("booking_id"), sel("kind"), when("waived_at")]),

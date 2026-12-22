@@ -8,13 +8,13 @@
  * TIME. The studio is drawn on Thursday 15 October 2026 at 15:40. Every date is written as days from that Thursday, counted
  * from the bundle's week anchor, so a sample added on any day keeps each date's weekday. Birth dates are written as dates.
  *
- * LEFT OUT, because Adminium cannot keep them yet (`../manifest/pending.ts`): a membership that starts on day 15, the
- * request for a serious reason and its proof, health answers. And the packs themselves: Offers keeps them, so the orders
- * that bought them are here and a booking says it was paid by one.
+ * LEFT OUT, because no sample may hold them: the request for a serious reason and its proof, health answers. And the packs
+ * themselves: Offers keeps them, so the orders that bought them are here and a booking says it was paid by one.
  *
  * Every address is on example.com, which Adminium never sends to.
  */
 import { TABLES } from "../manifest/tables.ts";
+import { EXTRA } from "./sample-extra.ts";
 import data from "./studio.json" with { type: "json" };
 import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
@@ -144,11 +144,11 @@ function build(): Rows {
   const block = (data.blocks as unknown as { person: string; until: string }[])[0]!;
   for (const p of list("people"))
     add("people", {
-      name: p["name"], email: p["email"], phone: p["phone"], born_on: p["born"], minor: p["minor"] ?? false, home_location_id: place(p["home"]), language: "en-US",
+      name: p["name"], email: p["email"], phone: p["phone"], born_on: p["born"], home_location_id: place(p["home"]), language: "en-US",
       made_by: p["createdBy"] === undefined ? "self" : "guardian", created_at: p["createdAt"] ?? "2026-08-31 09:00", blocked_until: p["id"] === block.person ? `${block.until} 00:00` : undefined,
     }, `person:${p["id"]}`);
   for (const l of list("guardianLinks"))
-    add("guardian_links", { created_at: l["since"], guardian_id: person(l["guardian"]), child_id: person(l["child"]), state: "active", started_by: "guardian", guardian_proved_at: l["since"], desk_confirmed_at: l["since"], desk_confirmed_by: "Emre Aydın", desk_check: "Asked at the desk" });
+    add("guardian_links", { created_at: l["since"], guardian_id: person(l["guardian"]), child_id: person(l["child"]), state: "active", started_by: "guardian", guardian_proved_at: l["since"], desk_confirmed_at: l["since"], desk_confirmed_by: "Emre Aydın", desk_check: "Asked at the desk" }, `guardian:${l["guardian"]}:${l["child"]}`);
   for (const s of list("signatures"))
     if (s["version"] >= 2) add("rule_signatures", { person_id: person(s["person"]), rules_id: link(`rules:${String(s["version"])}`), typed_name: s["typedName"], given_by_id: s["givenBy"] === undefined ? undefined : person(s["givenBy"]), where: "online", signed_at: s["at"] });
   for (const n of list("notes")) add("notes", { created_at: n["at"], person_id: person(n["person"]), body: n["text"], written_by: staffName(n["by"]) });
@@ -159,7 +159,7 @@ function build(): Rows {
       created_at: `${s["validFrom"] > TODAY ? "2026-10-08" : s["validFrom"]} 09:00`, class_type_id: link(`type:${s["classType"]}`), room_id: link(`room:${s["room"]}`), instructor_id: link(`instructor:${s["instructor"]}`),
       weekday: s["weekday"].toLowerCase(), starts: s["start"], minutes: s["minutes"], places: s["places"], from_on: s["validFrom"], made_by: staffName(s["addedBy"]),
     }, `slot:${s["id"]}`);
-  for (const c of list("closures")) add("closures", { created_at: "2026-10-05 10:00", location_id: c["location"] === "all" ? undefined : place(c["location"]), from_on: c["from"], to_on: c["to"], reason: c["reason"], made_by: staffName(c["by"]) });
+  for (const c of list("closures")) add("closures", { created_at: "2026-10-05 10:00", location_id: c["location"] === "all" ? undefined : place(c["location"]), everywhere: c["location"] === "all", from_on: c["from"], to_on: c["to"], reason: c["reason"], made_by: staffName(c["by"]) });
   const fee = euros(studio.fee.amount);
   const slotIds = new Set(list("slots").map((s) => s["id"]));
   for (const s of list("sessions")) {
@@ -195,14 +195,13 @@ function build(): Rows {
     const reformer = Array.isArray(p["classTypes"]);
     add("pack_products", {
       created_at: "2026-01-02 09:00", name: p["name"], price: euros(p["price"]), classes: p["classes"], valid_days: VALID_DAYS[p["validMonths"]], covers: reformer ? "category" : "type", group_id: link(`group:${reformer ? "reformer" : "every"}`),
-      everywhere: !Array.isArray(p["locations"]), intro: p["intro"] ?? false, position: i,
+      everywhere: !Array.isArray(p["locations"]), only_at: Array.isArray(p["locations"]) ? place(p["locations"][0]) : undefined, intro: p["intro"] ?? false, position: i,
     }, `pack:${p["id"]}`);
-    if (Array.isArray(p["locations"])) for (const at of p["locations"] as string[]) add("pack_product_locations", { pack_product_id: link(`pack:${p["id"]}`), location_id: place(at) });
   });
 
   // ── memberships ──
   const MONEY = data.money as unknown as { id: string; at: string; kind: string; product: string; ref?: string; payer: string; provider?: string; way?: string; location: string; gross: number; fee?: number; joining?: number; receipt?: string; by?: string; returned?: true }[];
-  const members = list("memberships").filter((m) => m["state"] !== "scheduled");
+  const members = list("memberships");
   const memberIds = new Set(members.map((m) => m["id"]));
   for (const m of members) {
     // A sample's dates reach a year back: whoever joined earlier joined then.
@@ -211,6 +210,7 @@ function build(): Rows {
     add("memberships", {
       person_id: person(m["member"]), payer_id: m["payer"] === m["member"] ? undefined : person(m["payer"]), email: list("people").find((p) => p["id"] === m["payer"])!["email"], plan_id: link(`plan:${m["plan"]}`),
       status, paid_through: m["paidThrough"] ?? (m["endsOn"] as string | undefined) ?? (status === "past_due" ? "2026-10-01" : undefined), renews_at: status === "active" && m["paidThrough"] !== undefined ? `${addDays(m["paidThrough"], 1)} 04:10` : undefined,
+      starts_at: EXTRA.starts[m["id"]] === undefined ? undefined : `${EXTRA.starts[m["id"]]!} 01:00`, ended_at: status === "ended" ? `${String(m["endsOn"] ?? day(since))} 23:59` : undefined,
       way: "provider", early_start: m["earlyStart"] ?? false, terms_accepted_at: since, joined_at: since, location_id: place(m["location"]), channel: "online",
     }, `member:${m["id"]}`);
     const pause = m["pause"] as { from: string; until: string; askedAt: string; fee: number } | undefined;
@@ -243,15 +243,15 @@ function build(): Rows {
       const withdrawn = v["state"] === "ended";
       add("orders", {
         created_at: v["bought"], person_id: person(v["holder"]), proved: true, location_id: place(m.location), channel: v["inPerson"] === true ? "desk" : "online", prepared_by: staffName(v["soldBy"]), state: withdrawn ? "withdrawn" : "paid",
-        vat_rate: studio.vat, currency: "EUR", paid_at: m.at, terms_accepted_at: v["bought"], early_use: v["earlyUse"] ?? false, knows_used_up: v["earlyUse"] ?? false, classes_used: Number(v["usedEarlier"] ?? 0) + usesOf(v["id"]),
+        vat_rate: studio.vat, currency: "EUR", paid_at: m.at, terms_accepted_at: v["bought"], ordered_on: day(v["bought"]), usable_from: addDays(day(v["bought"]), 15), early_use: v["earlyUse"] ?? false, knows_used_up: v["earlyUse"] ?? false, classes_used: Number(v["usedEarlier"] ?? 0) + usesOf(v["id"]),
       }, `order:${v["id"]}`);
-      add("order_lines", { order_id: link(`order:${v["id"]}`), kind: "pack", pack_product_id: link(`pack:${v["product"]}`), for_person_id: v["earmarkedFor"] === undefined ? undefined : person(v["earmarkedFor"]) });
+      add("order_lines", { order_id: link(`order:${v["id"]}`), kind: "pack", pack_product_id: link(`pack:${v["product"]}`), for_person_id: person(v["earmarkedFor"] ?? v["holder"]) });
       pending.push(() => payment(m, { order_id: link(`order:${v["id"]}`) }, withdrawn ? { refunded: euros(-MONEY.find((one) => one.kind === "refund" && one.ref === m.ref)!.gross) } : {}));
     } else if (m.product === "pause-fee") pending.push(() => payment(m, { pause_id: link(`pause:${m.ref!}`) }));
   }
   for (const o of list("orders")) {
-    add("orders", { created_at: o["started"], person_id: person(o["person"]), proved: true, location_id: place(o["location"]), channel: "online", state: "lapsed", vat_rate: studio.vat, currency: "EUR", pay_until: plusHours(o["started"], 0.5) }, `order:${o["id"]}`);
-    add("order_lines", { order_id: link(`order:${o["id"]}`), kind: "pack", pack_product_id: link(`pack:${o["what"]}`) });
+    add("orders", { created_at: o["started"], person_id: person(o["person"]), proved: true, location_id: place(o["location"]), channel: "online", state: "lapsed", vat_rate: studio.vat, currency: "EUR", ordered_on: day(o["started"]), usable_from: addDays(day(o["started"]), 15), pay_until: plusHours(o["started"], 0.5) }, `order:${o["id"]}`);
+    add("order_lines", { order_id: link(`order:${o["id"]}`), kind: "pack", pack_product_id: link(`pack:${o["what"]}`), for_person_id: person(o["person"]) });
   }
 
   // ── bookings ──
@@ -259,6 +259,7 @@ function build(): Rows {
   const checkIns = new Map(list("checkIns").map((c) => [c["booking"], c]));
   const typeOf = new Map(list("classTypes").map((t) => [t["id"], t]));
   const single = new Map(list("dropIns").map((d) => [d["id"], euros(d["price"])]));
+  const PEOPLE_IDS = new Set(list("people").map((p) => p["id"]));
   for (const b of bookings) {
     const s = sessions.get(b["session"])!;
     const way = b["way"] === "drop-in" || b["way"] === "pay-link" ? "single" : b["way"];
@@ -268,7 +269,7 @@ function build(): Rows {
     const letIn = STAFF.find((one) => one.id === inBy?.["by"]);
     const held = memberIds.has(b["holdingRef"] ?? "") ? link(`member:${b["holdingRef"]}`) : undefined;
     add("bookings", {
-      created_at: b["madeAt"], session_id: link(`session:${b["session"]}`), person_id: person(b["person"]), booked_by_id: person(b["holder"]), way, membership_id: way === "membership" ? held : undefined,
+      created_at: b["madeAt"], session_id: link(`session:${b["session"]}`), person_id: person(b["person"]), booked_by_id: person(PEOPLE_IDS.has(b["madeBy"]) ? b["madeBy"] : b["holder"]), payer_id: person(b["holder"]), way, membership_id: way === "membership" ? held : undefined,
       spot_id: b["spot"] === undefined ? undefined : link(`spot:${b["spot"]}`), state, channel: b["channel"], made_by: b["channel"] === "desk" ? staffName(b["madeBy"]) : undefined, booked_at: b["madeAt"], ended_at: b["cancelledAt"],
       promoted: b["promoted"] ?? false, promoted_free_until: b["promoted"] === true ? plusHours(`${s["date"]} ${s["start"]}`, -studio.promotedFreeCancelMinutesBefore / 60) : undefined, refilled: b["refilled"] ?? false, excused: b["excused"] ?? false,
       came_by: letIn === undefined ? undefined : letIn.role, came_at: inBy?.["at"], device_id: inBy?.["device"] === undefined ? undefined : link(`device:${inBy["device"]}`), let_in_by: letIn?.name,

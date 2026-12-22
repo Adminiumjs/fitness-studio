@@ -47,6 +47,12 @@ export interface Table {
   capacity?: Record<string, unknown>;
   /** What a row takes for a time (a class takes its instructor). */
   occupies?: Record<string, unknown>;
+  /** Classes made from the weekly slots, and kept in step with them. */
+  timetable?: Record<string, unknown>;
+  /** A place booked by what its person holds. */
+  book?: Record<string, unknown>;
+  /** Kept apart from everything made of rows: health answers, a proof. */
+  special?: Record<string, unknown>;
   /** What a code or a pack takes off (Offers). */
   adjust?: Record<string, unknown>;
   columns: Column[];

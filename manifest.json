@@ -106,7 +106,7 @@
     "suggests": [
       {
         "key": "offers",
-        "range": "^1.0.54",
+        "range": "^1.0.55",
         "checked": true,
         "reason": {
           "en-US": "Packs, intro offers and gift cards"
@@ -114,7 +114,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.54",
+        "range": "^1.0.55",
         "checked": true,
         "reason": {
           "en-US": "Instructors' pay, one line a class"
@@ -122,7 +122,7 @@
       },
       {
         "key": "payments-stripe",
-        "range": "^1.0.54",
+        "range": "^1.0.55",
         "checked": false,
         "reason": {
           "en-US": "Memberships and packs paid by card"
@@ -130,15 +130,31 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.54",
+        "range": "^1.0.55",
         "checked": false,
         "reason": {
           "en-US": "Memberships and packs paid through PayPal"
         }
       },
       {
+        "key": "forms",
+        "range": "^1.0.55",
+        "checked": false,
+        "reason": {
+          "en-US": "Health questions for whoever teaches a member"
+        }
+      },
+      {
+        "key": "holiday-calendars",
+        "range": "^1.0.55",
+        "checked": false,
+        "reason": {
+          "en-US": "Public holidays to close on"
+        }
+      },
+      {
         "key": "invoices",
-        "range": "^1.0.54",
+        "range": "^1.0.55",
         "checked": false,
         "reason": {
           "en-US": "Invoices and credit notes"
@@ -2069,6 +2085,14 @@
             "nullable": true
           },
           {
+            "ref": "free",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Free"
+            }
+          },
+          {
             "ref": "age_from",
             "type": "int",
             "label": {
@@ -2929,14 +2953,6 @@
             }
           },
           {
-            "ref": "minor",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Under the age of majority"
-            }
-          },
-          {
             "ref": "home_location_id",
             "type": "fk",
             "references": "locations",
@@ -3193,6 +3209,22 @@
             "type": "timestamptz",
             "label": {
               "en-US": "Studio confirmed"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "added_by_guardian_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Added by the guardian"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "of_age_asked_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Asked on coming of age"
             },
             "nullable": true
           },
@@ -3662,6 +3694,14 @@
             }
           },
           {
+            "ref": "changes_from",
+            "type": "date",
+            "label": {
+              "en-US": "Change holds from"
+            },
+            "nullable": true
+          },
+          {
             "ref": "active",
             "type": "bool",
             "default": true,
@@ -3724,9 +3764,25 @@
             "type": "fk",
             "references": "locations",
             "label": {
-              "en-US": "Location (empty: all of them)"
+              "en-US": "Location"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "everywhere",
+                "in": [
+                  false
+                ]
+              }
+            }
+          },
+          {
+            "ref": "everywhere",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "At every location"
+            }
           },
           {
             "ref": "from_on",
@@ -3756,6 +3812,20 @@
             },
             "rules": {
               "personal": false
+            }
+          },
+          {
+            "ref": "holiday_id",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Public holiday"
+            },
+            "rules": {
+              "addOnLink": {
+                "addOn": "holiday-calendars",
+                "table": "holidays"
+              }
             }
           },
           {
@@ -3965,6 +4035,64 @@
             }
           },
           {
+            "ref": "drop_in_desk_only",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Sold at the desk only"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "drop_in_id",
+                "from": "desk_only"
+              }
+            }
+          },
+          {
+            "ref": "free",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Free"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "class_type_id",
+                "from": "free"
+              }
+            }
+          },
+          {
+            "ref": "age_from",
+            "type": "int",
+            "label": {
+              "en-US": "From age"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "class_type_id",
+                "from": "age_from"
+              }
+            }
+          },
+          {
+            "ref": "age_to",
+            "type": "int",
+            "label": {
+              "en-US": "To age"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "class_type_id",
+                "from": "age_to"
+              }
+            }
+          },
+          {
             "ref": "room_id",
             "type": "fk",
             "references": "rooms",
@@ -4162,6 +4290,14 @@
             }
           },
           {
+            "ref": "kind_by_hand",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Kind of class changed by hand"
+            }
+          },
+          {
             "ref": "change_note",
             "type": "text",
             "maxLength": 200,
@@ -4314,6 +4450,40 @@
                 "from": "bookings",
                 "via": "session_id",
                 "sum": "holds_place"
+              }
+            }
+          },
+          {
+            "ref": "booked_online",
+            "type": "int",
+            "label": {
+              "en-US": "Booked online"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "bookings",
+                "via": "session_id",
+                "sum": "holds_online_place"
+              }
+            }
+          },
+          {
+            "ref": "offered",
+            "type": "int",
+            "label": {
+              "en-US": "Places offered to the list"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "waiting_list",
+                "via": "session_id",
+                "count": true,
+                "where": {
+                  "column": "state",
+                  "eq": "offered"
+                }
               }
             }
           },
@@ -4818,7 +4988,10 @@
           ]
         ],
         "occupies": {
-          "resource": "instructor_id",
+          "resource": [
+            "instructor_id",
+            "room_id"
+          ],
           "start": "starts_at",
           "end": "ends_at",
           "countWhere": {
@@ -4829,6 +5002,226 @@
               "settled"
             ]
           }
+        },
+        "timetable": {
+          "slots": {
+            "table": "timetable_slots",
+            "link": "slot_id",
+            "day": "slot_on",
+            "weekday": "weekday",
+            "starts": "starts",
+            "minutes": "minutes",
+            "from": "from_on",
+            "until": "until_on",
+            "active": "active",
+            "since": "changes_from",
+            "place": "location_id"
+          },
+          "time": {
+            "start": "starts_at",
+            "end": "ends_at",
+            "byHand": "time_by_hand"
+          },
+          "carries": [
+            {
+              "byHand": "room_by_hand",
+              "columns": [
+                {
+                  "column": "room_id",
+                  "from": "room_id"
+                }
+              ]
+            },
+            {
+              "byHand": "places_by_hand",
+              "columns": [
+                {
+                  "column": "places",
+                  "from": "places"
+                },
+                {
+                  "column": "online_places",
+                  "from": "online_places"
+                }
+              ]
+            },
+            {
+              "byHand": "kind_by_hand",
+              "columns": [
+                {
+                  "column": "class_type_id",
+                  "from": "class_type_id"
+                }
+              ],
+              "kept": true
+            }
+          ],
+          "person": {
+            "column": "instructor_id",
+            "from": "instructor_id",
+            "usual": "usual_instructor_id"
+          },
+          "ahead": {
+            "table": "settings",
+            "column": "weeks_ahead"
+          },
+          "state": {
+            "column": "state",
+            "open": "planned",
+            "cancelled": "cancelled"
+          },
+          "held": [
+            "booked",
+            "waiting"
+          ],
+          "place": "location_id",
+          "closures": {
+            "table": "closures",
+            "from": "from_on",
+            "to": "to_on",
+            "active": "active",
+            "place": "location_id"
+          },
+          "refusals": {
+            "table": "slot_refusals",
+            "link": "slot_id",
+            "day": "slot_on",
+            "reason": "reason",
+            "detail": "detail",
+            "seen": "seen",
+            "reasons": [
+              {
+                "resource": "instructor_id",
+                "value": "instructor"
+              },
+              {
+                "resource": "room_id",
+                "value": "room"
+              }
+            ],
+            "other": "other"
+          },
+          "refresh": [
+            "instructor_id"
+          ],
+          "rules": [
+            {
+              "column": "opens_at",
+              "opens": {
+                "days": [
+                  {
+                    "via": "class_type_id",
+                    "column": "open_days"
+                  },
+                  {
+                    "via": "location_id",
+                    "column": "open_days"
+                  },
+                  {
+                    "table": "settings",
+                    "column": "open_days"
+                  }
+                ],
+                "weekly": {
+                  "when": {
+                    "table": "settings",
+                    "column": "opening"
+                  },
+                  "is": "weekly",
+                  "weekday": {
+                    "table": "settings",
+                    "column": "release_day"
+                  },
+                  "time": {
+                    "table": "settings",
+                    "column": "release_time"
+                  }
+                }
+              }
+            },
+            {
+              "column": "members_open_at",
+              "of": "opens_at",
+              "hoursBefore": [
+                {
+                  "table": "settings",
+                  "column": "members_earlier_hours"
+                }
+              ]
+            },
+            {
+              "column": "cancel_until",
+              "hoursBefore": [
+                {
+                  "via": "class_type_id",
+                  "column": "cancel_hours"
+                },
+                {
+                  "via": "location_id",
+                  "column": "cancel_hours"
+                },
+                {
+                  "table": "settings",
+                  "column": "cancel_hours"
+                }
+              ],
+              "neverEarlier": true
+            },
+            {
+              "column": "list_cutoff_at",
+              "hoursBefore": [
+                {
+                  "via": "class_type_id",
+                  "column": "list_cutoff_hours"
+                },
+                {
+                  "via": "location_id",
+                  "column": "list_cutoff_hours"
+                },
+                {
+                  "table": "settings",
+                  "column": "list_cutoff_hours"
+                }
+              ]
+            },
+            {
+              "column": "list_on",
+              "takes": [
+                {
+                  "via": "class_type_id",
+                  "column": "list_on"
+                }
+              ]
+            },
+            {
+              "column": "fee_applies",
+              "takes": [
+                {
+                  "table": "settings",
+                  "column": "fee_applies"
+                }
+              ]
+            },
+            {
+              "column": "fee_amount",
+              "takes": [
+                {
+                  "table": "settings",
+                  "column": "fee_amount"
+                }
+              ]
+            },
+            {
+              "column": "online_places",
+              "of": "places",
+              "less": [
+                {
+                  "via": "class_type_id",
+                  "column": "kept_for_walk_ins"
+                }
+              ]
+            }
+          ]
         },
         "postings": [
           {
@@ -4935,7 +5328,19 @@
           },
           {
             "column": "instructor_id",
-            "person": "user_id"
+            "person": "user_id",
+            "standIn": {
+              "roles": [
+                "manager",
+                "desk"
+              ],
+              "place": "location_id",
+              "among": {
+                "table": "instructor_locations",
+                "link": "instructor_id",
+                "place": "location_id"
+              }
+            }
           }
         ]
       },
@@ -5308,6 +5713,20 @@
             }
           },
           {
+            "ref": "open_days",
+            "type": "int",
+            "label": {
+              "en-US": "Bookable ahead (days)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 365
+              }
+            }
+          },
+          {
             "ref": "pause_on",
             "type": "bool",
             "default": false,
@@ -5562,6 +5981,7 @@
             "type": "enum",
             "enum": [
               "pending",
+              "scheduled",
               "trial",
               "active",
               "past_due",
@@ -5579,6 +5999,9 @@
                 "labels": {
                   "pending": {
                     "en-US": "Sign-up open"
+                  },
+                  "scheduled": {
+                    "en-US": "Starts later"
                   },
                   "trial": {
                     "en-US": "Trial"
@@ -5604,6 +6027,7 @@
                 },
                 "tones": {
                   "pending": "info",
+                  "scheduled": "info",
                   "trial": "info",
                   "active": "pos",
                   "past_due": "warn",
@@ -5614,6 +6038,14 @@
                 }
               }
             }
+          },
+          {
+            "ref": "starts_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Starts"
+            },
+            "nullable": true
           },
           {
             "ref": "paid_through",
@@ -5715,6 +6147,26 @@
             "default": "now",
             "label": {
               "en-US": "Joined"
+            }
+          },
+          {
+            "ref": "ended_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Ended"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "status",
+                  "values": [
+                    "ended",
+                    "lapsed"
+                  ]
+                }
+              }
             }
           },
           {
@@ -6267,28 +6719,6 @@
           }
         ],
         "keyField": "ref",
-        "states": {
-          "column": "state",
-          "initial": "booked",
-          "moves": {
-            "unpaid": [
-              "booked",
-              "dropped"
-            ],
-            "booked": [
-              "running",
-              "dropped"
-            ],
-            "running": [
-              "over"
-            ],
-            "over": [],
-            "dropped": []
-          },
-          "starts": [
-            "unpaid"
-          ]
-        },
         "belongs": [
           {
             "through": {
@@ -6326,7 +6756,7 @@
           {
             "ref": "client_key",
             "type": "text",
-            "maxLength": 36,
+            "maxLength": 64,
             "nullable": true,
             "unique": true,
             "label": {
@@ -6373,6 +6803,61 @@
               "en-US": "Booked by"
             },
             "nullable": true
+          },
+          {
+            "ref": "payer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Paid for by"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "payer_link_id",
+            "type": "fk",
+            "references": "guardian_links",
+            "label": {
+              "en-US": "Guardian link of the payer"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "guardian_links",
+                "on": [
+                  {
+                    "column": "guardian_id",
+                    "equals": "payer_id"
+                  },
+                  {
+                    "column": "child_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "pays_themself",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Pays for themself"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "same": [
+                      "payer_id",
+                      "person_id"
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           },
           {
             "ref": "way",
@@ -6426,6 +6911,23 @@
               "copy": {
                 "via": "session_id",
                 "from": "location_id",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "instructor_id",
+            "type": "fk",
+            "references": "instructors",
+            "label": {
+              "en-US": "Instructor"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "instructor_id",
                 "mode": "always",
                 "follow": true
               }
@@ -6503,6 +7005,22 @@
               "copy": {
                 "via": "session_id",
                 "from": "starts_at",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "ends_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Ends"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "ends_at",
                 "mode": "always",
                 "follow": true
               }
@@ -6664,6 +7182,42 @@
             }
           },
           {
+            "ref": "stands",
+            "type": "int",
+            "label": {
+              "en-US": "Stands"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "gives_back",
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  },
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "fills",
+            "type": "fk",
+            "references": "bookings",
+            "label": {
+              "en-US": "Takes the place of"
+            },
+            "nullable": true
+          },
+          {
             "ref": "holds_place",
             "type": "int",
             "label": {
@@ -6697,6 +7251,60 @@
                         "eq": [
                           "state",
                           "no_show"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "holds_online_place",
+            "type": "int",
+            "label": {
+              "en-US": "Takes a place bookable online"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "held"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "booked"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "attended"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "no_show"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "channel",
+                          "desk"
                         ]
                       }
                     ]
@@ -6913,8 +7521,87 @@
             "type": "bool",
             "default": false,
             "label": {
-              "en-US": "Excused before class"
+              "en-US": "Excused"
             }
+          },
+          {
+            "ref": "excused_asked_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Has a reason to show"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "excuse_refused_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Reason not accepted"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "reason_open",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Reason still to answer"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "if": [
+                              {
+                                "isNull": "excused_asked_at"
+                              },
+                              0,
+                              1
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "if": [
+                              {
+                                "isNull": "excuse_refused_at"
+                              },
+                              1,
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "excused",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "override_reason",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Why a rule was set aside"
+            },
+            "nullable": true
           },
           {
             "ref": "pass_code",
@@ -7169,7 +7856,7 @@
             "semantic": "email",
             "rules": {
               "copy": {
-                "via": "booked_by_id",
+                "via": "payer_id",
                 "from": "email",
                 "mode": "always"
               }
@@ -7233,6 +7920,70 @@
                     ]
                   },
                   1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "called_off",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Called off by the studio"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "class_cancelled"
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "paid_by_hand",
+            "type": "money",
+            "label": {
+              "en-US": "Paid at the desk"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "payments",
+                "via": "booking_id",
+                "sum": "by_hand"
+              }
+            }
+          },
+          {
+            "ref": "to_give_back",
+            "type": "money",
+            "label": {
+              "en-US": "To give back"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "gives_back",
+                      1
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "paid_by_hand",
+                      0
+                    ]
+                  },
                   0
                 ]
               }
@@ -7385,13 +8136,289 @@
         "unique": [
           [
             "session_id",
-            "person_id"
+            "person_id",
+            "stands"
           ],
           [
             "session_id",
             "spot_taken"
           ]
         ],
+        "book": {
+          "session": {
+            "column": "session_id",
+            "starts": "starts_at",
+            "ends": "ends_at",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "planned"
+                ]
+              }
+            ],
+            "public": [
+              {
+                "column": "kind",
+                "in": [
+                  "class",
+                  "kids"
+                ]
+              }
+            ],
+            "closed": {
+              "column": "state",
+              "in": [
+                "cancelled"
+              ]
+            },
+            "opens": "opens_at",
+            "membersOpen": "members_open_at",
+            "online": "online_places",
+            "cancelUntil": "cancel_until",
+            "ages": {
+              "from": "age_from",
+              "to": "age_to"
+            },
+            "fee": {
+              "on": "fee_applies",
+              "amount": "fee_amount"
+            }
+          },
+          "person": {
+            "column": "person_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "active",
+                  "invited"
+                ]
+              }
+            ],
+            "born": "born_on",
+            "name": "name"
+          },
+          "by": "booked_by_id",
+          "payer": "payer_id",
+          "stands": "stands",
+          "returned": {
+            "column": "gives_back",
+            "in": [
+              1
+            ]
+          },
+          "key": "client_key",
+          "fills": "fills",
+          "refilled": "refilled",
+          "freeUntil": "promoted_free_until",
+          "excused": {
+            "column": "excused",
+            "asked": "excused_asked_at"
+          },
+          "state": {
+            "column": "state",
+            "held": "held",
+            "booked": "booked",
+            "came": "attended",
+            "cancelled": "cancelled",
+            "late": "late_cancelled",
+            "closed": "class_cancelled",
+            "lapsed": "lapsed"
+          },
+          "way": {
+            "column": "way",
+            "values": {
+              "membership": "membership",
+              "pack": "pack",
+              "single": "single",
+              "free": "free"
+            }
+          },
+          "channel": {
+            "column": "channel",
+            "online": "online",
+            "desk": "desk",
+            "list": "list"
+          },
+          "membership": {
+            "column": "membership_id",
+            "plan": {
+              "table": "membership_plans",
+              "name": "name",
+              "perWeek": "per_week",
+              "perMonth": "per_month",
+              "aheadDays": "open_days"
+            },
+            "covers": [
+              {
+                "everything": {
+                  "column": "covers",
+                  "in": [
+                    "all"
+                  ],
+                  "session": [
+                    {
+                      "column": "kind",
+                      "in": [
+                        "class"
+                      ]
+                    }
+                  ]
+                },
+                "table": "plan_class_types",
+                "plan": "plan_id",
+                "column": "class_type_id",
+                "session": "class_type_id"
+              },
+              {
+                "everything": {
+                  "column": "everywhere",
+                  "in": [
+                    true
+                  ]
+                },
+                "table": "plan_locations",
+                "plan": "plan_id",
+                "column": "location_id",
+                "session": "location_id"
+              }
+            ]
+          },
+          "pack": {
+            "sold": {
+              "table": "order_lines",
+              "for": "for_person_id",
+              "order": {
+                "column": "order_id",
+                "table": "orders",
+                "buyer": "person_id",
+                "gone": {
+                  "column": "state",
+                  "in": [
+                    "withdrawn",
+                    "refunded",
+                    "returned"
+                  ]
+                },
+                "used": "classes_used"
+              }
+            }
+          },
+          "single": {
+            "where": [
+              {
+                "column": "drop_in_price",
+                "empty": false
+              },
+              {
+                "column": "drop_in_desk_only",
+                "in": [
+                  false
+                ]
+              }
+            ],
+            "price": "drop_in_price",
+            "total": "total",
+            "toGiveBack": "to_give_back"
+          },
+          "free": {
+            "where": [
+              {
+                "column": "free",
+                "in": [
+                  true
+                ]
+              }
+            ]
+          },
+          "spot": {
+            "column": "spot_id",
+            "table": "spots",
+            "room": "room_id",
+            "number": "number",
+            "where": [
+              {
+                "column": "active",
+                "in": [
+                  true
+                ]
+              }
+            ],
+            "session": "room_id",
+            "asked": {
+              "table": "rooms",
+              "column": "pick_spot"
+            },
+            "out": {
+              "table": "spot_blocks",
+              "spot": "spot_id",
+              "from": "from_on",
+              "until": "until_on"
+            }
+          },
+          "signed": {
+            "table": "rule_signatures",
+            "person": "person_id",
+            "of": "rules_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "current"
+                ]
+              }
+            ]
+          },
+          "owes": {
+            "table": "fees",
+            "person": "payer_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "unpaid"
+                ]
+              }
+            ]
+          },
+          "marks": {
+            "table": "strikes",
+            "person": "person_id",
+            "booking": "booking_id",
+            "at": "created_at",
+            "where": [
+              {
+                "column": "counts",
+                "in": [
+                  1
+                ]
+              }
+            ],
+            "most": {
+              "table": "settings",
+              "column": "strikes_count"
+            },
+            "days": {
+              "table": "settings",
+              "column": "strikes_days"
+            },
+            "block": {
+              "table": "settings",
+              "column": "strikes_block_days"
+            },
+            "until": "blocked_until"
+          },
+          "desk": {
+            "reason": "override_reason",
+            "may": [
+              "block",
+              "owes",
+              "age",
+              "free"
+            ]
+          }
+        },
         "capacity": {
           "kind": "parent",
           "via": "session_id",
@@ -7431,6 +8458,10 @@
                 {
                   "column": "wide_group_id",
                   "as": "type"
+                },
+                {
+                  "column": "location_id",
+                  "as": "tag"
                 }
               ]
             }
@@ -7438,7 +8469,7 @@
           "order": {
             "discount": "discount",
             "customer": {
-              "link": "booked_by_id",
+              "link": "payer_id",
               "address": "email",
               "proved": "proved"
             }
@@ -7483,6 +8514,9 @@
                 "in": [
                   1
                 ]
+              },
+              "map": {
+                "called_off": "called_off"
               }
             },
             "map": {}
@@ -7510,13 +8544,36 @@
                   "noPaymentInFlight": true
                 }
               },
-              "class_cancelled"
+              {
+                "to": "class_cancelled",
+                "roles": [
+                  "manager",
+                  "desk"
+                ],
+                "requires": {
+                  "noPaymentInFlight": true
+                }
+              }
             ],
             "booked": [
               "attended",
               {
                 "to": "no_show",
                 "requires": {
+                  "linked": [
+                    {
+                      "via": "session_id",
+                      "where": [
+                        {
+                          "column": "state",
+                          "in": [
+                            "planned",
+                            "taught"
+                          ]
+                        }
+                      ]
+                    }
+                  ],
                   "time": {
                     "after": {
                       "column": "starts_at"
@@ -7539,7 +8596,8 @@
                         }
                       ]
                     }
-                  }
+                  },
+                  "noPaymentInFlight": true
                 }
               },
               {
@@ -7560,7 +8618,8 @@
                     "before": {
                       "column": "starts_at"
                     }
-                  }
+                  },
+                  "noPaymentInFlight": true
                 }
               },
               {
@@ -7595,6 +8654,13 @@
                     }
                   ]
                 }
+              },
+              {
+                "to": "class_cancelled",
+                "roles": [
+                  "manager",
+                  "desk"
+                ]
               }
             ],
             "no_show": [
@@ -7616,29 +8682,13 @@
                     }
                   ]
                 }
-              }
-            ],
-            "cancelled": [
+              },
               {
-                "to": "booked",
-                "requires": {
-                  "linked": [
-                    {
-                      "via": "session_id",
-                      "where": [
-                        {
-                          "column": "state",
-                          "eq": "planned"
-                        }
-                      ]
-                    }
-                  ],
-                  "time": {
-                    "before": {
-                      "column": "starts_at"
-                    }
-                  }
-                }
+                "to": "class_cancelled",
+                "roles": [
+                  "manager",
+                  "desk"
+                ]
               }
             ],
             "late_cancelled": [
@@ -7662,53 +8712,18 @@
                     }
                   }
                 }
-              }
-            ],
-            "class_cancelled": [],
-            "lapsed": [
-              {
-                "to": "held",
-                "requires": {
-                  "linked": [
-                    {
-                      "via": "session_id",
-                      "where": [
-                        {
-                          "column": "state",
-                          "eq": "planned"
-                        }
-                      ]
-                    }
-                  ],
-                  "time": {
-                    "before": {
-                      "column": "starts_at"
-                    }
-                  }
-                }
               },
               {
-                "to": "booked",
-                "requires": {
-                  "linked": [
-                    {
-                      "via": "session_id",
-                      "where": [
-                        {
-                          "column": "state",
-                          "eq": "planned"
-                        }
-                      ]
-                    }
-                  ],
-                  "time": {
-                    "before": {
-                      "column": "starts_at"
-                    }
-                  }
-                }
+                "to": "class_cancelled",
+                "roles": [
+                  "manager",
+                  "desk"
+                ]
               }
-            ]
+            ],
+            "cancelled": [],
+            "class_cancelled": [],
+            "lapsed": []
           },
           "starts": [
             "held"
@@ -8405,6 +9420,38 @@
             }
           },
           {
+            "ref": "still_charged",
+            "type": "int",
+            "label": {
+              "en-US": "The booking still charges it"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "charges_fee",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "reason_open",
+            "type": "int",
+            "label": {
+              "en-US": "Reason still to answer"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "reason_open",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "amount",
             "type": "money",
             "label": {
@@ -8629,7 +9676,21 @@
           "initial": "waiting",
           "moves": {
             "waiting": [
-              "unpaid",
+              {
+                "to": "unpaid",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "still_charged",
+                      "eq": 1
+                    },
+                    {
+                      "column": "reason_open",
+                      "eq": 0
+                    }
+                  ]
+                }
+              },
               "waived"
             ],
             "unpaid": [
@@ -8834,6 +9895,24 @@
             }
           },
           {
+            "ref": "only_at",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Good at (locations)"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "requiredWhen": {
+                "column": "everywhere",
+                "in": [
+                  false
+                ]
+              }
+            }
+          },
+          {
             "ref": "intro",
             "type": "bool",
             "default": false,
@@ -8859,44 +9938,6 @@
           }
         ],
         "keyField": "name"
-      },
-      {
-        "ref": "pack_product_locations",
-        "label": {
-          "en-US": "Location a pack is valid at"
-        },
-        "labelPlural": {
-          "en-US": "Locations packs are valid at"
-        },
-        "columns": [
-          {
-            "ref": "id",
-            "type": "int",
-            "role": "pk"
-          },
-          {
-            "ref": "pack_product_id",
-            "type": "fk",
-            "references": "pack_products",
-            "label": {
-              "en-US": "Pack"
-            }
-          },
-          {
-            "ref": "location_id",
-            "type": "fk",
-            "references": "locations",
-            "label": {
-              "en-US": "Location"
-            }
-          }
-        ],
-        "unique": [
-          [
-            "pack_product_id",
-            "location_id"
-          ]
-        ]
       },
       {
         "ref": "orders",
@@ -8948,11 +9989,41 @@
             }
           },
           {
+            "ref": "bought_by_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Bought as a guardian by"
+            },
+            "nullable": true
+          },
+          {
             "ref": "person_id",
             "type": "fk",
             "references": "people",
             "label": {
               "en-US": "Bought by"
+            },
+            "rules": {
+              "copy": {
+                "via": "bought_by_id",
+                "from": "id"
+              }
+            }
+          },
+          {
+            "ref": "for_person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "For"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "id"
+              }
             }
           },
           {
@@ -9004,7 +10075,13 @@
             "label": {
               "en-US": "Sold at"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "home_location_id"
+              }
+            }
           },
           {
             "ref": "channel",
@@ -9250,7 +10327,22 @@
             "label": {
               "en-US": "Pay by"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addMinutes": {
+                    "hours": 24
+                  }
+                },
+                "on": {
+                  "column": "channel",
+                  "values": [
+                    "online"
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "paid_at",
@@ -9299,6 +10391,72 @@
             "default": false,
             "label": {
               "en-US": "Asked to use it within the withdrawal period"
+            }
+          },
+          {
+            "ref": "ordered_on",
+            "type": "date",
+            "label": {
+              "en-US": "Ordered on"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "usable_from",
+            "type": "date",
+            "label": {
+              "en-US": "Usable from"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "ordered_on",
+                    "days": 15
+                  }
+                },
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "starts_at_once",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Usable at once"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "early_use",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "channel",
+                          "desk"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
             }
           },
           {
@@ -9523,6 +10681,30 @@
               "waitsForPayment": true
             }
           ],
+          "children": {
+            "order_lines": {
+              "via": "order_id",
+              "createIn": [
+                "open"
+              ],
+              "changeIn": [
+                "open"
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "paid",
+              "lapsed",
+              "withdrawn",
+              "refunded",
+              "returned"
+            ],
+            "except": [
+              "classes_used",
+              "location_id"
+            ]
+          },
           "noDelete": {
             "when": [
               "paid",
@@ -9621,7 +10803,19 @@
             "label": {
               "en-US": "Only for"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "kind",
+                "in": [
+                  "pack"
+                ]
+              },
+              "copy": {
+                "via": "order_id",
+                "from": "for_person_id"
+              }
+            }
           },
           {
             "ref": "name",
@@ -9744,6 +10938,37 @@
             }
           },
           {
+            "ref": "everywhere",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "At every location"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "pack_product_id",
+                "from": "everywhere"
+              }
+            }
+          },
+          {
+            "ref": "only_at",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Good at (locations)"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "pack_product_id",
+                "from": "only_at"
+              }
+            }
+          },
+          {
             "ref": "intro",
             "type": "bool",
             "default": false,
@@ -9839,6 +11064,12 @@
         "keep": {
           "law": "tax"
         },
+        "unique": [
+          [
+            "order_id",
+            "pack_product_id"
+          ]
+        ],
         "postings": [
           {
             "id": "pack-of-one",
@@ -9892,7 +11123,15 @@
               "proved": {
                 "parent": "proved"
               },
-              "valid_days": "valid_days"
+              "valid_days": "valid_days",
+              "usable_from": {
+                "parent": "usable_from"
+              },
+              "at_once": {
+                "parent": "starts_at_once"
+              },
+              "everywhere": "everywhere",
+              "only_at": "only_at"
             }
           },
           {
@@ -9948,7 +11187,15 @@
               "proved": {
                 "parent": "proved"
               },
-              "valid_days": "valid_days"
+              "valid_days": "valid_days",
+              "usable_from": {
+                "parent": "usable_from"
+              },
+              "at_once": {
+                "parent": "starts_at_once"
+              },
+              "everywhere": "everywhere",
+              "only_at": "only_at"
             }
           },
           {
@@ -10626,6 +11873,38 @@
             "default": false,
             "label": {
               "en-US": "Voided"
+            }
+          },
+          {
+            "ref": "by_hand",
+            "type": "money",
+            "label": {
+              "en-US": "Taken by hand"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "voided",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "method",
+                          "online"
+                        ]
+                      }
+                    ]
+                  },
+                  0,
+                  "amount"
+                ]
+              }
             }
           }
         ],
@@ -11957,6 +13236,298 @@
             "via": "person_id"
           }
         ]
+      },
+      {
+        "ref": "health_consents",
+        "label": {
+          "en-US": "Consent to health questions"
+        },
+        "labelPlural": {
+          "en-US": "Consents to health questions"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            },
+            "unique": true
+          },
+          {
+            "ref": "answer_id",
+            "type": "text",
+            "nullable": true,
+            "label": {
+              "en-US": "Answers"
+            },
+            "rules": {
+              "addOnLink": {
+                "addOn": "forms",
+                "table": "health_answers"
+              }
+            },
+            "maxLength": 64
+          },
+          {
+            "ref": "consent_version",
+            "type": "int",
+            "label": {
+              "en-US": "Version of the consent"
+            }
+          },
+          {
+            "ref": "given_by_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Given by the guardian"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "confirmed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Confirmed"
+            }
+          }
+        ],
+        "special": {
+          "subject": "person_id"
+        },
+        "belongs": [
+          {
+            "through": {
+              "table": "bookings",
+              "link": "person_id",
+              "on": "person_id",
+              "user": "instructor_id",
+              "person": "user_id",
+              "near": {
+                "column": "starts_at",
+                "daysBefore": 1,
+                "daysAfter": 0
+              },
+              "while": {
+                "column": "state",
+                "in": [
+                  "booked"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "serious_requests",
+        "label": {
+          "en-US": "Request to end for a serious reason"
+        },
+        "labelPlural": {
+          "en-US": "Requests to end for a serious reason"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created"
+            }
+          },
+          {
+            "ref": "ref",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Reference"
+            },
+            "unique": true
+          },
+          {
+            "ref": "membership_id",
+            "type": "fk",
+            "references": "memberships",
+            "label": {
+              "en-US": "Membership"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "person_id"
+              }
+            }
+          },
+          {
+            "ref": "payer_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Paid by"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "payer_id"
+              }
+            }
+          },
+          {
+            "ref": "location_id",
+            "type": "fk",
+            "references": "locations",
+            "label": {
+              "en-US": "Sold at"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "location_id"
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "decided"
+            ],
+            "label": {
+              "en-US": "Status"
+            },
+            "default": "open",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Waiting for the owner"
+                  },
+                  "decided": {
+                    "en-US": "Decided"
+                  }
+                },
+                "tones": {
+                  "open": "warn",
+                  "decided": "neutral"
+                }
+              }
+            }
+          }
+        ],
+        "belongs": [
+          {
+            "through": {
+              "table": "location_staff",
+              "link": "location_id",
+              "on": "location_id",
+              "user": "user_id"
+            }
+          }
+        ]
+      },
+      {
+        "ref": "serious_reason_files",
+        "label": {
+          "en-US": "Proof of a serious reason"
+        },
+        "labelPlural": {
+          "en-US": "Proofs of serious reasons"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "request_id",
+            "type": "fk",
+            "references": "serious_requests",
+            "label": {
+              "en-US": "Request"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person"
+            }
+          },
+          {
+            "ref": "file",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "File"
+            },
+            "nullable": true,
+            "rules": {
+              "file": {
+                "accept": [
+                  "pdf",
+                  "jpeg",
+                  "png"
+                ],
+                "maxBytes": 10485760,
+                "upload": {
+                  "kinds": [
+                    "pdf",
+                    "jpg",
+                    "png"
+                  ],
+                  "maxBytes": 10485760
+                }
+              }
+            }
+          }
+        ],
+        "special": {
+          "subject": "person_id",
+          "proof": {
+            "file": "file",
+            "for": "request_id",
+            "person": [
+              "payer_id",
+              "person_id"
+            ],
+            "open": {
+              "column": "state",
+              "in": [
+                "open"
+              ]
+            },
+            "from": "created_at",
+            "days": 30
+          }
+        }
       }
     ]
   },
@@ -12342,10 +13913,6 @@
                 {
                   "column": "born_on",
                   "control": "date"
-                },
-                {
-                  "column": "minor",
-                  "control": "toggle-row"
                 },
                 {
                   "column": "home_location_id",
@@ -13751,7 +15318,6 @@
         "table:@plan_class_types:read",
         "table:@plan_locations:read",
         "table:@pack_products:read",
-        "table:@pack_product_locations:read",
         "table:@rooms:read",
         "table:@spots:read",
         "table:@spot_blocks:read",
@@ -13778,6 +15344,7 @@
         "table:@money_events:read",
         "table:@owed:read",
         "table:@withdrawals:read",
+        "table:@serious_requests:read",
         "table:@outbox:read",
         "table:@timetable_slots:create",
         "table:@timetable_slots:update",
@@ -13809,13 +15376,11 @@
         "table:@people:create",
         "table:@people:update",
         "table:@orders:create",
-        "table:@orders:update",
         "table:@strikes:update",
         "table:@fees:update",
         "table:@guardian_links:update",
         "table:@memberships:update",
         "table:@order_lines:create",
-        "table:@booking_codes:create",
         "table:@payments:create",
         "table:@guardian_links:create",
         "table:@notes:create",
@@ -13862,6 +15427,9 @@
       "limits": {
         "locations": {
           "rows": {
+            "read": {
+              "reach": "own"
+            },
             "update": {
               "reach": "own"
             }
@@ -13876,16 +15444,28 @@
               "reach": "own"
             }
           },
+          "creatable": [
+            "location_id",
+            "from_on",
+            "to_on",
+            "reason",
+            "active",
+            "holiday_id"
+          ],
           "writable": [
             "location_id",
             "from_on",
             "to_on",
             "reason",
-            "active"
+            "active",
+            "holiday_id"
           ]
         },
         "rooms": {
           "rows": {
+            "read": {
+              "reach": "own"
+            },
             "update": {
               "reach": "own"
             },
@@ -13943,6 +15523,10 @@
             "wide_group_id",
             "drop_in_id",
             "drop_in_price",
+            "drop_in_desk_only",
+            "free",
+            "age_from",
+            "age_to",
             "room_id",
             "location_id",
             "instructor_id",
@@ -13962,6 +15546,7 @@
             "time_by_hand",
             "room_by_hand",
             "places_by_hand",
+            "kind_by_hand",
             "change_note",
             "state",
             "taught_at",
@@ -13970,6 +15555,8 @@
             "tell_members",
             "settles_at",
             "booked",
+            "booked_online",
+            "offered",
             "waiting",
             "came",
             "heads_counted",
@@ -14009,6 +15596,7 @@
             "time_by_hand",
             "room_by_hand",
             "places_by_hand",
+            "kind_by_hand",
             "change_note",
             "state",
             "tell_members",
@@ -14034,7 +15622,7 @@
           "writable": [
             "state",
             "excused",
-            "spot_id",
+            "excuse_refused_at",
             "came_by"
           ],
           "rows": {
@@ -14090,21 +15678,6 @@
             }
           }
         },
-        "orders": {
-          "writable": [
-            "person_id",
-            "location_id",
-            "pay_until"
-          ],
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          }
-        },
         "guardian_links": {
           "writable": [
             "state",
@@ -14145,6 +15718,7 @@
             "online_places",
             "from_on",
             "until_on",
+            "changes_from",
             "active"
           ]
         },
@@ -14217,7 +15791,6 @@
             "language",
             "photo",
             "born_on",
-            "minor",
             "home_location_id",
             "state",
             "blocked_until",
@@ -14256,6 +15829,13 @@
           }
         },
         "pauses": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "orders": {
           "rows": {
             "read": {
               "reach": "own"
@@ -14304,6 +15884,13 @@
             }
           }
         },
+        "serious_requests": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "outbox": {
           "rows": {
             "read": {
@@ -14331,6 +15918,13 @@
               }
             }
           }
+        },
+        {
+          "addOn": "holiday-calendars",
+          "table": "holidays",
+          "actions": [
+            "read"
+          ]
         }
       ]
     },
@@ -14352,7 +15946,6 @@
         "table:@plan_class_types:read",
         "table:@plan_locations:read",
         "table:@pack_products:read",
-        "table:@pack_product_locations:read",
         "table:@rooms:read",
         "table:@spots:read",
         "table:@spot_blocks:read",
@@ -14376,6 +15969,7 @@
         "table:@booking_codes:read",
         "table:@payments:read",
         "table:@owed:read",
+        "table:@serious_requests:read",
         "table:@sessions:create",
         "table:@sessions:update",
         "table:@bookings:create",
@@ -14385,11 +15979,9 @@
         "table:@people:create",
         "table:@people:update",
         "table:@orders:create",
-        "table:@orders:update",
         "table:@strikes:update",
         "table:@fees:update",
         "table:@order_lines:create",
-        "table:@booking_codes:create",
         "table:@payments:create",
         "table:@guardian_links:create",
         "table:@notes:create",
@@ -14426,6 +16018,20 @@
         "page:@fit-settings:view"
       ],
       "limits": {
+        "locations": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "rooms": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "sessions": {
           "readable": [
             "id",
@@ -14440,6 +16046,10 @@
             "wide_group_id",
             "drop_in_id",
             "drop_in_price",
+            "drop_in_desk_only",
+            "free",
+            "age_from",
+            "age_to",
             "room_id",
             "location_id",
             "instructor_id",
@@ -14459,6 +16069,7 @@
             "time_by_hand",
             "room_by_hand",
             "places_by_hand",
+            "kind_by_hand",
             "change_note",
             "state",
             "taught_at",
@@ -14467,6 +16078,8 @@
             "tell_members",
             "settles_at",
             "booked",
+            "booked_online",
+            "offered",
             "waiting",
             "came",
             "heads_counted",
@@ -14509,7 +16122,7 @@
           "writable": [
             "state",
             "excused",
-            "spot_id",
+            "excuse_refused_at",
             "came_by"
           ],
           "rows": {
@@ -14543,21 +16156,6 @@
               "waived"
             ]
           },
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          }
-        },
-        "orders": {
-          "writable": [
-            "person_id",
-            "location_id",
-            "pay_until"
-          ],
           "rows": {
             "read": {
               "reach": "own"
@@ -14620,7 +16218,6 @@
             "language",
             "photo",
             "born_on",
-            "minor",
             "home_location_id",
             "state",
             "blocked_until",
@@ -14669,6 +16266,13 @@
             }
           }
         },
+        "orders": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
         "order_lines": {
           "rows": {
             "read": {
@@ -14691,6 +16295,13 @@
           }
         },
         "owed": {
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "serious_requests": {
           "rows": {
             "read": {
               "reach": "own"
@@ -14724,6 +16335,7 @@
         "table:@pay_steps:read",
         "table:@bookings:update",
         "table:@sessions:update",
+        "table:@health_consents:read",
         "page:@fit-classes:view",
         "page:@fit-bookings:view"
       ],
@@ -14807,9 +16419,15 @@
             "short_name",
             "photo",
             "phone",
-            "minor",
             "state"
           ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            }
+          }
+        },
+        "health_consents": {
           "rows": {
             "read": {
               "reach": "own"
@@ -14910,6 +16528,24 @@
                   "table": "instructors",
                   "column": "payee_id",
                   "via": "payee_id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "addOn": "forms",
+          "table": "health_answers",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "rows": {
+              "read": {
+                "reach": "own",
+                "host": {
+                  "table": "health_consents",
+                  "column": "answer_id"
                 }
               }
             }
@@ -15065,6 +16701,17 @@
       "law": "tax"
     }
   ],
+  "publicKeys": {
+    "kiosk": {
+      "requiresStaff": {
+        "role": "kiosk"
+      },
+      "enabledBy": {
+        "table": "settings",
+        "column": "kiosk_on"
+      }
+    }
+  },
   "publicAccess": [
     {
       "table": "settings",
@@ -15219,6 +16866,7 @@
         "group_id",
         "wide_group_id",
         "drop_in_id",
+        "free",
         "age_from",
         "age_to",
         "position"
@@ -15280,6 +16928,11 @@
         "places",
         "online_places",
         "booked",
+        "booked_online",
+        "offered",
+        "free",
+        "age_from",
+        "age_to",
         "waiting",
         "opens_at",
         "members_open_at",
@@ -15312,6 +16965,58 @@
       ]
     },
     {
+      "table": "sessions",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "class_type_id",
+        "title",
+        "level",
+        "location_id",
+        "room_id",
+        "instructor_id",
+        "usual_instructor_id",
+        "substitute",
+        "starts_at",
+        "ends_at",
+        "places",
+        "online_places",
+        "booked",
+        "booked_online",
+        "offered",
+        "free",
+        "age_from",
+        "age_to",
+        "waiting",
+        "opens_at",
+        "members_open_at",
+        "cancel_until",
+        "list_cutoff_at",
+        "list_on",
+        "state"
+      ],
+      "filters": [
+        {
+          "column": "kind",
+          "op": "eq",
+          "value": "kids"
+        },
+        {
+          "column": "state",
+          "op": "in",
+          "value": [
+            "planned",
+            "taught",
+            "cancelled"
+          ]
+        }
+      ],
+      "level": "verified",
+      "family": true
+    },
+    {
       "table": "membership_plans",
       "methods": [
         "GET"
@@ -15330,6 +17035,7 @@
         "everywhere",
         "per_week",
         "per_month",
+        "open_days",
         "guardians_only",
         "pause_on",
         "pauses_a_year",
@@ -15386,6 +17092,7 @@
         "class_type_id",
         "group_id",
         "everywhere",
+        "only_at",
         "intro",
         "position"
       ],
@@ -15395,17 +17102,6 @@
           "op": "eq",
           "value": true
         }
-      ]
-    },
-    {
-      "table": "pack_product_locations",
-      "methods": [
-        "GET"
-      ],
-      "select": [
-        "id",
-        "pack_product_id",
-        "location_id"
       ]
     },
     {
@@ -15500,7 +17196,6 @@
         "name",
         "phone",
         "language",
-        "minor",
         "home_location_id",
         "blocked_until"
       ],
@@ -15537,12 +17232,76 @@
         "proofs": {
           "guardian": "guardian_proved_at",
           "student": "child_accepted_at",
-          "office": "desk_confirmed_at"
+          "office": "desk_confirmed_at",
+          "made": "added_by_guardian_at"
         },
         "ended": "ended_at",
         "endedBy": "ended_by",
         "expires": "invite_ends_at",
-        "minor": "minor"
+        "minor": {
+          "born": "born_on",
+          "age": 18,
+          "setting": {
+            "table": "settings",
+            "column": "age_of_majority"
+          },
+          "once": true
+        },
+        "adds": {
+          "name": "name",
+          "person": {
+            "made_by": "guardian",
+            "state": "active"
+          },
+          "link": {
+            "started_by": "guardian"
+          },
+          "most": 8,
+          "login": {
+            "age": 16,
+            "setting": {
+              "table": "settings",
+              "column": "consent_age"
+            }
+          },
+          "invites": {
+            "person": {
+              "made_by": "guardian",
+              "state": "invited"
+            }
+          }
+        },
+        "comesOfAge": {
+          "asked": "of_age_asked_at",
+          "days": 14,
+          "endedBy": "age"
+        }
+      },
+      "calendar": {
+        "table": "sessions",
+        "through": [
+          {
+            "table": "bookings",
+            "from": "person_id",
+            "to": "session_id",
+            "where": [
+              {
+                "column": "state",
+                "in": [
+                  "booked",
+                  "attended"
+                ]
+              }
+            ]
+          }
+        ],
+        "title": "title",
+        "starts": "starts_at",
+        "ends": "ends_at",
+        "name": {
+          "table": "settings",
+          "column": "studio_name"
+        }
       },
       "forget": {
         "columns": [
@@ -15600,14 +17359,18 @@
         "due",
         "promoted",
         "refilled",
-        "excused"
+        "excused",
+        "excused_asked_at"
       ],
       "claimedBy": {
         "table": "people",
         "column": "person_id"
       },
       "level": "verified",
-      "guardian": true
+      "guardian": true,
+      "book": {
+        "guardian": true
+      }
     },
     {
       "table": "waiting_list",
@@ -15633,19 +17396,214 @@
     {
       "table": "rule_signatures",
       "methods": [
-        "GET"
+        "GET",
+        "POST"
       ],
       "select": [
         "id",
         "version",
         "signed_at"
       ],
+      "writable": [
+        "rules_id",
+        "typed_name"
+      ],
+      "defaults": {
+        "where": "online"
+      },
       "claimedBy": {
         "table": "people",
         "column": "person_id"
       },
       "level": "verified",
-      "guardian": true
+      "guardian": {
+        "writes": [
+          "POST"
+        ],
+        "stamp": "given_by_id"
+      }
+    },
+    {
+      "table": "orders",
+      "name": "buy",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id",
+        "ref",
+        "state",
+        "total",
+        "due",
+        "currency",
+        "usable_from",
+        "starts_at_once"
+      ],
+      "writable": [
+        "legal_version",
+        "early_use",
+        "knows_used_up",
+        "client_key"
+      ],
+      "clientKey": "client_key",
+      "defaults": {
+        "channel": "online",
+        "proved": true
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "open"
+        ],
+        "n": 5
+      },
+      "requirePayments": "on",
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified",
+      "children": {
+        "order_lines": {
+          "via": "order_id",
+          "select": [
+            "id",
+            "name",
+            "classes",
+            "amount"
+          ],
+          "writable": [
+            "pack_product_id"
+          ],
+          "requires": [
+            "pack_product_id"
+          ],
+          "defaults": {
+            "kind": "pack"
+          },
+          "agrees": [
+            {
+              "column": "pack_product_id",
+              "path": [
+                "intro"
+              ],
+              "eq": {
+                "value": false
+              }
+            }
+          ],
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "table": "orders",
+      "name": "buy_for",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id",
+        "ref",
+        "state",
+        "total",
+        "due",
+        "currency",
+        "usable_from",
+        "starts_at_once"
+      ],
+      "writable": [
+        "legal_version",
+        "early_use",
+        "knows_used_up",
+        "client_key"
+      ],
+      "clientKey": "client_key",
+      "defaults": {
+        "channel": "online",
+        "proved": true
+      },
+      "maxOpen": {
+        "column": "state",
+        "values": [
+          "open"
+        ],
+        "n": 5
+      },
+      "requirePayments": "on",
+      "claimedBy": {
+        "table": "people",
+        "column": "for_person_id"
+      },
+      "level": "verified",
+      "guardian": {
+        "writes": [
+          "POST"
+        ],
+        "stamp": "bought_by_id",
+        "only": true
+      }
+    },
+    {
+      "table": "order_lines",
+      "name": "buy_line",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id",
+        "name",
+        "classes",
+        "amount"
+      ],
+      "writable": [
+        "order_id",
+        "pack_product_id"
+      ],
+      "requires": [
+        "pack_product_id"
+      ],
+      "defaults": {
+        "kind": "pack"
+      },
+      "agrees": [
+        {
+          "column": "pack_product_id",
+          "path": [
+            "intro"
+          ],
+          "eq": {
+            "value": false
+          }
+        }
+      ],
+      "visibleWith": {
+        "table": "orders",
+        "via": "order_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "orders",
+      "name": "prepared",
+      "methods": [
+        "PATCH"
+      ],
+      "select": [
+        "id",
+        "state"
+      ],
+      "writable": [
+        "legal_version",
+        "early_use",
+        "knows_used_up"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
     },
     {
       "table": "orders",
@@ -15657,13 +17615,17 @@
         "ref",
         "state",
         "channel",
+        "created_at",
+        "pay_until",
         "total",
         "vat",
         "currency",
         "paid_at",
         "early_use",
         "no_right",
-        "refund"
+        "refund",
+        "usable_from",
+        "starts_at_once"
       ],
       "claimedBy": {
         "table": "people",
@@ -15683,6 +17645,8 @@
         "name",
         "classes",
         "valid_days",
+        "for_person_id",
+        "only_at",
         "amount"
       ],
       "visibleWith": {
@@ -15704,25 +17668,15 @@
         "amount",
         "due",
         "state",
-        "due_on"
+        "due_on",
+        "waive_until",
+        "asked_at"
       ],
       "claimedBy": {
         "table": "people",
         "column": "payer_id"
       },
-      "level": "verified",
-      "filters": [
-        {
-          "column": "state",
-          "op": "in",
-          "value": [
-            "unpaid",
-            "paid",
-            "waived",
-            "refunded"
-          ]
-        }
-      ]
+      "level": "verified"
     },
     {
       "table": "withdrawals",
@@ -15767,9 +17721,179 @@
         "column": "person_id"
       },
       "level": "verified"
+    },
+    {
+      "table": "serious_requests",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "membership_id",
+        "state",
+        "created_at"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "locations",
+      "key": "kiosk",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name"
+      ],
+      "ofStaff": true
     }
   ],
+  "lookUp": {
+    "table": "bookings",
+    "code": "pass_code",
+    "person": {
+      "column": "person_id",
+      "name": "name",
+      "email": "email"
+    },
+    "starts": "starts_at",
+    "ends": "ends_at",
+    "opens": {
+      "minutes": 60,
+      "setting": {
+        "table": "settings",
+        "column": "pass_minutes"
+      }
+    },
+    "place": {
+      "column": "location_id",
+      "name": "name"
+    },
+    "state": {
+      "column": "state",
+      "good": [
+        "booked"
+      ],
+      "in": "attended",
+      "at": "came_at"
+    },
+    "show": [
+      "title",
+      "spot_id",
+      "starts_at",
+      "session_id",
+      "way",
+      "promoted"
+    ],
+    "signed": {
+      "table": "rule_signatures",
+      "person": "person_id",
+      "of": "rules_id",
+      "where": [
+        {
+          "column": "state",
+          "in": [
+            "current"
+          ]
+        }
+      ]
+    },
+    "screen": {
+      "key": "kiosk",
+      "show": [
+        "title",
+        "spot_number",
+        "starts_at"
+      ],
+      "set": {
+        "came_by": "kiosk"
+      },
+      "address": true,
+      "signs": {
+        "name": "typed_name",
+        "set": {
+          "where": "kiosk"
+        }
+      }
+    }
+  },
+  "health": {
+    "addOn": "forms",
+    "page": "/account",
+    "consents": {
+      "table": "health_consents",
+      "person": "person_id",
+      "answer": "answer_id",
+      "version": "consent_version",
+      "givenBy": "given_by_id",
+      "confirmedAt": "confirmed_at"
+    },
+    "age": {
+      "born": "born_on",
+      "own": {
+        "table": "settings",
+        "column": "consent_age"
+      },
+      "alone": 18
+    },
+    "kept": {
+      "by": [
+        {
+          "table": "memberships",
+          "person": "person_id",
+          "open": {
+            "column": "status",
+            "in": [
+              "pending",
+              "scheduled",
+              "trial",
+              "active",
+              "past_due",
+              "paused",
+              "ending"
+            ]
+          },
+          "ended": "ended_at"
+        },
+        {
+          "table": "order_lines",
+          "person": "for_person_id",
+          "until": {
+            "via": "order_id",
+            "from": "paid_at",
+            "days": "valid_days"
+          }
+        },
+        {
+          "table": "bookings",
+          "person": "person_id",
+          "until": "starts_at",
+          "open": {
+            "column": "state",
+            "in": [
+              "held",
+              "booked",
+              "attended",
+              "no_show",
+              "late_cancelled"
+            ]
+          }
+        }
+      ],
+      "days": 30,
+      "months": 12
+    }
+  },
   "payments": {
+    "handWays": [
+      "bank-transfer",
+      "till-receipt",
+      "card"
+    ],
     "payables": [
       {
         "table": "membership_periods",
@@ -15795,9 +17919,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -15858,9 +17986,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -15884,6 +18016,34 @@
           "paid": "booked",
           "from": [
             "held"
+          ]
+        },
+        "refundOn": {
+          "moves": [
+            {
+              "from": [
+                "booked"
+              ],
+              "to": "cancelled",
+              "by": [
+                "customer",
+                "staff",
+                "system"
+              ]
+            },
+            {
+              "from": [
+                "booked",
+                "attended",
+                "no_show",
+                "late_cancelled"
+              ],
+              "to": "class_cancelled",
+              "by": [
+                "staff",
+                "system"
+              ]
+            }
           ]
         },
         "customerEmail": "holder_email",
@@ -15918,9 +18078,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -15999,9 +18163,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -16033,6 +18201,10 @@
           {
             "column": "state",
             "eq": "unpaid"
+          },
+          {
+            "column": "still_charged",
+            "eq": 1
           }
         ],
         "returnTo": "/membership",
@@ -16063,9 +18235,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -16126,9 +18302,13 @@
           "method": {
             "column": "method",
             "values": {
-              "*": "online"
+              "*": "online",
+              "bank-transfer": "bank",
+              "till-receipt": "till",
+              "card": "terminal"
             }
           },
+          "receipt": "till_receipt",
           "reference": "payment_ref",
           "refunded": "refunded",
           "provider": "provider",
@@ -16187,10 +18367,20 @@
         "quantity": null,
         "joiningFee": "joining_fee",
         "maxPeriods": "max_periods",
-        "minimumPeriods": "minimum_periods"
+        "minimumPeriods": "minimum_periods",
+        "memberPause": {
+          "allowed": "pause_on",
+          "longest": "pause_max_periods",
+          "shortest": "pause_min_periods",
+          "aYear": "pauses_a_year",
+          "notice": "pause_notice_days",
+          "fee": "pause_fee",
+          "movesTerm": "pause_moves_term"
+        }
       },
       "member": {
         "customer": "person_id",
+        "payer": "payer_id",
         "email": "email",
         "plan": "plan_id",
         "nextPlan": "next_plan_id",
@@ -16199,6 +18389,7 @@
           "values": {
             "pending": "pending",
             "trialing": "trial",
+            "scheduled": "scheduled",
             "active": "active",
             "pastDue": "past_due",
             "lapsed": "lapsed",
@@ -16209,6 +18400,7 @@
         },
         "paidThrough": "paid_through",
         "renewsAt": "renews_at",
+        "startsAt": "starts_at",
         "trialEndsAt": "trial_ends_at",
         "pausesAt": "pauses_at",
         "priceMovesAt": "price_moves_at",
@@ -16236,6 +18428,31 @@
           "refunded": "refunded",
           "disputed": "disputed",
           "void": "void"
+        }
+      },
+      "pauses": {
+        "table": "pauses",
+        "membership": "membership_id",
+        "from": "from_on",
+        "until": "until_on",
+        "fee": "fee",
+        "state": {
+          "column": "state",
+          "unpaid": "unpaid",
+          "booked": "booked",
+          "running": "running",
+          "over": "over",
+          "dropped": "dropped"
+        }
+      },
+      "requests": {
+        "table": "serious_requests",
+        "ref": "ref",
+        "membership": "membership_id",
+        "state": {
+          "column": "state",
+          "open": "open",
+          "decided": "decided"
         }
       },
       "returnTo": "/membership"
@@ -16275,11 +18492,131 @@
       "link": "booking_id",
       "values": {
         "payer_id": {
-          "from": "booked_by_id"
+          "from": "payer_id"
         },
         "amount": {
           "from": "class_fee_amount"
         }
+      },
+      "where": [
+        {
+          "column": "pays_themself",
+          "in": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "key": "fee-of-a-guardian",
+      "when": {
+        "table": "bookings",
+        "column": "charges_fee",
+        "to": [
+          1
+        ]
+      },
+      "make": "fees",
+      "link": "booking_id",
+      "values": {
+        "payer_id": {
+          "from": "payer_id"
+        },
+        "amount": {
+          "from": "class_fee_amount"
+        }
+      },
+      "where": [
+        {
+          "column": "pays_themself",
+          "in": [
+            0
+          ]
+        },
+        {
+          "column": "payer_link_id.state",
+          "in": [
+            "active"
+          ]
+        }
+      ]
+    }
+  ],
+  "automations": [
+    {
+      "key": "fee-let-go",
+      "name": {
+        "en-US": "A booking stops charging its flat fee: the fee is waived"
+      },
+      "description": {
+        "en-US": "Every five minutes. A late cancel that was excused or filled again, or a class the studio called off, leaves no fee."
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "fees",
+          "where": [
+            {
+              "left": {
+                "field": "still_charged"
+              },
+              "op": "is",
+              "right": 0
+            },
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is_not",
+              "right": "paid"
+            },
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is_not",
+              "right": "waived"
+            },
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is_not",
+              "right": "refunded"
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Every five minutes"
+            }
+          },
+          {
+            "id": "waive",
+            "kind": "action",
+            "title": {
+              "en-US": "Waive the fee"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "waived"
+              }
+            }
+          }
+        ]
       }
     }
   ],

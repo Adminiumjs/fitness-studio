@@ -1,11 +1,11 @@
 /**
- * What the sample studio has and the app's own tables don't hold yet, or hold at Adminium: a membership that starts on
+ * What the sample studio has and the app's own tables hold at Adminium or not at all: a membership that starts on
  * day 15, the payment service of each membership, a price that waits for a yes, a purchase the desk prepared, a request
  * for a serious reason. Made up like the rest of the studio; no health answer is ever among it.
  */
 export const EXTRA = {
   /** The first day of memberships that did not start when they were made. */
-  starts: { m007: "2026-10-27" } as Record<string, string>,
+  starts: { m007: "2026-10-28" } as Record<string, string>,
   mandates: {
     m012: { ref: "MD-THFBLFTT", nextDebit: "2026-11-02" },
     m023: { ref: "MD-Q795V6XZ", nextDebit: null },

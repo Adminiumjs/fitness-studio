@@ -59,6 +59,7 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
   };
   switch (op) {
     case "eq": return row[(raw as [string, Cell])[0]] === (raw as [string, Cell])[1];
+    case "neq": return (row[(raw as [string, Cell])[0]] ?? null) !== (raw as [string, Cell])[1];
     case "gt": return compare((a, b) => a > b);
     case "gte": return compare((a, b) => a >= b);
     case "lt": return compare((a, b) => a < b);
@@ -113,6 +114,12 @@ export function workOut(tables: Table[], rows: Rows): void {
             const rule = rules["rollup"] as Rollup;
             const mine = (rows.get(rule.from) ?? []).filter((child) => linked(child[rule.via]) === row["@label"] && row["@label"] !== undefined && (rule.where === undefined || child[rule.where.column] === rule.where.eq));
             set(row, column.ref, rule.count === true ? mine.length : cents(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0)));
+          }
+          if (rules["linkBy"] !== undefined) {
+            const rule = rules["linkBy"] as { table: string; on: { column: string; equals: string }[] };
+            const found = (rows.get(rule.table) ?? []).find((other) => rule.on.every((o) => (row[o.equals] ?? null) !== null && other[o.column] === row[o.equals]));
+            if (found !== undefined && found["@label"] === undefined) throw new Error(`a row of ${rule.table} is linked to and has no label`);
+            set(row, column.ref, found === undefined ? null : link(found["@label"]!));
           }
           if (rules["band"] !== undefined) {
             const rule = rules["band"] as Band;
