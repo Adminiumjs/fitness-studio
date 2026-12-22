@@ -237,9 +237,9 @@ export class Caller {
   }
 
   /** Set up a second factor, as the staff side sends a person to: until then their role grants nothing but the app's screens. */
-  async setUpSecondFactor(password: string): Promise<string> {
+  async setUpSecondFactor(password: string, at = Date.now()): Promise<string> {
     const { secret } = ok(await this.post<{ data: { secret: string } }>("/api/v1/auth/2fa/enroll", { password })).data;
-    ok(await this.post("/api/v1/auth/2fa/activate", { code: totp(secret) }));
+    ok(await this.post("/api/v1/auth/2fa/activate", { code: totp(secret, at) }));
     return secret;
   }
 
