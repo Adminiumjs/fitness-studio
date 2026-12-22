@@ -11,7 +11,7 @@ import { DAY, HOUR, PORT_BASE, studioOn, why, ZONE, type Member, type Row } from
 describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available]) =>
     describe.skipIf(!available)(`on ${engine}`, () => {
-      const { server, owner, at, staff, now, later, iso, url, rows, row, make, set, klass, member, joined, buys, books, mine, refusedWith } = studioOn(engine, "money", PORT_BASE + 20);
+      const { server, owner, at, staff, now, later, iso, url, rows, row, make, set, klass, enter, member, joined, buys, books, mine, refusedWith } = studioOn(engine, "money", PORT_BASE + 20);
       const move = (ref: string, id: unknown, values: Row, who = owner) => who.patch<{ data: Row }>(`${url(ref)}/${String(id)}`, { values });
       const one = async (m: Member, s: Row): Promise<Booking> => (await mine(m, s))[0]!;
       const gone = async (m: Member, s: Row) => { const b = await one(m, s); const cost = await m.port.mayCancel(b); await m.port.cancel(b, cost, false); return { b, cost }; };
@@ -85,14 +85,16 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
         expect(up.promoted).toBe(true);
         const told = String((await row("bookings", up.id))["promoted_free_until"]);
         await staff.manager.port.update("sessions", String(s["id"]), { starts_at: iso(starts + 3 * DAY), ends_at: iso(starts + 3 * DAY + HOUR) });
+        await until(async () => (Date.parse(String((await row("bookings", up.id))["cancel_until"])) > Date.parse(told) + DAY ? true : undefined), "the class's own free time on the booking", 90_000, 1_000);
         // Past the moment they were given, and long before the class's own.
         await later(Date.parse(told) + HOUR);
-        const [b] = await mine(cem, s);
-        expect(Date.parse(b!.cancelUntil!)).toBeGreaterThan(now());
-        expect(await cem.port.mayCancel(b!)).toMatchObject({ outcome: "free" });
-        await gone(cem, s);
+        const back = await enter(cem.row, true);
+        const b = await one(back, s);
+        expect(Date.parse(b.cancelUntil!)).toBeGreaterThan(now());
+        expect(await back.port.mayCancel(b)).toMatchObject({ outcome: "free" });
+        await gone(back, s);
         expect((await row("bookings", up.id))["state"]).toBe("cancelled");
-        await until(async () => ((await cem.port.wallet()).packs[0]!.left === 5 ? true : undefined), "the class back on the pack", 30_000, 500);
+        await until(async () => ((await back.port.wallet()).packs[0]!.left === 5 ? true : undefined), "the class back on the pack", 30_000, 500);
       }, 500_000);
 
       it("a pack without the tick is good from the fifteenth day after its payment, whenever it was ordered", async () => {
@@ -132,10 +134,10 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
 
       it("a children's class says its ages: none is made without them, and one from before is booked by nobody online", async () => {
         const refused = await owner.post(url("class_types"), { values: { name: "Kids Yoga", kind: "kids" } });
-        expect(refused.status).toBe(400);
-        expect((await owner.post(url("class_types"), { values: { name: "Kids Yoga", kind: "kids", age_from: 4 } })).status).toBe(400);
+        expect(refused.status).toBe(422);
+        expect((await owner.post(url("class_types"), { values: { name: "Kids Yoga", kind: "kids", age_from: 4 } })).status).toBe(422);
         const plain = await make("class_types", { name: "Old Kids Dance" });
-        expect((await move("class_types", plain["id"], { kind: "kids" })).status).toBe(400);
+        expect((await move("class_types", plain["id"], { kind: "kids" })).status).toBe(422);
         // As an update finds one: a children's class of a kind with no ages.
         const s = await klass({ class_type_id: plain["id"], kind: "kids" });
         expect([(await row("sessions", s["id"]))["kind"], Number((await row("sessions", s["id"]))["open_online"])]).toEqual(["kids", 0]);
