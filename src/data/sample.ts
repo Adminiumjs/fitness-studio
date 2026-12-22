@@ -211,7 +211,8 @@ function build(): Rows {
     add("memberships", {
       person_id: person(m["member"]), payer_id: m["payer"] === m["member"] ? undefined : person(m["payer"]), email: list("people").find((p) => p["id"] === m["payer"])!["email"], plan_id: link(`plan:${m["plan"]}`),
       status, paid_through: m["paidThrough"] ?? (m["endsOn"] as string | undefined) ?? (status === "past_due" ? "2026-10-01" : undefined), renews_at: status === "active" && m["paidThrough"] !== undefined ? `${addDays(m["paidThrough"], 1)} 04:10` : undefined,
-      starts_at: EXTRA.starts[m["id"]] === undefined ? undefined : `${EXTRA.starts[m["id"]]!} 01:00`, ended_at: status === "ended" ? `${String(m["endsOn"] ?? day(since))} 23:59` : undefined,
+      // Without a start of its own Adminium counts the minimum term from the day the sample was added.
+      starts_at: EXTRA.starts[m["id"]] === undefined ? since : `${EXTRA.starts[m["id"]]!} 01:00`, ended_at: status === "ended" ? `${String(m["endsOn"] ?? day(since))} 23:59` : undefined,
       way: "provider", early_start: m["earlyStart"] ?? false, terms_accepted_at: since, joined_at: since, location_id: place(m["location"]), channel: "online",
     }, `member:${m["id"]}`);
     const pause = m["pause"] as { from: string; until: string; askedAt: string; fee: number } | undefined;
