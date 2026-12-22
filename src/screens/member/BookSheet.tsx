@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 
 import { BornQuestion } from "../../components/BornQuestion.tsx";
 import { RulesCard, useSignature } from "../../components/HouseRules.tsx";
-import { SessionHead, SoldBy } from "../../components/parts.tsx";
+import { SessionHead, SetDateLine, SoldBy } from "../../components/parts.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { SpotGrid, spotHeading } from "../../components/SpotGrid.tsx";
 import { Loading, Offline, State } from "../../components/States.tsx";
@@ -322,6 +322,7 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
             <div className="card pad-s col" style={{ gap: 6 }}>
               <div className="row"><b className="grow">{t("book.single")}</b><b className="m">{f.money(dropIn.price)}</b></div>
               <p className="tiny">{t("book.singleSub")}</p>
+              <SetDateLine studio={studio} />
               {oneOnly ? null : buy({ dropIn: dropIn.id }, t("book.singleDo"), false, "single")}
             </div>
           ) : null}

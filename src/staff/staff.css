@@ -886,6 +886,44 @@
   border-radius: 6px 6px 0 0;
 }
 
+/* A point to check: its title opens it. */
+.fs .s-point {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.fs .s-point summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fs .s-point summary::-webkit-details-marker {
+  display: none;
+}
+
+.fs .s-point[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.fs .s-point > .col {
+  padding: 4px 12px 14px;
+}
+
+.fs .s-point dt {
+  color: var(--fg-subtle);
+  font-size: 13px;
+}
+
+.fs .s-point dd {
+  margin: 0 0 10px;
+}
+
 /* ── the settings: a list to jump by, and the save at hand ── */
 .fs .s-settings {
   display: grid;

@@ -1,5 +1,5 @@
 /** The parts of the studio's settings: each is a card on the settings page, and some are steps of the first set-up. */
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 
 import { Check, Icon, Note, Radio, TextField } from "../../../components/ui.tsx";
 import type { MessageKey } from "../../../i18n/en.ts";
@@ -11,6 +11,9 @@ import type { Row } from "../../../data/rows.ts";
 import { amountOf } from "../prices/PlanSheet.tsx";
 import { DAYS, dayName } from "../Timetable.tsx";
 import { CONSENT_AGE, WHOLE, type SettingsForm, type Text, type Whole } from "./form.ts";
+
+/** The points and their eight languages are read when somebody opens the settings. */
+const Points = lazy(() => import("./Points.tsx"));
 
 type P = { f: SettingsForm };
 const Words = ({ f, name, label, hint, type = "text", max, mono = false }: P & { name: Text; label: ReactNode; hint?: ReactNode; type?: string; max?: number; mono?: boolean }) => (
@@ -58,7 +61,7 @@ export function LawPart({ f, settings }: P & { settings?: Row }) {
         {t("lawset.lawyer")}{" "}
         <a href={`${DUTIES}${locale.startsWith("de") ? ".de" : ""}.md`} target="_blank" rel="noopener noreferrer">{t("lawset.duties")}</a>
       </p>
-      {settings === undefined ? null : <Drafts profile={f.text.legal_profile} settings={settings} />}
+      {settings === undefined ? null : <><Drafts profile={f.text.legal_profile} settings={settings} /><Suspense fallback={null}><Points country={f.text.country} profile={f.text.legal_profile} /></Suspense></>}
     </Panel>
   );
 }

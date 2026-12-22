@@ -48,7 +48,8 @@ The app records no cash. A till is a till's work: type the number of its receipt
 ## Your own duties
 
 The app brings the cancel button, the 14 days to withdraw, the receipts and drafts of the legal texts. The texts themselves,
-the amount of a flat fee, the till and more stay yours: [what stays the studio's own duty](docs/studio-duties.md)
+the amount of a flat fee, the till and more stay yours. Settings › Law lists the points to check with a lawyer or a tax adviser in your
+country, and what we chose: [what stays the studio's own duty](docs/studio-duties.md)
 ([deutsch](docs/studio-duties.de.md)). Nothing here is legal advice.
 
 ## E-mails and texts
@@ -108,7 +109,7 @@ ADMINIUM_REPO=/path/to/adminium TEST_POSTGRES_URL=postgres://… TEST_MYSQL_URL=
 | `src/screens/` | The member's pages and the team's. |
 | `src/data/`, `src/staff/` | How each side reads and writes: live, or the sample in the page. |
 | `src/skin/`, `skins/`, `skin-contracts/` | A studio's own skin: what it may draw, an example, and every released contract. |
-| `src/legal/` | Drafts of the legal texts. No lawyer has read them. |
+| `src/legal/` | Drafts of the legal texts, and the points to check (`points.json`). No lawyer or tax adviser has read them. |
 | `translations/` | Every word, in eight languages. A test checks that none is missing. |
 | `seeds/`, `db/` | The sample, and the same tables and rows as PostgreSQL files. |
 | `src/contract/`, `e2e/visual/` | The app on a real Adminium, and in a real browser. |

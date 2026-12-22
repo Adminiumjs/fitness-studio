@@ -1,7 +1,10 @@
 /** Parts several member screens share: a class's cover, whose prices these are, a place's address, a class's head line. */
+import { FULL_STOP, noWithdrawalLine } from "@adminiumjs/legal-kit";
+
 import type { Location, Session } from "../data/port.ts";
 import type { House, Studio } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { matchLanguage } from "../i18n/locale.ts";
 import { useFormat } from "../i18n/useFormat.tsx";
 import { classIcon } from "./icons.ts";
 import { useWith } from "./SessionCard.tsx";
@@ -19,6 +22,13 @@ export const Cover = ({ icon, level, tall = false }: { icon: string | null; leve
 export function SoldBy({ studio }: { studio: Studio }) {
   const { t } = useI18n();
   return <p className="tiny">{studio.vatRate > 0 ? t("price.soldBy", { studio: studio.name, rate: studio.vatRate }) : t("price.soldByNoTax", { studio: studio.name })}</p>;
+}
+
+/** Beside the price of one class: bought for a set date, it can't be withdrawn from. The buyer is told before they pay; US law has no such right to speak of. */
+export function SetDateLine({ studio }: { studio: Studio }) {
+  const { locale } = useI18n();
+  const language = matchLanguage(locale) ?? "en-US";
+  return studio.profile === "us" ? null : <p className="tiny">{noWithdrawalLine("leisureSetDate", language) + FULL_STOP[language]}</p>;
 }
 
 export function PlaceCard({ place }: { place: Location }) {

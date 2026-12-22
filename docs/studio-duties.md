@@ -3,14 +3,15 @@
 *Deutsch: [studio-duties.de.md](studio-duties.de.md)*
 
 Fitness Studio takes care of a lot: the cancel button, the 14 days to withdraw, the receipts, who may read what. Some duties
-stay yours, because no app can know them. This page lists them. It is **not legal advice**. Have a lawyer read your pages, and
-ask your tax adviser about the points marked *tax*, before you open.
+stay yours, because no app can know them. This page lists them. It is **not legal advice**. Where the law is open, or
+different from country to country, we made a choice. **Settings › Law › Points to check** lists each one, with the reason and whom
+to ask: a lawyer or a tax adviser in your own country. No lawyer or tax adviser has read our choices.
 
 ## Before you open
 
 | What | Where |
 |---|---|
-| **Your legal texts.** Legal notice, terms, right to withdraw, privacy, accessibility. The app has none of its own; Settings › Law offers drafts for Germany, the UK and the US. No lawyer has read the drafts. | Adminium › Legal texts |
+| **Your legal texts.** Legal notice, terms, right to withdraw, privacy, accessibility. The app has none of its own; Settings › Law offers drafts for Germany, the UK and the US. No lawyer has read them, and they don't replace one. | Adminium › Legal texts |
 | **Your house rules.** Members sign them by typing their name. Don't ask anybody to confirm that they are healthy, and don't exclude your liability for injuries. | Settings › House rules |
 | **Who you are.** Name, legal name, address, e-mail. Your pages, e-mails and receipts print them. | Settings › The studio |
 | **Whose law your pages follow,** and from which age a young person may have a sign-in of their own. | Settings › Law |
@@ -24,7 +25,7 @@ It is off until you switch it on, and you may leave it off.
 - State first what an empty place typically costs you, and how you worked that out. The app never lets the fee be higher.
 - It is not a punishment. Never call it one, in your terms or at the desk.
 - Nobody owes it when somebody else took the place, or when they told you before the class about a serious reason.
-- Members may show that you lost nothing, or much less. Your e-mail tells them so. Read what they answer.
+- Members may show that you lost nothing, or much less. The e-mail tells them so. Read what they answer.
 - You have some time after the class to drop it (24 hours unless you change it). The app then sends a pay link. It never
   charges a card by itself.
 
@@ -43,12 +44,14 @@ It is off until you switch it on, and you may leave it off.
 
 - In Germany a first minimum term may be 24 months at most. After it, one month's notice is the longest. The app refuses more.
 - Let packs last long enough. Under 12 months is risky in Germany; the app warns you.
-- A gift card should last three years, counted to the end of the year, unless your lawyer says otherwise.
+- A gift card should last three years, counted to the end of the year. Shorter is risky in Germany.
 - A new price holds only for members who say yes. Whoever doesn't answer keeps the old price.
 - Somebody may cancel by e-mail, by letter or at the desk, too. Record it with the day it arrived.
 - When somebody cancels for a serious reason, answer soon. Never ask for a diagnosis. The document they send is deleted once
   you have decided.
-- A single class on a set date has no withdraw button. Ask your lawyer whether that is right for you.
+- A single class on a set date can't be withdrawn from, and the page says so before paying. It can still be cancelled free of
+  charge until your limit.
+- Send a purchase link only to somebody who asked for it.
 
 ## Health and children
 

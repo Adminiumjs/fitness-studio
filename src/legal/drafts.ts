@@ -1,13 +1,15 @@
 /**
  * DRAFTS OF THE LEGAL TEXTS A STUDIO HAS TO WRITE, for Germany, the United Kingdom and the United States.
  *
- * NOT LEGAL ADVICE, AND READ BY NO LAWYER YET. Each is a place to start: the owner copies one into Admin → Legal texts
- * (the house rules start the app's own page), changes it to what the studio really does, and has a lawyer read it before it
- * is published. The app never publishes one, and no member sees one.
+ * NOT LEGAL ADVICE, AND READ BY NO LAWYER. Each is a place to start: the owner copies one into Admin → Legal texts (the
+ * house rules start the app's own page), changes it to what the studio really does, and asks a lawyer in their own country
+ * before it is published. What may be different for a studio is written down in `points.json`, which Settings › Law shows.
+ * The app never publishes a draft, and no member sees one.
  *
  * Every text says what this app does and nothing it doesn't. `{hole}` is filled from the studio's own settings
  * (`filled`); a bracket `[…]` is for the owner. German says "du", like the pages, but for the withdrawal information:
- * its words are the law's own model, and a change of them loses what the model protects.
+ * its words are the law's own model (Anlage 1 zu Artikel 246a § 1 Absatz 2 Satz 2 EGBGB, as it stands since 19 June 2026),
+ * taken word for word. A changed word loses what the model protects, so what the studio adds stands under a heading after it.
  */
 import type { Row } from "../data/rows.ts";
 
@@ -31,14 +33,14 @@ E-Mail: {email}
 Telefon: {phone}
 
 ## Vertreten durch
-[Name der Geschäftsführung oder der Inhaberin bzw. des Inhabers]
+[Bei einer Gesellschaft: Rechtsform und Name der Geschäftsführung]
 
 ## Register und Steuer
 [Registergericht und Registernummer, falls vorhanden]
-[Umsatzsteuer-Identifikationsnummer, falls vorhanden]
+[Umsatzsteuer-Identifikationsnummer oder Wirtschafts-Identifikationsnummer, falls vorhanden. Nie die Steuernummer]
 
 ## Streitbeilegung
-[Ob du bereit oder verpflichtet bist, an einem Verfahren vor einer Verbraucherschlichtungsstelle teilzunehmen]
+[Pflicht, wenn du am 31. Dezember des letzten Jahres mehr als zehn Personen beschäftigt hast. Zum Beispiel: „Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.“]
 `;
 
 const TERMS_DE = `
@@ -52,20 +54,20 @@ Es gelten die Preise auf unserer Seite „Preise“. Dort stehen auch die Aufnah
 Verlangst du beim Abschluss ausdrücklich einen früheren Beginn, beginnt die Mitgliedschaft sofort. Sonst beginnt sie am 15. Tag nach dem Abschluss. Die Mindestlaufzeit zählt ab dem Beginn.
 
 ## 4. Laufzeit und Kündigung
-Nach der Mindestlaufzeit läuft die Mitgliedschaft auf unbestimmte Zeit weiter. Du kannst sie dann jederzeit mit einer Frist von höchstens einem Monat kündigen.
+Nach der Mindestlaufzeit läuft die Mitgliedschaft auf unbestimmte Zeit weiter. Du kannst sie dann jederzeit mit einer Frist von einem Monat kündigen.
 
-Kündigen kannst du über „Verträge hier kündigen“ unten auf jeder Seite, per E-Mail oder per Brief. Eine Anmeldung ist dafür nicht nötig. Das Recht, aus wichtigem Grund zu kündigen, bleibt unberührt. Eine Diagnose verlangen wir dafür nicht.
+Kündigen kannst du über „Verträge hier kündigen“ unten auf jeder Seite, per E-Mail oder per Brief. Eine Anmeldung ist dafür nicht nötig. Das Recht, aus wichtigem Grund zu kündigen, bleibt unberührt. Wichtige Gründe können zum Beispiel eine längere Krankheit oder eine Schwangerschaft sein. Eine Diagnose verlangen wir nie.
 
 ## 5. Pausen
-Ob und wie oft du pausieren kannst, steht bei deinem Tarif. Während einer Pause wird nichts abgebucht, und du kannst keine Kurse buchen. [Ob sich das Ende der Mindestlaufzeit um die Pause verschiebt]
+Ob und wie oft du pausieren kannst, steht bei deinem Tarif. Während einer Pause wird nichts abgebucht, und du kannst keine Kurse buchen. Das Ende der Mindestlaufzeit verschiebt sich durch eine Pause nicht. [Nur, wenn du es beim Tarif anders eingestellt hast: „Das Ende der Mindestlaufzeit verschiebt sich um die Tage der Pause.“]
 
 ## 6. Kurskarten und Einzelstunden
 Wie viele Kurse eine Kurskarte enthält, wie lange sie gilt und für welche Kurse, steht beim Angebot. Eine Einzelstunde gilt für den einen gebuchten Termin.
 
 ## 7. Buchen und absagen
-Du kannst einen Kurs bis {cancel_hours} Stunden vor Beginn kostenlos absagen. Danach kommt der genutzte Kurs oder sein Preis nicht zurück, außer jemand übernimmt deinen Platz.
+Du kannst einen Kurs bis {cancel_hours} Stunden vor Beginn kostenlos absagen. Danach kommt der genutzte Kurs oder sein Preis nicht zurück, außer jemand übernimmt deinen Platz oder du weist nach, dass uns dadurch kein Schaden entstanden ist.
 
-Bei Mitgliedschaften zählt eine späte Absage oder ein verpasster Kurs als Vermerk. Bei {strikes_count} Vermerken innerhalb von {strikes_days} Tagen kannst du {strikes_block_days} Tage lang keine neuen Kurse buchen. Bereits gebuchte Kurse bleiben gebucht.
+Bei Mitgliedschaften zählt eine späte Absage oder ein verpasster Kurs als Vermerk. Bei {strikes_count} Vermerken innerhalb von {strikes_days} Tagen kannst du {strikes_block_days} Tage lang keine neuen Kurse buchen. Bereits gebuchte Kurse bleiben gebucht. Hattest du einen wichtigen Grund, zählt der Vermerk nicht. Eine Diagnose verlangen wir auch dafür nie.
 
 ## 8. Warteliste
 Wird rechtzeitig ein Platz frei, buchen wir ihn mit deiner Kurskarte oder Mitgliedschaft und schreiben dir. Hast du für den Kurs keine, bieten wir dir den Platz für kurze Zeit an.
@@ -83,7 +85,7 @@ Du darfst nachweisen, dass uns kein oder ein wesentlich geringerer Schaden entst
 Für Kinder schließen die Sorgeberechtigten den Vertrag. Sie buchen, zahlen und unterschreiben die Hausordnung. Jugendliche ab {consent_age} Jahren können ein eigenes Konto bekommen, wenn die Sorgeberechtigten das wollen. Sie können damit buchen, aber nichts kaufen.
 
 ## 11. Zurückgegebene Zahlungen
-Gibt deine Bank eine Abbuchung zurück, schuldest du den Betrag für das, was du genutzt hast, und die Kosten, die uns deine Bank dafür berechnet hat. Bis das bezahlt ist, kannst du keine neuen Kurse buchen.
+Gibt deine Bank eine Abbuchung zurück, schuldest du den Betrag für das, was du genutzt hast. Bist du für die Rückgabe verantwortlich, kommen die Gebühren dazu, die uns die Bank dafür berechnet hat, und nichts darüber hinaus. Bis das bezahlt ist, kannst du keine neuen Kurse buchen.
 
 ## 12. Preisänderungen
 Ein neuer Preis gilt für dich erst, wenn du ihm zugestimmt hast. Antwortest du nicht, bleibt dein Preis, wie er ist.
@@ -102,19 +104,19 @@ Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.
 
 Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({legal}, {address}, Telefon: {phone}, E-Mail: {email}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
 
-Sie können Ihr Widerrufsrecht auch auf unserer Internetseite über „Vertrag widerrufen“ ausüben. Machen Sie von dieser Möglichkeit Gebrauch, so werden wir Ihnen unverzüglich auf einem dauerhaften Datenträger (z. B. per E-Mail) eine Bestätigung über den Eingang eines solchen Widerrufs übermitteln.
+Sie können Ihr Widerrufsrecht auch online unter „Vertrag widerrufen“ (unten auf jeder Seite unserer Website) ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.
 
 Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
 
 ### Folgen des Widerrufs
-Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
+Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
 
-Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.
+Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.
 
-### Besondere Hinweise
+## Wann das Widerrufsrecht erlischt oder nicht besteht
 Bei einer Kurskarte erlischt Ihr Widerrufsrecht, wenn alle Kurse der Karte genutzt sind und Sie vor Beginn ausdrücklich zugestimmt und bestätigt haben, dass Sie Ihr Widerrufsrecht damit verlieren.
 
-[Ob für eine Einzelstunde an einem festen Termin ein Widerrufsrecht besteht]
+Für eine Einzelstunde an einem festen Termin besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 9 BGB). Bis zum Ende der kostenlosen Absagefrist können Sie sie trotzdem absagen und bekommen den Preis zurück.
 `;
 
 const PRIVACY_DE = `
@@ -125,25 +127,25 @@ const PRIVACY_DE = `
 Wir speichern deinen Namen, deine E-Mail-Adresse, auf Wunsch deine Telefonnummer, deine Sprache und deinen Stammstandort. Wir brauchen das, um dich anzumelden und dir zu deinen Buchungen zu schreiben (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Buchungen und Zahlungen
-Wir speichern, welche Kurse du buchst und besuchst, was du gekauft hast und deine Zahlungen. Kartendaten sehen wir nie. Die Zahlung übernimmt [Zahlungsdienst]. Rechnungen und Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt.
+Wir speichern, welche Kurse du buchst und besuchst, was du gekauft hast und deine Zahlungen. Wir brauchen das, um den Vertrag mit dir zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO). Kartendaten sehen wir nie. Die Zahlung übernimmt [Zahlungsdienst]. Rechnungen und Zahlungsbelege bewahren wir so lange auf, wie das Steuerrecht es verlangt, in Deutschland acht bis zehn Jahre (Art. 6 Abs. 1 lit. c DSGVO).
 
 ## Kinder
-Von Kindern speichern wir Namen und Geburtsdatum. Das geben die Sorgeberechtigten an. Kursleitungen sehen nur die Altersgruppe.
+Von Kindern speichern wir Namen und Geburtsdatum. Das geben die Sorgeberechtigten an. Kursleitungen sehen nur die Altersgruppe. Wir brauchen das für den Vertrag mit den Sorgeberechtigten (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Freiwillige Angaben zu deiner Gesundheit
 Wenn du uns freiwillig etwas zu deiner Gesundheit schreibst, verarbeiten wir es nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), damit die Kursleitung Übungen für dich anpassen kann. Lesen dürfen es nur die Leitung deiner gebuchten Kurse und die Inhaberin bzw. der Inhaber des Studios. Du kannst die Einwilligung jederzeit in deinem Konto widerrufen. Dann löschen wir die Angaben sofort, sonst spätestens 30 Tage nach dem Ende deiner Mitgliedschaft.
 
 ## Kündigung aus wichtigem Grund
-Lädst du dafür einen Nachweis hoch, öffnet ihn nur die Inhaberin bzw. der Inhaber des Studios. Wir löschen ihn, sobald entschieden ist. Die Entscheidung selbst bewahren wir auf.
+Lädst du dafür einen Nachweis hoch, öffnet ihn nur die Inhaberin bzw. der Inhaber des Studios. Schreib uns keine Diagnose, wir brauchen sie nicht. Wir löschen den Nachweis, sobald entschieden ist. Die Kündigung, die Entscheidung und ihr Datum bewahren wir [bis zum Ende des dritten Jahres danach] auf, falls es Streit darüber gibt (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Notizen unseres Teams
-Unser Team notiert sich, was für deine Kurse wichtig ist, nie etwas über Gesundheit. Diese Notizen löschen wir 30 Tage nach dem Ende deiner letzten Mitgliedschaft oder Karte oder nach deinem letzten Kurs. Hast du nur bei uns angefragt, löschen wir sie nach [Frist, zum Beispiel sechs Monate].
+Unser Team notiert sich, was für deine Kurse wichtig ist, nie etwas über Gesundheit. Unser Interesse daran ist, dich gut zu betreuen (Art. 6 Abs. 1 lit. f DSGVO). Diese Notizen löschen wir 30 Tage nach dem Ende deiner letzten Mitgliedschaft oder Karte oder nach deinem letzten Kurs. Hast du nur bei uns angefragt, löschen wir sie nach [Frist, zum Beispiel sechs Monate].
 
 ## E-Mails und SMS
-Zu deinen Kursen schreiben wir dir per E-Mail. SMS bekommst du nur, wenn du in deinem Konto zustimmst. Das kannst du dort jederzeit ändern.
+Zu deinen Kursen und Verträgen schreiben wir dir per E-Mail (Art. 6 Abs. 1 lit. b DSGVO). SMS und Angebote bekommst du nur, wenn du in deinem Konto zustimmst (Art. 6 Abs. 1 lit. a DSGVO). Das kannst du dort jederzeit ändern.
 
 ## Empfänger
-[Hosting-Anbieter, E-Mail-Dienst, SMS-Dienst, Zahlungsdienst, jeweils mit Sitz]
+[Hosting-Anbieter, E-Mail-Dienst, SMS-Dienst, Zahlungsdienst, jeweils mit Sitz. Sitzt einer außerhalb der EU: auf welcher Grundlage die Daten dorthin dürfen]
 
 ## Deine Rechte
 Du kannst in deinem Konto deine Daten herunterladen und dein Konto löschen. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Du kannst dich bei einer Datenschutzbehörde beschweren: [zuständige Behörde].
@@ -163,6 +165,9 @@ const ACCESS_DE = `
 ## Erklärung zur Barrierefreiheit
 {studio} möchte, dass alle diese Seiten nutzen können. Sie sind nach den Web Content Accessibility Guidelines (WCAG) 2.2, Stufe AA, gestaltet.
 
+## Worum es geht
+Auf diesen Seiten kannst du den Kursplan ansehen, Kurse buchen und absagen, Kurskarten und Mitgliedschaften kaufen, kündigen und widerrufen. Alles geht mit der Tastatur und mit einem Screenreader, und Texte lassen sich vergrößern.
+
 ## Was noch nicht barrierefrei ist
 [Was du kennst, und bis wann du es ändern willst]
 
@@ -170,7 +175,9 @@ const ACCESS_DE = `
 Du kommst irgendwo nicht weiter? Schreib an {email} oder ruf an: {phone}.
 
 ## Marktüberwachung
-[Zuständige Marktüberwachungsbehörde, falls das Barrierefreiheitsstärkungsgesetz für dich gilt]
+[Nur, wenn das Barrierefreiheitsstärkungsgesetz für dich gilt, also ab zehn Beschäftigten oder mit mehr als zwei Millionen Euro Jahresumsatz und Bilanzsumme]
+
+Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF), Carl-Miller-Straße 6, 39112 Magdeburg, kontakt@mlbf-barrierefrei.de
 `;
 
 const NOTICE_UK = `
@@ -203,12 +210,12 @@ After the minimum term your membership goes on until you end it. You can end it 
 You can also end it early for a serious reason, such as a long illness, moving away or losing your job. We may ask you to show it, and never for a diagnosis.
 
 ## 5. Pauses
-Your plan says whether and how often you can pause. Nothing is charged during a pause and no classes can be booked. [Whether a pause moves the end of the minimum term]
+Your plan says whether and how often you can pause. Nothing is charged during a pause and no classes can be booked. A pause doesn't move the end of the minimum term. [Only if you set the plan otherwise: "The days paused are added to the minimum term."]
 
 ## 6. Booking and cancelling a class
-You can cancel a class free of charge until {cancel_hours} hours before it starts. After that the class or its price isn't given back, unless somebody takes your place.
+You can cancel a class free of charge until {cancel_hours} hours before it starts. After that the class or its price isn't given back, unless somebody takes your place or you show that we lost nothing by it.
 
-With a membership, a late cancellation or a missed class counts as a mark. {strikes_count} marks within {strikes_days} days stop new bookings for {strikes_block_days} days. Classes you have booked stay booked.
+With a membership, a late cancellation or a missed class counts as a mark. {strikes_count} marks within {strikes_days} days stop new bookings for {strikes_block_days} days. Classes you have booked stay booked. If you had a serious reason, the mark doesn't count. We never ask for a diagnosis.
 
 ## 7. Flat fee for a late cancellation
 [Only if you charge one. It must not be more than an empty place typically costs you.]
@@ -241,7 +248,8 @@ If you asked us to begin during the 14 days, you pay a proportionate amount for 
 ## After a free trial or a long renewal
 From 1 January 2027 the law gives you another 14 days after a free trial becomes a paid membership, and after a renewal for twelve months or more. We write to you when such a period begins.
 
-[Whether a single class on a set date carries this right]
+## A single class
+A single class on a set date is a leisure service for that date, so this right doesn't apply to it (regulation 28(1)(h) of the Consumer Contracts Regulations 2013). You can still cancel it free of charge until the time shown when you book, and get the price back.
 `;
 
 const PRIVACY_UK = `
@@ -249,10 +257,10 @@ const PRIVACY_UK = `
 {legal}, {address}, {email}
 
 ## Your account
-We keep your name, your e-mail address, your phone number if you give it, your language and your usual location, to sign you in and to write to you about your bookings.
+We keep your name, your e-mail address, your phone number if you give it, your language and your usual location, to sign you in and to write to you about your bookings. We need them for our contract with you.
 
 ## Bookings and payments
-We keep which classes you book and attend, what you bought, and your payments. We never see your card: [payment service] handles it. We keep invoices and payment records for as long as the law requires.
+We keep which classes you book and attend, what you bought, and your payments. We need them for our contract with you. We never see your card: [payment service] handles it. We keep invoices and payment records for as long as the law requires, usually six years.
 
 ## Children
 We keep a child's name and date of birth, given by their parent or guardian. Instructors see an age band only.
@@ -261,13 +269,13 @@ We keep a child's name and date of birth, given by their parent or guardian. Ins
 We use it only with your explicit consent, so that the instructor can adapt exercises for you. Only the instructors of the classes you book and the studio owner can read it. You can withdraw your consent at any time in your account, and we then delete it at once; otherwise we delete it within 30 days after your membership ends.
 
 ## Ending a contract for a serious reason
-If you upload something to show the reason, only the studio owner opens it. We delete it once we have decided, and keep the decision.
+If you upload something to show the reason, only the studio owner opens it. Please don't tell us a diagnosis: we don't need one. We delete the document once we have decided. We keep your request, the decision and its date for [six years after it], in case there is a dispute.
 
 ## Our team's notes
-Our team writes down what matters for your classes, never anything about health. We delete these notes 30 days after your last membership or pack ends, or after your last class. If you only asked us something, we delete them after [period, for example six months].
+Our team writes down what matters for your classes, never anything about health. We have a legitimate interest in looking after you well. We delete these notes 30 days after your last membership or pack ends, or after your last class. If you only asked us something, we delete them after [period, for example six months].
 
 ## E-mails and texts
-We write to you by e-mail about your classes. We send texts only if you agree to them in your account, where you can change that at any time.
+We write to you by e-mail about your classes and contracts. We send texts and offers only if you agree to them in your account, where you can change that at any time.
 
 ## Who receives your data
 [Hosting, e-mail, text and payment services, and where each is based]
@@ -332,12 +340,12 @@ Your plan says whether and how often you can pause. Nothing is charged during a 
 ## 7. Booking and cancelling a class
 You can cancel a class free of charge until {cancel_hours} hours before it starts. After that the class or its price isn't given back, unless somebody takes your place.
 
-With a membership, a late cancellation or a missed class counts as a mark. {strikes_count} marks within {strikes_days} days stop new bookings for {strikes_block_days} days.
+With a membership, a late cancellation or a missed class counts as a mark. {strikes_count} marks within {strikes_days} days stop new bookings for {strikes_block_days} days. If you had a serious reason, the mark doesn't count.
 
 ## 8. Flat fee for a late cancellation
 [Only if you charge one.]
 
-If you cancel a class booked with a membership less than {cancel_hours} hours before it starts, or do not come, we charge a flat fee of {fee_amount} for the lost place. We send you a payment link; we never charge your card on our own. There is no fee if your place was filled again, or if you told us before the class that you were ill or had another serious reason.
+If you cancel a class booked with a membership less than {cancel_hours} hours before it starts, or do not come, we charge a flat fee of {fee_amount} for the lost place. We send you a payment link; we never charge your card on our own. There is no fee if your place was filled again, or if you told us before the class that you were ill or had another serious reason. You may show that we lost nothing or much less; then you pay only that.
 
 ## 9. Children
 A parent or guardian makes the contract for a child, books, pays and signs the house rules.
@@ -370,7 +378,7 @@ We use it only if you agree, so that the instructor can adapt exercises for you.
 Our team writes down what matters for your classes, never anything about health. We delete these notes 30 days after your last membership or pack ends, or after your last class. If you only asked us something, we delete them after [period, for example six months].
 
 ## E-mails and texts
-We write to you by e-mail about your classes. We send texts only if you agree to them in your account. Reply STOP to end them.
+We write to you by e-mail about your classes. We send texts and offers only if you agree to them in your account. Reply STOP to end texts.
 
 ## Who receives your data
 [Hosting, e-mail, text and payment services]. We don't sell your data.

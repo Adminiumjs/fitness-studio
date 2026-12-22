@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
-import { SessionHead, SoldBy } from "../../components/parts.tsx";
+import { SessionHead, SetDateLine, SoldBy } from "../../components/parts.tsx";
 import { Loading, Offline, State } from "../../components/States.tsx";
 import { Btn, Icon, Mono, Note } from "../../components/ui.tsx";
 import type { OfferDone } from "../../data/port.ts";
@@ -128,6 +128,7 @@ export default function Claim({ port, studio, house, rest }: MemberScreenProps) 
             </>
           ) : <span className="grow">{t("book.nothing")}</span>}
         </div>
+        {price !== null ? <SetDateLine studio={studio} /> : null}
         {price !== null ? <SoldBy studio={studio} /> : null}
       </div>
       <CancelLine answer={offer.cancel} late={holding?.late ?? { kind: "price" }} hours={studio.cancelHours} />

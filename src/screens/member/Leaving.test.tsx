@@ -187,6 +187,13 @@ describe("withdrawing", () => {
     expect(field(page, "Name").value).toBe("Daniel Roth");
     expect(field(page, "Which contract").value).toBe("");
   });
+  it("is one press from the withdrawal text too, with no sign-in, and the law's model form stands under that text", async () => {
+    const { page } = await openMember("legal", { rest: "withdrawal" });
+    expect(textOf(main(page))).toMatch(/Model withdrawal form|Muster-Widerrufsformular/);
+    expect(textOf(main(page).querySelector("section"))).toContain("hallo@hafenlicht.example");
+    await press(control(main(page), "Withdraw from contract"));
+    expect(app.get().view).toBe("withdraw");
+  });
   it("is one press away on every page, where the law gives the right", async () => {
     const { page } = await openMember("timetable");
     await press(control(page.querySelector("footer")!, "Withdraw from contract"));

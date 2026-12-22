@@ -30,6 +30,16 @@ describe("the drafts", () => {
   });
   it("say du in German, but for the law's own withdrawal text", () => {
     for (const d of draftsFor("de").filter((x) => x.kind !== "withdrawal_info")) expect(d.body, d.kind).not.toMatch(/\b(Ihnen|Ihre[mnrs]?|Ihr)\b/);
-    expect(draftsFor("de").find((d) => d.kind === "withdrawal_info")!.body).toContain("Sie haben das Recht, binnen vierzehn Tagen");
+  });
+  it("keep the law's model for the withdrawal information word for word, and say what is ours under a heading of its own", () => {
+    const [model, ours] = draftsFor("de").find((d) => d.kind === "withdrawal_info")!.body.split("## Wann das Widerrufsrecht erlischt oder nicht besteht");
+    // Anlage 1 zu Artikel 246a § 1 Absatz 2 Satz 2 EGBGB, as it stands since 19 June 2026, for a service.
+    for (const words of [
+      "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.",
+      "Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.",
+      "einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen",
+      "Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen",
+    ]) expect(model).toContain(words);
+    expect(ours).toContain("Für eine Einzelstunde an einem festen Termin besteht kein Widerrufsrecht");
   });
 });

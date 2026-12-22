@@ -74,6 +74,8 @@ describe("the first booking", () => {
     const { sheet, world } = await sheetFor("tim", "s1015-1900-alster", { place: "L2", prepare: (w) => void w.sign(3, "Tim Berger", null) });
     expect(textOf(sheet)).toContain("Intro offer · Three for €39€39.00");
     expect(textOf(sheet)).toContain("Drop-in · this class only€26.00");
+    // Before paying: a class on a set date can't be withdrawn from.
+    expect(textOf(sheet)).toContain("No right of withdrawal: a booking for a set date.");
     expect(textOf(sheet)).toContain("Sold by Hafenlicht Studio. Prices include 19% VAT.");
     // Bought on its own page, with everything one must see and tick before paying; the class is booked with it after.
     await press(control(sheet, "See the intro offer"));

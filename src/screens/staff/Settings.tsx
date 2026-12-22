@@ -12,6 +12,7 @@ import type { Row } from "../../data/rows.ts";
 import { usePress, useRead } from "../../staff/read.ts";
 import { changed, goStaff, staff, tell } from "../../staff/state.ts";
 import { useSettings } from "./settings/form.ts";
+import { jumpTo } from "./settings/jump.ts";
 import { HouseRules } from "./settings/HouseRules.tsx";
 import { BookingPart, FeePart, HandPart, LawPart, ListPart, LookPart, MarksPart, SignInPart, StudioPart } from "./settings/Sections.tsx";
 import { Tablets } from "./settings/Tablets.tsx";
@@ -56,7 +57,7 @@ function Parts({ port, house, devices, rules, waiting }: { port: StaffPort; hous
   return (
     <div className="s-settings">
       <nav className="s-jump" aria-label={t("settingspage.parts")}>
-        {PARTS.map(([id, label]) => <a key={id} href={`#set-${id}`} onClick={(e) => { e.preventDefault(); const at = document.getElementById(`set-${id}`); at?.scrollIntoView({ block: "start" }); at?.querySelector<HTMLElement>("input, select, button, textarea")?.focus({ preventScroll: true }); }}>{t(label)}</a>)}
+        {PARTS.map(([id, label]) => <a key={id} href={`#set-${id}`} onClick={(e) => { e.preventDefault(); jumpTo(id); }}>{t(label)}</a>)}
       </nav>
       <div className="col" style={{ gap: 16, minWidth: 0 }}>
         <StudioPart f={f} />
