@@ -78,5 +78,8 @@ and up to two million euros a year).
 - Read the requests, returned debits and fees on **Today**.
 - Take somebody who left off your staff list the same day.
 - Read what you keep about people under **Privacy → Records**. Your team's notes about somebody go by themselves, 30 days after
-  their last membership, pack or class; you may choose another time, a week at least.
+  their last membership, pack or class; you may choose another time, a week at least. After an install or a change of that time
+  Adminium only counts them at first, and deletes from the seventh day on.
+- **Delete by hand** the notes about somebody who only asked once and never had a membership, a pack or a class. Those never go by
+  themselves: there is no last day to count from.
 - Check that your e-mail address still works. Members' answers go there.

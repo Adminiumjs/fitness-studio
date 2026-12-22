@@ -84,7 +84,7 @@ Answering health questions is optional and needs your separate, explicit consent
 A child under 16 has no login: a parent or guardian adds the child, books, pays and signs for them, and gives any consent. From 16 a guardian can give a teen their own login; the teen can book with what the guardian bought for them and can't buy. Instructors see an age band, not a date of birth. To see or erase a child's data, ask through the guardian's account.
 
 ## How long we keep it
-Bookings and payments as tax law requires; staff notes 30 days after your last membership ends; a document for a serious-reason cancel is deleted once the studio has decided.
+Bookings and payments as tax law requires; staff notes 30 days after your last membership, pack or class, or six months after you asked us something and never came; a document for a serious-reason cancel is deleted once the studio has decided.
 
 ## Your rights
 You can download your data and ask us to erase it from your account, and complain to the Hamburg data protection authority.
