@@ -14,7 +14,7 @@ const is = (field: string, right: unknown) => ({ left: { field }, op: "is", righ
 const SECTIONS: { key: "today" | "lapsed" | "fees" | "owed"; section: Word; row: Word }[] = [
   { key: "today", section: { table: "sessions", where: [is("state", "planned"), { left: { field: "starts_at" }, op: "within_next", right: { amount: 1, unit: "days" } }], orderBy: { column: "starts_at" }, limit: 30 }, row: { title: "{{row.title}}", meta: "{{row.starts_at}}" } },
   { key: "lapsed", section: { table: "memberships", where: [is("status", "past_due")], orderBy: { column: "paid_through" }, limit: 10 }, row: { title: "{{row.status.label}}", meta: "{{row.paid_through}}" } },
-  { key: "fees", section: { table: "fees", where: [is("state", "waiting")], orderBy: { column: "waive_until" }, limit: 10 }, row: { title: "{{row.title}}", meta: "{{row.waive_until}}" } },
+  { key: "fees", section: { table: "fees", where: [is("state", "waiting"), is("still_charged", 1)], orderBy: { column: "waive_until" }, limit: 10 }, row: { title: "{{row.title}}", meta: "{{row.waive_until}}" } },
   { key: "owed", section: { table: "owed", where: [is("state", "unpaid")], orderBy: { column: "created_at" }, limit: 10 }, row: { title: "{{row.ref}}", meta: "{{row.created_at.date}}" } },
 ];
 

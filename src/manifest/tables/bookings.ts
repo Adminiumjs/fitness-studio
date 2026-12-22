@@ -163,6 +163,7 @@ export const BOOKINGS: Table = table(
     flag("charges_fee", "Charges the flat fee", {
       and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false), { gt: [zero("late_fee"), 0] }],
     }),
+    flag("still_booked", "Booked, and not begun", eq("state", "booked")),
     // Reminded only when booked before the reminder would go: whoever books this evening's class has just been told all of it.
     int("reminder_kind", "Reminder of this kind of class (hours)", { ...opt, rules: copied("class_type_id", "reminder_hours") }),
     int("reminder_studio", "Reminder of the studio (hours)", { ...opt, rules: { default: { from: setting("reminder_hours") } } }),
@@ -309,8 +310,10 @@ export const FEES: Table = table(
     text("title", 80, "Class", { ...opt, rules: { personal: false, ...copied("booking_id", "title") } }),
     at("class_at", "Class on", { ...opt, rules: copied("booking_id", "starts_at") }),
     int("still_charged", "The booking still charges it", { ...opt, rules: followed("booking_id", "charges_fee") }),
+    int("booked_again", "The late cancel was taken back", { ...opt, rules: followed("booking_id", "still_booked") }),
     int("reason_open", "Reason still to answer", { ...opt, rules: followed("booking_id", "reason_open") }),
-    money("amount", "Amount"),
+    // What the booking's late cancel costs now: somebody who took one back and cancels late again owes what they were told then.
+    money("amount", "Amount", { ...opt, rules: followed("booking_id", "late_fee") }),
     money("paid", "Paid", { default: 0, rules: { rollup: { from: "payments", via: "fee_id", sum: "amount", where: { column: "voided", eq: false } } } }),
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("amount"), zero("paid")] }] } } }),
     at("waive_until", "Can be waived until", { ...opt, rules: { stamp: { set: { moment: { column: "class_at", plus: { hours: setting("fee_waive_hours") } } }, on: "create" } } }),
@@ -321,6 +324,9 @@ export const FEES: Table = table(
     }),
     at("asked_at", "Asked for", { ...opt, rules: stampNow("state", ["unpaid"]) }),
     at("paid_at", "Paid on", { ...opt, rules: stampNow("state", ["paid"]) }),
+    // Waived because its booking stopped charging it, by the rule and nobody's decision: it is asked for again if the booking
+    // charges again. One that staff waived stays waived.
+    int("let_go", "Waived by itself", { default: 0 }),
     at("waived_at", "Waived on", { ...opt, rules: stampNow("state", ["waived"]) }),
     text("waived_by", 120, "Waived by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "state", values: ["waived"] } } } }),
     date("due_on", "Pay by", opt),

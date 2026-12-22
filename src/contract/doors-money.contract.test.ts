@@ -73,6 +73,48 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
         expect((await rows("fees")).some((f) => String(f["booking_id"]) === none.b.id)).toBe(false);
       }, 900_000);
 
+      it("a late cancel taken back and made again is asked for once; what staff waived stays waived, and what waived itself comes back", async () => {
+        const [mia, ed, zoe] = [await member("Mia Wieder", {}, true), await member("Ed Ausnahme", {}, true), await member("Zoe Erlassen", {}, true)];
+        for (const m of [mia, ed, zoe]) await joined(m);
+        const s = await klass({ at: now() + 10 * HOUR });
+        const feeOf = async (m: Member) => (await rows("fees")).filter((f) => String(f["payer_id"]) === String(m.row["id"]));
+        const stands = async (m: Member) => { const all = await feeOf(m); expect(all).toHaveLength(1); return [all[0]!["state"], Number(all[0]!["still_charged"])]; };
+        for (const m of [mia, ed, zoe]) { await books(m, s); await gone(m, s); await until(async () => ((await feeOf(m)).length === 1 ? true : undefined), "the fee", 60_000, 500); }
+        await staff.desk.port.update("fees", String((await feeOf(zoe))[0]!["id"]), { state: "waived" });
+        // Mia and Zoe take theirs back. Ed's is excused: once the rule has let his go, it has looked at everybody's.
+        for (const m of [mia, zoe]) { const a = await m.port.mayBook(String(s["id"]), null); await m.port.book({ sessionId: String(s["id"]), forId: null, with: { holding: a.holdings[0]!.key }, spotId: null, price: null, key: crypto.randomUUID() }); }
+        const edBooking = String((await feeOf(ed))[0]!["booking_id"]);
+        await staff.desk.port.update("bookings", edBooking, { excused: true });
+        const ruled = async (done: () => Promise<boolean>, what: string) => { for (let n = 0; n < 8; n += 1) { await later(now() + 5 * 60_000 + 5_000); if (await until(async () => ((await done()) ? true : undefined), what, 20_000, 1_000).catch(() => false)) return; } throw new Error(`${what}: ${JSON.stringify([await feeOf(mia), await feeOf(ed), await feeOf(zoe)])}`); };
+        await ruled(async () => (await feeOf(ed))[0]!["state"] === "waived", "the excused fee let go");
+        expect(await stands(mia)).toEqual(["waiting", 0]);
+        for (const m of [mia, zoe]) await gone(m, s);
+        expect(await stands(mia)).toEqual(["waiting", 1]);
+        // The excuse was a mistake: his booking charges again, so his fee counts again. The one staff waived does not.
+        await staff.desk.port.update("bookings", edBooking, { excused: false });
+        await ruled(async () => (await feeOf(ed))[0]!["state"] === "waiting", "the fee that waived itself is back");
+        expect(await stands(zoe)).toEqual(["waived", 1]);
+        for (const who of [staff.desk.caller, staff.manager.caller]) expect((await move("fees", (await feeOf(zoe))[0]!["id"], { state: "waiting" }, who)).status).not.toBe(200);
+        await later(Date.parse(String((await feeOf(mia))[0]!["waive_until"])) + 60_000);
+        await until(async () => ((await Promise.all([mia, ed].map(stands))).every(([state]) => state === "unpaid") ? true : undefined), "both asked for", 120_000, 1_000);
+        expect(await stands(zoe)).toEqual(["waived", 1]);
+        expect(Number((await feeOf(mia))[0]!["due"])).toBe(10);
+        await until(async () => ((await rows("outbox")).filter((o) => o["kind"] === "fee" && [mia, ed].some((m) => String(o["person_id"]) === String(m.row["id"]))).length === 2 ? true : undefined), "one mail each", 60_000, 1_000);
+      }, 900_000);
+
+      it("an order whose payment came back is over: its pack is void, and it is never marked as paid again", async () => {
+        const lou = await member("Lou Zurueck", {}, true);
+        await buys(lou);
+        const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(lou.row["id"]))!;
+        await set("orders", order["id"], { state: "returned" });
+        await until(async () => ((await rows("offers_vouchers")).find((v) => v["holder_email"] === lou.row["email"])?.["status"] === "voided" ? true : undefined), "the pack void", 30_000, 500);
+        for (const who of [owner, staff.manager.caller, staff.desk.caller]) expect((await move("orders", order["id"], { state: "paid" }, who)).status).not.toBe(200);
+        expect((await row("orders", order["id"]))["state"]).toBe("returned");
+        // A new one is sold.
+        await buys(lou);
+        await until(async () => ((await lou.port.wallet()).packs.some((p) => p.left === 5) ? true : undefined), "the new pack", 30_000, 500);
+      }, 300_000);
+
       it("moved up from the list, and the class moved to a later day: free until the later of the two moments", async () => {
         const [ana, cem] = [await member("Ana Geht", {}, true), await member("Cem Rueckt", {}, true)];
         for (const m of [ana, cem]) await buys(m);

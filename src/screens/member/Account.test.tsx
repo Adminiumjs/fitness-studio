@@ -127,6 +127,7 @@ describe("the family", () => {
     await type(field(dialog(), "E-mail of Emil"), "emil@example.com");
     await press(control(dialog(), "Send the invitation"));
     expect(textOf(main(page))).toContain("Invitation sent to e…@example.com");
+    expect(textOf(main(page))).toContain("No e-mail came? The address may have been used here before. Get in touch with us.");
   });
   it("a second guardian sees nothing until the desk confirms them", async () => {
     const { page } = await openMember("family", { as: "jana" });

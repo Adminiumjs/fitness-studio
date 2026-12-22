@@ -32,7 +32,7 @@ interface Book { house: House; people: Who[]; lapsed: Set<string>; requests: num
 async function bookOf(port: StaffPort, dayOf: (m: string) => string): Promise<Book> {
   const owner = port.me().role === "owner";
   const [house, people, memberships, plans, visits, fees, owed, pauses, requests, notices] = await Promise.all([
-    houseOf(port), port.rows("people"), port.rows("memberships"), port.rows("membership_plans"), port.desk.lastVisits(), port.rows("fees", { where: [{ column: "state", op: "in", value: ["waiting", "unpaid"] }] }), port.rows("owed", { where: [{ column: "state", op: "eq", value: "unpaid" }] }), port.rows("pauses", { where: [{ column: "state", op: "eq", value: "running" }] }),
+    houseOf(port), port.rows("people"), port.rows("memberships"), port.rows("membership_plans"), port.desk.lastVisits(), port.rows("fees", { where: [{ column: "state", op: "in", value: ["waiting", "unpaid"] }, { column: "still_charged", op: "eq", value: 1 }] }), port.rows("owed", { where: [{ column: "state", op: "eq", value: "unpaid" }] }), port.rows("pauses", { where: [{ column: "state", op: "eq", value: "running" }] }),
     owner ? port.desk.requests().catch(() => []) : [], owner ? port.rows("withdrawal_notices", { where: [{ column: "checked", op: "eq", value: false }] }) : [],
   ]);
   const packs = await port.desk.packs(people.map((p) => String(p["id"])));

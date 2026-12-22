@@ -698,6 +698,7 @@
   "family.takeBack": "撤回",
   "family.takenBack": "已撤回给 {name} 的邀请。",
   "family.tooMany": "一天内最多只能发送这么多。请明天再试，或询问工作室。",
+  "family.noMail": "没有收到邮件？该地址以前可能在这里使用过。请联系我们。",
   "leave.title": "终止合同",
   "leave.kind": "终止类型",
   "leave.ordinary": "普通终止",

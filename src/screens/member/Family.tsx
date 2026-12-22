@@ -151,6 +151,8 @@ function LoginAsked({ port, child, name, to, until }: { port: MemberPort; child:
   return (
     <>
       <p className="tiny row" style={{ gap: 6 }}><Icon name="mail-check" size={16} style={{ color: "var(--pos)" }} /><span>{rich("family.invited", { to: <span key="t" dir="ltr">{to}</span>, when: f.when(until) })}</span></p>
+      {/* Said beside every one, whatever the address: this page never tells anybody that it is known here. */}
+      <p className="tiny">{t("family.noMail")}</p>
       {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
       <Btn small kind="danger" busy={busy} style={{ alignSelf: "flex-start" }} onClick={back}>{t("family.takeBack")}</Btn>
     </>

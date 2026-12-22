@@ -798,6 +798,7 @@
   "packs.over": "{day} 已过期",
   "packs.for": "适用于",
   "packs.boughtFor": "{by} 为 {name}",
+  "packs.cameBack": "{name}：付款已退回，此次卡作废。该订单不能再次付款。请重新出售一份。",
   "marks.title": "记录",
   "marks.n": "计入：{n}",
   "marks.none": "无。",

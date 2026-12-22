@@ -798,6 +798,7 @@
   "packs.over": "expirée le {day}",
   "packs.for": "Pour",
   "packs.boughtFor": "{by} pour {name}",
+  "packs.cameBack": "{name} : le paiement a été rejeté, cette carte n’est plus valable. Sa commande ne peut pas être payée à nouveau. Vendez-en une nouvelle.",
   "marks.title": "Marques",
   "marks.n": "comptées : {n}",
   "marks.none": "Aucune.",

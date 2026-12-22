@@ -798,6 +798,7 @@
   "packs.over": "udløbet {day}",
   "packs.for": "Til",
   "packs.boughtFor": "{by} til {name}",
+  "packs.cameBack": "{name}: Betalingen kom retur, så klippekortet er ugyldigt. Købet kan ikke betales igen. Sælg et nyt.",
   "marks.title": "Anmærkninger",
   "marks.n": "tæller: {n}",
   "marks.none": "Ingen.",

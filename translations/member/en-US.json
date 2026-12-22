@@ -698,6 +698,7 @@
   "family.takeBack": "Take it back",
   "family.takenBack": "The invitation for {name} was taken back.",
   "family.tooMany": "That is as many as can be sent in a day. Please try again tomorrow, or ask the studio.",
+  "family.noMail": "No e-mail came? The address may have been used here before. Get in touch with us.",
   "leave.title": "Cancel a contract",
   "leave.kind": "Type of cancellation",
   "leave.ordinary": "ordinary",

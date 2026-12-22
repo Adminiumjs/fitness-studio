@@ -798,6 +798,7 @@
   "packs.over": "skončila {day}",
   "packs.for": "Pro",
   "packs.boughtFor": "{by} pro {name}",
+  "packs.cameBack": "{name}: platba se vrátila, permanentka je neplatná. Objednávku nelze zaplatit znovu. Prodejte novou.",
   "marks.title": "Záznamy",
   "marks.n": "počítá se: {n}",
   "marks.none": "Žádné.",

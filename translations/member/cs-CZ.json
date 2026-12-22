@@ -698,6 +698,7 @@
   "family.takeBack": "Vzít zpět",
   "family.takenBack": "Pozvánka pro {name} byla vzata zpět.",
   "family.tooMany": "Víc jich za den poslat nejde. Zkuste to zítra, nebo se zeptejte studia.",
+  "family.noMail": "Nepřišel e-mail? Adresa zde už možná byla použita. Ozvěte se nám.",
   "leave.title": "Vypovědět smlouvu",
   "leave.kind": "Druh výpovědi",
   "leave.ordinary": "Řádná výpověď",

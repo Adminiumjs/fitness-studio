@@ -798,6 +798,7 @@
   "packs.over": "abgelaufen {day}",
   "packs.for": "Für",
   "packs.boughtFor": "{by} für {name}",
+  "packs.cameBack": "{name}: Die Zahlung kam zurück, die Karte ist ungültig. Der Kauf kann nicht noch einmal bezahlt werden. Verkaufe eine neue.",
   "marks.title": "Vermerke",
   "marks.n": "zählen: {n}",
   "marks.none": "Keine.",
