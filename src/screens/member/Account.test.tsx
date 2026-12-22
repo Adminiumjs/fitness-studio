@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Refused, SignInError } from "../../data/port.ts";
+import { PayingUnread, StillPaying } from "../../data/paying.ts";
 import { app } from "../../state/app.ts";
 import { clean, control, dialog, field, has, openMember, press, textOf, type } from "../../testing/render.tsx";
 
@@ -64,6 +65,35 @@ describe("the account", () => {
     expect(textOf(dialog())).toContain("Deleting your account doesn't cancel a membership.");
     await press(control(dialog(), "Delete it"));
     expect(app.get()).toMatchObject({ me: null, view: "timetable" });
+  });
+  it("whoever still pays, for themselves or a child, keeps the account and is told why, with the way to the cancel page", async () => {
+    for (const as of ["daniel", "jana"]) {
+      const { page, world } = await openMember("account", { as });
+      await press(control(page, "Delete my account"));
+      await press(control(dialog(), "Delete it"));
+      expect(textOf(dialog().querySelector('[role="alert"]'))).toBe("You still pay for a membership. Cancel it first, then delete your account. Cancel a contract");
+      expect((await world.me())?.id).toBe(as);
+      await press(control(dialog(), "Cancel a contract"));
+      expect(app.get().view).toBe("cancel");
+      clean();
+    }
+  });
+  it("one that ends later, a payment left open and memberships nobody could read each have their words", async () => {
+    const said = [
+      [new StillPaying({ reason: "ends-later", until: "2027-03-01" }), "Your membership is cancelled and paid until Mon 1 Mar 2027. You can delete your account after that."],
+      [new StillPaying({ reason: "ends-later", until: null }), "Your membership is cancelled and hasn’t ended yet."],
+      [new StillPaying({ reason: "starting", until: null }), "Finish it, or try again later."],
+      [new StillPaying({ reason: "starting", until: "2026-10-15T14:00:00.000Z" }), "Finish it, or try again after Thu 15 Oct, 16:00."],
+      [new PayingUnread(), "so nothing was deleted. Try again in a moment."],
+    ] as const;
+    const { page, world } = await openMember("account", { as: "lena" });
+    await press(control(page, "Delete my account"));
+    for (const [error, words] of said) {
+      vi.spyOn(world, "erase").mockRejectedValue(error);
+      await press(control(dialog(), "Delete it"));
+      expect(textOf(dialog().querySelector('[role="alert"]'))).toContain(words);
+    }
+    expect(app.get().me).not.toBeNull();
   });
   it("where Adminium wants a fresh sign-in, nothing is erased and the way there is offered", async () => {
     const { page, world } = await openMember("account", { as: "lena" });
