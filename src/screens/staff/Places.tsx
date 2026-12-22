@@ -19,6 +19,7 @@ import { LocationSheet } from "./places/LocationSheet.tsx";
 import { KIND_RULES, OWN_RULES } from "./places/OwnRules.tsx";
 import { RoomSheet } from "./places/RoomSheet.tsx";
 import { SpotEditor } from "./places/SpotEditor.tsx";
+import { WhoWorksHere } from "./settings/SignIns.tsx";
 import { dayName } from "./Timetable.tsx";
 
 const TABS = ["locations", "kinds", "spots"] as const;
@@ -113,6 +114,7 @@ function Locations({ port, d, rooms, here, onOpen, onSpots }: { port: StaffPort;
             ]} />
             <p className="tiny">{t("rule.order")}</p>
           </Panel>
+          {owner ? <WhoWorksHere key={String(shown["id"])} port={port} location={shown} /> : null}
           <Panel title={t("location.seen")}>
             <div className="s-quote col" style={{ gap: 4 }}>
               <b><bdi>{str(shown["name"])}</bdi></b>

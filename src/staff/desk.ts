@@ -7,6 +7,7 @@
  */
 import type { SheetBooking, SheetRefusal, SheetWay } from "../data/answers.ts";
 import type { Row } from "../data/rows.ts";
+import type { StaffRole } from "./port.ts";
 
 export const STAFF_DOORS = {
   /** What somebody holds for a class, a place booked for them, given up, excused, moved to another spot. */
@@ -198,7 +199,22 @@ export interface HeldPack {
   forPerson: string | null;
 }
 
+/** Somebody's sign-in in Adminium, as the owner reads it. */
+export interface SignIn {
+  id: string;
+  name: string;
+  email: string;
+  /** The roles of this app they hold; the owner's own sign-in says so too. */
+  roles: StaffRole[];
+  /** They have signed in, with the second factor their role needs. */
+  ready: boolean;
+  /** One of the made-up studio's: nobody can sign in as them. */
+  sample: boolean;
+}
+
 export interface DeskDoors {
+  /** Who signs in with a role of this app. Null: this person may not read it. */
+  signIns(): Promise<SignIn[] | null>;
   open(door: StaffDoorId): boolean;
   sheet(session: string, who: Who, payer?: string): Promise<DeskSheet>;
   book(ask: DeskBooking): Promise<Booked>;

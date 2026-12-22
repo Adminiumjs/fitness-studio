@@ -15,6 +15,7 @@ import { SAMPLE_ZONE } from "../data/sample.ts";
 import { addDays, dayIn, instantIn, mondayOf } from "../i18n/format.ts";
 import { DeskRefused, DoorWaits, STAFF_DOOR_IDS, type Booked, type DeskBooking, type DeskDoors, type DeskSheet, type Entry, type Fate, type HeldPack, type MemberAction, type MemberPanel, type Preview, type SeriousRequest, type StaffDoorId, type Verdict, type Who } from "./desk.ts";
 import { SaveRefused, type Keeper } from "./keep.ts";
+import type { StaffRole } from "./port.ts";
 import extra from "./sample-extra.json" with { type: "json" };
 
 const at = (moment: string): string => instantIn(moment.slice(0, 10), moment.slice(11, 16), SAMPLE_ZONE);
@@ -489,6 +490,8 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       for (const b of keep.list("bookings")) if (b["state"] === "attended" && (out.get(String(b["person_id"])) ?? "") < String(b["starts_at"])) out.set(String(b["person_id"]), String(b["starts_at"]));
       return out;
     },
+    // The made-up studio's own people, as its rows name them.
+    signIns: async () => (options.role !== "owner" ? null : (studio.staff as { id: string; name: string; role: StaffRole }[]).map((s) => ({ id: `@${s.id}`, name: s.name, email: `${s.id}@example.com`, roles: [s.role], ready: true, sample: false }))),
     // No health answer is ever in the sample.
     shares: door("health", (): string[] => []),
     health: door("health", (): never => {

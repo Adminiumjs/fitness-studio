@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { clean, control, dialog, field, has, press, textOf, type } from "../../testing/render.tsx";
+import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { changed } from "../../staff/state.ts";
 import { openStaff } from "../../testing/staff.tsx";
 
 afterEach(clean);
@@ -28,6 +30,20 @@ describe("settings", () => {
     expect(textOf(page)).toContain("State this first: without it no fee may be asked.");
     await press(control(page, "Discard"));
     expect(textOf(page)).not.toContain("State this first");
+  });
+  it("gives a tablet its sign-in, which is listed at the tablet's location too", async () => {
+    const { page, port } = await openStaff("settings", "katrin");
+    const real = port.desk.signIns;
+    port.desk.signIns = async () => [...(await real())!, { id: "u-door", name: "Door two", email: "door2@example.com", roles: ["kiosk"], ready: true, sample: false }];
+    await act(async () => changed());
+    await settle();
+    await press(control(page, "The sign-in of Tablet at the Winterhude door"));
+    const pick = dialog().querySelector("select")!;
+    expect([...pick.options].map((o) => o.value)).toEqual(["", "@kiosk-w", "u-door"]);
+    await act(async () => { pick.value = "u-door"; pick.dispatchEvent(new Event("change", { bubbles: true })); });
+    await press(control(dialog(), "Save"));
+    expect((await port.rows("devices")).find((d) => d["id"] === "dev-w1")).toMatchObject({ user_id: "u-door" });
+    expect((await port.rows("location_staff")).find((x) => x["user_id"] === "u-door")).toMatchObject({ location_id: "L2", as: "kiosk" });
   });
   it("offers no way to record notes and coins, and says why", async () => {
     const { page } = await openStaff("settings", "katrin");

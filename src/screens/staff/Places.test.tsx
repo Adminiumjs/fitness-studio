@@ -3,6 +3,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { changed } from "../../staff/state.ts";
 import { openStaff } from "../../testing/staff.tsx";
 
 afterEach(clean);
@@ -17,6 +18,29 @@ describe("locations, rooms and classes", () => {
     expect(textOf(jonas)).not.toContain("Winterhude");
     expect(has(jonas, "Add a location")).toBe(false);
     expect(textOf((await openStaff("places", "mia")).page)).not.toContain("Locations and rooms");
+  });
+  it("says who works at a location by name, adds one who is ready, and takes one off", async () => {
+    const { page, port } = await openStaff("places", "katrin");
+    const real = port.desk.signIns;
+    port.desk.signIns = async () => [...(await real())!, { id: "u-new", name: "Nadia Neu", email: "nadia@example.com", roles: ["desk"], ready: true, sample: false }, { id: "u-late", name: "Lars Later", email: "lars@example.com", roles: ["manager"], ready: false, sample: false }];
+    const at = async () => (await port.rows("location_staff")).filter((x) => x["location_id"] === "L1").map((x) => [x["user_id"], x["as"]]);
+    expect(textOf(page)).toMatch(/Who works here.*Jonas Brandt.*Manager.*Mia Schulz.*Front desk/);
+    await press(control(page, "Change Winterhude"));
+    await press(control(dialog(), "Cancel"));
+    await act(async () => changed());
+    await settle();
+    await press(control(page, "Add somebody"));
+    expect(textOf(dialog())).toContain("Not ready yet: Lars Later.");
+    const pick = dialog().querySelector("select")!;
+    expect([...pick.options].map((o) => o.textContent)).not.toContain("Jonas Brandt · jonas@example.com");
+    expect([...pick.options].map((o) => o.value)).not.toContain("u-late");
+    await act(async () => { pick.value = "u-new"; pick.dispatchEvent(new Event("change", { bubbles: true })); });
+    await press(control(dialog(), "Save"));
+    expect(await at()).toContainEqual(["u-new", "desk"]);
+    await press(control(page, "Take Nadia Neu off this location"));
+    await press(control(dialog(), "Take off"));
+    expect(await at()).not.toContainEqual(["u-new", "desk"]);
+    expect(textOf((await openStaff("places", "jonas")).page)).not.toContain("Who works here");
   });
   it("sets a rule for one location, and takes it off again", async () => {
     const { page, port } = await openStaff("places", "katrin");

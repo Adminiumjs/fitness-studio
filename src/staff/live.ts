@@ -7,7 +7,7 @@ import { linesOf, questionsOf } from "../data/health.ts";
 import { refOf } from "../data/live.ts";
 import { num, str, yes } from "../data/rows.ts";
 import type { Sheet } from "../data/answers.ts";
-import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Verdict, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
+import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Verdict, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type SignIn, type StaffDoorId } from "./desk.ts";
 import type { Row, RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 
@@ -267,6 +267,25 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const guardian = consent["given_by_id"] == null ? [] : await rows("guardian_links", { where: [{ column: "guardian_id", op: "eq", value: consent["given_by_id"] }] }).catch(() => []);
       return { lines: linesOf(questionsOf(read(data["asked"]) as unknown[], str(data["language"]) ?? ""), values), confirmedOn: String(consent["confirmed_at"]), givenBy: str(guardian[0]?.["guardian_name"]) };
     }),
+    signIns: async () => {
+      if (me.role !== "owner") return null;
+      interface User { id: string; name: string; email: string; status: string; totpEnabled: boolean; roles: { slug: string }[] }
+      const out: SignIn[] = [];
+      for (let after: string | null = null; ; ) {
+        const page: { users: User[]; nextCursor: string | null } | null = await transport.get<{ users: User[]; nextCursor: string | null }>(`/api/v1/users?limit=${String(PAGE)}${after === null ? "" : `&cursor=${encodeURIComponent(after)}`}`).catch((error: unknown) => {
+          if ((error as { status?: number }).status === 403) return null;
+          throw error;
+        });
+        if (page === null) return null;
+        for (const u of page.users) {
+          const slugs = u.roles.map((r) => r.slug);
+          const roles: StaffRole[] = [...ORDER.filter((r) => slugs.includes(`${APP_KEY}-${r}`)), ...(u.id === me.id ? (["owner"] as const) : [])];
+          if (roles.length > 0) out.push({ id: u.id, name: u.name, email: u.email.endsWith(".invalid") ? "" : u.email, roles, ready: u.status === "active" && (u.totpEnabled || roles.every((r) => r === "kiosk" || r === "owner")), sample: u.status === "sample" });
+        }
+        after = page.nextCursor;
+        if (after === null) return out.sort((a, b) => a.name.localeCompare(b.name));
+      }
+    },
     shares: async () => (can("health_consents", "read") ? (await rows("health_consents")).map((c) => String(c["person_id"])) : []),
     // The owner's alone. The request has no name of its own here, and the file none it ever had.
     proof: gate("proof", async (request) => {
