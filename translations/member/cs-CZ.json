@@ -781,8 +781,10 @@
   "back.often": "Odtud se odesílalo příliš často. Zkuste to později nebo napište na {email}: platí i e-mail.",
   "back.oftenPlain": "Odtud se odesílalo příliš často. Zkuste to později.",
   "back.other": "Moje smlouva tu není",
-  "back.cancels": "Lekce, které máte takto rezervované a ještě nezačaly, se zruší. Platíte jen ty, které jste využili.",
+  "back.cancels": "Lekce, které máte takto rezervované a ještě nezačaly, se zruší.",
   "back.busy": "Právě se používá, odstoupení proto ještě neproběhlo. Za chvíli stiskněte znovu.",
   "back.already": "Od této smlouvy jste už odstoupili. Najdete ji v části Členství.",
-  "back.closed": "Odstoupit už nelze: uplynulo 14 dní, nebo jsou všechny lekce využité."
+  "back.closed": "Odstoupit už nelze: uplynulo 14 dní, nebo jsou všechny lekce využité.",
+  "back.paysPack": "Platíte jen lekce, které jste využili.",
+  "back.paysDays": "Platíte nejvýše za dny do dneška."
 }

@@ -106,7 +106,7 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
         {read.value.map((w) => <Radio key={w.id} name="contract" checked={w.id === chosen.id} onChange={() => setWhich(w.id)} label={rich(w.kind === "pack" ? "back.bought" : "back.joined", { name: <span key="n">{w.name}</span>, when: f.when(w.madeAt) })} sub={rich("back.until", { amount: f.money(w.price), day: f.day(w.until) })} />)}
       </fieldset>
       <TextField label={t("back.email")} type="email" autoComplete="email" dir="ltr" error={wrong.email} value={email} onChange={(e) => setEmail(e.target.value)} />
-      <p className="tiny">{t("back.cancels")}</p>
+      <p className="tiny">{t("back.cancels")} {t(chosen.kind === "pack" ? "back.paysPack" : "back.paysDays")}</p>
       {failed !== null ? <Note tone="t-danger" icon="circle-alert" alert>{failed !== "lost" ? t(`back.${failed}`) : studio.email === null ? t("leave.failedPlain") : rich("leave.failed", { email: studio.email })}</Note> : null}
       <Btn kind="primary" type="submit" busy={busy} style={{ minHeight: 48, alignSelf: "flex-start" }}>{t("back.do")}</Btn>
       {law}

@@ -68,6 +68,7 @@ const said = (error: unknown): never => {
 /** Why a withdrawal wasn't made, where Adminium says it. */
 const notWithdrawn = (error: unknown): never => {
   if (error instanceof PublicApiError && error.code === "PUBLIC_SLOT_BUSY") throw new NotWithdrawn("busy", error);
+  if (error instanceof PublicApiError && error.code === "PUBLIC_MEMBERSHIP_REFUSED" && ["not-now", "right-ended"].includes(String(reasonOf(error)))) throw new NotWithdrawn("closed", error);
   if (error instanceof PublicApiError && error.code === "PUBLIC_WITHDRAW_REFUSED") throw new NotWithdrawn(reasonOf(error) === "already" ? "already" : "closed", error);
   throw error;
 };

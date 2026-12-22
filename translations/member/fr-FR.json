@@ -781,8 +781,10 @@
   "back.often": "Trop d’envois depuis ici. Réessayez plus tard ou écrivez à {email} : un e-mail compte aussi.",
   "back.oftenPlain": "Trop d’envois depuis ici. Réessayez plus tard.",
   "back.other": "Mon contrat n’est pas ici",
-  "back.cancels": "Les cours réservés avec ce contrat et pas encore commencés sont annulés. Vous ne payez que ceux que vous avez utilisés.",
+  "back.cancels": "Les cours réservés avec ce contrat et pas encore commencés sont annulés.",
   "back.busy": "Il est en cours d’utilisation, la rétractation n’est donc pas encore faite. Appuyez à nouveau dans un instant.",
   "back.already": "Vous vous êtes déjà rétracté de ce contrat. Vous le trouvez sous Abonnement.",
-  "back.closed": "La rétractation n’est plus possible : les 14 jours sont passés, ou tous les cours ont été utilisés."
+  "back.closed": "La rétractation n’est plus possible : les 14 jours sont passés, ou tous les cours ont été utilisés.",
+  "back.paysPack": "Vous ne payez que les cours que vous avez utilisés.",
+  "back.paysDays": "Vous payez au plus les jours jusqu’à aujourd’hui."
 }
