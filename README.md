@@ -12,7 +12,7 @@ so instead of pretending. There is no release yet.
 
 | Path | What |
 |---|---|
-| `manifest.json` | What Adminium installs. Written from `src/manifest/` by `npm run manifest:draft`; never edited by hand. |
+| `manifest.json` | What Adminium installs. Written from `src/manifest/` by `npm run manifest`; never edited by hand. |
 | `src/manifest/` | The tables and their rules, the roles, the dashboard pages. |
 | `src/manifest/pending.ts` | What waits for an Adminium release that can run it, and why. |
 | `seeds/fitness-studio.sample.json` | The sample: Hafenlicht Studio, a made-up studio in Hamburg with two locations. |
@@ -31,7 +31,7 @@ npm run build
 owner), `jonas` (a manager), `mia` (the front desk), `anna` (an instructor) or `kiosk-o` (the tablet by the door). `&waits` shows
 the pages on an Adminium that has none of the doors yet, and `&now=2026-10-15T17:05` sets the clock.
 
-After a change in `src/manifest/` or `src/data/`, run `npm run manifest:draft` and `npm run sample`; a test fails while
+After a change in `src/manifest/` or `src/data/`, run `npm run manifest` and `npm run sample`; a test fails while
 the written files are behind.
 
 The contract needs an Adminium checkout with its server and dashboard built:

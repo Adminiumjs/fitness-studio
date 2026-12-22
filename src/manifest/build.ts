@@ -8,12 +8,15 @@ import { ISSUES } from "./issues.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
-import { emailTemplates, OUTBOX_WORD } from "./outbox.ts";
+import { AUTOMATIONS, digestTemplate } from "./digest.ts";
+import { emailTemplates } from "./emails.ts";
+import { OUTBOX_WORD } from "./outbox.ts";
 import { PEOPLE } from "./people.ts";
 import { PUBLIC_ACCESS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
+import { TEXT_REPLIES, textTemplates } from "./texts.ts";
 
 export const KEY = "fitness";
 export const VERSION = "0.1.0";
@@ -64,7 +67,10 @@ export function buildManifest(): Record<string, unknown> {
     issues: ISSUES,
     legal: LEGAL,
     outbox: OUTBOX_WORD,
-    emailTemplates: emailTemplates(),
+    emailTemplates: [...emailTemplates(), digestTemplate()],
+    textTemplates: textTemplates(),
+    textReplies: TEXT_REPLIES,
+    automations: AUTOMATIONS,
     sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
   };
 }
@@ -76,5 +82,5 @@ export function manifestText(): string {
   if (missing.length > 0) throw new Error(`these labels have no translation in translations/manifest, so the manifest would show English in seven languages:\n  ${missing.join("\n  ")}`);
   return text;
 }
-/** The manifest while its words are still English only. */
+/** The manifest while some words are still English only: to try a change, and never checked in. */
 export const draftText = (): string => `${JSON.stringify(buildManifest(), null, 2)}\n`;

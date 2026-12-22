@@ -8,6 +8,7 @@
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
 import { setting } from "./columns.ts";
+import { TEXT_CONSENT } from "./texts.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const active = [{ column: "active", op: "eq", value: true }];
@@ -61,7 +62,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "people",
     methods: ["GET"],
-    select: ["id", "name", "phone", "language", "minor", "home_location_id", "blocked_until"],
+    select: ["id", "name", "phone", "language", "minor", "home_location_id", "blocked_until", "reminders", "texts_ok"],
     claim: { verify: "email-link", email: "email", remember: { days: 30, idleDays: 7, setting: { days: setting("keep_signed_in_days"), idleDays: setting("idle_days") } } },
     humanCheck: true,
     download: true,
@@ -78,7 +79,7 @@ export const PUBLIC_ACCESS = [
     },
     forget: { columns: ["name", "email", "phone", "born_on", "photo"], copies: true },
   },
-  { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id"], writable: ["name", "phone", "language", "home_location_id"], claimedBy: { table: "people", column: "id" }, level: "verified" },
+  { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id", "reminders", "texts_ok"], writable: ["name", "phone", "language", "home_location_id", "reminders", "texts_ok"], textConsent: TEXT_CONSENT, claimedBy: { table: "people", column: "id" }, level: "verified" },
   { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused"], ...mine, guardian: true },
   { table: "waiting_list", methods: ["GET"], select: ["id", "session_id", "location_id", "state", "joined_at", "offer_until", "why"], ...mine, guardian: true },
   { table: "rule_signatures", methods: ["GET"], select: ["id", "version", "signed_at"], ...mine, guardian: true },

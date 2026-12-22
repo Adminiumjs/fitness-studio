@@ -23,6 +23,8 @@ export const BOOKING_STATES = {
 };
 export const WAYS = { membership: "Membership", pack: "Pack", single: "Single price", free: "Free" };
 
+/** No value at all: a formula has no other word for it. */
+const NOTHING = { div: [1, 0] };
 const zero = (column: string) => ({ coalesce: [column, 0] });
 const eq = (column: string, value: string | number | boolean) => ({ eq: [column, value] });
 /** The states in which a booking takes a place of its class. */
@@ -113,6 +115,15 @@ export const BOOKINGS: Table = table(
     flag("charges_fee", "Charges the flat fee", {
       and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false), eq("class_fee", 1)],
     }),
+    // Reminded only when booked before the reminder would go: whoever books this evening's class has just been told all of it.
+    int("reminder_kind", "Reminder of this kind of class (hours)", { ...opt, rules: copied("class_type_id", "reminder_hours") }),
+    int("reminder_studio", "Reminder of the studio (hours)", { ...opt, rules: { default: { from: setting("reminder_hours") } } }),
+    flag("reminds", "Is reminded", { gt: [{ hoursBetween: ["booked_at", "starts_at"] }, { coalesce: ["reminder_kind", { coalesce: ["reminder_studio", 24] }] }] }),
+    // ── what its e-mails say: filled only where the line is true, since a line with an empty value is left out ──
+    int("mail_mark", "E-mail: counts as a mark", { ...opt, rules: { formula: { if: [eq("marks", 1), 1, NOTHING] } } }),
+    money("mail_fee", "E-mail: flat fee that may follow", { ...opt, rules: { formula: { if: [eq("charges_fee", 1), "class_fee_amount", NOTHING] } } }),
+    int("mail_kept", "E-mail: class or price kept", { ...opt, rules: { formula: { if: [{ and: [{ or: [eq("way", "pack"), eq("way", "single")] }, { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false)] }, 1, NOTHING] } } }),
+    int("mail_member", "E-mail: booked with a membership", { ...opt, rules: { formula: { if: [eq("way", "membership"), 1, NOTHING] } } }),
   ],
   {
     keyField: "ref",

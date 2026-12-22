@@ -48,6 +48,10 @@ export function value(expr: Expr, row: Row): Cell {
       const words = name.trim().split(/\s+/);
       return words.length < 2 ? name : `${words[0]!} ${words.at(-1)![0]!}.`;
     }
+    case "hoursBetween": {
+      const [from, to] = (raw as [string, string]).map((c) => row[c]);
+      return typeof from !== "string" || typeof to !== "string" ? null : cents((Date.parse(to) - Date.parse(from)) / 3_600_000);
+    }
     default: throw new Error(`the sample does not work out "${op}"`);
   }
 }

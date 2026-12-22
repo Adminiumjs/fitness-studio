@@ -30,6 +30,9 @@ export const PEOPLE_TABLE: Table = table(
     // No booking until then, after too many late cancels and missed classes.
     at("blocked_until", "Can book again from", opt),
     choice("made_by", "Added by", { self: "Themself", guardian: "A guardian", desk: "The studio" }, { default: "self" }),
+    // Reminders before a class, and texts beside the e-mails. The yes to texts and its words are kept in Adminium's own log.
+    bool("reminders", "Remind before a class", true),
+    bool("texts_ok", "Texts about classes", false),
     text("short_name", 80, "Short name", { ...opt, rules: { formula: { shortName: "name" } } }),
   ],
   { keyField: "name" },

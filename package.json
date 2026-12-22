@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "npm run manifest:draft && tsc -b && vite build",
+    "build": "npm run manifest && tsc -b && vite build",
     "build:surface:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff tsc -b && VITE_ADMINIUM_SURFACE_SIDE=staff vite build --base=/apps/fitness/staff/ --outDir dist-surface/fitness/staff",
     "build:surface:customer": "VITE_ADMINIUM_SURFACE_SIDE=customer tsc -b && VITE_ADMINIUM_SURFACE_SIDE=customer vite build --base=/apps/fitness/customer/ --outDir dist-surface/fitness/customer",
     "build:surface": "npm run build:surface:staff && npm run build:surface:customer",

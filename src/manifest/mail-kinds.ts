@@ -1,57 +1,59 @@
-/** Every e-mail or text the studio sends of its own. Adminium's own membership mails are not in the list. */
+/**
+ * Every e-mail and text the studio sends of its own, by kind. Adminium writes some itself, and they are not here: the
+ * sign-in code, the receipt of a cancelled contract, a decision about a serious reason, a new price and its reminder, and
+ * the yearly question about health answers.
+ */
 export const MAIL_KINDS = {
-  // booking
+  // a class: to the person and to their active guardians, never to whoever only pays
   booked: "Booked",
   reminder: "Reminder",
   booking_cancelled: "Booking cancelled",
+  late_cancel: "Cancelled late",
+  no_show: "Missed class",
   class_cancelled: "Class cancelled",
-  substitute: "Another instructor",
   class_moved: "Class moved",
-  // the waiting list
+  substitute: "Another instructor",
   list_joined: "On the waiting list",
   list_booked: "Moved up and booked",
   list_offer: "A place to claim",
-  list_skipped: "Skipped on the list",
+  list_skipped: "A place that couldn't be booked",
   list_closed: "Waiting list closed",
-  // marks and fees
-  no_show: "Missed class",
-  late_cancel: "Cancelled late",
   blocked: "Booking paused",
+  // money
   fee: "Flat fee",
   fee_waived: "Flat fee waived",
-  // buying
   receipt: "Purchase",
-  pack_low: "Pack running low",
-  pack_ending: "Pack ending",
-  first_visit: "After the first visit",
+  owed: "Payment came back",
   withdrawal: "Withdrawal received",
   withdrawal_notice: "Withdrawal sent by form: receipt",
-  owed: "Payment came back",
-  // contracts and data
-  proof_link: "Upload link for a proof",
-  house_rules: "House rules changed",
-  consent_again: "Confirm a consent again",
-  deletion: "Data to be deleted",
+  first_visit: "After the first visit",
   // memberships
+  member_welcome: "Membership: welcome",
+  member_failed: "Membership: payment failed",
+  member_lapsed: "Membership: on hold",
+  member_ending: "Membership: ending",
+  member_ended: "Membership: ended",
   pause_fee: "Pause: fee to pay",
+  pause_booked: "Pause booked",
   pause_ending: "Pause ending",
   resumed: "Membership running again",
-  price_asked: "New price asked",
-  price_reminder: "New price: a reminder",
-  // guardians
-  child_booked: "A child's class booked",
+  // people
+  house_rules: "House rules changed",
   child_added: "Child added",
-  teen_invited: "Teenager invited",
-  came_of_age: "Eighteenth birthday",
-  // direct debits
-  mandate_active: "Direct debit set up",
-  debit_failed: "Direct debit failed",
-  debit_returned: "Direct debit returned",
-  mandate_again: "New direct debit needed",
+  guardian_confirm: "Guardian asked to confirm",
+  came_of_age: "Came of age",
   // staff
   staff_substitute: "Staff: you teach a class",
   staff_cancelled: "Staff: class cancelled",
   staff_no_pay_rule: "Staff: no pay rule",
-  owner_digest: "Staff: morning summary for the owner",
-  manager_digest: "Staff: morning summary for a location",
 };
+export type MailKind = keyof typeof MAIL_KINDS;
+/** A text beside an e-mail of the same event, only to a person who said yes to texts. */
+export const TEXT_KINDS = {
+  reminder_text: "Text: reminder",
+  list_booked_text: "Text: moved up and booked",
+  list_offer_text: "Text: a place to claim",
+  class_cancelled_text: "Text: class cancelled",
+};
+export type TextKind = keyof typeof TEXT_KINDS;
+export const templateKey = (kind: string): string => `fitness-${kind.replaceAll("_", "-")}`;

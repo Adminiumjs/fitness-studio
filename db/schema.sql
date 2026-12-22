@@ -82,6 +82,7 @@ CREATE TABLE fitness_settings (
   "pass_minutes" INTEGER NOT NULL DEFAULT 60,
   "no_show_minutes" INTEGER NOT NULL DEFAULT 10,
   "reminder_hours" INTEGER NOT NULL DEFAULT 24,
+  "follow_up_on" BOOLEAN NOT NULL DEFAULT FALSE,
   "list_cutoff_hours" INTEGER NOT NULL DEFAULT 2,
   "claim_minutes" INTEGER NOT NULL DEFAULT 30,
   "promoted_free_minutes" INTEGER NOT NULL DEFAULT 60,
@@ -212,6 +213,7 @@ CREATE TABLE fitness_class_types (
   "cancel_hours" INTEGER,
   "list_cutoff_hours" INTEGER,
   "open_days" INTEGER,
+  "reminder_hours" INTEGER,
   "position" INTEGER NOT NULL DEFAULT 0,
   "active" BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -299,6 +301,8 @@ CREATE TABLE fitness_people (
   "state" TEXT NOT NULL DEFAULT 'active' CHECK ("state" IN ('active', 'invited', 'blocked')),
   "blocked_until" TIMESTAMPTZ,
   "made_by" TEXT NOT NULL DEFAULT 'self' CHECK ("made_by" IN ('self', 'guardian', 'desk')),
+  "reminders" BOOLEAN NOT NULL DEFAULT TRUE,
+  "texts_ok" BOOLEAN NOT NULL DEFAULT FALSE,
   "short_name" VARCHAR(80)
 );
 
@@ -508,6 +512,9 @@ CREATE TABLE fitness_memberships (
   "joined_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "location_id" INTEGER REFERENCES fitness_locations (id),
   "channel" TEXT NOT NULL DEFAULT 'online' CHECK ("channel" IN ('online', 'link', 'desk')),
+  "language" VARCHAR(16),
+  "mail_distance" INTEGER,
+  "mail_early" INTEGER,
   "staff_note" VARCHAR(500)
 );
 
@@ -542,6 +549,7 @@ CREATE TABLE fitness_pauses (
   "paid" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "due" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "payer_email" VARCHAR(254),
+  "language" VARCHAR(16),
   "state" TEXT NOT NULL DEFAULT 'booked' CHECK ("state" IN ('unpaid', 'booked', 'running', 'over', 'dropped')),
   "ended_at" TIMESTAMPTZ
 );
@@ -597,6 +605,13 @@ CREATE TABLE fitness_bookings (
   "class_fee" INTEGER,
   "class_fee_amount" NUMERIC(12, 2),
   "charges_fee" INTEGER NOT NULL DEFAULT 0,
+  "reminder_kind" INTEGER,
+  "reminder_studio" INTEGER,
+  "reminds" INTEGER NOT NULL DEFAULT 0,
+  "mail_mark" INTEGER,
+  "mail_fee" NUMERIC(12, 2),
+  "mail_kept" INTEGER,
+  "mail_member" INTEGER,
   UNIQUE ("session_id", "person_id"),
   UNIQUE ("session_id", "spot_taken")
 );
@@ -718,7 +733,9 @@ CREATE TABLE fitness_orders (
   "classes_used" INTEGER NOT NULL DEFAULT 0,
   "no_right" INTEGER NOT NULL DEFAULT 0,
   "kept" NUMERIC(12, 2) NOT NULL DEFAULT 0,
-  "refund" NUMERIC(12, 2) NOT NULL DEFAULT 0
+  "refund" NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  "mail_distance" INTEGER,
+  "mail_early" INTEGER
 );
 
 CREATE TABLE fitness_order_lines (
@@ -841,7 +858,7 @@ CREATE TABLE fitness_withdrawal_notices (
 
 CREATE TABLE fitness_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'class_cancelled', 'substitute', 'class_moved', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'no_show', 'late_cancel', 'blocked', 'fee', 'fee_waived', 'receipt', 'pack_low', 'pack_ending', 'first_visit', 'withdrawal', 'withdrawal_notice', 'owed', 'proof_link', 'house_rules', 'consent_again', 'deletion', 'pause_fee', 'pause_ending', 'resumed', 'price_asked', 'price_reminder', 'child_booked', 'child_added', 'teen_invited', 'came_of_age', 'mandate_active', 'debit_failed', 'debit_returned', 'mandate_again', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'owner_digest', 'manager_digest')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'house_rules', 'child_added', 'guardian_confirm', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
   "person_id" INTEGER REFERENCES fitness_people (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
   "waiting_id" INTEGER REFERENCES fitness_waiting_list (id),
@@ -855,6 +872,9 @@ CREATE TABLE fitness_outbox (
   "withdrawal_id" INTEGER REFERENCES fitness_withdrawals (id),
   "notice_id" INTEGER REFERENCES fitness_withdrawal_notices (id),
   "link_id" INTEGER REFERENCES fitness_guardian_links (id),
+  "rules_id" INTEGER REFERENCES fitness_house_rules (id),
+  "instructor_id" INTEGER REFERENCES fitness_instructors (id),
+  "about_id" INTEGER REFERENCES fitness_people (id),
   "to_address" VARCHAR(254),
   "language" VARCHAR(16),
   "status" TEXT NOT NULL DEFAULT 'queued' CHECK ("status" IN ('queued', 'held', 'sent', 'failed', 'skipped')),
@@ -865,6 +885,8 @@ CREATE TABLE fitness_outbox (
   "due_at" TIMESTAMPTZ,
   "sent_at" TIMESTAMPTZ,
   "repeat_key" VARCHAR(64),
+  "was" VARCHAR(1000),
+  "text_reason" VARCHAR(40),
   "created_by" VARCHAR(120),
   "for_day" DATE,
   "client_key" VARCHAR(36) UNIQUE,
@@ -992,3 +1014,6 @@ CREATE INDEX idx_outbox_owed_id ON fitness_outbox ("owed_id");
 CREATE INDEX idx_outbox_withdrawal_id ON fitness_outbox ("withdrawal_id");
 CREATE INDEX idx_outbox_notice_id ON fitness_outbox ("notice_id");
 CREATE INDEX idx_outbox_link_id ON fitness_outbox ("link_id");
+CREATE INDEX idx_outbox_rules_id ON fitness_outbox ("rules_id");
+CREATE INDEX idx_outbox_instructor_id ON fitness_outbox ("instructor_id");
+CREATE INDEX idx_outbox_about_id ON fitness_outbox ("about_id");
