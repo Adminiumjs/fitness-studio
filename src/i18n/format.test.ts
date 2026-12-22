@@ -11,13 +11,13 @@ describe("a moment", () => {
   it("is read in the studio's zone, whatever the device's", () => {
     expect(six).toBe("2026-10-15T16:00:00.000Z");
     expect(dayIn("2026-10-15T22:30:00Z", ZONE)).toBe("2026-10-16");
+    // The night the clocks go back: 09:00 is winter time already.
+    expect(instantIn("2026-10-25", "09:00", ZONE)).toBe("2026-10-25T08:00:00.000Z");
   });
   it("that ends something at midnight leaves the day before as its last", () => {
     expect(lastDayIn("2027-01-11T23:00:00Z", ZONE)).toBe("2027-01-11");
     expect(lastDayIn("2027-01-22T14:57:00Z", ZONE)).toBe("2027-01-22");
     expect(lastDayIn("2027-01-11", ZONE)).toBe("2027-01-11");
-    // The night the clocks go back: 09:00 is winter time already.
-    expect(instantIn("2026-10-25", "09:00", ZONE)).toBe("2026-10-25T08:00:00.000Z");
   });
   it("reads as the boards write it", () => {
     const en = formatFor("en-US", ZONE, "EUR");
