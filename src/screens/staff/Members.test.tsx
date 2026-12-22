@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { clean, control, dialog, field, has, press, textOf, type } from "../../testing/render.tsx";
+import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { staff } from "../../staff/state.ts";
 import { openStaff } from "../../testing/staff.tsx";
 import { marksToLift } from "./members/LiftBlock.tsx";
 
@@ -139,4 +140,15 @@ describe("what waits for the owner alone", () => {
     expect((await port.rows("withdrawal_notices"))[0]).toMatchObject({ checked: true });
     expect(textOf(page)).toContain("None is waiting.");
   });
+});
+
+it("a pack whose payment came back is said to be over, with what to do", async () => {
+  const { port } = await openStaff("members", "katrin");
+  const person = (await port.rows("people")).find((p) => p["name"] === "Ahmed Saleh")!;
+  const [product] = await port.rows("pack_products");
+  const order = await port.create("orders", { person_id: person["id"], state: "returned", channel: "online" });
+  await port.create("order_lines", { order_id: order["id"], kind: "pack", pack_product_id: product!["id"], name: "Ten Classes" });
+  staff.set({ view: "member", rest: String(person["id"]), version: staff.get().version + 1 });
+  await settle();
+  expect(textOf(document.body)).toContain("Ten Classes: the payment came back, so this pack is void. Its order can’t be paid again. Sell a new one.");
 });

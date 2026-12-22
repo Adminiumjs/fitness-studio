@@ -316,14 +316,19 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   };
   /** One key a purchase until it is paid for: pressed twice, or tried again after a line that broke, it is one order. */
   const keys = new Map<string, string>();
+  const made = new Map<string, string>();
   const keyOf = (what: string) => keys.get(what) ?? (keys.set(what, crypto.randomUUID()), keys.get(what)!);
   const payFor = async (order: string) => ({ kind: "pay" as const, url: (await client.payments.start(await ref("orders"), order).catch(said)).payUrl });
-  const buyPack = async (pack: string, forId: string | null, early: boolean) => {
+  const buyPack = async (pack: string, forId: string | null, early: boolean): Promise<Awaited<ReturnType<typeof payFor>>> => {
     const version = await legalVersion();
     const said_ = { early_use: early, knows_used_up: early, ...(version === null ? {} : { legal_version: version }) };
-    const key = keyOf(`${pack}/${forId ?? ""}/${String(early)}`);
+    const what = `${pack}/${forId ?? ""}/${String(early)}`;
+    // Bought on this page before, and over by now (paid, let go, its payment came back): this is another purchase.
+    if (keys.has(what) && made.has(what) && (await all("orders")).some((o) => String(o["id"]) === made.get(what) && o["state"] !== "open")) keys.delete(what);
+    const key = keyOf(what);
     if (forId === null) {
       const { data } = await client.createTree<Row>(await ref("orders", "create"), { values: { ...said_, client_key: key }, children: { order_lines: [{ values: { pack_product_id: pack } }] } }).catch(said);
+      made.set(what, String(data["id"]));
       return payFor(String(data["id"]));
     }
     // For a child, the order names the child and the pack; Adminium stamps the guardian and puts the line on it.
@@ -331,6 +336,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (error instanceof DoorError && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" }, error);
       throw error;
     });
+    made.set(what, String(data["id"]));
     // Its price is on it a moment later.
     for (let n = 0; n < 40; n += 1) {
       const order = (await all("orders")).find((o) => String(o["id"]) === String(data["id"]));
@@ -516,7 +522,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const [memberships, { packs, receipts }, fees, owed, withdrawals] = await Promise.all([membershipViews(), bought(), all("fees"), all("owed"), all("withdrawals").catch(() => [] as Row[])]);
       return {
         memberships, packs, receipts: receipts.sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
-        fees: fees.filter((f) => f["state"] === "unpaid" || f["state"] === "waiting").map((f): FeeView => ({ id: String(f["id"]), title: str(f["title"]) ?? "", classAt: String(f["class_at"]), amount: num(f["due"]) ?? num(f["amount"]) ?? 0, state: f["state"] === "unpaid" ? "unpaid" : "waiting", sentAt: str(f["asked_at"]), waiveUntil: str(f["waive_until"]) })),
+        fees: fees.filter((f) => (f["state"] === "unpaid" || f["state"] === "waiting") && num(f["still_charged"]) !== 0).map((f): FeeView => ({ id: String(f["id"]), title: str(f["title"]) ?? "", classAt: String(f["class_at"]), amount: num(f["due"]) ?? num(f["amount"]) ?? 0, state: f["state"] === "unpaid" ? "unpaid" : "waiting", sentAt: str(f["asked_at"]), waiveUntil: str(f["waive_until"]) })),
         owed: owed.filter((o) => o["state"] === "unpaid").map((o): OwedView => ({ id: String(o["id"]), amount: num(o["had"]) ?? num(o["amount"]) ?? 0, bankCharge: num(o["bank_charge"]) ?? 0, total: num(o["due"]) ?? num(o["amount"]) ?? 0, period: str(o["created_at"])?.slice(0, 10) ?? null })),
         withdrawals: withdrawals.map((w): Withdrawn => ({ id: String(w["id"]), what: str(w["what"]) ?? "", receivedAt: String(w["received_at"]), used: num(w["classes_used"]), of: num(w["classes_sold"]), paid: (num(w["refund"]) ?? 0) + (num(w["kept"]) ?? 0), refund: num(w["refund"]) ?? 0, refundBy: dayIn(String(w["refund_by"]), clock.zone), refundedAt: str(w["refunded_at"]), sentTo: null })),
       };

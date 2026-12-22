@@ -698,6 +698,7 @@
   "family.takeBack": "Træk den tilbage",
   "family.takenBack": "Invitationen til {name} er trukket tilbage.",
   "family.tooMany": "Der kan ikke sendes flere på en dag. Prøv igen i morgen, eller spørg studiet.",
+  "family.noMail": "Kom der ingen e-mail? Adressen er måske blevet brugt her før. Kontakt os.",
   "leave.title": "Opsig en aftale",
   "leave.kind": "Opsigelsens art",
   "leave.ordinary": "Almindelig opsigelse",

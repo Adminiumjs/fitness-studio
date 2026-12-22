@@ -67,8 +67,8 @@ export const PRODUCERS: Producer[] = [
   ...toBoth("blocked", "about_id", { onChange: { table: "people", columns: ["blocked_until"], changed: true, where: { column: "blocked_until", isNull: false } }, repeat: true, holdSeconds: 30, dropWhen: [{ column: "blocked_until", isNull: true, reason: "no-longer-needed" }] }, "id"),
   // ── money ──
   // Asked for once the time in which the studio may drop it has passed, and never when it was dropped or paid by then.
-  { kind: "fee", link: "fee_id", onChange: { table: "fees", column: "state", to: "unpaid" }, holdSeconds: 60, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["waived", "refunded"], reason: "void" }] },
-  { kind: "fee_waived", link: "fee_id", onChange: { table: "fees", column: "state", to: "waived" } },
+  { kind: "fee", link: "fee_id", onChange: { table: "fees", column: "state", to: "unpaid" }, repeat: true, holdSeconds: 60, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["waived", "refunded"], reason: "void" }] },
+  { kind: "fee_waived", link: "fee_id", onChange: { table: "fees", column: "state", to: "waived" }, repeat: true },
   // Put together at the desk: its buyer opens it signed in as themself, ticks and pays.
   { kind: "purchase_link", link: "order_id", onCreate: { table: "orders", where: { column: "channel", eq: "link" } }, holdSeconds: 5, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["lapsed"], reason: "no-longer-needed" }] },
   { kind: "receipt", link: "order_id", onChange: { table: "orders", column: "state", to: "paid" } },

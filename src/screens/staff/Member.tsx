@@ -38,6 +38,8 @@ export interface Rec {
   panels: Map<string, MemberPanel | null>;
   pauses: Row[];
   packs: HeldPack[];
+  /** Packs whose payment came back: void, and their order is over. */
+  cameBack: { id: string; name: string }[];
   bookings: Row[];
   plans: Map<string, string>;
   spots: Map<string, string>;
@@ -56,20 +58,20 @@ async function recordOf(port: StaffPort, id: string, dayOf: (m: string) => strin
   const kids = await rowsFor(port, "people", "id", mine.map((l) => String(l["child_id"])));
   const all = [id, ...kids.map((k) => String(k["id"]))];
   const plan = new Map(planRows.map((p) => [String(p["id"]), p]));
-  const [asMember, asPayer, bookings, strikes, fees, owed, [current], signatures, notes, packs, spots] = await Promise.all([
+  const [asMember, asPayer, bookings, strikes, fees, owed, [current], signatures, notes, packs, spots, returned] = await Promise.all([
     port.rows("memberships", { where: [{ column: "person_id", op: "eq", value: id }] }), port.rows("memberships", { where: [{ column: "payer_id", op: "eq", value: id }] }), rowsFor(port, "bookings", "person_id", all), port.rows("strikes", { where: [{ column: "person_id", op: "eq", value: id }] }),
     port.rows("fees", { where: [{ column: "payer_id", op: "eq", value: id }] }), port.rows("owed", { where: [{ column: "person_id", op: "eq", value: id }, { column: "state", op: "eq", value: "unpaid" }] }), port.rows("house_rules", { where: [{ column: "state", op: "eq", value: "current" }] }),
-    rowsFor(port, "rule_signatures", "person_id", all), port.rows("notes", { where: [{ column: "person_id", op: "eq", value: id }] }), port.desk.packs([id]), port.rows("spots"),
+    rowsFor(port, "rule_signatures", "person_id", all), port.rows("notes", { where: [{ column: "person_id", op: "eq", value: id }] }), port.desk.packs([id]), port.rows("spots"), port.rows("orders", { where: [{ column: "person_id", op: "eq", value: id }, { column: "state", op: "eq", value: "returned" }] }),
   ]);
   const memberships = [...asMember, ...asPayer.filter((m) => !asMember.some((x) => x["id"] === m["id"]))].map((m) => membershipOf(m, plan, dayOf)).sort((a, b) => Number(isRunning(b)) - Number(isRunning(a)) || b.joinedAt.localeCompare(a.joinedAt));
-  const [panels, pauses, others] = await Promise.all([
-    Promise.all(memberships.map(async (m) => [m.id, await port.desk.panel(m.id)] as const)), rowsFor(port, "pauses", "membership_id", memberships.map((m) => m.id)),
+  const [panels, pauses, lines, others] = await Promise.all([
+    Promise.all(memberships.map(async (m) => [m.id, await port.desk.panel(m.id)] as const)), rowsFor(port, "pauses", "membership_id", memberships.map((m) => m.id)), rowsFor(port, "order_lines", "order_id", returned.map((o) => String(o["id"]))),
     rowsFor(port, "people", "id", [...new Set([...memberships.flatMap((m) => [m.person, m.payer]), ...packs.flatMap((p) => [p.holder, p.forPerson])].filter((x): x is string => x !== null && !all.includes(x)))]),
   ]);
   return {
     house, person, name: str(person["name"]) ?? "", family: mine.flatMap((link) => { const child = kids.find((k) => String(k["id"]) === String(link["child_id"])); return child === undefined ? [] : [{ link, child }]; }), guardians: links.filter((l) => String(l["child_id"]) === id && l["state"] !== "ended"),
-    names: new Map([person, ...kids, ...others].map((p) => [String(p["id"]), str(p["name"]) ?? ""])), memberships, panels: new Map(panels), pauses, packs, bookings: bookings.sort((a, b) => String(b["starts_at"]).localeCompare(String(a["starts_at"]))), plans: await plansOf(port, bookings), spots: new Map(spots.map((s) => [String(s["id"]), str(s["name"]) ?? ""])),
-    strikes: strikes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))), fees: fees.sort((a, b) => String(b["class_at"]).localeCompare(String(a["class_at"]))), owed, rules: { version: num(current?.["version"]) ?? 0, signatures }, notes: notes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))),
+    names: new Map([person, ...kids, ...others].map((p) => [String(p["id"]), str(p["name"]) ?? ""])), memberships, panels: new Map(panels), pauses, packs, cameBack: lines.filter((l) => l["kind"] === "pack").map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "" })), bookings: bookings.sort((a, b) => String(b["starts_at"]).localeCompare(String(a["starts_at"]))), plans: await plansOf(port, bookings), spots: new Map(spots.map((s) => [String(s["id"]), str(s["name"]) ?? ""])),
+    strikes: strikes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))), fees: fees.filter((x) => x["state"] !== "waiting" || num(x["still_charged"]) !== 0).sort((a, b) => String(b["class_at"]).localeCompare(String(a["class_at"]))), owed, rules: { version: num(current?.["version"]) ?? 0, signatures }, notes: notes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))),
     last: bookings.filter((b) => b["state"] === "attended" && String(b["person_id"]) === id).map((b) => String(b["starts_at"])).sort().at(-1) ?? (await port.desk.lastVisits()).get(id) ?? null,
   };
 }
@@ -236,6 +238,7 @@ function Packs({ d, port }: { d: Rec; port: StaffPort }) {
           { head: t("packs.for"), cell: (p) => { const [by, to] = [firstName(d.names.get(p.holder) ?? ""), firstName(d.names.get(p.forPerson ?? p.holder) ?? "")]; return p.forPerson === null || p.forPerson === p.holder ? <bdi>{to}</bdi> : <Link view="member" rest={p.forPerson === id ? p.holder : p.forPerson}>{t("packs.boughtFor", { by, name: to })}</Link>; } },
         ]} />
       )}
+      {d.cameBack.map((p) => <Note key={p.id} tone="t-warn" icon="undo-2">{rich("packs.cameBack", { name: <bdi>{p.name}</bdi> })}</Note>)}
     </Panel>
   );
 }

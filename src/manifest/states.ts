@@ -92,7 +92,9 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // Paid is what its payments say, and no word of anybody's.
       unpaid: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "waived", requires: { noPaymentInFlight: true } }],
       paid: ["refunded"],
-      waived: [],
+      // Somebody took the late cancel back and cancelled late again. The rule does this, and only to a fee that waived itself,
+      // never to one that staff waived (`automations.ts`); a manager and the desk can't (`roles.ts`).
+      waived: [{ to: "waiting", requires: { where: [{ column: "still_charged", eq: 1 }] } }],
       refunded: [],
     },
     { timed: [{ from: "waiting", to: "unpaid", at: { column: "waive_until" } }], noDelete: { when: ["unpaid", "paid", "waived", "refunded"] } },
@@ -107,7 +109,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       lapsed: [],
       withdrawn: [],
       refunded: [],
-      returned: ["paid"],
+      // Its pack is void and none is made a second time: a new order is sold.
+      returned: [],
     },
     {
       timed: [{ from: "open", to: "lapsed", at: { column: "pay_until" }, waitsForPayment: true }],

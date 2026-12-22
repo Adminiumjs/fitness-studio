@@ -698,6 +698,7 @@
   "family.takeBack": "L'annuler",
   "family.takenBack": "L'invitation pour {name} est annulée.",
   "family.tooMany": "C'est le maximum possible en une journée. Réessayez demain ou demandez au studio.",
+  "family.noMail": "Pas d’e-mail reçu ? L’adresse a peut-être déjà été utilisée ici. Contactez-nous.",
   "leave.title": "Résilier un contrat",
   "leave.kind": "Type de résiliation",
   "leave.ordinary": "Résiliation ordinaire",

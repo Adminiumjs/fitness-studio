@@ -798,6 +798,7 @@
   "packs.over": "انتهت {day}",
   "packs.for": "لـ",
   "packs.boughtFor": "{by} لـ {name}",
+  "packs.cameBack": "{name}: عادت الدفعة، فأصبحت هذه الباقة ملغاة. لا يمكن دفع طلبها مرة أخرى. بِع باقة جديدة.",
   "marks.title": "الملاحظات",
   "marks.n": "المحتسبة: {n}",
   "marks.none": "لا شيء.",

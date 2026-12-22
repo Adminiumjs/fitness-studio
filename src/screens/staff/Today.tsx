@@ -53,7 +53,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     can("owed") ? port.rows("owed", { where: [{ column: "state", op: "eq", value: "unpaid" }] }) : none,
     port.desk.waitingRequests(),
     can("withdrawal_notices") ? port.rows("withdrawal_notices", { where: [{ column: "checked", op: "eq", value: false }] }) : none,
-    port.rows("fees", { where: [{ column: "state", op: "eq", value: "waiting" }] }),
+    port.rows("fees", { where: [{ column: "state", op: "eq", value: "waiting" }, { column: "still_charged", op: "eq", value: 1 }] }),
     port.rows("waiting_list", { where: [{ column: "state", op: "eq", value: "offered" }] }),
     port.desk.lastVisits(),
     port.rows("people"),

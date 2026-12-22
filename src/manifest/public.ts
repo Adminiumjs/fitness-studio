@@ -160,7 +160,7 @@ export const PUBLIC_ACCESS = [
   // when the child trains. The withdrawal itself says it.
   { table: "orders", methods: ["GET"], select: ["id", "ref", "state", "channel", "created_at", "pay_until", "total", "vat", "currency", "paid_at", "early_use", "no_right", "usable_from", "starts_at_once"], ...mine },
   { table: "order_lines", methods: ["GET"], select: ["id", "order_id", "kind", "pack_product_id", "name", "classes", "valid_days", "for_person_id", "only_at", "amount"], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
-  { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "due_on", "waive_until", "asked_at"], claimedBy: { table: "people", column: "payer_id" }, level: "verified" },
+  { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "still_charged", "due_on", "waive_until", "asked_at"], claimedBy: { table: "people", column: "payer_id" }, level: "verified" },
   { table: "withdrawals", methods: ["GET"], select: ["id", "order_id", "received_at", "refund_by", "classes_used", "classes_sold", "kept", "refund", "refunded_at", "state"], ...mine },
   { table: "owed", methods: ["GET"], select: ["id", "ref", "had", "bank_charge", "amount", "due", "state", "created_at"], ...mine },
   // For the member, and for whoever pays for them: the mail about it goes to the payer.

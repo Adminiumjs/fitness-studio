@@ -13265,6 +13265,35 @@
             }
           },
           {
+            "ref": "still_booked",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Booked, and not begun",
+              "de-DE": "Gebucht und nicht begonnen",
+              "fr-FR": "Réservé, pas encore commencé",
+              "da-DK": "Booket og ikke begyndt",
+              "cs-CZ": "Rezervováno, nezačalo",
+              "ar-EG": "محجوز ولم يبدأ",
+              "zh-CN": "已预订，尚未开始",
+              "zh-TW": "已預約，尚未開始"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "state",
+                      "booked"
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "reminder_kind",
             "type": "int",
             "label": {
@@ -15328,6 +15357,29 @@
             }
           },
           {
+            "ref": "booked_again",
+            "type": "int",
+            "label": {
+              "en-US": "The late cancel was taken back",
+              "de-DE": "Die späte Absage wurde zurückgenommen",
+              "fr-FR": "L'annulation tardive a été retirée",
+              "da-DK": "Den sene afmelding blev trukket tilbage",
+              "cs-CZ": "Pozdní zrušení bylo vzato zpět",
+              "ar-EG": "سُحب الإلغاء المتأخر",
+              "zh-CN": "迟取消已撤回",
+              "zh-TW": "遲取消已撤回"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "still_booked",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
             "ref": "reason_open",
             "type": "int",
             "label": {
@@ -15362,6 +15414,15 @@
               "ar-EG": "المبلغ",
               "zh-CN": "金额",
               "zh-TW": "金額"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "booking_id",
+                "from": "late_fee",
+                "mode": "always",
+                "follow": true
+              }
             }
           },
           {
@@ -15613,6 +15674,21 @@
             }
           },
           {
+            "ref": "let_go",
+            "type": "int",
+            "label": {
+              "en-US": "Waived by itself",
+              "de-DE": "Von selbst erlassen",
+              "fr-FR": "Annulé automatiquement",
+              "da-DK": "Bortfaldet af sig selv",
+              "cs-CZ": "Prominuto samo",
+              "ar-EG": "أُلغي تلقائيًا",
+              "zh-CN": "自动免除",
+              "zh-TW": "自動免除"
+            },
+            "default": 0
+          },
+          {
             "ref": "waived_at",
             "type": "timestamptz",
             "label": {
@@ -15726,7 +15802,19 @@
             "paid": [
               "refunded"
             ],
-            "waived": [],
+            "waived": [
+              {
+                "to": "waiting",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "still_charged",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
+            ],
             "refunded": []
           },
           "timed": [
@@ -17281,9 +17369,7 @@
             "lapsed": [],
             "withdrawn": [],
             "refunded": [],
-            "returned": [
-              "paid"
-            ]
+            "returned": []
           },
           "timed": [
             {
@@ -26683,6 +26769,7 @@
         "amount",
         "due",
         "state",
+        "still_charged",
         "due_on",
         "waive_until",
         "asked_at"
@@ -27563,9 +27650,6 @@
       "values": {
         "payer_id": {
           "from": "payer_id"
-        },
-        "amount": {
-          "from": "late_fee"
         }
       },
       "where": [
@@ -27591,9 +27675,6 @@
       "values": {
         "payer_id": {
           "from": "payer_id"
-        },
-        "amount": {
-          "from": "late_fee"
         }
       },
       "where": [
@@ -28935,6 +29016,7 @@
           "column": "state",
           "to": "unpaid"
         },
+        "repeat": true,
         "holdSeconds": 60,
         "dropWhen": [
           {
@@ -28961,7 +29043,8 @@
           "table": "fees",
           "column": "state",
           "to": "waived"
-        }
+        },
+        "repeat": true
       },
       {
         "kind": "purchase_link",
@@ -53064,6 +53147,13 @@
                       },
                       "op": "is",
                       "right": "waiting"
+                    },
+                    {
+                      "left": {
+                        "field": "still_charged"
+                      },
+                      "op": "is",
+                      "right": 1
                     }
                   ],
                   "orderBy": {
@@ -53136,6 +53226,13 @@
             },
             {
               "left": {
+                "field": "booked_again"
+              },
+              "op": "is_not",
+              "right": 1
+            },
+            {
+              "left": {
                 "field": "state"
               },
               "op": "is_not",
@@ -53192,7 +53289,106 @@
             "action": {
               "kind": "record.update",
               "values": {
-                "state": "waived"
+                "state": "waived",
+                "let_go": "1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "fee-asked-again",
+      "name": {
+        "en-US": "A booking charges its flat fee again: the fee counts again",
+        "de-DE": "Eine Buchung löst ihre Pauschale wieder aus: Sie zählt wieder",
+        "fr-FR": "Une réservation entraîne de nouveau son forfait : il compte de nouveau",
+        "da-DK": "En booking udløser sit faste gebyr igen: gebyret gælder igen",
+        "cs-CZ": "Rezervace si znovu účtuje paušál: poplatek znovu platí",
+        "ar-EG": "حجز يستوجب رسمه الثابت من جديد: يسري الرسم مجددًا",
+        "zh-CN": "预订再次产生固定费用：该费用重新生效",
+        "zh-TW": "預約再次產生固定費用：該費用重新生效"
+      },
+      "description": {
+        "en-US": "Every five minutes. Somebody took a late cancel back and cancelled late again. A fee that staff waived stays waived.",
+        "de-DE": "Alle fünf Minuten. Jemand hat eine späte Absage zurückgenommen und wieder spät abgesagt. Was das Team erlassen hat, bleibt erlassen.",
+        "fr-FR": "Toutes les cinq minutes. Quelqu'un a retiré une annulation tardive, puis a de nouveau annulé tard. Un forfait annulé par l'équipe le reste.",
+        "da-DK": "Hvert femte minut. Nogen trak en sen afmelding tilbage og meldte sent fra igen. Et gebyr, som personalet har eftergivet, forbliver eftergivet.",
+        "cs-CZ": "Každých pět minut. Někdo vzal pozdní zrušení zpět a znovu zrušil pozdě. Poplatek, který prominul personál, zůstává prominutý.",
+        "ar-EG": "كل خمس دقائق. سحب أحدهم إلغاءً متأخرًا ثم ألغى متأخرًا مجددًا. الرسم الذي أعفى منه الموظفون يبقى معفى.",
+        "zh-CN": "每五分钟。有人撤回了迟取消，之后又迟取消。员工免除的费用仍然免除。",
+        "zh-TW": "每五分鐘。有人撤回了遲取消，之後又遲取消。員工免除的費用仍然免除。"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "fees",
+          "where": [
+            {
+              "left": {
+                "field": "still_charged"
+              },
+              "op": "is",
+              "right": 1
+            },
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is",
+              "right": "waived"
+            },
+            {
+              "left": {
+                "field": "let_go"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Every five minutes",
+              "de-DE": "Alle fünf Minuten",
+              "fr-FR": "Toutes les cinq minutes",
+              "da-DK": "Hvert femte minut",
+              "cs-CZ": "Každých pět minut",
+              "ar-EG": "كل خمس دقائق",
+              "zh-CN": "每五分钟",
+              "zh-TW": "每五分鐘"
+            }
+          },
+          {
+            "id": "waive",
+            "kind": "action",
+            "title": {
+              "en-US": "Ask for the fee again",
+              "de-DE": "Die Pauschale wieder verlangen",
+              "fr-FR": "Demander de nouveau le forfait",
+              "da-DK": "Kræv gebyret igen",
+              "cs-CZ": "Znovu požadovat poplatek",
+              "ar-EG": "المطالبة بالرسم مجددًا",
+              "zh-CN": "重新收取费用",
+              "zh-TW": "重新收取費用"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "waiting",
+                "let_go": "0"
               }
             }
           }

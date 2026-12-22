@@ -798,6 +798,7 @@
   "packs.over": "ended {day}",
   "packs.for": "For",
   "packs.boughtFor": "{by} for {name}",
+  "packs.cameBack": "{name}: the payment came back, so this pack is void. Its order can’t be paid again. Sell a new one.",
   "marks.title": "Marks",
   "marks.n": "counting: {n}",
   "marks.none": "None.",

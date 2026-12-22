@@ -698,6 +698,7 @@
   "family.takeBack": "Zurücknehmen",
   "family.takenBack": "Die Einladung für {name} ist zurückgenommen.",
   "family.tooMany": "Mehr geht an einem Tag nicht. Versuch es morgen noch einmal oder frag das Studio.",
+  "family.noMail": "Keine E-Mail bekommen? Die Adresse wurde hier vielleicht schon einmal benutzt. Melde dich bei uns.",
   "leave.title": "Vertrag kündigen",
   "leave.kind": "Art der Kündigung",
   "leave.ordinary": "ordentlich",

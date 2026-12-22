@@ -798,6 +798,7 @@
   "packs.over": "{day} 已過期",
   "packs.for": "適用於",
   "packs.boughtFor": "{by} 為 {name}",
+  "packs.cameBack": "{name}：付款已退回，此課卡作廢。該訂單不能再次付款。請重新出售一份。",
   "marks.title": "記錄",
   "marks.n": "計入：{n}",
   "marks.none": "無。",
