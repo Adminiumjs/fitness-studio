@@ -135,7 +135,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         // The address e-mails lead to: without one Adminium leaves their links out.
         ok(await owner.put("/api/v1/settings/email", { publicOrigin: server.base }));
 
-        const studio = { studio_name: "Hafenlicht Studio", address: "Bahrenfelder Straße 98, 22765 Hamburg", email: `studio.${engine}@fitness-studio.dev`, phone: "+4940555010", country: "DE", sells_eu: true, legal_profile: "de", currency: "EUR", fee_on: true, fee_amount: 10, typical_loss: 12, follow_up_on: true };
+        const studio = { studio_name: "Hafenlicht Studio", address: "Bahrenfelder Straße 98, 22765 Hamburg", email: `studio.${engine}@fitness-studio.dev`, phone: "+4940555010", country: "DE", sells_eu: true, legal_profile: "de", currency: "EUR", vat_rate: 19, fee_on: true, fee_amount: 10, typical_loss: 12, follow_up_on: true };
         const [settings] = await rows("settings");
         if (settings === undefined) await make("settings", studio);
         else await set("settings", settings["id"], studio);
