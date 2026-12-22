@@ -65,6 +65,7 @@ eigenen Farben. Das Barrierefreiheitsstärkungsgesetz gilt für Unternehmen, die
 
 - Lies Anfragen, zurückgegebene Abbuchungen und Pauschalen unter **Heute**.
 - Nimm jemanden, der geht, noch am selben Tag aus dem Team.
-- Lösch die Notizen deines Teams über Menschen, die nicht mehr Mitglied sind, spätestens 30 Tage nach dem Ende. Die App macht
-  das noch nicht von selbst.
+- Sieh unter **Datenschutz → Aufzeichnungen** nach, was du über Menschen speicherst. Notizen deines Teams über jemanden löschen
+  sich von selbst, 30 Tage nach der letzten Mitgliedschaft, Karte oder dem letzten Kurs; du kannst eine andere Frist wählen,
+  mindestens eine Woche.
 - Prüf, ob deine E-Mail-Adresse noch funktioniert. Dort kommen die Antworten der Mitglieder an.

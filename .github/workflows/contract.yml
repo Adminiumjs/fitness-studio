@@ -18,12 +18,14 @@ on:
 
 env:
   ADMINIUM_REF: v0.4.5
+  # The add-ons the doors are walked with: Offers, Forms, the holiday calendars (`addOns.suggests` in manifest.json).
+  ADD_ONS_REF: v1.0.55
 
 jobs:
   contract:
     name: contract (${{ matrix.engine }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -72,6 +74,13 @@ jobs:
           ref: ${{ env.ADMINIUM_REF }}
           path: .adminium-product
 
+      - name: Check out the add-ons
+        uses: actions/checkout@v4
+        with:
+          repository: Adminiumjs/add-ons
+          ref: ${{ env.ADD_ONS_REF }}
+          path: .add-ons
+
       - name: Build Adminium (the server, the dashboard, the e2e boot)
         run: |
           cd .adminium-product
@@ -79,8 +88,16 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter="@adminium/e2e..."
 
-      - name: Move the checkout out of the workspace
-        run: mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
+      - name: Build the add-ons
+        run: |
+          cd .add-ons
+          npm ci
+          npm run build
+
+      - name: Move the checkouts out of the workspace
+        run: |
+          mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
+          mv "$GITHUB_WORKSPACE/.add-ons" "$RUNNER_TEMP/add-ons"
 
       - name: Types
         run: npx tsc -b
@@ -88,6 +105,7 @@ jobs:
       - name: The contract on ${{ matrix.engine }}
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+          ADD_ONS_REPO: ${{ runner.temp }}/add-ons
           ADMINIUM_REQUIRE_CONTRACT: "1"
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
