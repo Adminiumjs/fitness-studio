@@ -23,6 +23,9 @@ export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
 export const MIN_ADMINIUM = "0.4.5";
 
+/** What a studio's own skin package is written for: `public/skin-contract.json`, served beside the member side's page. */
+export const SKIN_CONTRACT = "1.0";
+
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],
   whenEu: ["withdrawal_info"],
@@ -52,7 +55,7 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { timetable: "/", membership: "/membership", classes: "/classes" } },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { timetable: "/", membership: "/membership", classes: "/classes" }, skin: { contract: SKIN_CONTRACT } },
     ],
     navGroups: NAV_GROUPS,
     addOns: ADD_ONS,

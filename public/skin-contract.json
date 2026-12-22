@@ -1,0 +1,296 @@
+{
+  "$comment": "The skin contract of Fitness Studio's member side: what a studio's own skin package may draw. A minor only adds; skin-contracts/ keeps each released one. 1.0 (kit 1.3): the header, whose menu, location picker, language and account are the page's own controls; the studio's one-line announcement; and the studio's part of the footer (its locations and its e-mail). The legal links under it, with Cancel a contract and Withdraw from contract, are drawn by the page after the footer slot whatever a skin does. The timetable, the kinds of class, one kind's page and the help page are free screens; every other screen (signing in, one's classes, the pass, prices, joining, the membership, a place to claim, the account, the family, cancelling, withdrawing, a proof, the legal pages) keeps the page's own faces, and so does any screen not listed. On a phone the menu is the bar at the page's foot, which is no slot.",
+  "app": "fitness",
+  "contract": "1.0",
+  "kit": "1.3",
+  "container": "tempo",
+  "reservedFaces": [
+    "Outfit",
+    "Inter",
+    "JetBrains Mono",
+    "IBM Plex Sans Arabic",
+    "Pacifico",
+    "Nunito",
+    "Baloo Bhaijaan 2",
+    "Bricolage Grotesque",
+    "DM Sans",
+    "Changa"
+  ],
+  "looks": [
+    {
+      "id": "tempo",
+      "name": "Tempo",
+      "author": "the Fitness Studio authors"
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "author": "the Fitness Studio authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "author": "the Fitness Studio authors"
+    }
+  ],
+  "derived": {
+    "--accent-soft": [
+      "--accent",
+      "--surface",
+      12
+    ]
+  },
+  "aaPairs": [
+    {
+      "fg": "--accent",
+      "on": "--accent-soft",
+      "need": 4.5
+    }
+  ],
+  "routes": [
+    "timetable",
+    "class-types",
+    "prices",
+    "sign-in",
+    "classes",
+    "pass",
+    "membership",
+    "account",
+    "help",
+    "cancel",
+    "withdraw",
+    "legal-notice",
+    "privacy",
+    "terms",
+    "withdrawal",
+    "accessibility"
+  ],
+  "icons": [
+    "arrow-right",
+    "arrow-up",
+    "baby",
+    "badge-check",
+    "ban",
+    "bell",
+    "building-2",
+    "calendar-check",
+    "calendar-clock",
+    "calendar-days",
+    "calendar-plus",
+    "calendar-range",
+    "calendar-x",
+    "camera",
+    "chart-column",
+    "check",
+    "chevron-down",
+    "chevron-left",
+    "chevron-right",
+    "circle-alert",
+    "circle-check",
+    "circle-dot",
+    "circle-minus",
+    "circle-pause",
+    "clock",
+    "compass",
+    "copy",
+    "credit-card",
+    "door-open",
+    "download",
+    "dumbbell",
+    "ellipsis",
+    "eraser",
+    "external-link",
+    "file-check",
+    "file-text",
+    "file-up",
+    "gift",
+    "globe",
+    "grip-vertical",
+    "hand-coins",
+    "hourglass",
+    "house",
+    "id-card",
+    "inbox",
+    "info",
+    "key-round",
+    "landmark",
+    "languages",
+    "layers",
+    "layout-grid",
+    "link",
+    "list-checks",
+    "list-filter",
+    "loader-circle",
+    "lock",
+    "lock-open",
+    "log-out",
+    "mail",
+    "mail-check",
+    "mail-open",
+    "map-pin",
+    "megaphone",
+    "menu",
+    "moon",
+    "palette",
+    "paperclip",
+    "pencil",
+    "phone",
+    "play",
+    "plus",
+    "printer",
+    "qr-code",
+    "receipt-text",
+    "refresh-cw",
+    "repeat",
+    "rocket",
+    "scale",
+    "scan-line",
+    "scroll-text",
+    "search",
+    "send",
+    "settings",
+    "shield",
+    "shield-alert",
+    "shield-check",
+    "shuffle",
+    "smartphone",
+    "sparkles",
+    "star",
+    "sticky-note",
+    "store",
+    "sun",
+    "tag",
+    "ticket",
+    "timer",
+    "trash",
+    "trash-2",
+    "trending-up",
+    "triangle-alert",
+    "undo-2",
+    "user-plus",
+    "user-round",
+    "user-round-check",
+    "user-x",
+    "users-round",
+    "wifi-off",
+    "x"
+  ],
+  "hosts": {
+    "nav": {},
+    "place": {},
+    "language": {},
+    "account": {}
+  },
+  "slots": {
+    "header": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            }
+          }
+        }
+      },
+      "words": [
+        "home"
+      ],
+      "hosts": [
+        "nav",
+        "place",
+        "language",
+        "account"
+      ],
+      "requiredHosts": [
+        [
+          "nav"
+        ],
+        [
+          "place"
+        ],
+        [
+          "language"
+        ],
+        [
+          "account"
+        ]
+      ]
+    },
+    "announcement": {
+      "props": {
+        "text": {
+          "kind": "text"
+        }
+      }
+    },
+    "footer": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            }
+          }
+        },
+        "places": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "name": {
+                "kind": "text"
+              },
+              "address": {
+                "kind": "text",
+                "optional": true
+              }
+            }
+          }
+        },
+        "email": {
+          "kind": "target",
+          "optional": true
+        },
+        "emailText": {
+          "kind": "text"
+        }
+      }
+    }
+  },
+  "screens": {
+    "rules": [
+      "signin",
+      "classes",
+      "pass",
+      "membership",
+      "account",
+      "family",
+      "prices",
+      "join",
+      "claim",
+      "cancel",
+      "withdraw",
+      "proof",
+      "legal"
+    ],
+    "bare": []
+  },
+  "rulesSlots": [
+    "header",
+    "footer"
+  ],
+  "guards": [
+    "[data-kit-band]",
+    "main#main"
+  ]
+}

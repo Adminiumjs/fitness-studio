@@ -45,6 +45,15 @@ async function livePort(): Promise<MemberPort | null> {
     return null;
   }
   const served = await client.config();
+  // The studio's own skin, when it has one: within the kit's time or not at all, before the first screen is drawn. An open
+  // tab asks again when it is looked at: a skin taken away drops at once.
+  if (config.skin !== undefined) {
+    const { SKIN } = await import("./skin/kit.tsx");
+    await SKIN.boot(config.skin, async () => {
+      const again = await memberConfig();
+      return again === null || again === "closed" ? null : (again.skin ?? null);
+    });
+  }
   // Whoever chose to stay signed in on this device is, before the first screen asks who is here.
   await client.resume().catch(() => false);
   return liveSource(client, rawCalls({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }), { zone: served.timezone, currency: served.currency, offsetMs: served.now === undefined ? 0 : Date.parse(served.now) - Date.now() });
@@ -54,8 +63,11 @@ async function bootMember(): Promise<void> {
   await import("./styles/member.css");
   let port: MemberPort | null;
   if (SAMPLE) {
-    const { openSample } = await import("./dev/open-sample.ts");
-    port = openSample(new URLSearchParams(location.search));
+    const { openSample, wearSample } = await import("./dev/open-sample.ts");
+    const ask = new URLSearchParams(location.search);
+    port = openSample(ask);
+    const folder = ask.get("wear");
+    if (folder !== null) await wearSample(folder);
   } else port = await livePort();
   if (port === null) return;
   const [{ app, go, keptPlace, refresh }, { MEMBER_NAV, MEMBER_PARAMS, setBase }, { MemberApp }] = await Promise.all([import("./state/app.ts"), import("./app/address.ts"), import("./app/MemberApp.tsx")]);

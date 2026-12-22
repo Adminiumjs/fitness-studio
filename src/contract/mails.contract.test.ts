@@ -331,7 +331,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         const m = c.membership;
         const pause = await make("pauses", { membership_id: m["id"], from_on: day(5), until_on: day(35), fee: 5, state: "unpaid" });
         await sent("pause_fee", pause, "pause_id", memberAt, lang);
-        const free = await make("pauses", { membership_id: m["id"], from_on: day(0), until_on: day(20) });
+        const free = await make("pauses", { membership_id: m["id"], from_on: day(-10), until_on: day(-1) });
         await sent("pause_booked", free, "pause_id", memberAt, lang);
         await set("pauses", free["id"], { state: "running" });
         await sent("pause_ending", free, "pause_id", memberAt, lang);

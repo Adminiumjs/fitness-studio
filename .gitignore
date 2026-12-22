@@ -12,3 +12,6 @@ dist
 !.env.example
 dist-surface
 dist-demo
+test-results
+playwright-report
+e2e/visual/__screenshots__/darwin

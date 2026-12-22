@@ -1,0 +1,173 @@
+{
+  "kit": "1.1",
+  "of": {
+    "app": "fitness",
+    "contract": "1.0"
+  },
+  "name": "Harbour",
+  "defaultLanguage": "en",
+  "tokens": {
+    "light": {
+      "--bg": "#eef3f3",
+      "--surface": "#ffffff",
+      "--surface-2": "#f6fafa",
+      "--surface-3": "#dde8e8",
+      "--border": "#d3dfdf",
+      "--border-strong": "#b7c9c9",
+      "--border-control": "#637676",
+      "--fg": "#0f2326",
+      "--fg-muted": "#3a4d50",
+      "--fg-subtle": "#4c5f62",
+      "--accent": "#0b5a63",
+      "--accent-fg": "#ffffff",
+      "--accent-2": "#ffcf70",
+      "--accent-2-fg": "#2b1d00",
+      "--pos": "#0a6b4c",
+      "--warn": "#8c4a00",
+      "--danger": "#b01e32",
+      "--info": "#1a52cc",
+      "--radius-card": "6px",
+      "--radius-control": "4px",
+      "--radius-chip": "3px",
+      "--radius-pill": "999px",
+      "--shadow-color": "rgba(15, 35, 38, .10)",
+      "--shadow": "0 1px 2px var(--shadow-color)",
+      "--shadow-md": "0 1px 2px var(--shadow-color), 0 8px 22px var(--shadow-color)",
+      "--shadow-lg": "0 2px 4px var(--shadow-color), 0 18px 44px var(--shadow-color)"
+    },
+    "dark": {
+      "--bg": "#0a1517",
+      "--surface": "#112023",
+      "--surface-2": "#16282c",
+      "--surface-3": "#1e3337",
+      "--border": "#24393d",
+      "--border-strong": "#35504f",
+      "--border-control": "#7c9396",
+      "--fg": "#eaf3f3",
+      "--fg-muted": "#bccccd",
+      "--fg-subtle": "#a3b5b7",
+      "--accent": "#7fd0d9",
+      "--accent-fg": "#06181b",
+      "--accent-2": "#ffcf70",
+      "--accent-2-fg": "#2b1d00",
+      "--pos": "#3ecf8e",
+      "--warn": "#e0a458",
+      "--danger": "#ff8b80",
+      "--info": "#8cb9ee",
+      "--shadow-color": "rgba(0, 0, 0, .45)"
+    }
+  },
+  "words": {
+    "en": {
+      "find": "Find us"
+    },
+    "de": {
+      "find": "So findest du uns"
+    },
+    "ar": {
+      "find": "موقعنا"
+    }
+  },
+  "styles": {
+    "header": "css/header.css",
+    "announcement": "css/announcement.css",
+    "footer": "css/footer.css"
+  },
+  "slots": {
+    "header": {
+      "t": "stack",
+      "cls": "wrap",
+      "c": [
+        {
+          "t": "row",
+          "cls": "bar",
+          "c": [
+            {
+              "t": "link",
+              "to": "timetable",
+              "cls": "brand",
+              "label": "{t.home}",
+              "text": "{brand.name}"
+            },
+            {
+              "t": "host",
+              "name": "nav",
+              "area": "nav"
+            },
+            {
+              "t": "row",
+              "cls": "tools",
+              "c": [
+                {
+                  "t": "host",
+                  "name": "place"
+                },
+                {
+                  "t": "host",
+                  "name": "language"
+                },
+                {
+                  "t": "host",
+                  "name": "account"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "announcement": {
+      "t": "stack",
+      "cls": "ann",
+      "c": [
+        {
+          "t": "text",
+          "text": "{text}"
+        }
+      ]
+    },
+    "footer": {
+      "t": "stack",
+      "cls": "ft",
+      "c": [
+        {
+          "t": "text",
+          "cls": "k",
+          "text": "{w.find}"
+        },
+        {
+          "t": "stack",
+          "tag": "ul",
+          "cls": "lst",
+          "each": "places",
+          "item": {
+            "t": "stack",
+            "tag": "li",
+            "cls": "pl",
+            "c": [
+              {
+                "t": "text",
+                "inline": true,
+                "cls": "nm",
+                "text": "{item.name}"
+              },
+              {
+                "t": "text",
+                "inline": true,
+                "when": "item.address",
+                "text": "{item.address}"
+              }
+            ]
+          }
+        },
+        {
+          "t": "link",
+          "when": "email",
+          "to": "{email}",
+          "cls": "a",
+          "text": "{emailText}"
+        }
+      ]
+    }
+  }
+}

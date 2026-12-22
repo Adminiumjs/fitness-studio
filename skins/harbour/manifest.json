@@ -1,0 +1,44 @@
+{
+  "kind": "add-on",
+  "manifestVersion": 1,
+  "key": "local-harbour-skin",
+  "name": "Harbour",
+  "version": "1.0.0",
+  "publisher": {
+    "id": "local",
+    "name": "Harbour"
+  },
+  "license": "MIT",
+  "description": {
+    "key": "addon.local-harbour-skin.description",
+    "fallback": "An example of a studio's own look for Fitness Studio: deep teal, square corners, a header with the studio's name over a coloured line."
+  },
+  "categories": [
+    "skin"
+  ],
+  "compatibility": {
+    "minAdminiumVersion": "0.4.5"
+  },
+  "addOn": {
+    "attaches": [
+      {
+        "app": "fitness"
+      }
+    ],
+    "connect": {
+      "kind": "none"
+    },
+    "skin": {
+      "of": {
+        "app": "fitness",
+        "contract": "1.0"
+      },
+      "data": "skin.json",
+      "assets": [
+        "css/announcement.css",
+        "css/footer.css",
+        "css/header.css"
+      ]
+    }
+  }
+}

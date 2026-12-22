@@ -54,6 +54,8 @@ export interface WorldOptions {
   /** Every read fails, as when the studio can't be reached. */
   offline?: boolean;
   profile?: Studio["profile"];
+  /** One of the built-in looks, as the studio's settings would name it. */
+  look?: Studio["look"];
 }
 
 export class SampleWorld implements MemberPort {
@@ -101,7 +103,7 @@ export class SampleWorld implements MemberPort {
     this.offline = options.offline ?? false;
     const rows = wireRows();
     const all = (ref: string) => rows.get(ref) ?? [];
-    this.studioRow = { ...studioOf(all("settings")[0]!, SAMPLE_ZONE, "EUR"), ...(options.profile === undefined ? {} : { profile: options.profile }) };
+    this.studioRow = { ...studioOf(all("settings")[0]!, SAMPLE_ZONE, "EUR"), ...(options.profile === undefined ? {} : { profile: options.profile }), ...(options.look === undefined ? {} : { look: options.look }) };
     this.houseFacts = houseOf({ locations: all("locations"), rooms: all("rooms"), spots: all("spots"), class_types: all("class_types"), drop_ins: all("drop_ins"), instructors: all("instructors"), closures: all("closures") });
     this.planList = plansOf({ membership_plans: all("membership_plans"), plan_class_types: all("plan_class_types"), plan_locations: all("plan_locations") });
     this.packList = packsOf({ pack_products: all("pack_products"), pack_product_locations: all("pack_product_locations"), class_groups: all("class_groups"), class_types: all("class_types") });

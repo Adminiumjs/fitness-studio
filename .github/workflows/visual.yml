@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+#
+# The studio's pages in a real browser: each state of the sample studio is photographed and compared with the picture kept
+# under `e2e/visual/__screenshots__/linux/`, and swept by axe with colours and sizes on, which the unit tests can't see.
+#
+# WHY A CONTAINER. The pictures were taken in Playwright's own image at the version `@playwright/test` is pinned to. The same
+# image means the same browser and the same system letters, so a difference here is the app's. Raise the image and the
+# package together, then take the pictures again in it:
+#
+#   docker run --rm --ipc=host -v "$PWD:/w" -w /w mcr.microsoft.com/playwright:v<version>-noble \
+#     bash -c 'npm ci && npm run build && npm run visual:update'
+
+name: visual
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  visual:
+    name: visual & axe
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # The image carries its own Chromium; this does something only when the package and the image have drifted apart.
+      - name: Install the browser
+        run: npx playwright install chromium
+      - name: Build the sample studio
+        run: npm run build
+      - name: Pictures and axe
+        run: npm run visual
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/visual/
+          retention-days: 14

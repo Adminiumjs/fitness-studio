@@ -8,6 +8,21 @@
   flex-direction: column;
 }
 
+/* What a skin's own rules may ask the width of. Never round the whole page: a sheet or a toast would sit inside it. */
+.fs .m-wear {
+  container: tempo / inline-size;
+}
+
+.fs .m-slot {
+  display: contents;
+}
+
+.fs .m-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
 .fs .m-head {
   display: flex;
   align-items: center;
@@ -16,9 +31,6 @@
   background: var(--surface-header);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
 }
 
 .fs .m-brand {
@@ -734,11 +746,11 @@
 
 /* A visitor's phone header holds a "Sign in" button too: the place gives up its arrow so the studio's name fits. */
 @media (max-width: 430px) {
-  .fs .m-head[data-visitor="true"] .m-pop svg:last-child {
+  .fs .m-top[data-visitor="true"] .m-pop svg:last-child {
     display: none;
   }
 
-  .fs .m-head[data-visitor="true"] .m-brand {
+  .fs .m-top[data-visitor="true"] .m-brand {
     gap: 7px;
     font-size: 15px;
   }
@@ -780,7 +792,7 @@
 
 /* A receipt on paper: the page's own words, without the menus and buttons around them. */
 @media print {
-  .fs :is(.m-head, .m-tabs, .m-foot, .m-for, .m-ann, .skip, .no-print) {
+  .fs :is(.m-top, .m-tabs, .m-foot, .m-for, [data-slot="announcement"], .skip, .no-print) {
     display: none !important;
   }
 
