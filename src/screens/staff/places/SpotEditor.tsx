@@ -77,9 +77,9 @@ export function SpotEditor({ port, d, room, rooms, onRoom }: { port: StaffPort; 
             const back = block?.["until_on"] == null ? null : f.day(addDays(String(block["until_on"]).slice(0, 10), 1));
             const state = !yes(s["active"]) ? t("s.notInUse") : block === null ? null : back === null ? t("spots.outShort") : t("spots.outUntil", { day: back });
             return (
-              <button key={id} type="button" draggable className={`spot${off ? " off" : ""}`} data-over={over === cell} aria-pressed={id === on} style={{ gridRow: c.row, gridColumn: c.col }} aria-label={[str(s["name"]), t(`spotkind.${KINDS.find((k) => k === s["kind"]) ?? "other"}`), t("spots.at", c), state].filter((x) => x !== null).join(", ")} onClick={() => setOn(id)} onKeyDown={(e) => key(e, s)} onDragStart={() => { drag.current = id; setOn(id); }} {...drop}>
-                <Mono>{str(s["name"]) ?? ""}</Mono>
-                <span>{t(`spotkind.${KINDS.find((k) => k === s["kind"]) ?? "other"}`)}</span>
+              <button key={id} type="button" draggable className={`spot${off ? " off" : ""}`} data-over={over === cell} aria-pressed={id === on} style={{ gridRow: c.row, gridColumn: c.col }} aria-label={[str(s["name"]), t(`spotkind.${KINDS.find((k) => k === s["kind"]) ?? "other"}`), state, t("spots.at", c)].filter((x) => x !== null).join(", ")} onClick={() => setOn(id)} onKeyDown={(e) => key(e, s)} onDragStart={() => { drag.current = id; setOn(id); }} {...drop}>
+                <Mono>{str(s["name"]) ?? ""}</Mono>{" "}
+                <span>{t(`spotkind.${KINDS.find((k) => k === s["kind"]) ?? "other"}`)}</span>{" "}
                 {state === null ? null : <span>{state}</span>}
               </button>
             );

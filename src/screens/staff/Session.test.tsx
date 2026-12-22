@@ -18,20 +18,20 @@ describe("a class", () => {
     expect(textOf(page)).toMatch(/Lena Koch.*Holds Ten Classes \(7 left\): booked by itself until 16:00/);
     expect(textOf(page)).toMatch(/Tim Berger.*Holds nothing that pays for this class: passed over, and told/);
     expect((control(page, "Walk-in: full") as HTMLButtonElement).disabled).toBe(true);
-    expect((control(page, "Check in Svenja Paulsen") as HTMLButtonElement).disabled).toBe(true);
+    expect((control(page, "Check in: Svenja Paulsen") as HTMLButtonElement).disabled).toBe(true);
   });
   it("lets people in from an hour before, once", async () => {
     const { page } = await openStaff("session", "mia", { rest: FULL, now: "2026-10-15T17:05" });
-    await press(control(page, "Check in Svenja Paulsen"));
+    await press(control(page, "Check in: Svenja Paulsen"));
     expect(textOf(page)).toContain("In 17:05");
-    expect(has(page, "Check in Svenja Paulsen")).toBe(false);
+    expect(has(page, "Check in: Svenja Paulsen")).toBe(false);
   });
   it("keeps a missed one on the roster, and puts it right", async () => {
     const { page } = await openStaff("session", "mia", { rest: FULL, now: "2026-10-15T18:15" });
-    await press(control(page, "Mark Dirk Vollmer as missed"));
+    await press(control(page, "Missed: Dirk Vollmer"));
     expect(textOf(page)).toContain("stays on the roster");
-    await press(control(page, "Dirk Vollmer came after all"));
-    expect(has(page, "Dirk Vollmer came after all")).toBe(false);
+    await press(control(page, "Came after all: Dirk Vollmer"));
+    expect(has(page, "Came after all: Dirk Vollmer")).toBe(false);
   });
   it("books a walk-in by an exact address, and asks for the till's receipt number", async () => {
     const { page, port } = await openStaff("session", "mia", { rest: LATER });

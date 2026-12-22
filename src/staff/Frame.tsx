@@ -124,9 +124,17 @@ function PlacePicker() {
   );
 }
 
+/** The page somebody lands on takes no focus; the ones they go on to do, where the button they pressed is gone. */
+let landed: string | null = null;
 export function Page({ title, sub, actions, children }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { t } = useI18n();
-  const { menuOpen, port } = useStaff((s) => s);
+  const { menuOpen, port, view, rest } = useStaff((s) => s);
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const here = `${view}/${rest ?? ""}`;
+    if (landed !== null && landed !== here && document.activeElement === document.body) head.current?.focus();
+    landed = here;
+  }, [view, rest]);
   return (
     <>
       <header className="s-head">
@@ -134,7 +142,7 @@ export function Page({ title, sub, actions, children }: { title: ReactNode; sub?
           <IconBtn icon="menu" label={t("staff.menu")} aria-expanded={menuOpen} aria-controls="staff-menu" onClick={() => staff.set({ menuOpen: !menuOpen })} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="h2">{title}</h1>
+          <h1 className="h2" ref={head} tabIndex={-1}>{title}</h1>
           {sub !== undefined ? <div className="tiny" style={{ marginTop: 2 }}>{sub}</div> : null}
         </div>
         {port?.me().role === "instructor" ? null : <PlacePicker />}

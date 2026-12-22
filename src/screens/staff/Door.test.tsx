@@ -50,7 +50,7 @@ describe("letting people in at the desk", () => {
     const { page } = await openStaff("checkin", "mia", { now: AT, without: ["pass"] });
     expect(textOf(page)).toContain("Passes can't be read here yet.");
     await type(field(page, /^Name/), "vollmer");
-    await press(control(page, "Check in Dirk Vollmer"));
+    await press(control(page, "Check in: Dirk Vollmer"));
     expect(textOf(page)).toContain("In 17:05");
   });
 });

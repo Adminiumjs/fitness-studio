@@ -106,7 +106,7 @@ function People({ port, d, onPay, onEdit }: { port: StaffPort; d: Team; onPay: (
             } },
             { head: t("payrule.payee"), cell: (x: Row) => (str(x["payee_code"]) === null ? <None /> : <><Mono>{str(x["payee_code"])}</Mono>{yes(x["small_trader"]) ? <span className="tiny" style={{ display: "block" }}>{t("payrule.smallWord")}</span> : null}</>) },
             { head: t("teacher.factor"), cell: (x: Row) => (yes(x["second_factor"]) ? <Done>{t("teacher.factorSet")}</Done> : <Chip tone="t-warn">{t("teacher.factorNot")}</Chip>) },
-            { head: "", cell: (x: Row) => <span className="row" style={{ gap: 4 }}><Btn small onClick={() => onPay(x)} aria-label={t("payrule.set", { name: str(x["name"]) ?? "" })}>{t("payrule.pay")}</Btn><IconBtn small kind="quiet" icon="pencil" label={t("s.edit", { name: str(x["name"]) ?? "" })} onClick={() => onEdit(x)} /></span> },
+            { head: "", cell: (x: Row) => <span className="row" style={{ gap: 4 }}><Btn small onClick={() => onPay(x)} aria-label={t("payrule.payOf", { name: str(x["name"]) ?? "" })}>{t("payrule.pay")}</Btn><IconBtn small kind="quiet" icon="pencil" label={t("s.edit", { name: str(x["name"]) ?? "" })} onClick={() => onEdit(x)} /></span> },
           ] : []),
         ]} />
         <p className="tiny">{t(owner ? "teacher.whoReads" : "teacher.ownerOnly")}</p>

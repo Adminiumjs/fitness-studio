@@ -9,7 +9,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { firstName, houseOf, klassOf, nameIn, setting, todayOf, type House, type Klass } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
-import { Count, Item, Link, Panel, Pending, Problem, Table, Waits } from "../../staff/parts.tsx";
+import { Count, Item, Link, Panel, Pending, Problem, Waits } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { usePress, useRead } from "../../staff/read.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
@@ -72,13 +72,14 @@ export default function Timetable({ port }: ScreenProps) {
           <div className="s-three">
             <Panel title={t("shut.title")} right={<span className="row" style={{ gap: 6 }}>{port.desk.open("holidays") ? <Btn small icon="copy" onClick={() => setOpen("holidays")}>{t("shut.holidays")}</Btn> : null}<IconBtn small icon="plus" label={t("shut.add")} onClick={() => setOpen({ closure: null })} /></span>}>
               {d.closures.length === 0 ? <p className="sub">{t("shut.none")}</p> : (
-                <Table label={t("shut.title")} rows={d.closures} rowKey={(c) => String(c["id"])} columns={[
-                  { head: t("shut.days"), main: true, figure: true, cell: (c) => { const [a, b] = [String(c["from_on"]).slice(0, 10), String(c["to_on"]).slice(0, 10)]; return a === b ? f.day(a) : `${f.day(a)} – ${f.day(b)}`; } },
-                  { head: t("shut.where"), cell: (c) => (c["location_id"] == null ? t("staff.allPlaces") : nameIn(d.house.places, String(c["location_id"]))) },
-                  { head: t("shut.why"), cell: (c) => <bdi>{str(c["reason"])}</bdi> },
-                  // What closes everywhere is the owner's to change.
-                  { head: "", cell: (c) => (c["location_id"] == null && port.me().role !== "owner" ? null : <IconBtn small kind="quiet" icon="pencil" label={t("shut.edit", { reason: str(c["reason"]) ?? "" })} onClick={() => setOpen({ closure: c })} />) },
-                ]} />
+                <ul>
+                  {d.closures.map((c) => {
+                    const [a, b] = [String(c["from_on"]).slice(0, 10), String(c["to_on"]).slice(0, 10)];
+                    // What closes everywhere is the owner's to change.
+                    const mine = c["location_id"] != null || port.me().role === "owner";
+                    return <Item key={String(c["id"])} icon="calendar-x" tone="var(--fg-muted)" title={<Mono>{a === b ? f.day(a) : `${f.day(a)} – ${f.day(b)}`}</Mono>} sub={<><bdi>{str(c["reason"])}</bdi> · {c["location_id"] == null ? t("staff.allPlaces") : nameIn(d.house.places, String(c["location_id"]))}</>} action={mine ? <IconBtn small kind="quiet" icon="pencil" label={t("shut.edit", { reason: str(c["reason"]) ?? "" })} onClick={() => setOpen({ closure: c })} /> : undefined} />;
+                  })}
+                </ul>
               )}
               <p className="tiny">{t("shut.note")}</p>
             </Panel>
@@ -129,7 +130,7 @@ function RoomWeek({ room, d, onOpen, onAdd }: { room: Row; d: Week; onOpen: (slo
     <Panel title={<><bdi>{str(room["name"])}</bdi> · {nameIn(d.house.places, String(room["location_id"]))}</>} right={<><Chip>{rich("room.places", { n: num(room["places"]) ?? 0 })}</Chip>{yes(room["pick_spot"]) ? <Chip tone="t-acc" icon="layout-grid">{t("room.spots")}</Chip> : null}<Btn small icon="plus" onClick={onAdd}>{t("weekly.add")}</Btn></>}>
       <div className="s-week">
         {DAYS.map((day) => (
-          <section key={day} aria-label={dayName(locale, day)}>
+          <div key={day} role="group" aria-label={dayName(locale, day)}>
             <h3 className="eyebrow">{dayName(locale, day, "short")}</h3>
             {slots.filter((s) => s["weekday"] === day).map((s) => {
               const kind = str(d.house.types.get(String(s["class_type_id"]))?.["kind"]);
@@ -148,7 +149,7 @@ function RoomWeek({ room, d, onOpen, onAdd }: { room: Row; d: Week; onOpen: (slo
                 </button>
               );
             })}
-          </section>
+          </div>
         ))}
       </div>
     </Panel>

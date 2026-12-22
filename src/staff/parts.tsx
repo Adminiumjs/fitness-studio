@@ -1,5 +1,5 @@
 /** The parts the staff screens are drawn from, beside the ones both sides share (`components/ui.tsx`): dense cards, tables, tabs, switches. */
-import { useId, useRef, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 import { State } from "../components/States.tsx";
 import { Sheet } from "../components/Sheet.tsx";
@@ -65,14 +65,25 @@ export interface Column<R> {
 }
 /** A table that turns into a card a row on a phone, each figure beside its heading. The roles stay said, since a restyled table loses them. */
 export function Table<R>({ columns, rows, rowKey, label }: { columns: Column<R>[]; rows: readonly R[]; rowKey: (row: R) => string; label: string }) {
+  const { t } = useI18n();
+  const box = useRef<HTMLDivElement>(null);
+  // Wider than its card, a table is scrolled sideways: by the keyboard too, so it takes the focus then and only then.
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (el === null || typeof ResizeObserver === "undefined") return undefined;
+    const watch = new ResizeObserver(() => setScrolls(el.scrollWidth > el.clientWidth + 1));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   return (
-    <div className="s-tbl">
+    <div className="s-tbl" ref={box} {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": label } : {})}>
       <table className="tbl" role="table" aria-label={label}>
         <thead role="rowgroup">
           <tr role="row">
             {columns.map((c, i) => (
               <th key={i} role="columnheader" scope="col">
-                {c.head}
+                {c.head === "" ? <span className="vh">{t("s.more")}</span> : c.head}
               </th>
             ))}
           </tr>

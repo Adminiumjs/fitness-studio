@@ -104,11 +104,11 @@
   "roster.when": "簽到自 {open} 開始。開課 {n} 分鐘後（{miss}）可標記缺席；該列保留。",
   "roster.inAt": "{time} 到場",
   "roster.checkIn": "簽到",
-  "roster.checkInWho": "為 {name} 簽到",
+  "roster.checkInWho": "簽到：{name}",
   "roster.missed": "缺席",
-  "roster.missedWho": "將 {name} 標為缺席",
+  "roster.missedWho": "缺席：{name}",
   "roster.came": "其實到場",
-  "roster.cameWho": "{name} 其實到場",
+  "roster.cameWho": "其實到場：{name}",
   "roster.notThere": "未到場",
   "roster.moreWho": "{name} 的更多操作",
   "roster.missedStays": "缺席者仍留在名單上並帶標記。",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "你的雙重驗證",
   "firstrun.ok": "已完成",
   "firstrun.open": "未完成",
-  "firstrun.payLater": "僅線上銷售前需要"
+  "firstrun.payLater": "僅線上銷售前需要",
+  "payrule.payOf": "薪酬：{name}",
+  "s.more": "更多"
 }

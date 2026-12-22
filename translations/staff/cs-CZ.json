@@ -106,9 +106,9 @@
   "roster.checkIn": "Odbavit",
   "roster.checkInWho": "Odbavit: {name}",
   "roster.missed": "Nepřišel",
-  "roster.missedWho": "Označit, že nepřišel: {name}",
+  "roster.missedWho": "Nepřišel: {name}",
   "roster.came": "Přece přišel",
-  "roster.cameWho": "{name} přece přišel",
+  "roster.cameWho": "Přece přišel: {name}",
   "roster.notThere": "Nebyl tu",
   "roster.moreWho": "Více: {name}",
   "roster.missedStays": "Kdo nepřišel, zůstává na seznamu s označením.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "Váš druhý faktor",
   "firstrun.ok": "Hotovo",
   "firstrun.open": "Zbývá udělat",
-  "firstrun.payLater": "Potřeba až před online prodejem"
+  "firstrun.payLater": "Potřeba až před online prodejem",
+  "payrule.payOf": "Odměna: {name}",
+  "s.more": "Více"
 }

@@ -696,7 +696,7 @@
   gap: 8px;
 }
 
-.fs .s-week > section {
+.fs .s-week > div {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -758,7 +758,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fs .s-week > section:not(:has(.s-slot)) {
+  .fs .s-week > div:not(:has(.s-slot)) {
     display: none;
   }
 }
@@ -937,5 +937,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+  }
+}
+
+/* The browser's own parts (a clock's button, a list's arrow, a scroll bar) follow the page's light or dark. */
+.fs.staff[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  .fs .s-tbl .tbl :is(th, td) {
+    padding-inline: 8px;
   }
 }

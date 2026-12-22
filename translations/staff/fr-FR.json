@@ -104,11 +104,11 @@
   "roster.when": "L'enregistrement ouvre à {open}. On peut marquer une absence dès {miss}, {n} minutes après le début ; la ligne reste.",
   "roster.inAt": "Arrivé {time}",
   "roster.checkIn": "Enregistrer",
-  "roster.checkInWho": "Enregistrer {name}",
+  "roster.checkInWho": "Enregistrer : {name}",
   "roster.missed": "Absent",
-  "roster.missedWho": "Marquer {name} absent",
+  "roster.missedWho": "Absent : {name}",
   "roster.came": "Est venu",
-  "roster.cameWho": "{name} est venu",
+  "roster.cameWho": "Est venu : {name}",
   "roster.notThere": "Pas venu",
   "roster.moreWho": "Plus pour {name}",
   "roster.missedStays": "Les absents restent sur la liste, marqués.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "Votre second facteur",
   "firstrun.ok": "Fait",
   "firstrun.open": "Reste à faire",
-  "firstrun.payLater": "Nécessaire seulement avant de vendre en ligne"
+  "firstrun.payLater": "Nécessaire seulement avant de vendre en ligne",
+  "payrule.payOf": "Paie : {name}",
+  "s.more": "Plus"
 }

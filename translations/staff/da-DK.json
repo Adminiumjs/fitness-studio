@@ -104,11 +104,11 @@
   "roster.when": "Check-in åbner {open}. Fra {miss}, {n} minutter efter start, kan nogen markeres som udeblevet; rækken bliver stående.",
   "roster.inAt": "Mødt {time}",
   "roster.checkIn": "Tjek ind",
-  "roster.checkInWho": "Tjek {name} ind",
+  "roster.checkInWho": "Tjek ind: {name}",
   "roster.missed": "Udeblevet",
-  "roster.missedWho": "Markér {name} som udeblevet",
+  "roster.missedWho": "Udeblevet: {name}",
   "roster.came": "Kom alligevel",
-  "roster.cameWho": "{name} kom alligevel",
+  "roster.cameWho": "Kom alligevel: {name}",
   "roster.notThere": "Var der ikke",
   "roster.moreWho": "Mere for {name}",
   "roster.missedStays": "En udebleven bliver på listen, markeret.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "Din anden faktor",
   "firstrun.ok": "Klaret",
   "firstrun.open": "Mangler",
-  "firstrun.payLater": "Kun nødvendig, før noget sælges online"
+  "firstrun.payLater": "Kun nødvendig, før noget sælges online",
+  "payrule.payOf": "Løn: {name}",
+  "s.more": "Mere"
 }

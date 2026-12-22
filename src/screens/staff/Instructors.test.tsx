@@ -28,12 +28,12 @@ describe("instructors and pay", () => {
   });
   it("tries a rule before it is saved, and gives somebody who shares one a rule of their own", async () => {
     const { page, port } = await openStaff("instructors", "katrin");
-    await press(control(page, "Pay rule of Anna Petersen"));
+    await press(control(page, "Pay: Anna Petersen"));
     expect(textOf(dialog())).toContain("12 people → €42.00");
     await type(field(dialog(), "Try it: people in class"), "5");
     expect(textOf(dialog())).toContain("5 people → €30.00");
     await press(control(dialog(), "Cancel"));
-    await press(control(page, "Pay rule of Kenji Watanabe"));
+    await press(control(page, "Pay: Kenji Watanabe"));
     await type(field(dialog(), "A class"), "38");
     await press(control(dialog(), "Save"));
     const rule = async (id: string) => { const [who] = await port.rows("instructors", { where: [{ column: "id", op: "eq", value: id }] }); return (await port.rows("pay_rules", { where: [{ column: "id", op: "eq", value: who!["pay_rule_id"] }] }))[0]!["base"]; };

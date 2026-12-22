@@ -104,11 +104,11 @@
   "roster.when": "يبدأ تسجيل الحضور {open}. يمكن تسجيل الغياب من {miss}، بعد {n} دقيقة من البداية؛ ويبقى الصف.",
   "roster.inAt": "حضر {time}",
   "roster.checkIn": "سجّل الحضور",
-  "roster.checkInWho": "سجّل حضور {name}",
+  "roster.checkInWho": "سجّل الحضور: {name}",
   "roster.missed": "لم يحضر",
-  "roster.missedWho": "سجّل غياب {name}",
+  "roster.missedWho": "لم يحضر: {name}",
   "roster.came": "حضر بالفعل",
-  "roster.cameWho": "{name} حضر بالفعل",
+  "roster.cameWho": "حضر بالفعل: {name}",
   "roster.notThere": "لم يكن موجودًا",
   "roster.moreWho": "المزيد عن {name}",
   "roster.missedStays": "من لم يحضر يبقى في القائمة مع علامة.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "عاملك الثاني",
   "firstrun.ok": "تم",
   "firstrun.open": "لم يتم بعد",
-  "firstrun.payLater": "مطلوبة فقط قبل البيع عبر الإنترنت"
+  "firstrun.payLater": "مطلوبة فقط قبل البيع عبر الإنترنت",
+  "payrule.payOf": "الأجر: {name}",
+  "s.more": "المزيد"
 }

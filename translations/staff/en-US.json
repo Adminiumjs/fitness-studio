@@ -104,11 +104,11 @@
   "roster.when": "Check-in opens at {open}. Somebody can be marked as missed from {miss}, {n} minutes after the start; the row stays.",
   "roster.inAt": "In {time}",
   "roster.checkIn": "Check in",
-  "roster.checkInWho": "Check in {name}",
+  "roster.checkInWho": "Check in: {name}",
   "roster.missed": "Missed",
-  "roster.missedWho": "Mark {name} as missed",
+  "roster.missedWho": "Missed: {name}",
   "roster.came": "Came after all",
-  "roster.cameWho": "{name} came after all",
+  "roster.cameWho": "Came after all: {name}",
   "roster.notThere": "Wasn't there",
   "roster.moreWho": "More for {name}",
   "roster.missedStays": "Somebody who missed the class stays on the roster, marked.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "Your second factor",
   "firstrun.ok": "Done",
   "firstrun.open": "Still to do",
-  "firstrun.payLater": "Only needed before something is sold online"
+  "firstrun.payLater": "Only needed before something is sold online",
+  "payrule.payOf": "Pay: {name}",
+  "s.more": "More"
 }

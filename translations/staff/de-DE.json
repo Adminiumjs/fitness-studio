@@ -104,11 +104,11 @@
   "roster.when": "Der Check-in öffnet um {open}. Ab {miss}, {n} Minuten nach Beginn, lässt sich jemand als versäumt markieren; die Zeile bleibt.",
   "roster.inAt": "Da {time}",
   "roster.checkIn": "Einchecken",
-  "roster.checkInWho": "{name} einchecken",
+  "roster.checkInWho": "Einchecken: {name}",
   "roster.missed": "Versäumt",
-  "roster.missedWho": "{name} als versäumt markieren",
+  "roster.missedWho": "Versäumt: {name}",
   "roster.came": "War doch da",
-  "roster.cameWho": "{name} war doch da",
+  "roster.cameWho": "War doch da: {name}",
   "roster.notThere": "War nicht da",
   "roster.moreWho": "Mehr zu {name}",
   "roster.missedStays": "Wer den Kurs versäumt hat, bleibt markiert auf der Liste.",
@@ -1374,5 +1374,7 @@
   "firstrun.need.factor": "Dein zweiter Faktor",
   "firstrun.ok": "Erledigt",
   "firstrun.open": "Noch offen",
-  "firstrun.payLater": "Erst nötig, bevor online verkauft wird"
+  "firstrun.payLater": "Erst nötig, bevor online verkauft wird",
+  "payrule.payOf": "Honorar: {name}",
+  "s.more": "Mehr"
 }
