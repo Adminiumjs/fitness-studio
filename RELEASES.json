@@ -6,6 +6,12 @@
       "version": "0.1.0",
       "integrity": "sha512-mwj6u3XHfAyAMayfq4wJEaPAe/a6Z/BIukr524xwHYR8G/7aUcBZmnDT89JiHTNFDdLADk1paYRIxbKaXDdHkQ==",
       "publishedAt": "2026-12-22T14:10:37.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-fitness",
+      "version": "0.1.1",
+      "integrity": "sha512-IlLjYRJT64sRWnWrPMAS1iOzsdShfsHNzlI/XLfjJg3k5OK5PJSu9moEWsOYXbas01HB6BMsPrnEkeRR/u3sJg==",
+      "publishedAt": "2026-12-22T23:04:06.000Z"
     }
   ]
 }
