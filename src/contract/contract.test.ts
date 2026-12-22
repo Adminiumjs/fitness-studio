@@ -439,7 +439,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const caller = side === "staff" ? at.owner : new Caller(at.server.base);
         const doc = ok(await caller.get<Data>(`/apps/${KEY}/${side}/surface-config.json`));
         vi.resetModules();
-        vi.stubGlobal("fetch", caller.fetcher());
+        const plain = fetch;
+        vi.stubGlobal("fetch", (path: string, init: RequestInit) => plain(`${at.server.base}${path}`, { ...init, headers: caller.sessionHeaders() }));
         try {
           const [served, { loadWords }, { translator }] = await Promise.all([import("../i18n/served.ts"), import("../i18n/load.ts"), import("../i18n/index.tsx")]);
           served.setServedWords(doc, side);
