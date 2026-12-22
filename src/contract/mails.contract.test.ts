@@ -83,7 +83,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
       const outbox = async (kind: string, at: Row, column: string) => (await rows("outbox")).filter((m) => m["kind"] === kind && String(m[column]) === String(at["id"]));
       const seen: Partial<Record<Lang, Partial<Record<string, Mail>>>> = {};
       /** The mail of a kind about a row, to one person, once it has gone. */
-      const sent = async (kind: MailKind, about: Row, column: string, to: string, lang: Lang): Promise<Mail> => {
+      const sent = async (kind: MailKind, about: Row, column: string, to: string, lang: Lang, holding = ""): Promise<Mail> => {
         const row = await until(async () => {
           const found = (await outbox(kind, about, column)).find((m) => m["to_address"] === to);
           if (found?.["status"] === "failed" || found?.["status"] === "skipped") throw new Error(`${kind} to ${to}: ${String(found["status"])}, ${String(found["error"])}`);
@@ -97,7 +97,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         // Staff read it in the workspace's language.
         const read: Lang = lang === ("" as Lang) ? "en-US" : lang;
         const mark = kind === "withdrawal_notice" ? String(about["number"]) : null;
-        const letter = await until(async () => (await inbox(server)).reverse().find((m) => m.to.some((t) => t.includes(to)) && isOf(kind, m, read, mark)), `${kind} in the mailbox of ${to}`, 60_000, 1_000);
+        const letter = await until(async () => (await inbox(server)).reverse().find((m) => m.to.some((t) => t.includes(to)) && m.text.includes(holding) && isOf(kind, m, read, mark)), `${kind} in the mailbox of ${to}`, 60_000, 1_000);
         for (const part of [letter.subject, letter.text, letter.html]) expect(part, kind).not.toMatch(/\{\{|\{[A-Z]+\}|undefined|\bnull\b/);
         (seen[read] ??= {})[kind] = letter;
         if (OUT !== undefined) {
@@ -298,7 +298,16 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         const ready = await make("orders", { person_id: c.member["id"], channel: "link", proved: true, pay_until: iso(24 * 7) });
         await sent("purchase_link", ready, "order_id", memberAt, lang);
         const receipt = await sent("receipt", order, "order_id", memberAt, lang);
-        for (const words of de ? ["Widerrufsrecht", "Muster-Widerrufsformular"] : ["Ten Classes"]) expect(receipt.text).toContain(words);
+        for (const words of de ? ["Widerrufsrecht", "Muster-Widerrufsformular", "Darin MwSt. (19", "Bezahlt: Überweisung"] : ["Ten Classes", "VAT included (19%)", "Paid: Bank transfer"]) expect(receipt.text).toContain(words);
+        expect(receipt.text).toMatch(de ? /220,00\s€/ : /€220\.00/);
+        expect(receipt.text).toMatch(de ? /35,13\s€/ : /€35\.13/);
+        expect(receipt.text).toContain(new Intl.DateTimeFormat(lang, { month: "long", timeZone: "Europe/Berlin" }).format());
+        // Paid by its link, with a gift card on it: the same facts.
+        await make("order_lines", { order_id: ready["id"], kind: "gift_card", gift_amount: 50, name: de ? "Geschenkkarte" : "Gift card" });
+        await make("payments", { order_id: ready["id"], amount: 50, method: "card", paid_at: iso(0) });
+        await set("orders", ready["id"], { state: "paid" });
+        const gift = await sent("receipt", ready, "order_id", memberAt, lang, String(ready["ref"]));
+        expect(gift.text).toMatch(de ? /Geschenkkarte[^]*50,00\s€[^]*7,98\s€[^]*Kartenterminal/ : /Gift card[^]*€50\.00[^]*€7\.98[^]*Card terminal/);
         const back = await make("withdrawals", { order_id: order["id"], refund: 128, name: "Svenja Paulsen", email: memberAt, language: lang });
         await sent("withdrawal", back, "withdrawal_id", memberAt, lang);
         const owed = await make("owed", { person_id: c.member["id"], had: 39, bank_charge: 3.5 });

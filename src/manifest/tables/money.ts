@@ -74,7 +74,8 @@ export const ORDERS: Table = table(
     choice("state", "Status", ORDER_STATES, { default: "open", tones: { open: "info", paid: "pos", lapsed: "neutral", withdrawn: "neutral", refunded: "neutral", returned: "danger" } }),
     money("total", "Total", { default: 0, rules: { rollup: { from: "order_lines", via: "order_id", sum: "amount" } } }),
     decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { personal: false, default: { from: setting("vat_rate") } } }),
-    money("vat", "VAT in it", { ...opt, rules: { personal: false, formula: { round: [{ div: [{ mul: [zero("total"), zero("vat_rate")] }, { add: [100, zero("vat_rate")] }] }, 2] } } }),
+    // Nothing, and not zero, for a studio that charges none: its receipt then names no tax.
+    money("vat", "VAT in it", { ...opt, rules: { personal: false, formula: { if: [{ gt: [zero("vat_rate"), 0] }, { round: [{ div: [{ mul: [zero("total"), zero("vat_rate")] }, { add: [100, zero("vat_rate")] }] }, 2] }, { div: [1, 0] }] } } }),
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } }),
     money("paid", "Paid", { default: 0, rules: { rollup: { from: "payments", via: "order_id", sum: "amount", where: { column: "voided", eq: false } } } }),
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("total"), zero("paid")] }] } } }),

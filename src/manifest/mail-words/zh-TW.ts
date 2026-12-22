@@ -3,7 +3,7 @@ import type { MailWords } from "./en-US.ts";
 export const ZH_TW: MailWords = {
   label: {
     who: "預訂人", when: "時間", where: "地點", address: "地址", teacher: "教練", spot: "位置", way: "使用", free: "免費取消截止",
-    before: "原時間", now: "新時間", stops: "候補截止", cls: "課程", toPay: "應付", total: "合計", price: "價格", term: "最短期限總額", joining: "入會費",
+    before: "原時間", now: "新時間", stops: "候補截止", cls: "課程", toPay: "應付", total: "合計", vat: "其中增值稅", paid: "付款方式", price: "價格", term: "最短期限總額", joining: "入會費",
     paidTo: "已付至", from: "開始", until: "結束", received: "收到時間", used: "已用課次", refund: "退款", by: "最遲", debit: "被退回的扣款",
     bank: "你的銀行收取", earlyUse: "14 天內提前使用", earlyStart: "14 天內提前開始", booked: "已預訂",
     payHow: "請向工作室詢問付款方式。",

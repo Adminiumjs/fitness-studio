@@ -157,7 +157,8 @@ export const PAYMENTS = {
       customerEmail: "buyer_email",
       payableWhen: [{ column: "state", eq: "open" }],
       returnTo: MEMBERSHIP_RETURN,
-      receipt: "engine",
+      // The purchase e-mail carries the contract and says what was paid: it is the receipt, and no second one is sent.
+      receipt: "app",
     },
     // The flat fee, by its link and never by itself.
     {

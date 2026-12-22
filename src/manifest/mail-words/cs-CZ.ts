@@ -3,7 +3,7 @@ import type { MailWords } from "./en-US.ts";
 export const CS_CZ: MailWords = {
   label: {
     who: "Pro", when: "Kdy", where: "Kde", address: "Adresa", teacher: "Lektor", spot: "Místo", way: "Rezervováno na", free: "Zrušení zdarma do",
-    before: "Dříve", now: "Nyní", stops: "Listina se uzavře", cls: "Lekce", toPay: "K úhradě", total: "Celkem", price: "Cena", term: "Celkem za minimální dobu", joining: "Vstupní poplatek",
+    before: "Dříve", now: "Nyní", stops: "Listina se uzavře", cls: "Lekce", toPay: "K úhradě", total: "Celkem", vat: "Z toho DPH", paid: "Zaplaceno", price: "Cena", term: "Celkem za minimální dobu", joining: "Vstupní poplatek",
     paidTo: "Zaplaceno do", from: "Od", until: "Do", received: "Přijato", used: "Využité lekce", refund: "Vrátíme vám", by: "Nejpozději do", debit: "Vrácené inkaso",
     bank: "Účtováno vaší bankou", earlyUse: "Využití před uplynutím 14 dnů", earlyStart: "Začátek před uplynutím 14 dnů", booked: "Rezervováno",
     payHow: "Zeptejte se studia, jak zaplatit.",

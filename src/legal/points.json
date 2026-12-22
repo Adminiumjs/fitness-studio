@@ -1189,34 +1189,34 @@
         "zh-TW": "禮品卡的增值稅"
       },
       "does": {
-        "en-US": "A gift card is taxed when it is used, not when it is sold.",
-        "de-DE": "Eine Geschenkkarte wird versteuert, wenn sie eingelöst wird, nicht beim Verkauf.",
-        "fr-FR": "Une carte cadeau est taxée à l'utilisation, pas à la vente.",
-        "da-DK": "Et gavekort beskattes, når det bruges, ikke når det sælges.",
-        "cs-CZ": "Dárková karta se zdaní při využití, ne při prodeji.",
-        "ar-EG": "تُحسب الضريبة على بطاقة الهدية عند استخدامها لا عند بيعها.",
-        "zh-CN": "礼品卡在使用时计税，而不是售出时。",
-        "zh-TW": "禮品卡在使用時計稅，而不是售出時。"
+        "en-US": "A gift card is taxed when it is sold, at your one rate, and its receipt names the tax.",
+        "de-DE": "Eine Geschenkkarte wird beim Verkauf versteuert, mit deinem einen Satz, und der Beleg nennt die Steuer.",
+        "fr-FR": "Une carte cadeau est taxée à la vente, à votre taux unique, et son reçu indique la taxe.",
+        "da-DK": "Et gavekort beskattes ved salget med din ene sats, og kvitteringen nævner momsen.",
+        "cs-CZ": "Dárková karta se zdaní při prodeji vaší jedinou sazbou a doklad daň uvádí.",
+        "ar-EG": "تُحسب الضريبة على بطاقة الهدية عند بيعها بنسبتك الواحدة، ويذكرها الإيصال.",
+        "zh-CN": "礼品卡在售出时按你的单一税率计税，收据会写明税额。",
+        "zh-TW": "禮品卡在售出時按你的單一稅率計稅，收據會寫明稅額。"
       },
       "why": {
-        "en-US": "If everything it can buy has one rate in one country, the tax is often due at the sale.",
-        "de-DE": "Hat alles, was man damit kaufen kann, einen Satz in einem Land, ist die Steuer oft schon beim Verkauf fällig.",
-        "fr-FR": "Si tout ce qu'elle peut acheter a un seul taux dans un seul pays, la taxe est souvent due à la vente.",
-        "da-DK": "Har alt, det kan købe, én sats i ét land, skal momsen ofte betales ved salget.",
-        "cs-CZ": "Má-li vše, co se za ni dá koupit, jednu sazbu v jedné zemi, platí se daň často už při prodeji.",
-        "ar-EG": "إن كان لكل ما يُشترى بها نسبة واحدة في بلد واحد فغالبًا تستحق الضريبة عند البيع.",
-        "zh-CN": "如果它能购买的一切在同一国家只有一种税率，通常在售出时就要缴税。",
-        "zh-TW": "如果它能購買的一切在同一國家只有一種稅率，通常在售出時就要繳稅。"
+        "en-US": "With several rates, the tax is often due only when the card is used, and the receipt must not name it.",
+        "de-DE": "Bei mehreren Sätzen ist die Steuer oft erst beim Einlösen fällig, und der Beleg darf sie nicht nennen.",
+        "fr-FR": "Avec plusieurs taux, la taxe n'est souvent due qu'à l'utilisation, et le reçu ne doit pas l'indiquer.",
+        "da-DK": "Med flere satser skal momsen ofte først betales, når kortet bruges, og så må kvitteringen ikke nævne den.",
+        "cs-CZ": "Při více sazbách se daň často platí až při využití a doklad ji uvádět nesmí.",
+        "ar-EG": "عند تعدد النسب لا تستحق الضريبة غالبًا إلا عند الاستخدام، ولا يجوز أن يذكرها الإيصال.",
+        "zh-CN": "有多种税率时，通常在使用时才缴税，收据就不得写明税额。",
+        "zh-TW": "有多種稅率時，通常在使用時才繳稅，收據就不得寫明稅額。"
       },
       "choice": {
-        "en-US": "We follow the rule for cards that can buy things at different rates. With one rate, ask how to enter the sale in your books.",
-        "de-DE": "Wir folgen der Regel für Karten, mit denen man Dinge mit verschiedenen Sätzen kaufen kann. Hast du nur einen Satz, frag, wie du den Verkauf buchst.",
-        "fr-FR": "Nous suivons la règle des cartes qui achètent des choses à des taux différents. Avec un seul taux, demandez comment inscrire la vente dans vos comptes.",
-        "da-DK": "Vi følger reglen for kort, der kan købe ting med forskellige satser. Har du kun én sats, så spørg, hvordan salget skal bogføres.",
-        "cs-CZ": "Držíme se pravidla pro karty, za které lze koupit věci s různými sazbami. Máte-li jen jednu, zeptejte se, jak prodej zaúčtovat.",
-        "ar-EG": "نتبع قاعدة البطاقات التي تشتري أشياء بنسب مختلفة. وإن كانت لديك نسبة واحدة فاسأل كيف تقيّد البيع في دفاترك.",
-        "zh-CN": "我们采用可购买不同税率商品的卡的规则。如果你只有一种税率，请咨询如何入账。",
-        "zh-TW": "我們採用可購買不同稅率商品的卡的規則。如果你只有一種稅率，請諮詢如何入帳。"
+        "en-US": "The app has one rate for the whole studio, so the tax is known at the sale. Ask if you sell anything with another rate.",
+        "de-DE": "Die App hat einen Satz für das ganze Studio, die Steuer steht also beim Verkauf fest. Frag nach, wenn du etwas mit einem anderen Satz verkaufst.",
+        "fr-FR": "L'application a un seul taux pour tout le studio, la taxe est donc connue à la vente. Demandez conseil si vous vendez quelque chose à un autre taux.",
+        "da-DK": "Appen har én sats for hele studiet, så momsen er kendt ved salget. Spørg, hvis du sælger noget med en anden sats.",
+        "cs-CZ": "Aplikace má pro celé studio jednu sazbu, daň je tedy známá už při prodeji. Zeptejte se, pokud prodáváte něco s jinou sazbou.",
+        "ar-EG": "للتطبيق نسبة واحدة للاستوديو كله، فالضريبة معروفة عند البيع. اسأل إن كنت تبيع شيئًا بنسبة أخرى.",
+        "zh-CN": "应用对整个工作室只用一种税率，所以售出时税额已确定。如果你销售其他税率的商品，请咨询。",
+        "zh-TW": "應用程式對整個工作室只用一種稅率，所以售出時稅額已確定。如果你銷售其他稅率的商品，請諮詢。"
       }
     },
     {

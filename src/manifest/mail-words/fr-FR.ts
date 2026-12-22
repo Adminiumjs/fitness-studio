@@ -3,7 +3,7 @@ import type { MailWords } from "./en-US.ts";
 export const FR_FR: MailWords = {
   label: {
     who: "Pour", when: "Quand", where: "Où", address: "Adresse", teacher: "Avec", spot: "Place", way: "Réservé avec", free: "Annulation gratuite jusqu’au",
-    before: "Avant", now: "Maintenant", stops: "La liste ferme", cls: "Cours", toPay: "À payer", total: "Total", price: "Prix", term: "Total pour la durée minimale", joining: "Frais d’inscription",
+    before: "Avant", now: "Maintenant", stops: "La liste ferme", cls: "Cours", toPay: "À payer", total: "Total", vat: "Dont TVA", paid: "Payé", price: "Prix", term: "Total pour la durée minimale", joining: "Frais d’inscription",
     paidTo: "Payé jusqu’au", from: "Du", until: "Jusqu’au", received: "Reçue", used: "Cours utilisés", refund: "Vous récupérez", by: "Au plus tard le", debit: "Prélèvement rejeté",
     bank: "Facturé par votre banque", earlyUse: "Utilisation avant la fin des 14 jours", earlyStart: "Début avant la fin des 14 jours", booked: "Réservés",
     payHow: "Demandez au studio comment payer.",

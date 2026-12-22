@@ -188,7 +188,11 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
         heading,
         body(),
         { block: "email.rows", id: "lines", data: { from: { link: "order", table: "order_lines", via: "order_id", orderBy: "id", limit: 20 }, row: { title: "{{row.name}}", amount: "{{row.amount.money}}" } } },
-        lines("total", [n.total, "{{order.total.money}}"], [LEGAL_EMAIL_WORDS[tag].reference, "{{order.ref}}"]),
+        lines("total", [n.total, "{{order.total.money}}"]),
+        when("order.vat", lines("vat", [`${n.vat} ({{order.vat_rate.percent}})`, "{{order.vat.money}}"])),
+        // How it was paid and when, one row a payment.
+        { block: "email.rows", id: "paid", data: { from: { link: "order", table: "payments", via: "order_id", orderBy: "id", unless: "voided", limit: 5 }, row: { title: `${n.paid}: {{row.method.label}}`, meta: "{{row.paid_at.date}}", amount: "{{row.amount.money}}" } } },
+        lines("ref", [LEGAL_EMAIL_WORDS[tag].reference, "{{order.ref}}"]),
         button(w.button.membership, page("membership")),
         ...contract(tag, { terms: "order.legal.terms", withdrawalInfo: "order.legal.withdrawal_info", distance: "order.mail_distance", early: "order.mail_early", acceptedAt: "order.terms_accepted_at", earlyLabel: n.earlyUse, earlyWords: "early.askPack", received: n.received }),
       ];

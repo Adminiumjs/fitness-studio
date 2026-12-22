@@ -16843,39 +16843,60 @@
             "rules": {
               "personal": false,
               "formula": {
-                "round": [
+                "if": [
                   {
-                    "div": [
+                    "gt": [
                       {
-                        "mul": [
+                        "coalesce": [
+                          "vat_rate",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
                           {
-                            "coalesce": [
-                              "total",
-                              0
+                            "mul": [
+                              {
+                                "coalesce": [
+                                  "total",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "vat_rate",
+                                  0
+                                ]
+                              }
                             ]
                           },
                           {
-                            "coalesce": [
-                              "vat_rate",
-                              0
+                            "add": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "vat_rate",
+                                  0
+                                ]
+                              }
                             ]
                           }
                         ]
                       },
-                      {
-                        "add": [
-                          100,
-                          {
-                            "coalesce": [
-                              "vat_rate",
-                              0
-                            ]
-                          }
-                        ]
-                      }
+                      2
                     ]
                   },
-                  2
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
                 ]
               }
             }
@@ -27466,7 +27487,7 @@
           }
         ],
         "returnTo": "/membership",
-        "receipt": "engine"
+        "receipt": "app"
       },
       {
         "table": "fees",
@@ -41154,7 +41175,49 @@
                   {
                     "label": "Total",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "VAT included ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "Paid: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "Reference",
                     "amount": "{{order.ref}}"
@@ -41322,7 +41385,49 @@
                   {
                     "label": "Summe",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Darin MwSt. ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "Bezahlt: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "Referenz",
                     "amount": "{{order.ref}}"
@@ -41490,7 +41595,49 @@
                   {
                     "label": "Total",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Dont TVA ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "Payé: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "Référence",
                     "amount": "{{order.ref}}"
@@ -41658,7 +41805,49 @@
                   {
                     "label": "I alt",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Heraf moms ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "Betalt: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "Referencenummer",
                     "amount": "{{order.ref}}"
@@ -41826,7 +42015,49 @@
                   {
                     "label": "Celkem",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Z toho DPH ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "Zaplaceno: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "Číslo",
                     "amount": "{{order.ref}}"
@@ -41994,7 +42225,49 @@
                   {
                     "label": "المجموع",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "منها ضريبة القيمة المضافة ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "طريقة الدفع: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "المرجع",
                     "amount": "{{order.ref}}"
@@ -42162,7 +42435,49 @@
                   {
                     "label": "合计",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中增值税 ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "付款方式: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "编号",
                     "amount": "{{order.ref}}"
@@ -42330,7 +42645,49 @@
                   {
                     "label": "合計",
                     "amount": "{{order.total.money}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "vat",
+              "data": {
+                "lines": [
+                  {
+                    "label": "其中增值稅 ({{order.vat_rate.percent}})",
+                    "amount": "{{order.vat.money}}"
+                  }
+                ]
+              },
+              "showWhen": {
+                "var": "order.vat"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "paid",
+              "data": {
+                "from": {
+                  "link": "order",
+                  "table": "payments",
+                  "via": "order_id",
+                  "orderBy": "id",
+                  "unless": "voided",
+                  "limit": 5
+                },
+                "row": {
+                  "title": "付款方式: {{row.method.label}}",
+                  "meta": "{{row.paid_at.date}}",
+                  "amount": "{{row.amount.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "ref",
+              "data": {
+                "lines": [
                   {
                     "label": "編號",
                     "amount": "{{order.ref}}"

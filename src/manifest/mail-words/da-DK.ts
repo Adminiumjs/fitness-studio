@@ -3,7 +3,7 @@ import type { MailWords } from "./en-US.ts";
 export const DA_DK: MailWords = {
   label: {
     who: "Til", when: "Hvornår", where: "Hvor", address: "Adresse", teacher: "Med", spot: "Plads", way: "Booket med", free: "Gratis afbud indtil",
-    before: "Før", now: "Nu", stops: "Listen lukker", cls: "Hold", toPay: "Skal betales", total: "I alt", price: "Pris", term: "I alt for bindingsperioden", joining: "Oprettelsesgebyr",
+    before: "Før", now: "Nu", stops: "Listen lukker", cls: "Hold", toPay: "Skal betales", total: "I alt", vat: "Heraf moms", paid: "Betalt", price: "Pris", term: "I alt for bindingsperioden", joining: "Oprettelsesgebyr",
     paidTo: "Betalt til", from: "Fra", until: "Til", received: "Modtaget", used: "Brugte hold", refund: "Du får tilbage", by: "Senest", debit: "Returneret betaling",
     bank: "Opkrævet af din bank", earlyUse: "Brug før de 14 dage er gået", earlyStart: "Start før de 14 dage er gået", booked: "Booket",
     payHow: "Spørg studiet, hvordan du betaler.",

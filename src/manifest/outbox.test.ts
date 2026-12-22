@@ -7,6 +7,7 @@ import { emailTemplates, type Letter } from "./emails.ts";
 import { LOCALES } from "./labels.ts";
 import { MAIL_KINDS, TEXT_KINDS } from "./mail-kinds.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
+import { PAYMENTS } from "./memberships.ts";
 import { MAIL_GAPS, MAIL_WAITS } from "./outbox-waits.ts";
 import { OUTBOX_WORD, PRODUCERS } from "./outbox.ts";
 import { PENDING } from "./pending.ts";
@@ -107,6 +108,18 @@ describe("what it says", () => {
       expect(letter.blocks.map((b) => b.id)).toEqual(expect.arrayContaining(["terms", "withdraw", "form", "early"]));
       expect(letter.blocks.find((b) => b.id === "form")!.showWhen!.var).toMatch(/mail_distance$/);
     }
+  });
+});
+
+describe("the receipt of a purchase", () => {
+  it("says what was bought, the total, the VAT in it, and how and when it was paid, in every language", () => {
+    for (const tag of LOCALES) {
+      const said = JSON.stringify(templates.find((t) => t.key === "fitness-receipt")!.locales[tag]!.blocks);
+      for (const fact of ["row.name", "order.total.money", "order.vat.money", "order.vat_rate.percent", "row.method.label", "row.paid_at.date", "order.ref"]) expect(said, `${tag} ${fact}`).toContain(`{{${fact}}}`);
+    }
+  });
+  it("is the only one: Adminium sends its own for everything else that is paid, never for an order", () => {
+    expect(PAYMENTS.payables.map((p) => [p.table, p.receipt]).filter(([, by]) => by !== "engine")).toEqual([["orders", "app"]]);
   });
 });
 
