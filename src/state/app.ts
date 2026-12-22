@@ -82,7 +82,9 @@ export async function refresh(): Promise<void> {
     const { place, forId } = app.get();
     const known = (id: string | null) => house.locations.some((l) => l.id === id);
     const shown = known(place) ? place : known(me?.homeLocationId ?? null) ? me!.homeLocationId : (house.locations[0]?.id ?? null);
-    app.set({ studio, house, me, legal, mine, place: shown, forId: me?.children.some((c) => c.id === forId) === true ? forId : null, offline: false });
+    // Somebody new is at home where their timetable opens; under Account they choose another.
+    const home = me !== null && me.homeLocationId === null && shown !== null && (await port.keepHome(shown).then(() => true, () => false)) ? { ...me, homeLocationId: shown } : me;
+    app.set({ studio, house, me: home, legal, mine, place: shown, forId: me?.children.some((c) => c.id === forId) === true ? forId : null, offline: false });
   } catch {
     app.set({ offline: true });
   }

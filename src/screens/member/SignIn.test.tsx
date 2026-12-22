@@ -65,6 +65,17 @@ describe("somebody new", () => {
     expect(app.get().view).toBe("timetable");
     expect(app.get().me).not.toBeNull();
   });
+  it("is at home where their timetable opens, so a front desk finds them", async () => {
+    const { page, world } = await openMember("signin");
+    app.set({ place: "L2" });
+    await toCode(page, "new.person@example.com");
+    await type(field(page, "Code"), "123456");
+    await press(control(main(page), "Sign in"));
+    await press(field(page, "I am 16 or older"));
+    await press(control(main(page), "Continue"));
+    expect(app.get().me?.homeLocationId).toBe("L2");
+    expect([...world.people.values()].find((p) => p.email === "new.person@example.com")?.home).toBe("L2");
+  });
   it("too young: nobody is signed in and nothing of theirs is kept", async () => {
     const { page, world } = await openMember("signin");
     const before = world.people.size;

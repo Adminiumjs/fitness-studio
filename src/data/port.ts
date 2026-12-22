@@ -811,6 +811,8 @@ export interface MemberPort {
   // the account
   account(): Promise<AccountView>;
   saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void>;
+  /** The home location of somebody who has none yet: until then no front desk finds them, nor what they buy. */
+  keepHome(locationId: string): Promise<void>;
   /** Texts go to this number and nowhere else, so a yes to texts and its number are saved together. */
   saveMessages(messages: Messages): Promise<void>;
   saveLanguage(language: string): Promise<void>;

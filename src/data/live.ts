@@ -697,6 +697,10 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (mine === null) throw new SignInError("other");
       await client.update(await ref("people", "update"), mine.id, { name: details.name.trim(), phone: details.phone, home_location_id: details.homeLocationId });
     },
+    keepHome: async (locationId) => {
+      const mine = await me();
+      if (mine !== null && mine.homeLocationId === null) await client.update(await ref("people", "update"), mine.id, { home_location_id: locationId });
+    },
     saveMessages: async (m) => {
       const mine = await me();
       if (mine !== null) await client.update(await ref("people", "update"), mine.id, { reminders: m.reminders, texts_ok: m.texts, phone: m.phone });

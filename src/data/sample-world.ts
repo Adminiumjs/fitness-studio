@@ -34,7 +34,7 @@ export function ageOn(born: string, day: string): number {
 /** "t…@example.com": an address shown to whoever may not own it. */
 export const masked = (email: string): string => email.replace(/^(.)[^@]*/, "$1…");
 
-interface Person { id: string; name: string; email: string | null; phone: string | null; born: string | null; home: string; language: string }
+interface Person { id: string; name: string; email: string | null; phone: string | null; born: string | null; home: string | null; language: string }
 interface HeldMembership { id: string; plan: string; member: string; payer: string; state: string; start: string; madeAt: Moment; early: boolean; service: Service; location: string; price: number; paidThrough: string | null; endsOn: string | null; cancelledAt: Moment | null; pause: { from: string; until: string; fee: number | null; paidAt: Moment | null } | null; pausesUsed: number; offer: { to: number; on: string; askedAt: Moment } | null }
 interface HeldPack { id: string; product: string; holder: string; for: string; usedEarlier: number; boughtAt: Moment; online: boolean; usableFrom: string | null; endedAt: Moment | null; service: Service | null }
 interface Made { id: string; session: string; person: string; way: "membership" | "pack" | "single" | "free"; with: string | null; by: string; spot: string | null; state: Booking["state"]; desk: boolean; promoted: boolean; refilled: boolean }
@@ -419,7 +419,7 @@ export class SampleWorld implements MemberPort {
     else {
       const id = this.next("person");
       const at0 = email.trim().split("@")[0] ?? "";
-      this.people.set(id, { id, name: at0, email: email.trim(), phone: null, born: null, home: this.houseFacts.locations[0]!.id, language: "en-US" });
+      this.people.set(id, { id, name: at0, email: email.trim(), phone: null, born: null, home: null, language: "en-US" });
       this.who = id;
       this.seenAge.add(id);
       this.ageless.add(id);
@@ -856,7 +856,7 @@ export class SampleWorld implements MemberPort {
     const early = consent.early || !terms.asksEarly;
     const dates = early ? terms.early : terms.later;
     if (terms.kind === "pack") this.packs.push({ id: this.next("pack"), product: terms.id, holder: me, for: person, usedEarlier: 0, boughtAt: this.moment, online: true, usableFrom: early ? null : dates.startsOn, endedAt: null, service: consent.service });
-    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early, service: consent.service ?? "stripe", location: this.people.get(person)!.home, price: terms.price, paidThrough: early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
+    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early, service: consent.service ?? "stripe", location: this.people.get(person)!.home ?? this.houseFacts.locations[0]!.id, price: terms.price, paidThrough: early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
     return { kind: "done", startsOn: dates.startsOn };
   }
 
@@ -929,6 +929,10 @@ export class SampleWorld implements MemberPort {
   async saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void> {
     const p = this.people.get(this.self)!;
     this.people.set(p.id, { ...p, name: details.name.trim(), phone: details.phone, home: details.homeLocationId ?? p.home });
+  }
+  async keepHome(locationId: string): Promise<void> {
+    const p = this.who === null ? undefined : this.people.get(this.who);
+    if (p !== undefined && p.home === null) this.people.set(p.id, { ...p, home: locationId });
   }
   async saveLanguage(language: string): Promise<void> {
     if (this.who !== null) this.people.set(this.who, { ...this.people.get(this.who)!, language });
