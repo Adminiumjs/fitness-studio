@@ -8,12 +8,14 @@ import { cancelFieldProblem } from "@adminiumjs/legal-kit";
 import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn } from "../i18n/format.ts";
+import { addMonths } from "../lib/months.ts";
 import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePreview, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
 import { isLive, type DoorId } from "./doors.ts";
+import { healthOf } from "./health.ts";
 import {
   firstOf, Late, Refused, SignInError, TooMany, WaitingDoor,
-  type BookAnswer, type Booking, type Child, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
-  type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
+  type BookAnswer, type Booking, type Child, type HealthView, type JoinDates, type JoinTerms, type LinkAsk, type Pass, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
+  type ProofPage, type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
 } from "./port.ts";
 import { dropInsOf, houseOf, idOf, num, packsOf, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
 import { DoorError, type Raw } from "./raw.ts";
@@ -21,12 +23,12 @@ import { DoorError, type Raw } from "./raw.ts";
 /** At most this many pages of one list: a studio's classes for a few weeks, never a city's. */
 const MOST_PAGES = 20;
 /** Adminium names a table's entry for the key `<app>_<table>`, with what tells two entries of one table apart after it. */
-export function refOf(refs: Readonly<Record<string, PublicRefConfig>>, table: string, action: "read" | "create" | "update"): string {
+export function refOf(refs: Readonly<Record<string, PublicRefConfig>>, table: string, action: "read" | "create" | "update", shows?: string): string {
   if (refs[table] !== undefined) return table;
   const pattern = new RegExp(`(?:^|_)${table}(?:_(?:claimed|verified|unlocked))?(?:_\\d+)?$`);
-  const fits = Object.entries(refs).filter(([ref, r]) => pattern.test(ref) && r.actions.includes(action));
-  // `pack_products` ends as `products` would: the shortest name is the table's own.
-  return fits.sort((a, b) => a[0].length - b[0].length)[0]?.[0] ?? table;
+  const fits = Object.entries(refs).filter(([ref, r]) => pattern.test(ref) && r.actions.includes(action) && (shows === undefined || r.expose.includes(shows)));
+  // `pack_products` ends as `products` would: the shortest name is the table's own, and the first of several entries.
+  return fits.sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]))[0]?.[0] ?? table;
 }
 
 const PROBLEMS: Record<string, SignInProblem> = {
@@ -41,17 +43,26 @@ const signInError = (error: unknown): never => {
 
 export const serviceOf = (key: string | null | undefined): Service | null => (key == null ? null : key.includes("paypal") ? "paypal" : key.includes("gocardless") ? "gocardless" : key.includes("stripe") ? "stripe" : null);
 const STATES: Record<string, MembershipState> = { pending: "pending", scheduled: "scheduled", trialing: "active", active: "active", past_due: "past_due", lapsed: "past_due", paused: "paused", cancelling: "ending", ended: "ended" };
+const SHOWN = ["pause", "pay-pause", "resume", "manage", "cancel", "undo-cancel", "withdraw", "accept-price", "pay"] as const;
 const LEGAL: Record<LegalKind, string> = { notice: "legal_notice", privacy: "privacy", terms: "terms", withdrawal: "withdrawal_info", accessibility: "accessibility" };
 const WITHDRAW_DAYS = 14;
-
-/** A guardian link as Adminium answers it. */
-interface LinkWire { id: string; state: string; person: { key: string; name: string | null }; reaches: boolean }
+/** Without the wish to start at once: the day of the contract is not counted, and the fourteenth runs to its end. */
+const START_DAYS = 15;
+/** Offers' own entry for what a holder has left: named in no list of the key's, and asked for by its full name. */
+const PACKS_HELD = "offers_vouchers_verified";
+const reasonOf = (error: unknown): string | null => (error instanceof PublicApiError || error instanceof DoorError ? String((error instanceof DoorError ? error.details : error.params)["reason"] ?? "") || null : null);
+/** A no of a family's or a buyer's door, told apart from a line that broke. */
+const said = (error: unknown): never => {
+  if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
+  if (error instanceof PublicApiError && !error.isTransient && error.status >= 400 && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" });
+  throw error;
+};
 
 export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string; offsetMs: number; currency: string | null; plans?: PublicMembershipPlan[] }): MemberPort {
   let refs: Promise<Readonly<Record<string, PublicRefConfig>>> | null = null;
-  const ref = async (table: string, action: "read" | "create" | "update" = "read") => refOf(await (refs ??= client.config().then((c) => c.refs)), table, action);
-  const all = async (table: string, where?: Parameters<PublicClient["list"]>[1]): Promise<Row[]> => {
-    const name = await ref(table);
+  const ref = async (table: string, action: "read" | "create" | "update" = "read", shows?: string) => refOf(await (refs ??= client.config().then((c) => c.refs)), table, action, shows);
+  const all = async (table: string, where?: Parameters<PublicClient["list"]>[1], from?: string): Promise<Row[]> => {
+    const name = from ?? (await ref(table));
     const out: Row[] = [];
     let cursor: string | undefined;
     for (let n = 0; n < MOST_PAGES; n += 1) {
@@ -73,6 +84,17 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const wait = (door: DoorId): never => {
     throw new WaitingDoor(door);
   };
+  /** Children's classes with their times: answered to somebody a link joins to somebody, and to nobody else. */
+  const kids = async (where?: Parameters<PublicClient["list"]>[1]): Promise<Row[]> => {
+    if (!(await signedIn())) return [];
+    const open = await ref("sessions");
+    const found = Object.keys(await refs!).find((name) => name !== open && /(^|_)sessions_verified(_\d+)?$/.test(name));
+    if (found === undefined) return [];
+    return all("sessions", where, found).catch((error: unknown) => {
+      if (error instanceof PublicApiError && error.status === 403) return [];
+      throw error;
+    });
+  };
   const need = (door: DoorId): void => {
     if (!isLive(door)) wait(door);
   };
@@ -91,27 +113,40 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const classes = async (ids: readonly string[]): Promise<void> => {
     const missing = [...new Set(ids)].filter((id) => !seen.has(id));
     if (missing.length === 0) return;
-    for (const r of await all("sessions", { where: { column: "id", op: "in", value: missing } }).catch(() => [] as Row[])) {
+    const asked = { where: { column: "id", op: "in" as const, value: missing } };
+    for (const r of (await Promise.all([all("sessions", asked), kids(asked)].map((list) => list.catch(() => [] as Row[])))).flat()) {
       const s = sessionOf(r);
       seen.set(s.id, s);
     }
   };
-  const links = async (): Promise<LinkWire[]> => {
-    if (!(await signedIn())) return [];
-    return (await raw.send<{ data: { following: LinkWire[] } }>("GET", "/public/guardians").catch(() => ({ data: { following: [] as LinkWire[] } }))).data.following.filter((l) => l.reaches);
-  };
+  const links = async () => (!(await signedIn()) ? { following: [], followedBy: [] } : client.family.links().catch(() => ({ following: [], followedBy: [] })));
+  const following = async () => (await links()).following.filter((l) => l.reaches);
   const spotName = async (id: string | null) => (id === null ? null : str((await facts()).spotRows.find((s) => String(s["id"]) === id)?.["name"]));
   const me = async (): Promise<Me | null> => {
     const who = await client.signedInAs();
     if (who === null) return null;
     const [row] = (await client.list<Row>(await ref("people"), { limit: 1 })).data;
     if (row === undefined) return null;
-    const [following, held] = await Promise.all([links(), client.memberships.mine().catch(() => ({ memberships: [] as PublicMembership[] }))]);
-    const children: Child[] = following.map((l) => ({ id: l.person.key, name: l.person.name ?? "", born: null, age: null, login: { state: "none" }, rulesSignedAt: null }));
+    const [family, held, child] = await Promise.all([links(), client.memberships.mine().catch(() => ({ memberships: [] as PublicMembership[] })), ref("people", "read", "born_on")]);
+    const mine = family.following.filter((l) => l.reaches);
+    const children = await Promise.all(
+      mine.map(async (l): Promise<Child> => {
+        const [kid] = (await raw.send<{ data: Row[] }>("GET", `/public/records/${child}?limit=1`, { forId: l.person.key }).catch(() => ({ data: [] as Row[] }))).data;
+        const born = str(kid?.["born_on"])?.slice(0, 10) ?? null;
+        return { id: l.person.key, name: l.person.name ?? "", born, age: born === null ? null : yearsOn(born, today()), login: { state: "none" }, rulesSignedAt: null };
+      }),
+    );
+    // A child the studio added waits for their guardian; a grown child is asked by whoever follows them.
+    const asks: LinkAsk[] = [
+      ...family.following.filter((l) => !l.reaches && !l.ended && !l.guardianProved && l.invitationEnded !== true).map((l): LinkAsk => ({ id: l.id, say: "prove", name: l.person.name, until: l.invitationEndsAt ?? null })),
+      ...family.followedBy.filter((l) => !l.ended && ((!l.reaches && l.guardianProved && !l.studentAccepted) || l.endsUnlessAgreed !== undefined)).map((l): LinkAsk => ({ id: l.id, say: "accept", name: l.person.name, until: l.endsUnlessAgreed ?? l.invitationEndsAt ?? null })),
+    ];
+    const guardian = family.followedBy.find((l) => l.reaches);
+    const paidBy = guardian === undefined || (await client.family.age().catch(() => ({ age: "unknown" }))).age !== "minor" ? null : firstOf(guardian.person.name ?? "");
     const until = str(row["blocked_until"]);
     return {
       id: String(row["id"]), name: str(row["name"]) ?? "", email: who.email, phone: str(row["phone"]), language: str(row["language"]), homeLocationId: idOf(row["home_location_id"]),
-      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy: null, children, member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
+      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy, children, asks, member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
     };
   };
 
@@ -170,38 +205,97 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   };
 
   const membershipViews = async (): Promise<MembershipView[]> => {
-    const [mine, prices] = await Promise.all([client.memberships.mine(), port.prices()]);
+    const [mine, prices, family] = await Promise.all([client.memberships.mine(), port.prices(), links()]);
+    const childName = new Map(family.following.map((l) => [l.person.key, firstOf(l.person.name ?? "")]));
     return mine.memberships.filter((m) => m.status !== "pending").map((m): MembershipView => {
       const plan = prices.plans.find((p) => p.id === m.plan);
       const day = (at: string | null | undefined) => (at == null ? null : dayIn(at, clock.zone));
       const service = serviceOf(m.service);
-      const actions = m.actions.flatMap((a): MembershipView["actions"] => (a === "manage" || a === "cancel" || a === "undo-cancel" || a === "withdraw" || a === "accept-price" || a === "pay" ? [a] : []));
-      const from = m.renewsAt === null ? null : dayIn(m.renewsAt, clock.zone);
+      const actions = m.actions.filter((a): a is MembershipView["actions"][number] => (SHOWN as readonly string[]).includes(a));
+      const later = m.status === "scheduled" ? day(m.startsAt) : null;
+      const made = dayIn(m.startedAt, clock.zone);
+      const begins = day(m.startsAt) ?? made;
+      const minimumEnds = plan === undefined || plan.minimum === null ? null : termEnd(plan, begins);
       return {
-        id: m.id, planId: m.plan, plan: plan?.name ?? "", forName: null, state: STATES[m.status] ?? "active", price: plan?.price ?? 0, joinedAt: m.startedAt, startsOn: null, firstCharge: null,
-        paidThrough: day(m.paidThrough), endsOn: day(m.endsAt), cancelledAt: null, minimumEnds: null, minimumOver: false, service, mandate: null, renewalDay: from === null ? null : Number(from.slice(8)), pause: null,
+        id: m.id, planId: m.plan, plan: plan?.name ?? "", forName: m.for == null ? null : (childName.get(m.for) ?? null), state: STATES[m.status] ?? "active", price: plan?.price ?? 0, joinedAt: m.startedAt,
+        startsOn: later, firstCharge: later === null || plan === undefined ? null : { amount: plan.price + (service === "paypal" ? 0 : (plan.joiningFee ?? 0)), on: later },
+        paidThrough: day(m.paidThrough), endsOn: day(m.endsAt), cancelledAt: null, minimumEnds, minimumOver: minimumEnds !== null && minimumEnds < today(), service, mandate: null, renewalDay: m.renewsAt === null ? null : Number(dayIn(m.renewsAt, clock.zone).slice(8)),
+        pause: m.pause == null ? null : { from: dayIn(m.pause.from, clock.zone), until: addDays(dayIn(m.pause.until, clock.zone), -1), fee: m.pause.fee === null ? null : Number(m.pause.fee), paidAt: null, used: null, perYear: plan?.pause?.perYear ?? 0 },
         priceOffer: m.priceOffer == null ? null : { from: Number(m.priceOffer.previous), to: Number(m.priceOffer.amount), on: dayIn(m.priceOffer.from, clock.zone), askedAt: m.startedAt },
-        // Adminium says whether it can be withdrawn from; the day is counted from when it was made.
-        actions, withdrawUntil: m.actions.includes("withdraw") ? (day(m.coolingOffUntil) ?? addDays(dayIn(m.startedAt, clock.zone), WITHDRAW_DAYS)) : null,
+        // Adminium says whether it can be withdrawn from; the day is counted from when it was made, or from its later start.
+        actions, withdrawUntil: m.actions.includes("withdraw") ? (day(m.coolingOffUntil) ?? later ?? addDays(made, WITHDRAW_DAYS)) : null,
       };
     });
   };
+  /** What is left on each pack, by the order line it was sold on. Null: Offers is not there, or tells this person nothing. */
+  const packsLeft = async (): Promise<Map<string, Row> | null> => {
+    try {
+      const rows = await all("vouchers", {}, PACKS_HELD);
+      return new Map(rows.filter((r) => /order_lines$/.test(String(r["sale_table"] ?? ""))).map((r) => [String(r["sale_row"]), r]));
+    } catch (error) {
+      if (error instanceof PublicApiError && (error.status === 404 || error.code === "PUBLIC_SWITCHED_OFF")) return null;
+      throw error;
+    }
+  };
   const bought = async (): Promise<{ packs: PackView[]; receipts: Receipt[] }> => {
-    const [orders, lines] = await Promise.all([all("orders"), all("order_lines")]);
+    const [orders, lines, left, family] = await Promise.all([all("orders"), all("order_lines"), packsLeft(), links()]);
+    const childName = new Map(family.following.map((l) => [l.person.key, firstOf(l.person.name ?? "")]));
     const paid = orders.filter((o) => o["paid_at"] != null);
-    const what = (o: Row) => lines.filter((l) => idOf(l["order_id"]) === String(o["id"])).map((l) => str(l["name"]) ?? "").join(", ");
+    const linesOf = (o: Row) => lines.filter((l) => idOf(l["order_id"]) === String(o["id"]));
     return {
-      // What is left on a pack is kept by Offers and not readable by its member yet: the wallet lists what was bought.
       packs: paid.flatMap((o) =>
-        lines.filter((l) => idOf(l["order_id"]) === String(o["id"]) && l["kind"] === "pack").map((l): PackView => {
+        linesOf(o).filter((l) => l["kind"] === "pack").map((l): PackView => {
           const at = String(o["paid_at"]);
-          const until = addDays(dayIn(at, clock.zone), WITHDRAW_DAYS);
-          const open = o["state"] === "paid" && !yes(o["no_right"]) && until >= today();
-          return { id: String(l["id"]), name: str(l["name"]) ?? "", forName: null, from: null, classes: num(l["classes"]) ?? 0, left: num(l["classes"]) ?? 0, usableFrom: null, until: null, boughtAt: at, orderId: String(o["id"]), withdrawUntil: open ? until : null, state: o["state"] === "withdrawn" ? "withdrawn" : o["state"] === "paid" ? "ready" : "ended", endedAt: null };
+          const last = addDays(dayIn(at, clock.zone), WITHDRAW_DAYS);
+          const open = o["state"] === "paid" && !yes(o["no_right"]) && last >= today();
+          const of = num(l["classes"]) ?? 0;
+          const held = left?.get(String(l["id"]));
+          // Paid, and no longer among the packs that can pay: nothing is left on it, or it was given back.
+          const rest = left === null ? null : held === undefined ? 0 : (num(held["uses_left"]) ?? num(held["uses_total"]) ?? of);
+          const from = str(held?.["usable_from"])?.slice(0, 10) ?? null;
+          const until = str(held?.["expires_on"])?.slice(0, 10) ?? null;
+          const places = str(held?.["only_at"] ?? l["only_at"]);
+          const state = o["state"] === "withdrawn" ? "withdrawn" : o["state"] !== "paid" || (until !== null && until < today()) ? "ended" : rest === 0 ? "used" : from !== null && from > today() ? "waiting" : "ready";
+          return { id: String(l["id"]), name: str(l["name"]) ?? "", forName: childName.get(idOf(l["for_person_id"]) ?? "") ?? null, from: null, classes: of, left: rest, places: places === null ? null : places.split(",").map((x) => x.trim()), usableFrom: state === "waiting" ? from : null, until, boughtAt: at, orderId: String(o["id"]), withdrawUntil: open ? last : null, state, endedAt: null };
         }),
       ),
-      receipts: paid.map((o): Receipt => ({ id: String(o["id"]), what: what(o), flatFee: false, span: null, forName: null, paidAt: String(o["paid_at"]), service: null, amount: num(o["total"]) ?? 0, document: false })),
+      receipts: paid.map((o): Receipt => ({ id: String(o["id"]), what: linesOf(o).map((l) => str(l["name"]) ?? "").join(", "), flatFee: false, span: null, forName: null, paidAt: String(o["paid_at"]), service: null, amount: num(o["total"]) ?? 0, document: false })),
     };
+  };
+
+  /** Which house rules are asked for now, and when this person signed them. */
+  const rulesFor = async (forId: string | null): Promise<{ rule: Row | undefined; signedAt: string | null }> => {
+    const [[rule], signed] = await Promise.all([all("house_rules"), forId === null ? all("rule_signatures") : ofChild("rule_signatures", forId)]);
+    return { rule, signedAt: rule === undefined ? null : str(signed.find((x) => num(x["version"]) === num(rule["version"]))?.["signed_at"]) };
+  };
+  const legalVersion = async () => {
+    const { version } = await client.legal();
+    return version === null ? null : String(version);
+  };
+  /** One key a purchase until it is paid for: pressed twice, or tried again after a line that broke, it is one order. */
+  const keys = new Map<string, string>();
+  const keyOf = (what: string) => keys.get(what) ?? (keys.set(what, crypto.randomUUID()), keys.get(what)!);
+  const payFor = async (order: string) => ({ kind: "pay" as const, url: (await client.payments.start(await ref("orders"), order).catch(said)).payUrl });
+  const buyPack = async (pack: string, forId: string | null, early: boolean) => {
+    const version = await legalVersion();
+    const said_ = { early_use: early, knows_used_up: early, ...(version === null ? {} : { legal_version: version }) };
+    const key = keyOf(`${pack}/${forId ?? ""}/${String(early)}`);
+    if (forId === null) {
+      const { data } = await client.createTree<Row>(await ref("orders", "create"), { values: { ...said_, client_key: key }, children: { order_lines: [{ values: { pack_product_id: pack } }] } }).catch(said);
+      return payFor(String(data["id"]));
+    }
+    // For a child, the order names the child and Adminium stamps the guardian; its line is put on it next.
+    const at = Object.entries(await (refs ??= client.config().then((c) => c.refs))).filter(([name, r]) => /(^|_)orders_verified(_\d+)?$/.test(name) && r.actions.includes("create")).map(([name]) => name).sort((a, b) => a.length - b.length || a.localeCompare(b))[1];
+    if (at === undefined) throw new Refused({ why: "ask" });
+    const { data } = await raw.send<{ data: Row }>("POST", `/public/records/${at}`, { body: { values: { ...said_, client_key: key } }, forId }).catch((error: unknown) => {
+      if (error instanceof DoorError && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" });
+      throw error;
+    });
+    await client.create<Row>(await ref("order_lines", "create"), { order_id: data["id"], pack_product_id: pack }).catch((error: unknown) => {
+      // The same line again: it is there.
+      if (!(error instanceof PublicApiError && error.status === 409)) said(error);
+    });
+    return payFor(String(data["id"]));
   };
 
   const port: MemberPort = {
@@ -212,16 +306,17 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     house: async () => (await facts()).house,
     sessions: async (from, to) => {
       // A day more on each side: the filter is on instants, the week on the studio's days.
-      const rows = await all("sessions", { where: { and: [{ column: "starts_at", op: "gte", value: `${addDays(from, -1)}T00:00:00Z` }, { column: "starts_at", op: "lt", value: `${addDays(to, 2)}T00:00:00Z` }] } });
+      const asked: Parameters<PublicClient["list"]>[1] = { where: { and: [{ column: "starts_at", op: "gte", value: `${addDays(from, -1)}T00:00:00Z` }, { column: "starts_at", op: "lt", value: `${addDays(to, 2)}T00:00:00Z` }] } };
+      const rows = (await Promise.all([all("sessions", asked), kids(asked)])).flat();
       const list = rows.map(sessionOf).filter((s) => { const d = dayIn(s.startsAt, clock.zone); return d >= from && d <= to; });
       for (const s of list) seen.set(s.id, s);
       return list.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.roomId.localeCompare(b.roomId));
     },
     prices: async (): Promise<PriceList> => {
-      const names = ["membership_plans", "plan_class_types", "plan_locations", "pack_products", "pack_product_locations", "class_groups", "class_types", "drop_ins"] as const;
-      const [membership_plans, plan_class_types, plan_locations, pack_products, pack_product_locations, class_groups, class_types, drop_ins] = (await Promise.all(names.map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
+      const names = ["membership_plans", "plan_class_types", "plan_locations", "pack_products", "class_groups", "class_types", "drop_ins"] as const;
+      const [membership_plans, plan_class_types, plan_locations, pack_products, class_groups, class_types, drop_ins] = (await Promise.all(names.map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
       const online = await client.payments.available().then((a) => a.online, () => false);
-      return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, pack_product_locations, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online, giftCardYears: null };
+      return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online, giftCardYears: null };
     },
     legal: async (): Promise<LegalShelf> => {
       const { texts, version, publishedAt } = await client.legal();
@@ -236,17 +331,17 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     openLink: async (token) => (await client.openLink(token).catch(signInError)) !== false,
     ageAsked: async () => false,
-    confirmAge: async () => wait("age"),
+    confirmAge: async () => undefined,
     signOut: (everywhere) => (everywhere ? client.signOutEverywhere() : client.signOut()),
 
     bookings: async () => {
-      const [mine, following] = await Promise.all([all("bookings"), links()]);
-      const theirs = await Promise.all(following.map(async (l) => named(await bookingsOf(await ofChild("bookings", l.person.key), l.person.key), l.person.key)));
+      const [mine, kidsLinks] = await Promise.all([all("bookings"), following()]);
+      const theirs = await Promise.all(kidsLinks.map(async (l) => named(await bookingsOf(await ofChild("bookings", l.person.key), l.person.key), l.person.key)));
       return [...(await named(await bookingsOf(mine, null), null)), ...theirs.flat()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     },
     waiting: async () => {
-      const [mine, following] = await Promise.all([all("waiting_list"), links()]);
-      const rows = [...mine.map((r) => ({ r, forId: null as string | null })), ...(await Promise.all(following.map(async (l) => (await ofChild("waiting_list", l.person.key)).map((r) => ({ r, forId: l.person.key as string | null }))))).flat()].filter(({ r }) => r["state"] === "waiting" || r["state"] === "offered");
+      const [mine, kidsLinks] = await Promise.all([all("waiting_list"), following()]);
+      const rows = [...mine.map((r) => ({ r, forId: null as string | null })), ...(await Promise.all(kidsLinks.map(async (l) => (await ofChild("waiting_list", l.person.key)).map((r) => ({ r, forId: l.person.key as string | null }))))).flat()].filter(({ r }) => r["state"] === "waiting" || r["state"] === "offered");
       await classes(rows.map(({ r }) => String(r["session_id"])));
       return rows.flatMap(({ r, forId }): Waiting[] => {
         const s = seen.get(String(r["session_id"]));
@@ -261,10 +356,22 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (s.refusal !== null) await classesOf(s.refusal);
       return answerOf(s, await around(session, forId), forId, await dropInIdOf(session));
     },
-    sign: async () => wait("sign"),
+    sign: async (version, name, forId) => {
+      const { rule } = await rulesFor(forId);
+      if (rule === undefined || num(rule["version"]) !== version) throw new Refused({ why: "ask" });
+      try {
+        const { data } = await raw.send<{ data: Row }>("POST", `/public/records/${await ref("rule_signatures", "create")}`, { body: { values: { rules_id: rule["id"], typed_name: name.trim() } }, forId });
+        return str(data["signed_at"]) ?? new Date(now()).toISOString();
+      } catch (error) {
+        const { signedAt } = await rulesFor(forId);
+        // Signed a moment ago from another page: once is enough.
+        if (signedAt !== null) return signedAt;
+        throw error;
+      }
+    },
     book: async (input) => {
       need("book");
-      if ("pack" in input.with) wait("sell");
+      if ("pack" in input.with) wait("intro");
       const way = "holding" in input.with ? { id: input.with.holding } : { way: "single" };
       const held = "holding" in input.with ? (await sheet(input.sessionId, input.forId)).ways.find((w) => w.id === (input.with as { holding: string }).holding) : undefined;
       try {
@@ -307,7 +414,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         return refused(error, booking.sessionId, booking.forId);
       }
     },
-    saveBorn: async () => wait("age"),
+    saveBorn: async (born, forId) => void (await client.family.giveBirthDate(born, forId === null ? {} : { for: forId }).catch(said)),
     offer: async (sessionId) => {
       need("list");
       const s = await sheet(sessionId, null);
@@ -334,15 +441,25 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       need("list");
       await raw.send("DELETE", `/public/book/${await ref("bookings")}/${encodeURIComponent(sessionId)}/wait`);
     },
-    pass: async () => wait("pass"),
-    feed: async () => wait("feed"),
-    resetFeed: async () => wait("feed"),
+    pass: async (forId) => {
+      const mine = (await bookingsOf(forId === null ? await all("bookings") : await ofChild("bookings", forId), forId)).filter((b) => b.state === "booked" && Date.parse(b.endsAt) > now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+      const of = async (b: Booking | undefined): Promise<Pass | null> => {
+        if (b === undefined) return null;
+        const p = await client.passes.of(b.id, forId === null ? {} : { for: forId });
+        return { bookingId: b.id, forId, title: b.title, startsAt: b.startsAt, endsAt: b.endsAt, roomId: b.roomId, locationId: b.locationId, spot: b.spot, validFrom: p.from ?? b.startsAt, validTo: p.until ?? b.endsAt, code: p.from !== null && Date.parse(p.from) > now() ? null : p.code };
+      };
+      const isToday = (b: Booking) => dayIn(b.startsAt, clock.zone) === today();
+      const [first, next] = await Promise.all([of(mine.find(isToday)), of(mine.find((b) => !isToday(b)))]);
+      return { today: first, next };
+    },
+    feed: async () => feedLink(await raw.send("GET", "/public/calendar-feed")),
+    resetFeed: async () => feedLink(await raw.send("POST", "/public/calendar-feed/renew", { body: {} })),
 
     wallet: async (): Promise<Wallet> => {
       const [memberships, { packs, receipts }, fees, owed, withdrawals] = await Promise.all([membershipViews(), bought(), all("fees"), all("owed"), all("withdrawals").catch(() => [] as Row[])]);
       return {
         memberships, packs, receipts: receipts.sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
-        fees: fees.filter((f) => f["state"] === "unpaid").map((f): FeeView => ({ id: String(f["id"]), title: str(f["title"]) ?? "", classAt: String(f["class_at"]), amount: num(f["due"]) ?? num(f["amount"]) ?? 0, state: "unpaid", sentAt: str(f["asked_at"]), waiveUntil: null })),
+        fees: fees.filter((f) => f["state"] === "unpaid" || f["state"] === "waiting").map((f): FeeView => ({ id: String(f["id"]), title: str(f["title"]) ?? "", classAt: String(f["class_at"]), amount: num(f["due"]) ?? num(f["amount"]) ?? 0, state: f["state"] === "unpaid" ? "unpaid" : "waiting", sentAt: str(f["asked_at"]), waiveUntil: str(f["waive_until"]) })),
         owed: owed.filter((o) => o["state"] === "unpaid").map((o): OwedView => ({ id: String(o["id"]), amount: num(o["had"]) ?? num(o["amount"]) ?? 0, bankCharge: num(o["bank_charge"]) ?? 0, total: num(o["due"]) ?? num(o["amount"]) ?? 0, period: str(o["created_at"])?.slice(0, 10) ?? null })),
         withdrawals: withdrawals.map((w): Withdrawn => ({ id: String(w["id"]), what: str(w["what"]) ?? "", receivedAt: String(w["received_at"]), used: num(w["classes_used"]), of: num(w["classes_sold"]), paid: (num(w["refund"]) ?? 0) + (num(w["kept"]) ?? 0), refund: num(w["refund"]) ?? 0, refundBy: dayIn(String(w["refund_by"]), clock.zone), refundedAt: str(w["refunded_at"]), sentTo: null })),
       };
@@ -353,15 +470,22 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const policy = (await port.prices()).plans.find((p) => p.id === m?.planId)?.pause;
       if (policy == null) throw new Refused({ why: "ask" });
       const periods = Array.from({ length: policy.max - policy.min + 1 }, (_, i) => policy.min + i);
-      const asked = await Promise.all(periods.map(async (n) => ({ n, a: (await raw.send<{ data: PausePreview }>("POST", `/public/memberships/${encodeURIComponent(membershipId)}/pause-preview`, { body: { periods: n } })).data })));
-      const first = asked[0]!.a;
-      return { membershipId, perYear: policy.perYear, left: first.left, startsOn: first.from, fee: first.fee === null ? null : Number(first.fee), noticeDays: policy.noticeDays, movesTerm: first.minimumEnds !== first.minimumEndsAfter, lengths: asked.map(({ n, a }) => ({ periods: n, until: a.until, minimumEnds: a.minimumEndsAfter })) };
+      const asked = await Promise.all(periods.map((n) => client.memberships.previewPause(membershipId, n).catch(said)));
+      const first = asked[0]!;
+      const day = (at: string | null) => (at === null ? null : dayIn(at, clock.zone));
+      return {
+        membershipId, perYear: policy.perYear, left: first.left, startsOn: day(first.from)!, fee: first.fee === null ? null : Number(first.fee), noticeDays: policy.noticeDays, movesTerm: first.movesTerm,
+        // It is paid again on `until`: the last day of the pause is the one before.
+        lengths: asked.map((a) => ({ periods: a.periods, until: addDays(day(a.until)!, -1), minimumEnds: day(a.termEndsAfter) })),
+      };
     },
     pause: async (membershipId, periods) => {
       need("pause");
-      const { data } = await raw.send<{ data: PausePreview }>("POST", `/public/memberships/${encodeURIComponent(membershipId)}/pause-preview`, { body: { periods } });
-      return (await raw.send<{ data: { url: string | null } }>("POST", `/public/memberships/${encodeURIComponent(membershipId)}/pause`, { body: { periods, quote: data.quote } })).data;
+      const terms = await client.memberships.previewPause(membershipId, periods).catch(said);
+      return client.memberships.pause(membershipId, terms).catch(said);
     },
+    payPause: (membershipId) => client.memberships.payPause(membershipId).catch(said),
+    resume: (membershipId) => client.memberships.resume(membershipId).catch(said),
     // Silence keeps the old price: only a yes is sent.
     answerPrice: async (membershipId, accept) => {
       if (accept) await client.memberships.acceptPrice(membershipId);
@@ -372,8 +496,57 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     receipt: async () => {
       throw new Error("no document");
     },
-    joinTerms: async (input) => wait("plan" in input.what ? "join" : "sell"),
-    join: async (input) => wait("plan" in input.what ? "join" : "sell"),
+    joinTerms: async (input): Promise<JoinTerms | null> => {
+      const prices = await port.prices();
+      const link = "link" in input.what ? input.what.link : null;
+      let prepared: { at: string } | null = null;
+      let forId = input.forId;
+      let packId = "pack" in input.what ? input.what.pack : null;
+      if (link !== null) {
+        const [orders, lines] = await Promise.all([all("orders"), all("order_lines")]);
+        const order = orders.find((o) => String(o["id"]) === link && o["state"] === "open" && o["channel"] === "link");
+        const line = lines.find((l) => idOf(l["order_id"]) === link && l["kind"] === "pack");
+        if (order === undefined || line === undefined) return null;
+        prepared = { at: String(order["created_at"]) };
+        packId = idOf(line["pack_product_id"]);
+        forId = (await following()).find((l) => l.person.key === idOf(line["for_person_id"]))?.person.key ?? null;
+      }
+      const plan = "plan" in input.what ? prices.plans.find((p) => p.id === (input.what as { plan: string }).plan) : undefined;
+      const pack = packId === null ? undefined : prices.packs.find((p) => p.id === packId);
+      const thing = plan ?? pack;
+      if (thing === undefined || (plan?.guardiansOnly === true && forId === null)) return null;
+      const [{ rule, signedAt }, { age }, studio, health, ways] = await Promise.all([rulesFor(forId), client.family.age(), port.studio(), plan === undefined ? null : port.health(forId), plan === undefined ? null : client.memberships.available().then((a) => a.ways)]);
+      const dates = (startsOn: string): JoinDates => ({
+        startsOn, minimumEnds: plan === undefined || plan.minimum === null ? null : termEnd(plan, startsOn), firstCharge: { amount: thing.price + (plan?.joiningFee ?? 0), on: plan === undefined ? today() : startsOn },
+        remindBy: plan === undefined ? null : addDays(addMonths(startsOn, 6), -7), coolingOffUntil: addDays(today(), WITHDRAW_DAYS),
+      });
+      const open = plan === undefined ? prices.payOnline && !(pack!.intro && prepared === null) : ways!.provider || ways!.link;
+      return {
+        kind: plan === undefined ? "pack" : "plan", id: thing.id, forId, price: thing.price, services: open ? [{ service: null, noticeDays: null, pause: plan?.pause != null }] : [],
+        asksEarly: studio.profile !== "us", askBorn: age === "unknown", minor: age === "minor", early: dates(today()), later: dates(addDays(today(), START_DAYS)),
+        rules: rule === undefined || signedAt !== null ? null : { version: num(rule["version"]) ?? 1, body: str(rule["body"]) ?? "", publishedAt: str(rule["published_at"]) ?? "" }, signed: signedAt,
+        health: health !== null && health.form !== null && health.stop === null, prepared,
+      };
+    },
+    join: async (input, consent) => {
+      const terms = await port.joinTerms(input);
+      if (terms === null || terms.askBorn || terms.minor) throw new Refused(terms?.askBorn === true ? { why: "born" } : { why: "ask" });
+      const { what } = input;
+      if (terms.rules !== null) {
+        if (consent.signature === null) throw new Refused({ why: "ask" });
+        await port.sign(terms.rules.version, consent.signature, terms.forId);
+      }
+      if ("link" in what) {
+        const version = await legalVersion();
+        await client.update(await ref("orders", "update"), what.link, { early_use: consent.early, knows_used_up: consent.early, ...(version === null ? {} : { legal_version: version }) }).catch(said);
+        return payFor(what.link);
+      }
+      if ("pack" in what) return buyPack(what.pack, terms.forId, consent.early);
+      const [version, { ways }] = await Promise.all([legalVersion(), client.memberships.available()]);
+      const made = await client.memberships.start({ plan: what.plan, way: ways.provider ? "provider" : "link", ...(terms.forId === null ? {} : { for: terms.forId }), ...(version === null ? {} : { legal: { version, earlyStart: consent.early } }) }).catch(said);
+      if (made.url !== null) return { kind: "pay", url: made.url };
+      return { kind: "done", startsOn: made.startsAt == null ? today() : dayIn(made.startsAt, clock.zone) };
+    },
 
     cancelContract: async (form, language) => {
       // Adminium knows a plan by its key, the person by its name. What names none of them is sent as typed: the studio
@@ -409,15 +582,35 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         throw error;
       }
     },
-    proof: async () => wait("proof"),
-    sendProof: async () => wait("proof"),
+    proof: async (request): Promise<ProofPage | null> => {
+      const row = (await all("serious_requests")).find((r) => String(r["id"]) === request);
+      if (row === undefined) return null;
+      const [state, mine] = await Promise.all([client.proofs.state("serious_requests", request), membershipViews()]);
+      const until = state.until ?? new Date(Date.parse(String(row["created_at"])) + 30 * 86_400_000).toISOString();
+      return {
+        plan: mine.find((m) => m.state !== "ended")?.plan ?? "", request, receivedAt: String(row["created_at"]), until,
+        state: row["state"] === "decided" ? "decided" : !state.open ? "expired" : state.given ? "sent" : "open",
+        file: state.given ? { name: null, at: null } : null,
+      };
+    },
+    sendProof: async (request, file) => {
+      try {
+        await client.proofs.give("serious_requests", request, file);
+      } catch (error) {
+        if (error instanceof PublicApiError && error.code === "PUBLIC_UPLOAD_REFUSED") throw new Refused({ why: "over" });
+        throw error;
+      }
+      const page = await port.proof(request);
+      if (page === null) throw new Refused({ why: "over" });
+      return { ...page, file: { name: file.name, at: new Date(now()).toISOString() } };
+    },
 
     account: async () => {
       const [rules, signatures] = await Promise.all([all("house_rules"), all("rule_signatures")]);
       const rule = rules[0];
       const version = num(rule?.["version"]);
       const mine = signatures.find((s) => num(s["version"]) === version);
-      return { rules: rule === undefined || version === null ? null : { version, from: str(rule["published_at"]) ?? "", signedAt: str(mine?.["signed_at"]), body: str(rule["body"]) ?? "" }, health: null, keptSignedIn: (await client.devices().catch(() => [])).some((d) => d.current) };
+      return { rules: rule === undefined || version === null ? null : { version, from: str(rule["published_at"]) ?? "", signedAt: str(mine?.["signed_at"]), body: str(rule["body"]) ?? "" }, health: await port.health(null), keptSignedIn: (await client.devices().catch(() => [])).some((d) => d.current) };
     },
     saveDetails: async (details) => {
       const mine = await me();
@@ -428,18 +621,46 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const mine = await me();
       if (mine !== null) await client.update(await ref("people", "update"), mine.id, { language });
     },
-    saveHealth: async () => wait("health"),
-    dropHealth: async () => wait("health"),
+    health: async (forId): Promise<HealthView | null> => {
+      try {
+        return healthOf(await client.health.mine(forId === null ? {} : { for: forId }), clock.zone);
+      } catch (error) {
+        // The studio asks none, or the young person decides this alone now.
+        if (error instanceof PublicApiError && (error.status === 404 || error.code === "PUBLIC_HEALTH_REFUSED")) return null;
+        throw error;
+      }
+    },
+    saveHealth: async (values, version, language, forId) => (await client.health.answer({ ...(forId === null ? {} : { for: forId }), values, version, language, consent: true }).catch(said)).state,
+    agreeHealth: async (what, version, forId) => {
+      const input = { ...(forId === null ? {} : { for: forId }), version, consent: true };
+      await (what === "agree" ? client.health.agree(input) : client.health.confirm(input)).catch(said);
+    },
+    dropHealth: async (forId) => void (await client.health.withdraw(forId === null ? {} : { for: forId }).catch(said)),
     download: async () => {
       const file = await client.downloadMyData().catch(fresh);
       return { blob: file.blob, filename: file.filename ?? "my-data.zip" };
     },
     erase: async () => ({ kept: (await client.forgetMe().catch(fresh)).keptBalances }),
-    addChild: async () => wait("family"),
-    inviteTeen: async () => wait("family"),
-    inviteGuardian: async () => wait("family"),
+    addChild: async (name, born) => void (await client.family.addChild({ name: name.trim(), born }).catch(said)),
+    inviteTeen: async (childId, email) => void (await client.family.inviteLogin(childId, email.trim()).catch(said)),
+    inviteGuardian: async (childId, email) => void (await client.family.invite({ as: "guardian", for: childId, email: email.trim() }).catch(said)),
+    answerLink: async (ask, agreed) => void (await (agreed ? (ask.say === "prove" ? client.family.prove(ask.id) : client.family.accept(ask.id)) : client.family.end(ask.id)).catch(said)),
   };
   return port;
+}
+
+/** The last day of a plan's minimum term that starts on `from`. */
+export function termEnd(plan: Pick<Plan, "minimum" | "every" | "period">, from: string): string {
+  const n = (plan.minimum ?? 0) * plan.every;
+  const next = plan.period === "month" ? addMonths(from, n) : plan.period === "year" ? addMonths(from, 12 * n) : addDays(from, plan.period === "week" ? 7 * n : n);
+  return addDays(next, -1);
+}
+/** Whole years between two days: 29 February's birthday is on 1 March in other years. */
+export const yearsOn = (born: string, on: string): number => Number(on.slice(0, 4)) - Number(born.slice(0, 4)) - (on.slice(5) < born.slice(5) ? 1 : 0);
+/** The address of one's own calendar; an Adminium that has no address of its own on the web can make none. */
+function feedLink(reply: { data: { link: string | null } }): string {
+  if (reply.data.link === null) throw new Refused({ why: "ask" });
+  return reply.data.link;
 }
 
 /** "Kids Dance · Paula", typed: the plan it names, and the first name of whoever it is for. */

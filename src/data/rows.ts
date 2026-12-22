@@ -131,7 +131,10 @@ export function plansOf(rows: { membership_plans: Row[]; plan_class_types: Row[]
   }));
 }
 
-export function packsOf(rows: { pack_products: Row[]; pack_product_locations: Row[]; class_groups: Row[]; class_types: Row[] }): PackProduct[] {
+/** The locations a pack is good at, by their numbers with commas; null: at every one. */
+export const placesIn = (r: Row): string[] | null => (yes(r["everywhere"]) ? null : (str(r["only_at"]) ?? "").split(",").map((x) => x.trim()).filter((x) => x !== ""));
+
+export function packsOf(rows: { pack_products: Row[]; class_groups: Row[]; class_types: Row[] }): PackProduct[] {
   const nameOf = (list: Row[], key: unknown) => str(list.find((g) => id(g) === idOf(key))?.["name"]);
   return [...rows.pack_products].sort(by("position")).map((r) => ({
     id: id(r),
@@ -141,7 +144,7 @@ export function packsOf(rows: { pack_products: Row[]; pack_product_locations: Ro
     classes: num(r["classes"]) ?? 0,
     validDays: num(r["valid_days"]) ?? 0,
     covers: r["covers"] === "item" ? nameOf(rows.class_types, r["class_type_id"]) : r["covers"] === "category" ? nameOf(rows.class_groups, r["group_id"]) : null,
-    locations: yes(r["everywhere"]) ? null : rows.pack_product_locations.filter((l) => idOf(l["pack_product_id"]) === id(r)).map((l) => String(l["location_id"])),
+    locations: placesIn(r),
     intro: yes(r["intro"]),
   }));
 }

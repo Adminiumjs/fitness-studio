@@ -24,11 +24,6 @@ import studio from "./studio.json" with { type: "json" };
 const at = (moment: string): Moment => instantIn(moment.slice(0, 10), moment.slice(11, 16), SAMPLE_ZONE);
 const euros = (cents: number): number => cents / 100;
 const after = (moment: Moment, minutes: number): Moment => new Date(Date.parse(moment) + minutes * 60_000).toISOString();
-export function addMonths(day: string, n: number): string {
-  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
-  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
-}
 export function ageOn(born: string, day: string): number {
   const years = Number(day.slice(0, 4)) - Number(born.slice(0, 4));
   return day.slice(5) < born.slice(5) ? years - 1 : years;

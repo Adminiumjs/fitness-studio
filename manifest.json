@@ -16966,6 +16966,7 @@
     },
     {
       "table": "sessions",
+      "name": "children",
       "methods": [
         "GET"
       ],
@@ -17313,6 +17314,24 @@
         ],
         "copies": true
       }
+    },
+    {
+      "table": "people",
+      "name": "child",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "name",
+        "born_on"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "id"
+      },
+      "level": "verified",
+      "guardian": true
     },
     {
       "table": "people",

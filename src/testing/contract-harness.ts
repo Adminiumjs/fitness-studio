@@ -87,7 +87,8 @@ export function addOnBundle(key: string): Bundle {
  * `edit` changes the manifest first (a forged entry the install must refuse).
  */
 export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
-  const manifest = JSON.parse(readFileSync(join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string } };
+  // `CONTRACT_MANIFEST` names another file: the same app for an Adminium that does not know every word of it yet.
+  const manifest = JSON.parse(readFileSync(process.env["CONTRACT_MANIFEST"] ?? join(REPO, "manifest.json"), "utf8")) as { key: string; version: string; sampleData?: { file: string } };
   if (RELEASE !== undefined) (manifest as unknown as { compatibility: { minAdminiumVersion: string } }).compatibility.minAdminiumVersion = RELEASE;
   options.edit?.(manifest as unknown as Record<string, unknown>);
   const version = options.version ?? manifest.version;

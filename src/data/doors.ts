@@ -8,33 +8,35 @@
  */
 export const DOORS = {
   /** Ask whether and with what a person may book, book, ask what a cancel costs, cancel. */
-  book: { waits: "book" },
+  book: {},
   /** Say while cancelling late that there is a reason to show: the studio may then let the fee go. */
-  excuse: { waits: "book" },
+  excuse: {},
   /** Join and leave a waiting list, and take a place it offers. */
   list: { waits: "list" },
   /** The code of one's own booking, from an hour before the class. */
-  pass: { waits: "look-up" },
+  pass: {},
   /** Sign the house rules on the page, for oneself or a child. */
-  sign: { waits: "sign" },
+  sign: {},
   /** A private calendar address with one's own classes. */
-  feed: { waits: "feed" },
-  /** Buy a pack, an intro offer or a single class, and open a purchase the desk prepared. */
-  sell: { waits: "sell" },
+  feed: {},
+  /** Buy a pack or a single class, and open a purchase the desk prepared. */
+  sell: {},
+  /** An intro offer bought on the page: only by somebody who never came or bought before. */
+  intro: { waits: "intro" },
   /** Join a plan so that it starts on day 15 unless an early start was asked for. */
-  join: { waits: "start-date" },
+  join: {},
   /** Ask for a pause and pay its fee. */
-  pause: { waits: "pause" },
+  pause: {},
   /** A membership or a pack for a child, paid by their guardian; a guardian's own view of a child. */
-  child: { waits: "child-membership" },
+  child: {},
   /** Add a child, invite a teenager to a sign-in of their own, invite a second guardian. */
-  family: { waits: "guardian-adds-child" },
+  family: {},
   /** Health answers, given with their own consent and deleted with it. */
-  health: { waits: "special" },
+  health: {},
   /** The page a proof for a serious reason is sent on. */
-  proof: { waits: "proof-door" },
-  /** The age question after a first sign-in. */
-  age: { waits: "age" },
+  proof: {},
+  /** The date of birth, given once where it is first needed. */
+  age: {},
 } as const satisfies Record<string, { waits?: string }>;
 
 export type DoorId = keyof typeof DOORS;

@@ -46,8 +46,8 @@ export function rawCalls(options: { baseUrl: string; publishableKey: string; cli
         // a page in place of an answer (a proxy's): the status says what there is to say
       }
       if (!res.ok) {
-        const error = (parsed as { error?: { code?: string; message?: string; details?: Record<string, unknown> } } | null)?.error;
-        throw new DoorError(res.status, error?.code ?? "PUBLIC_ERROR", error?.message ?? res.statusText, error?.details ?? {});
+        const error = (parsed as { error?: { code?: string; message?: string; params?: Record<string, unknown> } } | null)?.error;
+        throw new DoorError(res.status, error?.code ?? "PUBLIC_ERROR", error?.message ?? res.statusText, error?.params ?? {});
       }
       return parsed as T;
     },

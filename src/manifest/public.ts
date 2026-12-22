@@ -64,6 +64,7 @@ export const PUBLIC_ACCESS = [
   // Children's classes with their days and times: only for somebody a guardian link joins to somebody now.
   {
     table: "sessions",
+    name: "children",
     methods: ["GET"],
     select: SESSION_SEEN,
     filters: [{ column: "kind", op: "eq", value: "kids" }, { column: "state", op: "in", value: ["planned", "taught", "cancelled"] }],
@@ -127,6 +128,8 @@ export const PUBLIC_ACCESS = [
     },
     forget: { columns: ["name", "email", "phone", "born_on", "photo"], copies: true },
   },
+  // A child's name and day of birth, for whoever follows them: they gave the day themselves.
+  { table: "people", name: "child", methods: ["GET"], select: ["id", "name", "born_on"], claimedBy: { table: "people", column: "id" }, level: "verified", guardian: true },
   { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id"], writable: ["name", "phone", "language", "home_location_id"], claimedBy: { table: "people", column: "id" }, level: "verified" },
   // Booked, cancelled and given up through Adminium's own door, for oneself or for a child one follows.
   { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused", "excused_asked_at"], ...mine, guardian: true, book: { guardian: true } },

@@ -8,7 +8,7 @@ import { buildManifest } from "./build.ts";
 import { MAIL_KINDS } from "./mail-kinds.ts";
 import { PENDING } from "./pending.ts";
 
-interface Entry { table: string; methods: string[]; select: string[]; writable?: string[]; filters?: { column: string; op: string; value?: unknown }[]; claimedBy?: unknown; claim?: unknown; visibleWith?: unknown; family?: boolean; level?: string }
+interface Entry { table: string; name?: string; methods: string[]; select: string[]; writable?: string[]; filters?: { column: string; op: string; value?: unknown }[]; claimedBy?: unknown; claim?: unknown; visibleWith?: unknown; family?: boolean; level?: string }
 const manifest = buildManifest() as { publicAccess: Entry[]; requiredSchema: { tables: { ref: string; columns: { ref: string; enum?: string[] }[]; states?: { moves: Record<string, unknown[]> } }[] } };
 const table = (ref: string) => manifest.requiredSchema.tables.find((t) => t.ref === ref)!;
 const OPEN = manifest.publicAccess.filter((e) => e.claimedBy === undefined && e.claim === undefined && e.visibleWith === undefined);
@@ -34,7 +34,8 @@ describe("what a page may do", () => {
     for (const t of ["bookings", "waiting_list", "people", "strikes", "fees", "notes", "orders", "guardian_links"]) expect(OPEN.map((e) => e.table), t).not.toContain(t);
   });
   it("never serves a pass, a pay figure, a payee or a date of birth", () => {
-    for (const e of manifest.publicAccess) for (const c of e.select) expect(/^(pass_code|pay(_(?!until$).*)?|pays_line|payee.*|born_on|staff_note)$/.test(c), `${e.table}.${c}`).toBe(false);
+    // But a child's day of birth to the guardian who follows them, and a person's own.
+    for (const e of manifest.publicAccess.filter((x) => x.name !== "child")) for (const c of e.select) expect(/^(pass_code|pay(_(?!until$).*)?|pays_line|payee.*|born_on|staff_note)$/.test(c), `${e.table}.${c}`).toBe(false);
   });
 });
 

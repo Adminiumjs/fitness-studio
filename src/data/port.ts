@@ -201,6 +201,8 @@ export interface Me {
   /** A young person with a sign-in of their own: who pays for them. They never buy. */
   paidBy: string | null;
   children: Child[];
+  /** Guardian links that wait for this person: a child the studio added for them, or a guardian who asks to follow them. */
+  asks: LinkAsk[];
   /** Holds a membership that runs: booking opens earlier for them. */
   member: boolean;
 }
@@ -212,6 +214,15 @@ export interface Child {
   /** The child's own sign-in: none, invited (with the masked address), or theirs since a day. */
   login: { state: "none" } | { state: "invited"; to: string; at: Moment } | { state: "own"; since: Moment; to: string; invitedAt: Moment };
   rulesSignedAt: Moment | null;
+}
+export interface LinkAsk {
+  id: string;
+  /** `prove`: they are the guardian of a child the studio added. `accept`: somebody asks to follow them, or to go on once they are of age. */
+  say: "prove" | "accept";
+  /** Null while Adminium does not say who it is. */
+  name: string | null;
+  /** Without a yes it ends then. */
+  until: Moment | null;
 }
 export const firstOf = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
@@ -410,14 +421,15 @@ export interface MembershipView {
   service: Service | null;
   mandate: { ref: string; state: string; nextDebit: Day | null; noticeDays: number } | null;
   renewalDay: number | null;
-  pause: { from: Day; until: Day; fee: number | null; paidAt: Moment | null; used: number; perYear: number } | null;
+  /** `used`: how many this year, where it is known. */
+  pause: { from: Day; until: Day; fee: number | null; paidAt: Moment | null; used: number | null; perYear: number } | null;
   priceOffer: { from: number; to: number; on: Day; askedAt: Moment } | null;
   /** What the signed-in person may do with it now, as Adminium says. */
   actions: MembershipAction[];
   /** Withdrawing is offered until this day; null when it is not. */
   withdrawUntil: Day | null;
 }
-export type MembershipAction = "pause" | "resume" | "manage" | "cancel" | "undo-cancel" | "withdraw" | "accept-price" | "pay";
+export type MembershipAction = "pause" | "pay-pause" | "resume" | "manage" | "cancel" | "undo-cancel" | "withdraw" | "accept-price" | "pay";
 
 export interface PackView {
   id: string;
@@ -426,7 +438,10 @@ export interface PackView {
   /** For a young person: who bought it for them. */
   from: string | null;
   classes: number;
-  left: number;
+  /** Null: not known. */
+  left: number | null;
+  /** Good at these locations only; null: at every one. */
+  places: string[] | null;
   usableFrom: Day | null;
   until: Day | null;
   boughtAt: Moment;
@@ -514,7 +529,8 @@ export interface JoinTerms {
   /** For whom: a child the person pays for, or null for themselves. */
   forId: string | null;
   price: number;
-  services: { service: Service; noticeDays: number | null; pause: boolean }[];
+  /** Empty: it can't be paid online now. `service` null: Adminium's payment page shows the ways there are. */
+  services: { service: Service | null; noticeDays: number | null; pause: boolean }[];
   /**
    * Whether an early start must be asked for: then it is offered unticked, and without the tick the contract starts on
    * the fifteenth day after this one. Where the law asks nothing, it starts at once.
@@ -522,6 +538,8 @@ export interface JoinTerms {
   asksEarly: boolean;
   /** Nobody may buy before their date of birth is known: asked on the page first. */
   askBorn: boolean;
+  /** Somebody under age never buys: their guardian does. */
+  minor: boolean;
   /** With the tick it starts today; without it on the fifteenth day. */
   early: JoinDates;
   later: JoinDates;
@@ -541,7 +559,7 @@ export interface JoinDates {
   coolingOffUntil: Day;
 }
 export interface JoinConsent {
-  service: Service;
+  service: Service | null;
   early: boolean;
   /** The typed name that signs the house rules, where they are signed here. */
   signature: string | null;
@@ -605,15 +623,41 @@ export interface ProofPage {
 }
 
 // ── the account ──
+export interface HealthQuestion {
+  id: string;
+  kind: "short" | "long" | "one" | "several" | "date" | "number";
+  label: string;
+  help: string | null;
+  required: boolean;
+  choices: { id: string; label: string }[];
+  /** Asked only after this answer to an earlier question. */
+  shownFor: { question: string; is: (value: unknown) => boolean } | null;
+}
+export type HealthValues = Record<string, unknown>;
+/** The studio's optional health questions, and what somebody chose to say. */
 export interface HealthView {
-  answer: string;
-  version: number;
-  confirmedOn: Day;
+  /** Null: nothing is asked now; what was said before may still be read and taken back. */
+  form: { language: string; intro: string | null; questions: HealthQuestion[]; consent: string; version: number } | null;
+  given: {
+    /** Waits for the second yes: nobody on the staff reads it until then. */
+    waiting: boolean;
+    /** The yes that is waited for is this reader's. */
+    yours: boolean;
+    lines: { question: string; answer: string }[];
+    values: HealthValues;
+    confirmedOn: Day | null;
+    /** Deleted then, unless somebody says it is still right. */
+    keptUntil: Day | null;
+  } | null;
+  /** Why this person can't answer now: their guardian does, or their date of birth is not known. */
+  stop: "guardian" | "born" | null;
+  /** Both a young person and their guardian agree. */
+  both: boolean;
 }
 export interface AccountView {
   rules: { version: number; from: Moment; signedAt: Moment | null; body: string } | null;
-  /** Null: the studio asks no health questions, or Adminium can't keep them yet. */
-  health: { given: HealthView | null } | null;
+  /** Null: the studio asks no health questions. */
+  health: HealthView | null;
   keptSignedIn: boolean;
 }
 
@@ -715,6 +759,10 @@ export interface MemberPort {
   wallet(): Promise<Wallet>;
   mayPause(membershipId: string): Promise<PauseAnswer>;
   pause(membershipId: string, periods: number): Promise<{ url: string | null }>;
+  /** The payment page of a pause that waits for its fee. */
+  payPause(membershipId: string): Promise<{ url: string | null }>;
+  /** Take a pause back before it begins, or end one that runs. */
+  resume(membershipId: string): Promise<{ url: string | null }>;
   answerPrice(membershipId: string, accept: boolean): Promise<void>;
   manage(membershipId: string): Promise<{ url: string | null }>;
   /** Take a cancellation back while the membership still runs. */
@@ -737,13 +785,21 @@ export interface MemberPort {
   account(): Promise<AccountView>;
   saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void>;
   saveLanguage(language: string): Promise<void>;
-  saveHealth(answer: string): Promise<void>;
-  dropHealth(): Promise<void>;
+  /** The health questions of a child one follows, or one's own. */
+  health(forId: string | null): Promise<HealthView | null>;
+  /** Kept only with the yes to `version`'s words. `waiting`: a second person has to agree first. */
+  saveHealth(values: HealthValues, version: number, language: string, forId: string | null): Promise<"kept" | "waiting">;
+  /** The second yes, or "still right" for another year. */
+  agreeHealth(what: "agree" | "confirm", version: number, forId: string | null): Promise<void>;
+  dropHealth(forId: string | null): Promise<void>;
   /** One's own data as a file. A `SignInError` "step-up" asks for a fresh sign-in first, as does `erase`. */
   download(): Promise<{ blob: Blob; filename: string }>;
   /** Empty one's own details and end every sign-in. `kept`: packs and gift cards that keep the name until they are used up. */
   erase(): Promise<{ kept: number }>;
   addChild(name: string, born: Day): Promise<void>;
   inviteTeen(childId: string, email: string): Promise<void>;
-  inviteGuardian(email: string): Promise<void>;
+  /** Ask a second guardian to follow a child. */
+  inviteGuardian(childId: string, email: string): Promise<void>;
+  /** Say yes to a link that waits, or end it. */
+  answerLink(ask: LinkAsk, yes: boolean): Promise<void>;
 }
