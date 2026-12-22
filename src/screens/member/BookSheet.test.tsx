@@ -17,6 +17,17 @@ async function sheetFor(as: string | null, sessionId: string, more: WorldOptions
 const foot = () => textOf(dialog().querySelector(".sheet-foot"));
 
 describe("with something that covers the class", () => {
+  it("says so where a place is left but every spot is taken or out of order, and books nothing", async () => {
+    const { sheet } = await sheetFor("lena", "s1017-1000-ref", {
+      prepare: (w) => {
+        const real = w.mayBook.bind(w);
+        w.mayBook = async (...ask) => { const a = await real(...ask); return { ...a, spots: a.spots!.map((s) => (s.state === "free" ? { ...s, state: "taken" as const } : s)) }; };
+      },
+    });
+    expect(textOf(sheet)).toContain("No spot is free");
+    expect(has(sheet, /^Book/)).toBe(false);
+    expect(foot()).toBe("Back to the timetable");
+  });
   it("a pack: what is left, until when, the spot, the free time, and a button that says what it uses", async () => {
     const { sheet, world } = await sheetFor("lena", "s1017-1000-ref");
     expect(textOf(sheet)).toContain("Ten Classes · 7 left, until 14 Oct 2027 · uses 1");

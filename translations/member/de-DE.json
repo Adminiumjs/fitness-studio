@@ -126,6 +126,8 @@
   "spot.offUntil": "Außer Betrieb bis {day}",
   "spot.noNames": "Belegte Plätze zeigen nie einen Namen.",
   "spot.needed": "Wähle zuerst einen Platz.",
+  "spot.none": "Kein Platz ist frei",
+  "spot.noneSub": "Was funktioniert, ist belegt, der Rest ist außer Betrieb.",
   "rules.titleVersion": "Hausordnung · Fassung {n} · {day}",
   "rules.first": "Erste Buchung",
   "rules.before": "Vor deinem ersten Kurs",

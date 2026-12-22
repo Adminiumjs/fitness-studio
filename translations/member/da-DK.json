@@ -126,6 +126,8 @@
   "spot.offUntil": "Ude af drift til {day}",
   "spot.noNames": "Optagne pladser viser aldrig et navn.",
   "spot.needed": "Vælg først en plads.",
+  "spot.none": "Ingen plads er ledig",
+  "spot.noneSub": "De, der virker, er optaget, resten er ude af drift.",
   "rules.titleVersion": "Husregler · Version {n} · {day}",
   "rules.first": "Første booking",
   "rules.before": "Før dit første hold",

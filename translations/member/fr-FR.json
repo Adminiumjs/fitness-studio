@@ -126,6 +126,8 @@
   "spot.offUntil": "Hors service jusqu'au {day}",
   "spot.noNames": "Une place prise n'affiche jamais de nom.",
   "spot.needed": "Choisissez d'abord une place.",
+  "spot.none": "Aucune place n'est libre",
+  "spot.noneSub": "Celles qui fonctionnent sont prises, les autres sont hors service.",
   "rules.titleVersion": "Règlement · Version {n} · {day}",
   "rules.first": "Première réservation",
   "rules.before": "Avant votre premier cours",

@@ -290,6 +290,10 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
       ),
     );
 
+  // A class with a place left and no spot to stand on: the rest are out of order, so nothing here can be booked.
+  if (answer.spots !== null && spot === null && answer.refusal === null)
+    return wrap(title, <>{head}<State tone="t-n" icon="users-round" title={t("spot.none")}>{t("spot.noneSub")}</State>{spots}</>, <Btn wide onClick={close}>{t("book.back")}</Btn>);
+
   if (mine === undefined && answer.askBorn)
     return wrap(title, <>{head}{answer.refusal !== null ? <RefusalState refusal={answer.refusal} session={session} name={null} /> : <span className="eyebrow">{t("book.nothing")}</span>}<BornQuestion port={port} forId={forId} name={null} why="buy" onKept={asked.reload} /></>);
 

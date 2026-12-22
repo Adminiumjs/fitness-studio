@@ -126,6 +126,8 @@
   "spot.offUntil": "Mimo provoz do {day}",
   "spot.noNames": "U obsazených míst se jméno nikdy neukazuje.",
   "spot.needed": "Nejdřív si vyberte místo.",
+  "spot.none": "Žádné místo není volné",
+  "spot.noneSub": "Funkční jsou obsazená, ostatní jsou mimo provoz.",
   "rules.titleVersion": "Pravidla studia · Verze {n} · {day}",
   "rules.first": "První rezervace",
   "rules.before": "Než přijdete poprvé",

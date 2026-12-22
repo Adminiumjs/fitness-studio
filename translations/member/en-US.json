@@ -126,6 +126,8 @@
   "spot.offUntil": "Out of order until {day}",
   "spot.noNames": "Taken spots never show a name.",
   "spot.needed": "Choose a spot first.",
+  "spot.none": "No spot is free",
+  "spot.noneSub": "The ones that work are taken, the rest are out of order.",
   "rules.titleVersion": "House rules · Version {n} · {day}",
   "rules.first": "First booking",
   "rules.before": "Before your first class",

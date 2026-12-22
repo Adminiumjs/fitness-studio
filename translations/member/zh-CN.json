@@ -126,6 +126,8 @@
   "spot.offUntil": "停用至 {day}",
   "spot.noNames": "已占的位置不会显示姓名。",
   "spot.needed": "请先选择位置。",
+  "spot.none": "没有空位",
+  "spot.noneSub": "可用的已被占，其余停用。",
   "rules.titleVersion": "守则 · 第 {n} 版 · {day}",
   "rules.first": "首次预订",
   "rules.before": "第一次上课之前",

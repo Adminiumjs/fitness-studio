@@ -126,6 +126,8 @@
   "spot.offUntil": "معطّل حتى {day}",
   "spot.noNames": "الأماكن المحجوزة لا تُظهر أسماء.",
   "spot.needed": "اختر مكانًا أولًا.",
+  "spot.none": "لا يوجد مكان شاغر",
+  "spot.noneSub": "الأماكن العاملة محجوزة والباقي معطّل.",
   "rules.titleVersion": "قواعد الاستوديو · الإصدار {n} · {day}",
   "rules.first": "أول حجز",
   "rules.before": "قبل حصتك الأولى",
