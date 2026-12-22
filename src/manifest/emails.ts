@@ -30,6 +30,7 @@ const COMMON: Marks = {
   "{SC}": "{{practice.strikes_count}}",
   "{SD}": "{{practice.strikes_days}}",
   "{SB}": "{{practice.strikes_block_days}}",
+  "{PM}": "{{practice.pass_minutes}}",
 };
 /** A class, as the row the mail is about reads it. */
 const ofBooking: Marks = { "{T}": "{{booking.title}}", "{D}": "{{booking.starts_at.day_month}}", "{H}": "{{booking.starts_at.time}}", "{WHO}": "{{booking.person.name}}", "{A}": "{{booking.mail_fee.money}}" };
@@ -212,7 +213,7 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     case "member_ending":
       return [heading, when("membership.paid_through", lines("until", [n.until, "{{membership.paid_through}}"])), body(), membership];
     case "member_ended":
-      return [heading, body(), note("data", w.mail.member_ended.data), button(w.button.prices, page("prices"))];
+      return [heading, body(), button(w.button.prices, page("prices")), note("data", w.mail.member_ended.data)];
     case "pause_fee":
       return [heading, lines("pause", [n.from, "{{pause.from_on}}"], [n.until, "{{pause.until_on}}"], [n.toPay, "{A}"]), body(), ...pay];
     case "pause_booked":

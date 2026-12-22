@@ -18,7 +18,7 @@ export const CS_CZ: MailWords = {
     staff: "Tento e-mail dostáváte, protože pracujete ve studiu {STUDIO}.",
   },
   mail: {
-    booked: { s: "Rezervováno: {T}, {D}, {H}", p: "Místo je rezervované.", h: "{T}: rezervováno", b: "Propustka se v účtu objeví hodinu před lekcí." },
+    booked: { s: "Rezervováno: {T}, {D}, {H}", p: "Místo je rezervované.", h: "{T}: rezervováno", b: "Propustka se v účtu objeví {PM} minut před lekcí." },
     reminder: { s: "Připomínka: {T}, {D}, {H}", p: "Brzy na viděnou.", h: "Připomínka: {T}" },
     booking_cancelled: { s: "Zrušeno: {T}, {D}, {H}", p: "Zrušení přišlo včas.", h: "Rezervace je zrušená", b: "Zrušení přišlo včas. Co rezervace použila nebo stála, se vrátí." },
     class_cancelled: { s: "Zrušeno studiem: {T}, {D}, {H}", p: "Omlouváme se. Lekce se neuskuteční.", h: "Museli jsme zrušit lekci {T}", b: "Omlouváme se. Lekce se neuskuteční.", member: "Z členství se nic nepoužilo.", other: "Co rezervace použila nebo stála, se vrátí." },
@@ -44,7 +44,7 @@ export const CS_CZ: MailWords = {
     member_failed: { s: "Vaše platba za {P} neprošla", p: "Zkontrolujte prosím způsob platby.", h: "Vaše platba neprošla", b: "Platbu za {P} se nepodařilo strhnout. Zkontrolujte prosím způsob platby, abyste mohli dál rezervovat." },
     member_lapsed: { s: "Vaše členství {P} je pozastavené", p: "Poslední platby neprošly.", h: "Vaše členství je pozastavené", b: "Poslední platby za {P} neprošly. Po jejich zaplacení můžete znovu rezervovat." },
     member_ending: { s: "Vaše členství {P} končí", p: "Rezervovat můžete do posledního dne.", h: "Vaše členství končí", b: "{P} je vypovězené. Rezervovat můžete do posledního dne." },
-    member_ended: { s: "Vaše členství {P} skončilo", p: "Děkujeme, že jste u nás cvičili.", h: "Vaše členství skončilo", b: "{P} skončilo. Děkujeme, že jste u nás cvičili.", data: "Pokud nemáte jiné členství ani permanentku, poznámky personálu o vás za 30 dní smažeme. Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon." },
+    member_ended: { s: "Vaše členství {P} skončilo", p: "Děkujeme, že jste u nás cvičili.", h: "Vaše členství skončilo", b: "{P} skončilo. Děkujeme, že jste u nás cvičili.", data: "Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon. Pokud už u nás účet nechcete, můžete ho tam smazat." },
     pause_fee: { s: "Zaplaťte {A} a pozastavte členství", p: "Pozastavení začne po zaplacení.", h: "K pozastavení zbývá jeden krok", b: "Pozastavení začne po zaplacení poplatku." },
     pause_booked: { s: "Pozastavení je domluvené: od {FD} do {UD}", p: "Během pozastavení se nic nestrhává.", h: "Pozastavení je domluvené", b: "Během pozastavení se nic nestrhává a nelze rezervovat lekce. Lekce rezervované na tu dobu se zdarma zruší." },
     pause_ending: { s: "Pozastavení končí {UD}", p: "Pak vaše členství pokračuje.", h: "Pozastavení končí {UD}", b: "Pak vaše členství pokračuje, přijde další platba a můžete znovu rezervovat." },

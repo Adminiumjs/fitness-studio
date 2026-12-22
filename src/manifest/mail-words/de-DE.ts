@@ -18,7 +18,7 @@ export const DE_DE: MailWords = {
     staff: "Du bekommst diese E-Mail, weil du bei {STUDIO} arbeitest.",
   },
   mail: {
-    booked: { s: "Gebucht: {T}, {D}, {H}", p: "Der Platz ist gebucht.", h: "{T} ist gebucht", b: "Der Pass erscheint eine Stunde vor dem Kurs im Konto." },
+    booked: { s: "Gebucht: {T}, {D}, {H}", p: "Der Platz ist gebucht.", h: "{T} ist gebucht", b: "Der Pass erscheint {PM} Minuten vor dem Kurs im Konto." },
     reminder: { s: "Erinnerung: {T}, {D}, {H}", p: "Bis bald.", h: "Erinnerung: {T}" },
     booking_cancelled: { s: "Abgesagt: {T}, {D}, {H}", p: "Die Absage kam rechtzeitig.", h: "Die Buchung ist abgesagt", b: "Die Absage kam rechtzeitig. Was die Buchung genutzt oder gekostet hat, kommt zurück." },
     class_cancelled: { s: "Vom Studio abgesagt: {T}, {D}, {H}", p: "Es tut uns leid. Dieser Kurs findet nicht statt.", h: "Wir mussten {T} absagen", b: "Es tut uns leid. Dieser Kurs findet nicht statt.", member: "Von der Mitgliedschaft wurde nichts genutzt.", other: "Was die Buchung genutzt oder gekostet hat, kommt zurück." },
@@ -44,7 +44,7 @@ export const DE_DE: MailWords = {
     member_failed: { s: "Deine Zahlung für {P} hat nicht geklappt", p: "Bitte prüfe deine Zahlungsart.", h: "Deine Zahlung hat nicht geklappt", b: "Wir konnten die Zahlung für {P} nicht einziehen. Bitte prüfe deine Zahlungsart, damit du weiter buchen kannst." },
     member_lapsed: { s: "Deine Mitgliedschaft {P} ruht", p: "Die letzten Zahlungen haben nicht geklappt.", h: "Deine Mitgliedschaft ruht", b: "Die letzten Zahlungen für {P} haben nicht geklappt. Sobald sie bezahlt sind, kannst du wieder buchen." },
     member_ending: { s: "Deine Mitgliedschaft {P} endet", p: "Bis zum letzten Tag kannst du buchen.", h: "Deine Mitgliedschaft endet", b: "{P} ist gekündigt. Bis zum letzten Tag kannst du buchen." },
-    member_ended: { s: "Deine Mitgliedschaft {P} ist beendet", p: "Danke, dass du bei uns trainiert hast.", h: "Deine Mitgliedschaft ist beendet", b: "{P} ist beendet. Danke, dass du bei uns trainiert hast.", data: "Wenn du keine andere Mitgliedschaft oder Kurskarte hast, löschen wir die Notizen unseres Teams über dich in 30 Tagen. Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt." },
+    member_ended: { s: "Deine Mitgliedschaft {P} ist beendet", p: "Danke, dass du bei uns trainiert hast.", h: "Deine Mitgliedschaft ist beendet", b: "{P} ist beendet. Danke, dass du bei uns trainiert hast.", data: "Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt. Wenn du kein Konto mehr bei uns möchtest, kannst du es dort löschen." },
     pause_fee: { s: "Zahle {A}, um deine Mitgliedschaft zu pausieren", p: "Die Pause beginnt, sobald das bezahlt ist.", h: "Noch ein Schritt bis zu deiner Pause", b: "Deine Pause beginnt, sobald die Gebühr bezahlt ist." },
     pause_booked: { s: "Deine Pause ist gebucht: {FD} bis {UD}", p: "Während der Pause wird nichts abgebucht.", h: "Deine Pause ist gebucht", b: "Während der Pause wird nichts abgebucht, und du kannst keine Kurse buchen. Kurse, die du für diese Zeit gebucht hast, werden kostenlos abgesagt." },
     pause_ending: { s: "Deine Pause endet am {UD}", p: "Danach läuft deine Mitgliedschaft weiter.", h: "Deine Pause endet am {UD}", b: "Danach läuft deine Mitgliedschaft weiter, die nächste Zahlung wird fällig, und du kannst wieder buchen." },

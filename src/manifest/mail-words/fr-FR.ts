@@ -18,7 +18,7 @@ export const FR_FR: MailWords = {
     staff: "Vous recevez cet e-mail parce que vous travaillez chez {STUDIO}.",
   },
   mail: {
-    booked: { s: "Réservé : {T}, {D}, {H}", p: "La place est réservée.", h: "{T} est réservé", b: "Le pass apparaît dans le compte une heure avant le cours." },
+    booked: { s: "Réservé : {T}, {D}, {H}", p: "La place est réservée.", h: "{T} est réservé", b: "Le pass apparaît dans le compte {PM} minutes avant le cours." },
     reminder: { s: "Rappel : {T}, {D}, {H}", p: "À bientôt.", h: "Rappel : {T}" },
     booking_cancelled: { s: "Annulé : {T}, {D}, {H}", p: "L’annulation est arrivée à temps.", h: "La réservation est annulée", b: "L’annulation est arrivée à temps. Ce que la réservation a utilisé ou coûté est rendu." },
     class_cancelled: { s: "Annulé par le studio : {T}, {D}, {H}", p: "Nous sommes désolés. Ce cours n’aura pas lieu.", h: "Nous avons dû annuler {T}", b: "Nous sommes désolés. Ce cours n’aura pas lieu.", member: "Rien n’a été décompté de l’abonnement.", other: "Ce que la réservation a utilisé ou coûté est rendu." },
@@ -44,7 +44,7 @@ export const FR_FR: MailWords = {
     member_failed: { s: "Votre paiement pour {P} n’a pas abouti", p: "Vérifiez votre moyen de paiement.", h: "Votre paiement n’a pas abouti", b: "Nous n’avons pas pu encaisser le paiement pour {P}. Vérifiez votre moyen de paiement pour pouvoir continuer à réserver." },
     member_lapsed: { s: "Votre abonnement {P} est suspendu", p: "Les derniers paiements n’ont pas abouti.", h: "Votre abonnement est suspendu", b: "Les derniers paiements pour {P} n’ont pas abouti. Vous pourrez réserver à nouveau une fois ces sommes payées." },
     member_ending: { s: "Votre abonnement {P} prend fin", p: "Vous pouvez réserver jusqu’au dernier jour.", h: "Votre abonnement prend fin", b: "{P} est résilié. Vous pouvez réserver jusqu’au dernier jour." },
-    member_ended: { s: "Votre abonnement {P} est terminé", p: "Merci de vous être entraîné chez nous.", h: "Votre abonnement est terminé", b: "{P} est terminé. Merci de vous être entraîné chez nous.", data: "Si vous n’avez pas d’autre abonnement ni de carte, nous supprimons dans 30 jours les notes de l’équipe à votre sujet. Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige." },
+    member_ended: { s: "Votre abonnement {P} est terminé", p: "Merci de vous être entraîné chez nous.", h: "Votre abonnement est terminé", b: "{P} est terminé. Merci de vous être entraîné chez nous.", data: "Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige. Si vous ne voulez plus de compte chez nous, vous pouvez l’y supprimer." },
     pause_fee: { s: "Payez {A} pour mettre votre abonnement en pause", p: "La pause commence une fois la somme payée.", h: "Encore une étape avant votre pause", b: "Votre pause commence une fois les frais payés." },
     pause_booked: { s: "Votre pause est réservée : du {FD} au {UD}", p: "Rien n’est débité pendant la pause.", h: "Votre pause est réservée", b: "Pendant la pause, rien n’est débité et aucun cours ne peut être réservé. Les cours réservés pour cette période sont annulés sans frais." },
     pause_ending: { s: "Votre pause se termine le {UD}", p: "Ensuite, votre abonnement continue.", h: "Votre pause se termine le {UD}", b: "Ensuite, votre abonnement continue, le prochain paiement est dû et vous pouvez réserver à nouveau." },

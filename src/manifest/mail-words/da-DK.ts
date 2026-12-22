@@ -18,7 +18,7 @@ export const DA_DK: MailWords = {
     staff: "Du får denne e-mail, fordi du arbejder hos {STUDIO}.",
   },
   mail: {
-    booked: { s: "Booket: {T}, {D}, {H}", p: "Pladsen er booket.", h: "{T} er booket", b: "Passet vises i kontoen en time før holdet." },
+    booked: { s: "Booket: {T}, {D}, {H}", p: "Pladsen er booket.", h: "{T} er booket", b: "Passet vises i kontoen {PM} minutter før holdet." },
     reminder: { s: "Påmindelse: {T}, {D}, {H}", p: "Vi ses snart.", h: "Påmindelse: {T}" },
     booking_cancelled: { s: "Afmeldt: {T}, {D}, {H}", p: "Afbuddet kom i tide.", h: "Bookingen er afmeldt", b: "Afbuddet kom i tide. Det, bookingen brugte eller kostede, kommer tilbage." },
     class_cancelled: { s: "Aflyst af studiet: {T}, {D}, {H}", p: "Vi beklager. Holdet bliver ikke til noget.", h: "Vi måtte aflyse {T}", b: "Vi beklager. Holdet bliver ikke til noget.", member: "Der blev ikke brugt noget af medlemskabet.", other: "Det, bookingen brugte eller kostede, kommer tilbage." },
@@ -44,7 +44,7 @@ export const DA_DK: MailWords = {
     member_failed: { s: "Din betaling for {P} gik ikke igennem", p: "Tjek, hvordan du betaler.", h: "Din betaling gik ikke igennem", b: "Vi kunne ikke trække betalingen for {P}. Tjek, hvordan du betaler, så du kan blive ved med at booke." },
     member_lapsed: { s: "Dit medlemskab {P} er sat i bero", p: "De seneste betalinger gik ikke igennem.", h: "Dit medlemskab er sat i bero", b: "De seneste betalinger for {P} gik ikke igennem. Du kan booke igen, når de er betalt." },
     member_ending: { s: "Dit medlemskab {P} slutter", p: "Du kan booke til og med den sidste dag.", h: "Dit medlemskab slutter", b: "{P} er opsagt. Du kan booke til og med den sidste dag." },
-    member_ended: { s: "Dit medlemskab {P} er slut", p: "Tak, fordi du trænede hos os.", h: "Dit medlemskab er slut", b: "{P} er slut. Tak, fordi du trænede hos os.", data: "Hvis du ikke har et andet medlemskab eller klippekort, sletter vi personalets noter om dig om 30 dage. Vi gemmer betalingsbilag, så længe loven kræver det." },
+    member_ended: { s: "Dit medlemskab {P} er slut", p: "Tak, fordi du trænede hos os.", h: "Dit medlemskab er slut", b: "{P} er slut. Tak, fordi du trænede hos os.", data: "Vi gemmer betalingsbilag, så længe loven kræver det. Vil du ikke længere have en konto hos os, kan du slette den der." },
     pause_fee: { s: "Betal {A} for at sætte dit medlemskab på pause", p: "Pausen starter, når det er betalt.", h: "Ét skridt mere til din pause", b: "Din pause starter, når gebyret er betalt." },
     pause_booked: { s: "Din pause er booket: fra {FD} til {UD}", p: "Der trækkes intet under pausen.", h: "Din pause er booket", b: "Under pausen trækkes der intet, og der kan ikke bookes hold. Hold, du har booket i den tid, afmeldes uden udgift." },
     pause_ending: { s: "Din pause slutter {UD}", p: "Derefter fortsætter dit medlemskab.", h: "Din pause slutter {UD}", b: "Derefter fortsætter dit medlemskab, den næste betaling forfalder, og du kan booke igen." },

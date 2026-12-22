@@ -33,4 +33,5 @@ export const PENDING: Pending[] = [
   { id: "proof-door", what: "A word to the app when a cancellation for a serious reason opens and when it is decided", untilThen: "No proof can be asked for" },
   { id: "holidays", what: "Holiday calendars offered to this app", untilThen: "Closures are typed in" },
   { id: "pack-scope", what: "A pack usable from a day, and valid at some locations only (Offers)", untilThen: "A pack is valid at every location from the day it is paid; `pack_product_locations` holds nobody to it" },
+  { id: "notes-go", what: "Rows of an app that go by themselves after a time: staff's notes, 30 days after somebody's last membership or pack", untilThen: "The studio deletes them by hand; no e-mail promises more" },
 ];

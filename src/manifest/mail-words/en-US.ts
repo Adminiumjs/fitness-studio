@@ -3,7 +3,7 @@
  * lose a line another has. A mark in braces is a value, filled by `emails.ts` (`MARKS`):
  *
  *   {T} the class · {D} its day · {DAY} its date in full · {H} its time · {WHO} who is booked · {STUDIO} the studio
- *   {UD} {UH} until when something is open · {N} classes · {A} an amount · {P} a membership plan · {NAME} somebody
+ *   {PM} minutes before a class · {SC} {SD} {SB} the rule for late cancels · {UD} {UH} until when something is open · {N} classes · {A} an amount · {P} a membership plan · {NAME} somebody
  *
  * A class mail goes to the person and to their guardians, so it names who is booked and never says "you are booked".
  * No mail names a reason, anything about health, or what somebody else owes.
@@ -26,7 +26,7 @@ export const EN_US = {
     staff: "You get this e-mail because you work at {STUDIO}.",
   },
   mail: {
-    booked: { s: "Booked: {T}, {D}, {H}", p: "The place is booked.", h: "{T} is booked", b: "The pass appears in the account an hour before the class." },
+    booked: { s: "Booked: {T}, {D}, {H}", p: "The place is booked.", h: "{T} is booked", b: "The pass appears in the account {PM} minutes before the class." },
     reminder: { s: "Reminder: {T}, {D}, {H}", p: "See you soon.", h: "Reminder: {T}" },
     booking_cancelled: { s: "Cancelled: {T}, {D}, {H}", p: "It was cancelled in time.", h: "The booking is cancelled", b: "It was cancelled in time. What it used or cost comes back." },
     class_cancelled: { s: "Cancelled by the studio: {T}, {D}, {H}", p: "We are sorry. This class won’t take place.", h: "We had to cancel {T}", b: "We are sorry. This class won’t take place.", member: "Nothing was used from the membership.", other: "What the booking used or cost comes back." },
@@ -52,7 +52,7 @@ export const EN_US = {
     member_failed: { s: "Your payment for {P} didn’t go through", p: "Please check how you pay.", h: "Your payment didn’t go through", b: "We couldn’t collect the payment for {P}. Please check how you pay, so that you can keep booking." },
     member_lapsed: { s: "Your membership {P} is on hold", p: "The last payments didn’t go through.", h: "Your membership is on hold", b: "The last payments for {P} didn’t go through. You can book again once they are paid." },
     member_ending: { s: "Your membership {P} is ending", p: "You can book until its last day.", h: "Your membership is ending", b: "{P} is cancelled. You can book until its last day." },
-    member_ended: { s: "Your membership {P} has ended", p: "Thank you for training with us.", h: "Your membership has ended", b: "{P} has ended. Thank you for training with us.", data: "If you hold no other membership or pack, we delete our staff’s notes about you in 30 days. We keep payment records for as long as the law requires." },
+    member_ended: { s: "Your membership {P} has ended", p: "Thank you for training with us.", h: "Your membership has ended", b: "{P} has ended. Thank you for training with us.", data: "We keep payment records for as long as the law requires. If you don’t want an account with us any more, you can delete it there." },
     pause_fee: { s: "Pay {A} to pause your membership", p: "The pause starts once this is paid.", h: "One more step to your pause", b: "Your pause starts once the fee is paid." },
     pause_booked: { s: "Your pause is booked: from {FD} to {UD}", p: "Nothing is charged during the pause.", h: "Your pause is booked", b: "During the pause nothing is charged and no classes can be booked. Classes you booked for that time are cancelled at no cost." },
     pause_ending: { s: "Your pause ends on {UD}", p: "After that your membership continues.", h: "Your pause ends on {UD}", b: "After that your membership continues, the next payment is due, and you can book again." },

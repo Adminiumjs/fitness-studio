@@ -25517,7 +25517,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "The pass appears in the account an hour before the class."
+                  "The pass appears in the account {{practice.pass_minutes}} minutes before the class."
                 ],
                 "tone": "muted"
               }
@@ -25646,7 +25646,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Der Pass erscheint eine Stunde vor dem Kurs im Konto."
+                  "Der Pass erscheint {{practice.pass_minutes}} Minuten vor dem Kurs im Konto."
                 ],
                 "tone": "muted"
               }
@@ -25775,7 +25775,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Le pass apparaît dans le compte une heure avant le cours."
+                  "Le pass apparaît dans le compte {{practice.pass_minutes}} minutes avant le cours."
                 ],
                 "tone": "muted"
               }
@@ -25904,7 +25904,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Passet vises i kontoen en time før holdet."
+                  "Passet vises i kontoen {{practice.pass_minutes}} minutter før holdet."
                 ],
                 "tone": "muted"
               }
@@ -26033,7 +26033,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Propustka se v účtu objeví hodinu před lekcí."
+                  "Propustka se v účtu objeví {{practice.pass_minutes}} minut před lekcí."
                 ],
                 "tone": "muted"
               }
@@ -26162,7 +26162,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "تظهر التذكرة في الحساب قبل الحصة بساعة."
+                  "تظهر التذكرة في الحساب قبل الحصة بـ {{practice.pass_minutes}} دقيقة."
                 ],
                 "tone": "muted"
               }
@@ -26291,7 +26291,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "通行码会在课前一小时出现在账户中。"
+                  "通行码会在课前 {{practice.pass_minutes}} 分钟出现在账户中。"
                 ],
                 "tone": "muted"
               }
@@ -26420,7 +26420,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "通行碼會在課前一小時出現在帳戶中。"
+                  "通行碼會在課前 {{practice.pass_minutes}} 分鐘出現在帳戶中。"
                 ],
                 "tone": "muted"
               }
@@ -41374,21 +41374,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "If you hold no other membership or pack, we delete our staff’s notes about you in 30 days. We keep payment records for as long as the law requires."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "See the prices",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "We keep payment records for as long as the law requires. If you don’t want an account with us any more, you can delete it there."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41415,21 +41415,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Wenn du keine andere Mitgliedschaft oder Kurskarte hast, löschen wir die Notizen unseres Teams über dich in 30 Tagen. Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Preise ansehen",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt. Wenn du kein Konto mehr bei uns möchtest, kannst du es dort löschen."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41456,21 +41456,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Si vous n’avez pas d’autre abonnement ni de carte, nous supprimons dans 30 jours les notes de l’équipe à votre sujet. Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Voir les prix",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige. Si vous ne voulez plus de compte chez nous, vous pouvez l’y supprimer."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41497,21 +41497,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Hvis du ikke har et andet medlemskab eller klippekort, sletter vi personalets noter om dig om 30 dage. Vi gemmer betalingsbilag, så længe loven kræver det."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Se priserne",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Vi gemmer betalingsbilag, så længe loven kræver det. Vil du ikke længere have en konto hos os, kan du slette den der."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41538,21 +41538,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Pokud nemáte jiné členství ani permanentku, poznámky personálu o vás za 30 dní smažeme. Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Zobrazit ceny",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon. Pokud už u nás účet nechcete, můžete ho tam smazat."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41579,21 +41579,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "إن لم تكن لديك عضوية أو باقة أخرى نحذف ملاحظات الفريق عنك بعد 30 يومًا. نحتفظ بسجلات الدفع ما دام القانون يطلب ذلك."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "اعرض الأسعار",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "نحتفظ بسجلات الدفع ما دام القانون يطلب ذلك. إن لم تعد تريد حسابًا لدينا فيمكنك حذفه من هناك."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41620,21 +41620,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "如果你没有其他会籍或课程卡，我们会在 30 天后删除员工关于你的备注。付款记录按法律要求保留。"
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "查看价格",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "付款记录按法律要求保留。如果你不再需要账户，可以在账户中删除。"
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -41661,21 +41661,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "如果你沒有其他會籍或課程卡，我們會在 30 天後刪除員工關於你的備註。付款記錄依法律要求保留。"
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "查看價格",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "付款記錄依法律要求保留。如果你不再需要帳戶，可以在帳戶中刪除。"
+                ],
+                "tone": "muted"
               }
             }
           ],

@@ -77,4 +77,6 @@ and up to two million euros a year).
 
 - Read the requests, returned debits and fees on **Today**.
 - Take somebody who left off your staff list the same day.
+- Delete your team's notes about people who are no longer members, 30 days after they left at the latest. The app doesn't do it
+  for you yet.
 - Check that your e-mail address still works. Members' answers go there.
