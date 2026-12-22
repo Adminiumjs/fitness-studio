@@ -8,7 +8,7 @@ import { num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { isoWeek } from "../../lib/week.ts";
-import { classesOn, houseOf, isPast, klassOf, lapsedOf, nameIn, rowsFor, setting, TAKES, todayOf, unsignedOf, type House, type Klass } from "../../staff/facts.ts";
+import { classesOn, houseOf, isPast, klassOf, lacksAges, lapsedOf, nameIn, rowsFor, setting, TAKES, todayOf, unsignedOf, type House, type Klass } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Count, Item, Kpi, Kpis, Link, None, Panel, Pending, Table } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -33,6 +33,8 @@ interface Day {
   blocked: { id: string; name: string; until: string }[];
   refused: number;
   noPay: Klass[];
+  /** Children's classes nobody can book online until they say their ages: the names, for whoever can put it right. */
+  noAges: string[];
   /** Money the studio took itself for a class that gives it back: only the studio can. */
   back: { id: string; person: string; name: string; amount: number }[];
   /** Late cancels with a reason to show that nobody answered, by class. */
@@ -80,6 +82,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     blocked: people.filter((p) => str(p["blocked_until"]) !== null && !isPast(port, str(p["blocked_until"])) && (place === null || p["home_location_id"] === place)).map((p) => ({ id: String(p["id"]), name: str(p["name"]) ?? "", until: String(p["blocked_until"]) })),
     refused: refusals.filter((r) => here(r)).length,
     noPay: ahead.map(klassOf).filter((c) => c.state === "planned"),
+    noAges: port.me().can("class_types", "update") ? [...house.types.values()].filter(lacksAges).map((k) => str(k["name"]) ?? "") : [],
     back: back.filter((b) => here(b)).map((b) => ({ id: String(b["id"]), person: String(b["payer_id"] ?? b["person_id"]), name: name.get(String(b["payer_id"] ?? b["person_id"])) ?? "", amount: num(b["to_give_back"]) ?? 0 })),
     reasons: reasons.filter((b) => here(b)).map((b) => String(b["session_id"])),
   };
@@ -160,7 +163,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
   const press = usePress();
   const owner = port.me().role === "owner";
   const where = place === null ? null : nameIn(d.house.places, place);
-  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0) + d.back.length + (d.reasons.length > 0 ? 1 : 0);
+  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0) + (d.noAges.length > 0 ? 1 : 0) + d.back.length + (d.reasons.length > 0 ? 1 : 0);
   return (
     <Panel title={t("needs.title")} right={<Count n={n} tone={n > 0 ? "t-warn" : "t-n"} />}>
       <ul>
@@ -201,6 +204,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
         ))}
         {d.refused > 0 ? <Item icon="calendar-x" tone="var(--warn)" title={t("needs.refused", { n: d.refused })} sub={t("needs.refusedSub")} action={<Btn small onClick={() => goStaff("schedule")}>{t("s.open")}</Btn>} /> : null}
         {d.noPay.length > 0 ? <Item icon="triangle-alert" tone="var(--warn)" title={t("needs.noPay", { n: d.noPay.length })} sub={rich("needs.noPaySub", { name: <bdi>{nameIn(d.house.teachers, d.noPay[0]!.teacherId)}</bdi>, when: f.when(d.noPay[0]!.startsAt) })} action={<Btn small onClick={() => goStaff("instructors")}>{t("s.open")}</Btn>} /> : null}
+        {d.noAges.length > 0 ? <Item icon="triangle-alert" tone="var(--warn)" title={t("needs.noAges", { n: d.noAges.length })} sub={<><bdi>{d.noAges.join(", ")}</bdi> · {t("needs.noAgesSub")}</>} action={<Btn small onClick={() => goStaff("places", "kinds")}>{t("s.open")}</Btn>} /> : null}
       </ul>
       {waive !== null ? <WaiveFee port={port} fee={waive} onClose={(done) => { setWaive(null); if (done) tell(t("waive.done")); }} /> : null}
     </Panel>

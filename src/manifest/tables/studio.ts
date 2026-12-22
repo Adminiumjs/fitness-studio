@@ -251,8 +251,9 @@ export const CLASS_TYPES: Table = table(
     fk("drop_in_id", "drop_ins", "Single class price", true),
     // An open class anybody may come to. An empty price is not one: a class with neither is booked by nobody online.
     bool("free", "Free", false),
-    int("age_from", "From age", { ...opt, rules: { validation: { min: 0, max: 99 } } }),
-    int("age_to", "To age", { ...opt, rules: { validation: { min: 0, max: 99 }, notBefore: { column: "age_from" } } }),
+    // A children's class says for which ages it is: that is what keeps everybody else out of it.
+    int("age_from", "From age", { ...opt, rules: { validation: { min: 0, max: 99 }, requiredWhen: { column: "kind", in: ["kids"] } } }),
+    int("age_to", "To age", { ...opt, rules: { validation: { min: 0, max: 99 }, notBefore: { column: "age_from" }, requiredWhen: { column: "kind", in: ["kids"] } } }),
     int("places", "Places, when fewer than the room's", { ...opt, rules: { validation: { min: 1, max: 500 } } }),
     int("kept_for_walk_ins", "Places kept for the desk", { default: 0, rules: { validation: { min: 0, max: 100 } } }),
     bool("list_on", "Has a waiting list", true),

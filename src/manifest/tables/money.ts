@@ -87,9 +87,10 @@ export const ORDERS: Table = table(
     at("terms_accepted_at", "Terms accepted", opt),
     // Two boxes, neither ticked for anybody: use it at once, and know that a pack used up can't be given back.
     bool("early_use", "Asked to use it within the withdrawal period", false),
-    // Not asked for at once: good from the day after the withdrawal period. The day of the order is not counted.
-    date("ordered_on", "Ordered on", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
-    date("usable_from", "Usable from", { ...opt, rules: { stamp: { set: { addDays: { date: "ordered_on", days: 15 } }, on: "create", strict: true } } }),
+    // Not asked for at once: good from the day after the withdrawal period. That runs from the payment, which for a link sent
+    // by the desk may come days after the order; the day of the payment is not counted.
+    date("paid_on", "Paid on (day)", { ...opt, rules: { stamp: { set: "today", on: { column: "state", values: ["paid"] } } } }),
+    date("usable_from", "Usable from", { ...opt, rules: { stamp: { set: { addDays: { date: "paid_on", days: 15 } }, on: { column: "state", values: ["paid"] }, strict: true } } }),
     flag("starts_at_once", "Usable at once", { or: [eq("early_use", true), eq("channel", "desk")] }),
     bool("knows_used_up", "Knows a used-up pack can't be given back", false),
     int("classes_sold", "Classes bought", { default: 0, rules: { rollup: { from: "order_lines", via: "order_id", sum: "classes" } } }),

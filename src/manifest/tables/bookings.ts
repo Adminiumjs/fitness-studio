@@ -150,10 +150,18 @@ export const BOOKINGS: Table = table(
     flag("marks", "Leaves a mark", {
       and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false)],
     }),
-    int("class_fee", "The flat fee applies", { ...opt, rules: copied("session_id", "fee_applies") }),
-    money("class_fee_amount", "Flat fee", { ...opt, rules: copied("session_id", "fee_amount") }),
+    // The flat fee as they were told it when they booked, and as the class has it now. What is charged is the lower: a studio
+    // that raises it raises it for bookings to come, and one that lowers it, or stops charging it, does so for everybody.
+    int("class_fee", "Flat fee when booked: applies", { ...opt, rules: copied("session_id", "fee_applies") }),
+    money("class_fee_amount", "Flat fee when booked", { ...opt, rules: copied("session_id", "fee_amount") }),
+    int("fee_now", "Flat fee now: applies", { ...opt, rules: followed("session_id", "fee_applies") }),
+    money("fee_now_amount", "Flat fee now", { ...opt, rules: followed("session_id", "fee_amount") }),
+    money("late_fee", "Flat fee for a late cancel", {
+      ...opt,
+      rules: { formula: { if: [{ and: [eq("way", "membership"), eq("class_fee", 1), { gt: [{ coalesce: ["fee_now", "class_fee"] }, 0] }] }, { min: ["class_fee_amount", { coalesce: ["fee_now_amount", "class_fee_amount"] }] }, NOTHING] } },
+    }),
     flag("charges_fee", "Charges the flat fee", {
-      and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false), eq("class_fee", 1)],
+      and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false), { gt: [zero("late_fee"), 0] }],
     }),
     // Reminded only when booked before the reminder would go: whoever books this evening's class has just been told all of it.
     int("reminder_kind", "Reminder of this kind of class (hours)", { ...opt, rules: copied("class_type_id", "reminder_hours") }),
@@ -161,7 +169,7 @@ export const BOOKINGS: Table = table(
     flag("reminds", "Is reminded", { gt: [{ hoursBetween: ["booked_at", "starts_at"] }, { coalesce: ["reminder_kind", { coalesce: ["reminder_studio", 24] }] }] }),
     // ── what its e-mails say: filled only where the line is true, since a line with an empty value is left out ──
     int("mail_mark", "E-mail: counts as a mark", { ...opt, rules: { formula: { if: [eq("marks", 1), 1, NOTHING] } } }),
-    money("mail_fee", "E-mail: flat fee that may follow", { ...opt, rules: { formula: { if: [eq("charges_fee", 1), "class_fee_amount", NOTHING] } } }),
+    money("mail_fee", "E-mail: flat fee that may follow", { ...opt, rules: { formula: { if: [eq("charges_fee", 1), "late_fee", NOTHING] } } }),
     int("mail_kept", "E-mail: class or price kept", { ...opt, rules: { formula: { if: [{ and: [{ or: [eq("way", "pack"), eq("way", "single")] }, { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false)] }, 1, NOTHING] } } }),
     int("mail_member", "E-mail: booked with a membership", { ...opt, rules: { formula: { if: [eq("way", "membership"), 1, NOTHING] } } }),
   ],

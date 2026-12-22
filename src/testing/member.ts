@@ -58,8 +58,8 @@ export async function joinOnDemo(server: Server, staff: Caller, url: string): Pr
   if (res.status !== 200) throw new Error(`the demo sign-up at ${url}: ${String(res.status)} ${(await res.text()).slice(0, 400)}`);
 }
 
-/** Pay on Adminium's own page with the demo service, as whoever rehearses: the money lands before this returns. */
-export async function payOnDemo(server: Server, staff: Caller, payUrl: string): Promise<void> {
+/** Pay on Adminium's own page with the demo service, as whoever rehearses: the money lands before this returns, but for a card that settles late. */
+export async function payOnDemo(server: Server, staff: Caller, payUrl: string, card: "succeeds" | "settles-late" = "succeeds"): Promise<void> {
   const token = new URL(payUrl, server.base).pathname.split("/").filter((p) => p !== "").at(-1)!;
   const c = ok(await staff.get<{ data?: { id: string; salt: string; difficulty: number }; id?: string; salt?: string; difficulty?: number }>(`/pay/api/${token}/challenge`));
   const { id, salt, difficulty } = (c.data ?? c) as { id: string; salt: string; difficulty: number };
@@ -71,7 +71,7 @@ export async function payOnDemo(server: Server, staff: Caller, payUrl: string): 
   };
   const started = await go(`/pay/api/${token}/checkout`, { source: "demo" }, { "x-adminium-proof": `${id}.${solve(salt, difficulty)}` });
   const attempt = new URL(started["url"]!, server.base).pathname.split("/").at(-1)!;
-  const done = await go(`/pay/api/demo/${attempt}`, { action: "succeeds" });
+  const done = await go(`/pay/api/demo/${attempt}`, { action: card });
   ok(await staff.get(`/pay/api/back/${done["back"]!.split("/").at(-1)!.split("?")[0]!}`));
 }
 /** The small sum Adminium asks of a visitor's browser. */

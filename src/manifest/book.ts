@@ -18,8 +18,8 @@ export const BOOK = {
     starts: "starts_at",
     ends: "ends_at",
     where: [oneOf("state", "planned")],
-    // A private is booked by the desk.
-    public: [oneOf("kind", "class", "kids")],
+    // A private is booked by the desk, and so is a children's class that doesn't say its ages.
+    public: [oneOf("open_online", 1)],
     closed: oneOf("state", "cancelled"),
     opens: "opens_at",
     membersOpen: "members_open_at",

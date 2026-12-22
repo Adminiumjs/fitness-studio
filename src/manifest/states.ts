@@ -7,8 +7,11 @@ import { DESK, MANAGER } from "./role-keys.ts";
 
 const states = (column: string, initial: string, moves: Record<string, unknown[]>, more: Record<string, unknown> = {}) => ({ column, initial, moves, ...more });
 
-/** Until the cut-off of the class, or a later moment for somebody moved up from the list, or the start when neither is set. */
-const CUT_OFF = { column: "promoted_free_until", or: [{ column: "cancel_until" }, { column: "starts_at" }] };
+/**
+ * Until the cut-off of the class, or the moment somebody moved up from the list was given: the later of the two, so a class
+ * moved to another day takes nothing away. (`cancel_until` is never empty on a class: a studio with no cut-off has its start.)
+ */
+const CUT_OFF = { column: "promoted_free_until", or: [{ column: "cancel_until" }], latest: true };
 const STARTS = { column: "starts_at" };
 /** The class is still open to changes: planned, or taught and within its corrections. */
 const OPEN_CLASS = { linked: [{ via: "session_id", where: [{ column: "state", in: ["planned", "taught"] }] }] };
@@ -16,6 +19,8 @@ const PLANNED_CLASS = { linked: [{ via: "session_id", where: [{ column: "state",
 
 /** The class was called off: whatever became of the booking, it is closed and everything given back. */
 const CLOSED = { to: "class_cancelled", roles: [MANAGER, DESK] };
+/** Somebody came, missed it or cancelled late: given back only by calling the class itself off, never one booking of it. */
+const CLOSED_WITH_CLASS = { ...CLOSED, requires: { linked: [{ via: "session_id", where: [{ column: "state", eq: "cancelled" }] }] } };
 
 export const STATES: Record<string, Record<string, unknown>> = {
   // A cancelled class stays cancelled: its slot makes no other that day, and members were told.
@@ -46,13 +51,13 @@ export const STATES: Record<string, Record<string, unknown>> = {
         // Paid a moment ago and not written down yet: the cancel is asked again, or its refund would find nothing to give.
         { to: "cancelled", requires: { time: { before: CUT_OFF }, noPaymentInFlight: true } },
         { to: "late_cancelled", requires: { time: { after: CUT_OFF, before: STARTS }, noPaymentInFlight: true } },
-        CLOSED,
+        { ...CLOSED, requires: { noPaymentInFlight: true } },
       ],
       // The corrections: somebody marked missed who came, and the other way round.
-      attended: [{ to: "no_show", roles: [MANAGER, DESK, "instructor"], requires: OPEN_CLASS }, CLOSED],
-      no_show: [{ to: "attended", requires: OPEN_CLASS }, CLOSED],
+      attended: [{ to: "no_show", roles: [MANAGER, DESK, "instructor"], requires: OPEN_CLASS }, CLOSED_WITH_CLASS],
+      no_show: [{ to: "attended", requires: OPEN_CLASS }, CLOSED_WITH_CLASS],
       // A late cancel taken back is the same row, before the class starts. One in time gave everything back: a new one is made.
-      late_cancelled: [{ to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }, CLOSED],
+      late_cancelled: [{ to: "booked", requires: { ...PLANNED_CLASS, time: { before: STARTS } } }, CLOSED_WITH_CLASS],
       cancelled: [],
       class_cancelled: [],
       lapsed: [],

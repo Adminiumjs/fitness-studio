@@ -84,14 +84,21 @@ describe("a refusal", () => {
 
 describe("a cancel", () => {
   const none = { kind: null, mark: false, fee: null };
-  const with_ = (more: Partial<SheetBooking>) => cancelOf({ ...sheet, booking: { id: "1", state: "booked", way: "pack", name: "Ten Classes", spot: "s7", freeUntil: "2026-10-16T20:00:00Z", late: true, loses: none, ...more } })!;
+  const with_ = (more: Partial<SheetBooking>, lateFee: number | null = null) => cancelOf({ ...sheet, booking: { id: "1", state: "booked", way: "pack", name: "Ten Classes", spot: "s7", freeUntil: "2026-10-16T20:00:00Z", late: true, loses: none, ...more } }, lateFee)!;
   it("free, or late with exactly what is lost", () => {
     expect(with_({ late: false }).outcome).toBe("free");
     expect(with_({ loses: { ...none, kind: "credit" } })).toMatchObject({ outcome: "late-credit", used: "Ten Classes", excusable: false });
-    expect(with_({ way: "membership", loses: { kind: "count", mark: true, fee: "10.00" } })).toMatchObject({ outcome: "late-fee", fee: 10, excusable: true });
+    expect(with_({ way: "membership", loses: { kind: "count", mark: true, fee: "10.00" } }, 10)).toMatchObject({ outcome: "late-fee", fee: 10, excusable: true });
     expect(with_({ way: "single", loses: { ...none, kind: "price" } }).outcome).toBe("late-price");
   });
+  it("the flat fee is the booking's own, whatever the class says by now", () => {
+    const raised = { way: "membership" as const, loses: { kind: "count" as const, mark: true, fee: "10.00" } };
+    expect(with_(raised, 5)).toMatchObject({ outcome: "late-fee", fee: 5 });
+    // Told of none when they booked.
+    expect(with_(raised, null)).toMatchObject({ outcome: "late-nothing", fee: null });
+    expect(with_({ ...raised, late: false }, 5).fee).toBeNull();
+  });
   it("nothing to cancel is no answer", () => {
-    expect(cancelOf(sheet)).toBeNull();
+    expect(cancelOf(sheet, null)).toBeNull();
   });
 });

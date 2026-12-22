@@ -189,7 +189,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     return p;
   };
 
-  const cutOff = (b: Row, s: Row): string => str(b["promoted_free_until"]) ?? str(s["cancel_until"]) ?? String(s["starts_at"]);
+  const cutOff = (b: Row, s: Row): string => [str(b["promoted_free_until"]), str(s["cancel_until"])].filter((x) => x !== null).sort((x, y) => Date.parse(y) - Date.parse(x))[0] ?? String(s["starts_at"]);
   const sheet = (session: string, who: Who): DeskSheet => {
     const s = sessionOf(session);
     const p = personOf(who);

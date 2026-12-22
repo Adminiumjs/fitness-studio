@@ -134,3 +134,6 @@ export async function placesOf(port: StaffPort): Promise<{ id: string; name: str
   const own = new Set(seen.flat().map((r) => String(r["location_id"])));
   return own.size === 0 ? all : all.filter((p) => own.has(p.id));
 }
+
+/** A children's class in use that doesn't say for which ages it is: Adminium lets nobody book it online (one from before ages had to be said). */
+export const lacksAges = (kind: Row): boolean => kind["kind"] === "kids" && yes(kind["active"]) && (num(kind["age_from"]) === null || num(kind["age_to"]) === null);

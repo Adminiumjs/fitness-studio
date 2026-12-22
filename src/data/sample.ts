@@ -243,14 +243,14 @@ function build(): Rows {
       const withdrawn = v["state"] === "ended";
       add("orders", {
         created_at: v["bought"], person_id: person(v["holder"]), proved: true, location_id: place(m.location), channel: v["inPerson"] === true ? "desk" : "online", prepared_by: staffName(v["soldBy"]), state: withdrawn ? "withdrawn" : "paid",
-        vat_rate: studio.vat, currency: "EUR", paid_at: m.at, terms_accepted_at: v["bought"], ordered_on: day(v["bought"]), usable_from: addDays(day(v["bought"]), 15), early_use: v["earlyUse"] ?? false, knows_used_up: v["earlyUse"] ?? false, classes_used: Number(v["usedEarlier"] ?? 0) + usesOf(v["id"]),
+        vat_rate: studio.vat, currency: "EUR", paid_at: m.at, terms_accepted_at: v["bought"], paid_on: day(String(m.at)), usable_from: addDays(day(String(m.at)), 15), early_use: v["earlyUse"] ?? false, knows_used_up: v["earlyUse"] ?? false, classes_used: Number(v["usedEarlier"] ?? 0) + usesOf(v["id"]),
       }, `order:${v["id"]}`);
       add("order_lines", { order_id: link(`order:${v["id"]}`), kind: "pack", pack_product_id: link(`pack:${v["product"]}`), for_person_id: person(v["earmarkedFor"] ?? v["holder"]) });
       pending.push(() => payment(m, { order_id: link(`order:${v["id"]}`) }, withdrawn ? { refunded: euros(-MONEY.find((one) => one.kind === "refund" && one.ref === m.ref)!.gross) } : {}));
     } else if (m.product === "pause-fee") pending.push(() => payment(m, { pause_id: link(`pause:${m.ref!}`) }));
   }
   for (const o of list("orders")) {
-    add("orders", { created_at: o["started"], person_id: person(o["person"]), proved: true, location_id: place(o["location"]), channel: "online", state: "lapsed", vat_rate: studio.vat, currency: "EUR", ordered_on: day(o["started"]), usable_from: addDays(day(o["started"]), 15), pay_until: plusHours(o["started"], 0.5) }, `order:${o["id"]}`);
+    add("orders", { created_at: o["started"], person_id: person(o["person"]), proved: true, location_id: place(o["location"]), channel: "online", state: "lapsed", vat_rate: studio.vat, currency: "EUR", pay_until: plusHours(o["started"], 0.5) }, `order:${o["id"]}`);
     add("order_lines", { order_id: link(`order:${o["id"]}`), kind: "pack", pack_product_id: link(`pack:${o["what"]}`), for_person_id: person(o["person"]) });
   }
 

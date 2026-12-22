@@ -67,7 +67,7 @@ export const PUBLIC_ACCESS = [
     name: "children",
     methods: ["GET"],
     select: SESSION_SEEN,
-    filters: [{ column: "kind", op: "eq", value: "kids" }, { column: "state", op: "in", value: ["planned", "taught", "cancelled"] }, { column: "starts_at", op: "from-today" }],
+    filters: [{ column: "kind", op: "eq", value: "kids" }, { column: "open_online", op: "eq", value: 1 }, { column: "state", op: "in", value: ["planned", "taught", "cancelled"] }, { column: "starts_at", op: "from-today" }],
     level: "verified",
     family: true,
   },
@@ -145,7 +145,7 @@ export const PUBLIC_ACCESS = [
   { table: "people", name: "child", methods: ["GET"], select: ["id", "name", "born_on"], claimedBy: { table: "people", column: "id" }, level: "verified", guardian: true },
   { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id", "reminders", "texts_ok"], writable: ["name", "phone", "language", "home_location_id", "reminders", "texts_ok"], textConsent: TEXT_CONSENT, claimedBy: { table: "people", column: "id" }, level: "verified" },
   // Booked, cancelled and given up through Adminium's own door, for oneself or for a child one follows.
-  { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused", "excused_asked_at"], ...mine, guardian: true, book: { guardian: true } },
+  { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused", "excused_asked_at", "late_fee"], ...mine, guardian: true, book: { guardian: true } },
   // The house rules, signed by typing one's name: for oneself, or by a guardian for their child. Adminium writes the moment.
   { table: "rule_signatures", methods: ["GET", "POST"], select: ["id", "version", "signed_at"], writable: ["rules_id", "typed_name"], defaults: { where: "online" }, ...mine, guardian: { writes: ["POST"], stamp: "given_by_id" } },
   // A pack, bought for oneself or for a child one follows: an order with its one line, then paid on Adminium's own page. An
@@ -156,7 +156,9 @@ export const PUBLIC_ACCESS = [
   { table: "orders", name: "buy_for", methods: ["POST"], ...ORDER, writable: [...ORDER.writable, "child_pack_id"], requires: ["child_pack_id"], agrees: [{ column: "child_pack_id", path: ["intro"], eq: { value: false } }], claimedBy: { table: "people", column: "for_person_id" }, level: "verified", guardian: { writes: ["POST"], stamp: "bought_by_id", only: true } },
   // One the desk prepared: the ticks and the yes are the buyer's own, and stand once it is paid (`states.ts`).
   { table: "orders", name: "prepared", methods: ["PATCH"], select: ["id", "state"], writable: ORDER_SAID, ...mine },
-  { table: "orders", methods: ["GET"], select: ["id", "ref", "state", "channel", "created_at", "pay_until", "total", "vat", "currency", "paid_at", "early_use", "no_right", "refund", "usable_from", "starts_at_once"], ...mine },
+  // Without what a withdrawal would give back: it falls as each class begins, which tells a guardian whose link has ended
+  // when the child trains. The withdrawal itself says it.
+  { table: "orders", methods: ["GET"], select: ["id", "ref", "state", "channel", "created_at", "pay_until", "total", "vat", "currency", "paid_at", "early_use", "no_right", "usable_from", "starts_at_once"], ...mine },
   { table: "order_lines", methods: ["GET"], select: ["id", "order_id", "kind", "pack_product_id", "name", "classes", "valid_days", "for_person_id", "only_at", "amount"], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
   { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "due_on", "waive_until", "asked_at"], claimedBy: { table: "people", column: "payer_id" }, level: "verified" },
   { table: "withdrawals", methods: ["GET"], select: ["id", "order_id", "received_at", "refund_by", "classes_used", "classes_sold", "kept", "refund", "refunded_at", "state"], ...mine },

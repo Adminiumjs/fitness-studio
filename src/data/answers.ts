@@ -157,11 +157,14 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
   };
 }
 
-/** What a cancel costs now, from the same sheet. */
-export function cancelOf(sheet: Sheet): CancelAnswer | null {
+/**
+ * What a cancel costs now, from the same sheet. The flat fee is the booking's own (`late_fee`): never more than they were told
+ * when they booked, whatever the class says since.
+ */
+export function cancelOf(sheet: Sheet, lateFee: number | null): CancelAnswer | null {
   const b = sheet.booking;
   if (b === null) return null;
-  const fee = amount(b.loses.fee);
+  const fee = b.late && b.way === "membership" && lateFee !== null && lateFee > 0 ? lateFee : null;
   return {
     outcome: !b.late ? "free" : b.loses.kind === "credit" ? "late-credit" : b.loses.kind === "price" ? "late-price" : fee !== null ? "late-fee" : "late-nothing",
     way: b.way ?? "free", used: b.name, fee, until: b.freeUntil, excusable: b.late && b.way === "membership" && fee !== null,

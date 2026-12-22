@@ -5,7 +5,7 @@
  * A fee is asked of whoever pays: the member, or a child's guardian. A parent who still pays the membership and no longer
  * follows the child is asked for none, since the fee would tell them where the child was; staff decide.
  */
-const FEE = { when: { table: "bookings", column: "charges_fee", to: [1] }, make: "fees", link: "booking_id", values: { payer_id: { from: "payer_id" }, amount: { from: "class_fee_amount" } } };
+const FEE = { when: { table: "bookings", column: "charges_fee", to: [1] }, make: "fees", link: "booking_id", values: { payer_id: { from: "payer_id" }, amount: { from: "late_fee" } } };
 
 interface Issue { key: string; when: { table: string; column: string; to: number[] }; where: { column: string; in: (number | string)[] }[]; make: string; link: string; values: Record<string, { from: string }> }
 export const ISSUES: Issue[] = [

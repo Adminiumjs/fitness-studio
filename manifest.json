@@ -3311,6 +3311,12 @@
               "validation": {
                 "min": 0,
                 "max": 99
+              },
+              "requiredWhen": {
+                "column": "kind",
+                "in": [
+                  "kids"
+                ]
               }
             }
           },
@@ -3335,6 +3341,12 @@
               },
               "notBefore": {
                 "column": "age_from"
+              },
+              "requiredWhen": {
+                "column": "kind",
+                "in": [
+                  "kids"
+                ]
               }
             }
           },
@@ -6783,13 +6795,7 @@
               "zh-CN": "起始年龄",
               "zh-TW": "起始年齡"
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "class_type_id",
-                "from": "age_from"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "age_to",
@@ -6804,11 +6810,60 @@
               "zh-CN": "截止年龄",
               "zh-TW": "截止年齡"
             },
-            "nullable": true,
+            "nullable": true
+          },
+          {
+            "ref": "open_online",
+            "type": "int",
+            "label": {
+              "en-US": "Bookable online",
+              "de-DE": "Online buchbar",
+              "fr-FR": "Réservable en ligne",
+              "da-DK": "Kan bookes online",
+              "cs-CZ": "Lze rezervovat online",
+              "ar-EG": "يمكن حجزها عبر الإنترنت",
+              "zh-CN": "可在线预订",
+              "zh-TW": "可線上預約"
+            },
+            "default": 0,
             "rules": {
-              "copy": {
-                "via": "class_type_id",
-                "from": "age_to"
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "kind",
+                          "class"
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "kind",
+                              "kids"
+                            ]
+                          },
+                          {
+                            "gte": [
+                              "age_from",
+                              0
+                            ]
+                          },
+                          {
+                            "gte": [
+                              "age_to",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -8302,6 +8357,24 @@
                 {
                   "via": "class_type_id",
                   "column": "list_on"
+                }
+              ]
+            },
+            {
+              "column": "age_from",
+              "takes": [
+                {
+                  "via": "class_type_id",
+                  "column": "age_from"
+                }
+              ]
+            },
+            {
+              "column": "age_to",
+              "takes": [
+                {
+                  "via": "class_type_id",
+                  "column": "age_to"
                 }
               ]
             },
@@ -12891,14 +12964,14 @@
             "ref": "class_fee",
             "type": "int",
             "label": {
-              "en-US": "The flat fee applies",
-              "de-DE": "Die Pauschale gilt",
-              "fr-FR": "Le forfait s’applique",
-              "da-DK": "Det faste gebyr gælder",
-              "cs-CZ": "Paušál platí",
-              "ar-EG": "يسري الرسم الثابت",
-              "zh-CN": "适用固定费用",
-              "zh-TW": "適用固定費用"
+              "en-US": "Flat fee when booked: applies",
+              "de-DE": "Pauschale bei der Buchung: gilt",
+              "fr-FR": "Forfait lors de la réservation : s'applique",
+              "da-DK": "Fast gebyr ved booking: gælder",
+              "cs-CZ": "Paušál při rezervaci: platí",
+              "ar-EG": "الرسم الثابت عند الحجز: يسري",
+              "zh-CN": "预订时的固定费用：适用",
+              "zh-TW": "預約時的固定費用：適用"
             },
             "nullable": true,
             "rules": {
@@ -12912,20 +12985,131 @@
             "ref": "class_fee_amount",
             "type": "money",
             "label": {
-              "en-US": "Flat fee",
-              "de-DE": "Pauschale",
-              "fr-FR": "Forfait",
-              "da-DK": "Fast gebyr",
-              "cs-CZ": "Paušál",
-              "ar-EG": "رسم ثابت",
-              "zh-CN": "固定费用",
-              "zh-TW": "固定費用"
+              "en-US": "Flat fee when booked",
+              "de-DE": "Pauschale bei der Buchung",
+              "fr-FR": "Forfait lors de la réservation",
+              "da-DK": "Fast gebyr ved booking",
+              "cs-CZ": "Paušál při rezervaci",
+              "ar-EG": "الرسم الثابت عند الحجز",
+              "zh-CN": "预订时的固定费用",
+              "zh-TW": "預約時的固定費用"
             },
             "nullable": true,
             "rules": {
               "copy": {
                 "via": "session_id",
                 "from": "fee_amount"
+              }
+            }
+          },
+          {
+            "ref": "fee_now",
+            "type": "int",
+            "label": {
+              "en-US": "Flat fee now: applies",
+              "de-DE": "Pauschale jetzt: gilt",
+              "fr-FR": "Forfait actuel : s'applique",
+              "da-DK": "Fast gebyr nu: gælder",
+              "cs-CZ": "Paušál nyní: platí",
+              "ar-EG": "الرسم الثابت الآن: يسري",
+              "zh-CN": "现在的固定费用：适用",
+              "zh-TW": "現在的固定費用：適用"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "fee_applies",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "fee_now_amount",
+            "type": "money",
+            "label": {
+              "en-US": "Flat fee now",
+              "de-DE": "Pauschale jetzt",
+              "fr-FR": "Forfait actuel",
+              "da-DK": "Fast gebyr nu",
+              "cs-CZ": "Paušál nyní",
+              "ar-EG": "الرسم الثابت الآن",
+              "zh-CN": "现在的固定费用",
+              "zh-TW": "現在的固定費用"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "session_id",
+                "from": "fee_amount",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "late_fee",
+            "type": "money",
+            "label": {
+              "en-US": "Flat fee for a late cancel",
+              "de-DE": "Pauschale bei später Absage",
+              "fr-FR": "Forfait pour annulation tardive",
+              "da-DK": "Fast gebyr ved sen afmelding",
+              "cs-CZ": "Paušál za pozdní zrušení",
+              "ar-EG": "رسم ثابت للإلغاء المتأخر",
+              "zh-CN": "迟取消的固定费用",
+              "zh-TW": "遲取消的固定費用"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "way",
+                          "membership"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "class_fee",
+                          1
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "fee_now",
+                              "class_fee"
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "min": [
+                      "class_fee_amount",
+                      {
+                        "coalesce": [
+                          "fee_now_amount",
+                          "class_fee_amount"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -12983,9 +13167,14 @@
                         ]
                       },
                       {
-                        "eq": [
-                          "class_fee",
-                          1
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "late_fee",
+                              0
+                            ]
+                          },
+                          0
                         ]
                       }
                     ]
@@ -13141,7 +13330,7 @@
                       1
                     ]
                   },
-                  "class_fee_amount",
+                  "late_fee",
                   {
                     "div": [
                       1,
@@ -13284,10 +13473,9 @@
             ],
             "public": [
               {
-                "column": "kind",
+                "column": "open_online",
                 "in": [
-                  "class",
-                  "kids"
+                  1
                 ]
               }
             ],
@@ -13831,11 +14019,9 @@
                       "or": [
                         {
                           "column": "cancel_until"
-                        },
-                        {
-                          "column": "starts_at"
                         }
-                      ]
+                      ],
+                      "latest": true
                     }
                   },
                   "noPaymentInFlight": true
@@ -13850,11 +14036,9 @@
                       "or": [
                         {
                           "column": "cancel_until"
-                        },
-                        {
-                          "column": "starts_at"
                         }
-                      ]
+                      ],
+                      "latest": true
                     },
                     "before": {
                       "column": "starts_at"
@@ -13868,7 +14052,10 @@
                 "roles": [
                   "manager",
                   "desk"
-                ]
+                ],
+                "requires": {
+                  "noPaymentInFlight": true
+                }
               }
             ],
             "attended": [
@@ -13901,7 +14088,20 @@
                 "roles": [
                   "manager",
                   "desk"
-                ]
+                ],
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "session_id",
+                      "where": [
+                        {
+                          "column": "state",
+                          "eq": "cancelled"
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             ],
             "no_show": [
@@ -13929,7 +14129,20 @@
                 "roles": [
                   "manager",
                   "desk"
-                ]
+                ],
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "session_id",
+                      "where": [
+                        {
+                          "column": "state",
+                          "eq": "cancelled"
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             ],
             "late_cancelled": [
@@ -13959,7 +14172,20 @@
                 "roles": [
                   "manager",
                   "desk"
-                ]
+                ],
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "session_id",
+                      "where": [
+                        {
+                          "column": "state",
+                          "eq": "cancelled"
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
             ],
             "cancelled": [],
@@ -16562,23 +16788,28 @@
             }
           },
           {
-            "ref": "ordered_on",
+            "ref": "paid_on",
             "type": "date",
             "label": {
-              "en-US": "Ordered on",
-              "de-DE": "Bestellt am",
-              "fr-FR": "Commandé le",
-              "da-DK": "Bestilt den",
-              "cs-CZ": "Objednáno dne",
-              "ar-EG": "تاريخ الطلب",
-              "zh-CN": "下单日期",
-              "zh-TW": "下單日期"
+              "en-US": "Paid on (day)",
+              "de-DE": "Bezahlt am (Tag)",
+              "fr-FR": "Payé le (jour)",
+              "da-DK": "Betalt den (dag)",
+              "cs-CZ": "Zaplaceno dne",
+              "ar-EG": "تاريخ الدفع (اليوم)",
+              "zh-CN": "付款日期",
+              "zh-TW": "付款日期"
             },
             "nullable": true,
             "rules": {
               "stamp": {
                 "set": "today",
-                "on": "create"
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "paid"
+                  ]
+                }
               }
             }
           },
@@ -16600,11 +16831,16 @@
               "stamp": {
                 "set": {
                   "addDays": {
-                    "date": "ordered_on",
+                    "date": "paid_on",
                     "days": 15
                   }
                 },
-                "on": "create",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "paid"
+                  ]
+                },
                 "strict": true
               }
             }
@@ -24030,6 +24266,7 @@
             "free",
             "age_from",
             "age_to",
+            "open_online",
             "room_id",
             "location_id",
             "instructor_id",
@@ -24082,6 +24319,8 @@
             "slot_id",
             "slot_on",
             "class_type_id",
+            "age_from",
+            "age_to",
             "room_id",
             "instructor_id",
             "usual_instructor_id",
@@ -24551,6 +24790,7 @@
             "free",
             "age_from",
             "age_to",
+            "open_online",
             "room_id",
             "location_id",
             "instructor_id",
@@ -25624,6 +25864,11 @@
           "value": "kids"
         },
         {
+          "column": "open_online",
+          "op": "eq",
+          "value": 1
+        },
+        {
           "column": "state",
           "op": "in",
           "value": [
@@ -26067,7 +26312,8 @@
         "promoted",
         "refilled",
         "excused",
-        "excused_asked_at"
+        "excused_asked_at",
+        "late_fee"
       ],
       "claimedBy": {
         "table": "people",
@@ -26274,7 +26520,6 @@
         "paid_at",
         "early_use",
         "no_right",
-        "refund",
         "usable_from",
         "starts_at_once"
       ],
@@ -27202,7 +27447,7 @@
           "from": "payer_id"
         },
         "amount": {
-          "from": "class_fee_amount"
+          "from": "late_fee"
         }
       },
       "where": [
@@ -27230,7 +27475,7 @@
           "from": "payer_id"
         },
         "amount": {
-          "from": "class_fee_amount"
+          "from": "late_fee"
         }
       },
       "where": [

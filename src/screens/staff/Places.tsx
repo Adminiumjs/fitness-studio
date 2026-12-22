@@ -8,7 +8,7 @@ import { addDays } from "../../i18n/format.ts";
 import { classIcon } from "../../components/icons.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { firstName, houseOf, nameIn, setting, todayOf, type House } from "../../staff/facts.ts";
+import { firstName, houseOf, lacksAges, nameIn, setting, todayOf, type House } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Facts, None, Panel, Pending, Stack, Table, Tabs } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -143,7 +143,7 @@ function Kinds({ port, d, onOpen }: { port: StaffPort; d: Setup; onOpen: (kind: 
     <Panel title={t("places.kinds")} right={edits ? <Btn small icon="plus" onClick={() => onOpen(null)}>{t("kind.add")}</Btn> : undefined}>
       <Table label={t("places.kinds")} rows={[...d.house.types.values()]} rowKey={(k) => String(k["id"])} columns={[
         { head: t("kind.one"), main: true, cell: (k) => <span className="row" style={{ gap: 8 }}><Icon name={classIcon(str(k["icon"]))} style={{ color: "var(--accent)" }} /><b><bdi>{str(k["name"])}</bdi></b>{yes(k["active"]) ? null : <Chip>{t("s.notInUse")}</Chip>}</span> },
-        { head: t("kind.booked"), cell: (k) => <Chip tone={k["kind"] === "class" ? "t-n" : "t-acc"}>{t(k["kind"] === "kids" ? "kind.kids" : k["kind"] === "private" ? "kind.private" : "kind.class")}</Chip> },
+        { head: t("kind.booked"), cell: (k) => <span className="row wrap" style={{ gap: 4 }}><Chip tone={k["kind"] === "class" ? "t-n" : "t-acc"}>{t(k["kind"] === "kids" ? "kind.kids" : k["kind"] === "private" ? "kind.private" : "kind.class")}</Chip>{lacksAges(k) ? <Chip tone="t-warn">{t("kind.noAges")}</Chip> : null}</span> },
         { head: t("kind.level"), cell: (k) => <bdi>{str(k["level"]) ?? <None />}</bdi> },
         { head: t("kind.min"), figure: true, cell: (k) => num(k["minutes"]) },
         { head: t("kind.price"), figure: true, cell: (k) => { const p = num(d.drops.find((x) => x["id"] === k["drop_in_id"])?.["price"]); return p === null ? <None /> : f.money(p); } },

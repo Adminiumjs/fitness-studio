@@ -56,6 +56,8 @@ const NO_TEXTS = "0";
 const PACKS_HELD = "offers_vouchers_verified";
 const reasonOf = (error: unknown): string | null => (error instanceof PublicApiError || error instanceof DoorError ? String((error instanceof DoorError ? error.details : error.params)["reason"] ?? "") || null : null);
 /** A no of a family's or a buyer's door, told apart from a line that broke. */
+/** The later of two moments: a class moved to another day has its own free time again, beside the one a place from the list was given. */
+const laterOf = (a: string | null, b: string | null): string | null => (a === null || (b !== null && Date.parse(b) > Date.parse(a)) ? b : a);
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
   if (error instanceof PublicApiError && error.code === "PUBLIC_LIMIT_REACHED") throw new TooMany();
@@ -192,7 +194,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         const way = r["way"];
         return {
           id: String(r["id"]), sessionId: String(r["session_id"]), forId, title: str(r["title"]) ?? s?.title ?? "", startsAt: starts, endsAt: s?.endsAt ?? starts, locationId: String(r["location_id"]), roomId: s?.roomId ?? null,
-          way: way === "membership" || way === "pack" || way === "free" ? way : "single", used: null, spot: await spotName(idOf(r["spot_id"])), state: r["state"] as Booking["state"], cancelUntil: str(r["promoted_free_until"]) ?? str(r["cancel_until"]), promoted: yes(r["promoted"]), fee: null,
+          way: way === "membership" || way === "pack" || way === "free" ? way : "single", used: null, spot: await spotName(idOf(r["spot_id"])), state: r["state"] as Booking["state"], cancelUntil: laterOf(str(r["promoted_free_until"]), str(r["cancel_until"])), promoted: yes(r["promoted"]), fee: null,
         };
       }),
     );
@@ -452,7 +454,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     mayCancel: async (booking) => {
       need("book");
-      const answer = cancelOf(await sheet(booking.sessionId, booking.forId));
+      const [now_, rows] = await Promise.all([sheet(booking.sessionId, booking.forId), booking.forId === null ? all("bookings") : ofChild("bookings", booking.forId)]);
+      const answer = cancelOf(now_, num(rows.find((r) => String(r["id"]) === booking.id)?.["late_fee"]));
       if (answer === null) throw new Refused({ why: "over" });
       return answer;
     },

@@ -92,6 +92,8 @@ const TIMETABLE = {
     { column: "cancel_until", hoursBefore: level("cancel_hours"), neverEarlier: true },
     { column: "list_cutoff_at", hoursBefore: level("list_cutoff_hours") },
     { column: "list_on", takes: [{ via: "class_type_id", column: "list_on" }] },
+    { column: "age_from", takes: [{ via: "class_type_id", column: "age_from" }] },
+    { column: "age_to", takes: [{ via: "class_type_id", column: "age_to" }] },
     { column: "fee_applies", takes: [setting("fee_applies")] },
     { column: "fee_amount", takes: [setting("fee_amount")] },
     { column: "online_places", of: "places", less: [{ via: "class_type_id", column: "kept_for_walk_ins" }] },
@@ -123,8 +125,11 @@ export const SESSIONS: Table = table(
     money("drop_in_price", "Price for one class", { ...opt, rules: copied("drop_in_id", "price") }),
     bool("drop_in_desk_only", "Sold at the desk only", false, { nullable: true, rules: copied("drop_in_id", "desk_only") }),
     bool("free", "Free", false, { nullable: true, rules: copied("class_type_id", "free") }),
-    int("age_from", "From age", { ...opt, rules: copied("class_type_id", "age_from") }),
-    int("age_to", "To age", { ...opt, rules: copied("class_type_id", "age_to") }),
+    // As its kind has them now (`rules` above), so ages set later count for the classes there are.
+    int("age_from", "From age", opt),
+    int("age_to", "To age", opt),
+    // Booked on the page: an ordinary class, and a children's class that says its ages. One without them is the desk's.
+    int("open_online", "Bookable online", { default: 0, rules: { formula: { if: [{ or: [{ eq: ["kind", "class"] }, { and: [{ eq: ["kind", "kids"] }, { gte: ["age_from", 0] }, { gte: ["age_to", 0] }] }] }, 1, 0] } } }),
     fk("room_id", "rooms", "Room"),
     fk("location_id", "locations", "Location", true, { rules: { copy: { via: "room_id", from: "location_id", mode: "always" } } }),
     fk("instructor_id", "instructors", "Instructor", true),

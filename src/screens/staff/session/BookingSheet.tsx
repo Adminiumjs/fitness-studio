@@ -25,7 +25,8 @@ export function BookingSheet({ port, klass, seat, spots, onClose }: { port: Staf
   const [excused, setExcused] = useState(yes(seat.row["excused"]));
   const read = useRead(() => (seat.state === "booked" || seat.state === "held" ? port.desk.sheet(klass.id, { person: seat.person }) : Promise.resolve(null)), [port, seat.id]);
   const booking = read.status === "ready" ? read.value?.booking ?? null : null;
-  const fee = num(booking?.loses.fee);
+  // The booking's own: never more than they were told when they booked.
+  const fee = booking?.late === true && booking.loses.kind === "count" ? num(seat.row["late_fee"]) : null;
   // Excused: no mark counts, and Adminium waives the flat fee with it.
   const excuse = async () => { await port.update("bookings", seat.id, { excused }); };
   /** They said they have a reason to show: no fee is asked for until somebody answers. */

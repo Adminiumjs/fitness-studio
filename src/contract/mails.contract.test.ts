@@ -35,7 +35,7 @@ const day = (n: number) => iso(n * 24).slice(0, 10);
 /**
  * The rows are laid here by hand, one state after the other, so that every mail can be read once. Adminium lets nobody do
  * that where a door keeps a table (a place, a waiting list, a pause): those words are taken out for this file alone.
- * `doors.contract.test.ts` walks the doors themselves.
+ * The `doors-*` files walk the doors themselves.
  */
 const withoutDoors = (manifest: Row): void => {
   for (const t of (manifest["requiredSchema"] as { tables: Row[] }).tables) delete t["book"];
