@@ -102,7 +102,7 @@ function problems(now: number, date: string): string[] {
     if (once.has(key)) wrong("bookings", b, "the same person twice in a class");
     once.add(key);
   }
-  for (const w of rows("waiting_list")) if (["waiting", "offered"].includes(String(w["state"])) && time(sessions.get(w["session_id"])!["starts_at"]) <= now) wrong("waiting_list", w, "waits for a class that has begun");
+  for (const w of rows("waiting_list")) if (["waiting", "offered"].includes(String(w["state"])) && time(sessions.get(w["session_id"])!["starts_at"]) - 2 * 3_600_000 <= now) wrong("waiting_list", w, "waits on a list that has closed");
   for (const f of rows("fees")) if (f["state"] === "waiting" && time(f["waive_until"]) <= now) wrong("fees", f, "waits past its hour");
   for (const m of rows("memberships")) if (m["state"] === "active" && m["renews_at"] !== null && time(m["renews_at"]) <= now) wrong("memberships", m, "should have renewed");
 

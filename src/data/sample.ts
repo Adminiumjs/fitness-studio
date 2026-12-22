@@ -334,10 +334,10 @@ function build(): Built {
     const s = sessions.get(w["session"])!;
     const starts = `${String(s["date"])} ${String(s["start"])}`;
     const open = !over(w["session"]) && ["waiting", "offered"].includes(w["state"]);
-    // An offer stands until it lapses; a place on the list until the class begins.
+    // An offer stands until it lapses; a place on the list until the list closes, some hours before the class.
     const phase: Phase | undefined = !open ? undefined
       : w["state"] === "offered" ? { from: w["offeredAt"], to: w["offerUntil"], before: { state: "waiting", offered_at: null, offer_until: null }, after: { state: "closed", lapsed_at: w["offerUntil"] } }
-      : { from: w["joinedAt"], to: starts, ...(recent(w["joinedAt"]) ? { before: "skip" as const } : {}), after: { state: "closed" } };
+      : { from: w["joinedAt"], to: String(s["listCutoff"] ?? starts), ...(recent(w["joinedAt"]) ? { before: "skip" as const } : {}), after: { state: "closed" } };
     add("waiting_list", { session_id: link(`session:${w["session"]}`), person_id: person(w["person"]), joined_at: w["joinedAt"], state: over(w["session"]) ? (w["state"] === "booked" ? "booked" : "closed") : LIST_STATES[w["state"]], offered_at: w["offeredAt"], offer_until: w["offerUntil"], lapsed_at: w["state"] === "lapsed" ? w["offerUntil"] : undefined, booking_id: w["booking"] === undefined ? undefined : link(`booking:${w["booking"]}`), why: w["why"] }, undefined, phase);
   }
   for (const s of list("strikes")) add("strikes", { created_at: s["at"], booking_id: link(`booking:${s["booking"]}`), person_id: person(s["person"]), kind: s["kind"] === "late_cancel" ? "late_cancelled" : "no_show" });
