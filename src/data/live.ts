@@ -643,7 +643,9 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         return { receivedAt: new Date(now()).toISOString(), what: what.name, used: null, of: null, paid: null, refund: null, sentTo: email };
       }
       const { withdrawal, refund } = await client.payments.withdraw(await ref("orders"), what.id, { legal: { name, email, language } }).catch(notWithdrawn);
-      return { receivedAt: str(withdrawal["received_at"]) ?? new Date(now()).toISOString(), what: what.name, used: num(withdrawal["classes_used"]), of: num(withdrawal["classes_sold"]), paid: what.price, refund: refund === null ? null : Number(refund), sentTo: str(withdrawal["email"]) ?? email };
+      // The door answers with the sums; how many classes were used is on their own row of it.
+      const own = (await listed("withdrawals").catch(() => [] as Row[])).find((w) => String(w["id"]) === String(withdrawal["id"]));
+      return { receivedAt: str(withdrawal["received_at"]) ?? new Date(now()).toISOString(), what: what.name, used: num(own?.["classes_used"]), of: num(own?.["classes_sold"]), paid: what.price, refund: refund === null ? null : Number(refund), sentTo: str(withdrawal["email"]) ?? email };
     },
     withdrawNotice: async (notice, language, key) => {
       try {
