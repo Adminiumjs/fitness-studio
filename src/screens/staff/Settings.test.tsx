@@ -34,6 +34,16 @@ describe("settings", () => {
     expect(textOf(page)).toContain("Notes and coins are never recorded here");
     expect(textOf(page)).not.toMatch(/penalt/i);
   });
+  it("starts a legal text from a draft of the studio's own country, with its own facts in it, and publishes nothing", async () => {
+    const { page } = await openStaff("settings", "katrin");
+    await press(control(page, "Right to withdraw"));
+    const text = dialog()!.querySelector("textarea")!;
+    expect(text.readOnly).toBe(true);
+    expect(text.value).toContain("Sie haben das Recht, binnen vierzehn Tagen");
+    expect(text.value).toContain("Hafenlicht Studio");
+    expect(textOf(dialog())).toContain("Written in German");
+    expect(textOf(dialog())).toContain("Let a lawyer read your pages before you open.");
+  });
   it("refuses a colour white words can't be read on", async () => {
     const { page } = await openStaff("settings", "katrin");
     await type(field(page, "Your colour"), "#ffee00");

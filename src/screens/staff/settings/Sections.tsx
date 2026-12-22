@@ -6,6 +6,8 @@ import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { Choices, Pair, Panel, Select, Switch } from "../../../staff/parts.tsx";
+import { Drafts } from "./Drafts.tsx";
+import type { Row } from "../../../data/rows.ts";
 import { amountOf } from "../prices/PlanSheet.tsx";
 import { DAYS, dayName } from "../Timetable.tsx";
 import { CONSENT_AGE, WHOLE, type SettingsForm, type Text, type Whole } from "./form.ts";
@@ -41,7 +43,7 @@ export function StudioPart({ f, first = false }: P & { first?: boolean }) {
 }
 
 const PROFILES = ["de", "uk", "us", "other"] as const;
-export function LawPart({ f }: P) {
+export function LawPart({ f, settings }: P & { settings?: Row }) {
   const { t } = useI18n();
   return (
     <Panel title={t("lawset.title")} id="set-law">
@@ -51,6 +53,7 @@ export function LawPart({ f }: P) {
       <Pair><Num f={f} name="consent_age" label={t("lawset.age")} hint={t("lawset.ageHint")} /></Pair>
       {f.text.legal_profile === "uk" ? <Note tone="t-warn" icon="triangle-alert">{t("lawset.ukSwitch")}</Note> : null}
       <p className="tiny">{t("lawset.lawyer")}</p>
+      {settings === undefined ? null : <Drafts profile={f.text.legal_profile} settings={settings} />}
     </Panel>
   );
 }
