@@ -62,10 +62,38 @@ const said = (error: unknown): never => {
   throw error;
 };
 
+/** What the studio shows everybody: it changes by the week, not by the minute. */
+const SHELF = new Set(["settings", "locations", "rooms", "spots", "class_types", "class_groups", "drop_ins", "instructors", "closures", "membership_plans", "plan_class_types", "plan_locations", "pack_products", "house_rules"]);
+const SHELF_MS = 180_000;
+const OWN_MS = 2_000;
+/** The port's questions; every other call of it changes something. */
+const READS = new Set(["has", "now", "me", "studio", "house", "sessions", "prices", "legal", "ageAsked", "bookings", "waiting", "mayBook", "mayCancel", "offer", "pass", "feed", "wallet", "mayPause", "receipt", "joinTerms", "withdrawable", "proof", "account", "health", "download"]);
+
 export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string; offsetMs: number; currency: string | null; plans?: PublicMembershipPlan[] }): MemberPort {
   let refs: Promise<Readonly<Record<string, PublicRefConfig>>> | null = null;
   const ref = async (table: string, action: "read" | "create" | "update" = "read", shows?: string, takes?: string) => refOf(await (refs ??= client.config().then((c) => c.refs)), table, action, shows, takes);
+  /**
+   * What several parts of one screen ask at the same moment is asked once: Adminium answers a visitor 120 reads a minute.
+   * What the studio publishes is kept a few minutes, what is somebody's own two seconds, and nothing past a change of theirs.
+   */
+  const kept = new Map<string, { until: number; value: Promise<unknown> }>();
+  const share = <T>(key: string, ms: number, ask: () => Promise<T>): Promise<T> => {
+    const found = kept.get(key);
+    if (found !== undefined && found.until > Date.now()) return found.value as Promise<T>;
+    const value = ask();
+    kept.set(key, { until: Date.now() + ms, value });
+    value.catch(() => { if (kept.get(key)?.value === value) kept.delete(key); });
+    return value;
+  };
+  const forgetAll = () => { for (const key of kept.keys()) if (!key.startsWith("shelf ")) kept.delete(key); };
   const all = async (table: string, where?: Parameters<PublicClient["list"]>[1], from?: string): Promise<Row[]> => {
+    if (where !== undefined) return listed(table, where, from);
+    const shelf = from === undefined && SHELF.has(table);
+    return [...(await share(`${shelf ? "shelf " : ""}${from ?? table}`, shelf ? SHELF_MS : OWN_MS, () => listed(table, where, from)))];
+  };
+  const membershipsNow = () => share("memberships", OWN_MS, () => client.memberships.mine());
+  const whoIs = () => share("who", 30_000, () => client.signedInAs());
+  const listed = async (table: string, where?: Parameters<PublicClient["list"]>[1], from?: string): Promise<Row[]> => {
     const name = from ?? (await ref(table));
     const out: Row[] = [];
     let cursor: string | undefined;
@@ -90,7 +118,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   };
   /** Children's classes to come, with their times: answered to somebody a link joins to somebody, and to nobody else. */
   const kids = async (): Promise<Row[]> => {
-    if (!(await signedIn())) return [];
+    const family = await links();
+    if (family.following.length === 0 && family.followedBy.length === 0) return [];
     // Told to nobody in the page's list of entries, so it is known by its name.
     return all("sessions", undefined, `${await ref("sessions")}_verified`).catch((error: unknown) => {
       if (error instanceof PublicApiError && error.status === 403) return [];
@@ -100,7 +129,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const need = (door: DoorId): void => {
     if (!isLive(door)) wait(door);
   };
-  const signedIn = async () => (await client.signedInAs()) !== null;
+  const signedIn = async () => (await whoIs()) !== null;
 
   let houseRead: Promise<{ house: House; spots: Around["spots"] & { roomId?: string }[]; spotRows: Row[] }> | null = null;
   const facts = () =>
@@ -121,15 +150,15 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       seen.set(s.id, s);
     }
   };
-  const links = async () => (!(await signedIn()) ? { following: [], followedBy: [] } : client.family.links().catch(() => ({ following: [], followedBy: [] })));
+  const links = async () => (!(await signedIn()) ? { following: [], followedBy: [] } : share("links", OWN_MS, () => client.family.links()).catch(() => ({ following: [], followedBy: [] })));
   const following = async () => (await links()).following.filter((l) => l.reaches);
   const spotName = async (id: string | null) => (id === null ? null : str((await facts()).spotRows.find((s) => String(s["id"]) === id)?.["name"]));
   const me = async (): Promise<Me | null> => {
-    const who = await client.signedInAs();
+    const who = await whoIs();
     if (who === null) return null;
     const [row] = (await client.list<Row>(await ref("people"), { limit: 1 })).data;
     if (row === undefined) return null;
-    const [family, held, child] = await Promise.all([links(), client.memberships.mine().catch(() => ({ memberships: [] as PublicMembership[] })), ref("people", "read", "born_on")]);
+    const [family, held, child] = await Promise.all([links(), membershipsNow().catch(() => ({ memberships: [] as PublicMembership[] })), ref("people", "read", "born_on")]);
     const mine = family.following.filter((l) => l.reaches);
     const children = await Promise.all(
       mine.map(async (l): Promise<Child> => {
@@ -215,7 +244,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   };
 
   const membershipViews = async (): Promise<MembershipView[]> => {
-    const [mine, prices, family] = await Promise.all([client.memberships.mine(), port.prices(), links()]);
+    const [mine, prices, family] = await Promise.all([membershipsNow(), port.prices(), links()]);
     const childName = new Map(family.following.map((l) => [l.person.key, firstOf(l.person.name ?? "")]));
     return mine.memberships.filter((m) => m.status !== "pending").map((m): MembershipView => {
       const plan = prices.plans.find((p) => p.id === m.plan);
@@ -325,7 +354,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     prices: async (): Promise<PriceList> => {
       const names = ["membership_plans", "plan_class_types", "plan_locations", "pack_products", "class_groups", "class_types", "drop_ins"] as const;
       const [membership_plans, plan_class_types, plan_locations, pack_products, class_groups, class_types, drop_ins] = (await Promise.all(names.map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
-      const online = await client.payments.available().then((a) => a.online, () => false);
+      const online = await share("shelf pay", 60_000, () => client.payments.available()).then((a) => a.online, () => false);
       return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online, giftCardYears: null };
     },
     legal: async (): Promise<LegalShelf> => {
@@ -680,6 +709,17 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     answerLink: async (ask, agreed) => void (await (agreed ? client.family.accept(ask.id) : client.family.end(ask.id)).catch(said)),
     confirmChild: async (linkId) => void (await client.family.prove(linkId).catch(said)),
   };
+  // Whatever changes something: what was read before it is asked again.
+  for (const [name, run] of Object.entries(port) as [string, unknown][]) {
+    if (typeof run !== "function" || READS.has(name)) continue;
+    (port as unknown as Record<string, unknown>)[name] = async (...args: unknown[]) => {
+      try {
+        return (await (run as (...a: unknown[]) => unknown).apply(port, args)) as unknown;
+      } finally {
+        forgetAll();
+      }
+    };
+  }
   return port;
 }
 
