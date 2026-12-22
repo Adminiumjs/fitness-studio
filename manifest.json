@@ -39951,7 +39951,7 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Your purchase at {{appName}} is ready",
+          "subject": "Ready for you at {{appName}}",
           "preheader": "Look at it, tick what applies, and pay on your phone.",
           "blocks": [
             {
@@ -39982,7 +39982,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
         },
         "de-DE": {
-          "subject": "Dein Kauf bei {{appName}} liegt bereit",
+          "subject": "Für dich bereit bei {{appName}}",
           "preheader": "Ansehen, ankreuzen und auf dem Handy bezahlen.",
           "blocks": [
             {

@@ -58,6 +58,7 @@ const reasonOf = (error: unknown): string | null => (error instanceof PublicApiE
 /** A no of a family's or a buyer's door, told apart from a line that broke. */
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
+  if (error instanceof PublicApiError && error.code === "PUBLIC_LIMIT_REACHED") throw new TooMany();
   if (error instanceof PublicApiError && !error.isTransient && error.status >= 400 && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" }, error);
   throw error;
 };
@@ -164,7 +165,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       mine.map(async (l): Promise<Child> => {
         const [kid] = (await raw.send<{ data: Row[] }>("GET", `/public/records/${child}?limit=1`, { forId: l.person.key }).catch(() => ({ data: [] as Row[] }))).data;
         const born = str(kid?.["born_on"])?.slice(0, 10) ?? null;
-        return { id: l.person.key, name: l.person.name ?? "", born, age: born === null ? null : yearsOn(born, today()), login: { state: "none" }, rulesSignedAt: null };
+        return { id: l.person.key, name: l.person.name ?? "", born, age: born === null ? null : yearsOn(born, today()), login: l.loginAsked === undefined ? { state: "none" } : { state: "invited", to: l.loginAsked.to, until: l.loginAsked.until }, rulesSignedAt: null };
       }),
     );
     // Somebody who follows them asks for their own yes: a new guardian, or one they had, now that they are of age.
@@ -705,6 +706,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     erase: async () => ({ kept: (await client.forgetMe().catch(fresh)).keptBalances }),
     addChild: async (name, born) => void (await client.family.addChild({ name: name.trim(), born }).catch(said)),
     inviteTeen: async (childId, email) => void (await client.family.inviteLogin(childId, email.trim()).catch(said)),
+    takeBackLogin: async (childId) => void (await client.family.takeBackLogin(childId).catch(said)),
     inviteGuardian: async (childId, email) => void (await client.family.invite({ as: "guardian", for: childId, email: email.trim() }).catch(said)),
     answerLink: async (ask, agreed) => void (await (agreed ? client.family.accept(ask.id) : client.family.end(ask.id)).catch(said)),
     confirmChild: async (linkId) => void (await client.family.prove(linkId).catch(said)),

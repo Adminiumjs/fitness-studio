@@ -466,6 +466,10 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const eve = await member("Eve Fremd", {}, true);
         await expect(eve.port.mayBook(String(s["id"]), paula.id)).rejects.toThrow();
         expect(await shown(eve)).toBe(false);
+        // Who may act for a child changes only right after a sign-in: ten minutes on, Adminium asks for the code again.
+        await later(now() + 11 * 60_000);
+        await expect(jana.port.addChild("Pia Weber", "2020-01-01")).rejects.toMatchObject({ problem: "step-up" });
+        Object.assign(jana, await enter(jana.row, true));
         // An adult is no child, and a pack bought for her is spent by her alone.
         expect(await refusedWith(jana.port.addChild("Otto Weber", "1970-01-01"))).toBe("ask");
         expect(await buys(jana, at.five, true, paula.id)).toMatchObject({ forName: "Paula", left: 5 });
@@ -481,18 +485,23 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await ruth.port.sign(1, "Ruth Kern", lotta.id);
         await buys(ruth, at.five, true, lotta.id);
         const email = `lotta.kern.${engine}@fitness-members.dev`;
+        // Given to a wrong address first, and taken back while nobody used it.
+        await ruth.port.inviteTeen(lotta.id, `somebody.else.${engine}@fitness-members.dev`);
+        expect((await ruth.port.me())!.children[0]!.login).toMatchObject({ state: "invited" });
+        await ruth.port.takeBackLogin(lotta.id);
+        expect((await ruth.port.me())!.children[0]!.login).toEqual({ state: "none" });
         await ruth.port.inviteTeen(lotta.id, email);
         const letter = await until(async () => (await mailsTo(server, email)).at(-1), "the invitation", 60_000, 500);
         const token = /#([A-Za-z0-9_-]{20,}[^\s"<&]*)/.exec(letter.text)?.[1];
         expect(token, letter.text).toBeDefined();
-        const teen = await signedIn(server, email, "en-US", undefined, offset()).catch(() => null);
-        // The address is hers once she opens the link, not before.
-        expect((await teen?.port.me()) ?? null).toBeNull();
         const { memberPage } = await import("../testing/member.ts");
         const page = await memberPage(server, undefined, offset());
         expect(await page.port.openLink(token!)).toBe(true);
         const her = (await page.port.me())!;
         expect(her).toMatchObject({ id: lotta.id, paidBy: "Ruth" });
+        // From then on the address signs her in by itself.
+        await later(now() + 65_000);
+        expect((await (await signedIn(server, email, "en-US", undefined, offset())).port.me())?.id).toBe(lotta.id);
         const m: Member = { row: { id: lotta.id }, ...page };
         const s = await klass();
         expect((await books(m, s)).way).toBe("pack");

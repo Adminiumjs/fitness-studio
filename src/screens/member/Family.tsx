@@ -10,7 +10,7 @@ import { LinkAsks } from "../../components/LinkAsks.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Nothing } from "../../components/States.tsx";
 import { Avatar, Btn, Card, Chip, Field, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
-import { firstOf, Refused, SignInError, type Child, type MemberPort, type ToConfirm } from "../../data/port.ts";
+import { firstOf, Refused, SignInError, TooMany, type Child, type MemberPort, type ToConfirm } from "../../data/port.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refreshMine, say, signInThen, useApp } from "../../state/app.ts";
@@ -19,9 +19,15 @@ import { SignInFirst } from "./SignInFirst.tsx";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Why something of a family didn't go through. Adminium asks for a fresh sign-in before it changes who may act for a child. */
+function Why({ error }: { error: unknown }) {
+  const { t } = useI18n();
+  if (error instanceof SignInError && error.problem === "step-up") return <>{t("account.stepUp")} <button type="button" className="link" onClick={() => signInThen("family")}>{t("nav.signIn")}</button></>;
+  return t(error instanceof TooMany ? "family.tooMany" : error instanceof Refused ? "family.refused" : "common.notSaved");
+}
+
 /** One form that sends one thing: the check, the wait and the refusal are the same for all three here. */
 function useSend(then: () => void) {
-  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ReactNode>(null);
   const send = (check: () => string | null, work: () => Promise<void>) => (e: FormEvent) => {
@@ -30,7 +36,7 @@ function useSend(then: () => void) {
     setProblem(wrong);
     if (wrong !== null) return;
     setBusy(true);
-    work().then(refreshMine).then(then, (error: unknown) => setProblem(t(error instanceof Refused ? "family.refused" : "common.notSaved"))).finally(() => setBusy(false));
+    work().then(refreshMine).then(then, (error: unknown) => setProblem(<Why error={error} />)).finally(() => setBusy(false));
   };
   return { busy, send, alert: problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null };
 }
@@ -69,9 +75,7 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
       await refreshMine();
       say(t("family.confirmed", { name }));
     } catch (error) {
-      setProblem(error instanceof SignInError && error.problem === "step-up"
-        ? <>{t("account.stepUp")} <button type="button" className="link" onClick={() => signInThen("family")}>{t("nav.signIn")}</button></>
-        : t(error instanceof Refused ? "family.refused" : "common.notSaved"));
+      setProblem(<Why error={error} />);
       setBusy(false);
     }
   };
@@ -126,6 +130,26 @@ function OwnLogin({ port, child, onClose }: { port: MemberPort; child: Child; on
   );
 }
 
+/** A sign-in given and not used yet: every guardian was written to about it, and any of them may take it back. */
+function LoginAsked({ port, child, name, to, until }: { port: MemberPort; child: string; name: string; to: string; until: string }) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ReactNode>(null);
+  const back = () => {
+    setBusy(true);
+    setProblem(null);
+    port.takeBackLogin(child).then(refreshMine).then(() => say(t("family.takenBack", { name })), (error: unknown) => setProblem(<Why error={error} />)).finally(() => setBusy(false));
+  };
+  return (
+    <>
+      <p className="tiny row" style={{ gap: 6 }}><Icon name="mail-check" size={16} style={{ color: "var(--pos)" }} /><span>{rich("family.invited", { to: <span key="t" dir="ltr">{to}</span>, when: f.when(until) })}</span></p>
+      {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
+      <Btn small kind="danger" busy={busy} style={{ alignSelf: "flex-start" }} onClick={back}>{t("family.takeBack")}</Btn>
+    </>
+  );
+}
+
 export default function Family({ port, studio }: MemberScreenProps) {
   const { t, rich } = useI18n();
   const f = useFormat();
@@ -149,7 +173,7 @@ export default function Family({ port, studio }: MemberScreenProps) {
           <Chip tone={own ? "t-acc" : "t-n"}>{t(own ? "family.own" : "family.byYou")}</Chip>
         </div>
         {own ? <p className="tiny">{t("family.canBook", { name })}</p> : null}
-        {c.login.state === "invited" ? <p className="tiny row" style={{ gap: 6 }}><Icon name="mail-check" size={16} style={{ color: "var(--pos)" }} /><span>{rich("family.invited", { to: <span key="t" dir="ltr">{c.login.to}</span>, when: f.when(c.login.at) })}</span></p> : null}
+        {c.login.state === "invited" ? <LoginAsked port={port} child={c.id} name={name} to={c.login.to} until={c.login.until} /> : null}
         {c.rulesSignedAt !== null ? <p className="tiny">{rich("family.signed", { name: <span key="n">{name}</span>, day: f.day(c.rulesSignedAt) })}</p> : null}
         {live && c.login.state === "none" && c.age !== null && c.age >= studio.consentAge ? <Btn small icon="send" onClick={() => setGiving(c)}>{t("family.giveLogin", { name })}</Btn> : null}
       </li>

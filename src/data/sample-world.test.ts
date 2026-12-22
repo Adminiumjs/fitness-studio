@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatFor } from "../i18n/format.ts";
-import { Late, Refused } from "./port.ts";
+import { Late, Refused, TooMany } from "./port.ts";
 import { SampleWorld } from "./sample-world.ts";
 
 const as = (who: string | null, more = {}) => new SampleWorld({ as: who, ...more });
@@ -133,5 +133,18 @@ describe("a membership's months", () => {
     const full = await w.mayBook(inMonth.find((s) => s.startsAt < "2026-10-18" && s.id !== before.id && s.free > 0)!.id, null);
     expect(full.refusal).toEqual({ why: "limit", per: "month", of: 8, again: "2026-10-20" });
     expect((await w.mayBook(after_.id, null)).holdings[0]?.used).toMatchObject({ count: 0, of: 8 });
+  });
+});
+
+describe("a sign-in for a child", () => {
+  it("is taken back while nobody used it, and no more than five are sent a day", async () => {
+    const jana = as("jana");
+    const child = (await jana.me())!.children.find((c) => c.login.state === "none")!;
+    await jana.inviteTeen(child.id, "somebody@example.com");
+    expect((await jana.me())!.children.find((c) => c.id === child.id)!.login).toMatchObject({ state: "invited" });
+    await jana.takeBackLogin(child.id);
+    expect((await jana.me())!.children.find((c) => c.id === child.id)!.login).toEqual({ state: "none" });
+    for (let n = 0; n < 4; n += 1) await jana.inviteTeen(child.id, "somebody@example.com");
+    await expect(jana.inviteTeen(child.id, "somebody@example.com")).rejects.toBeInstanceOf(TooMany);
   });
 });

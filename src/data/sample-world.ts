@@ -8,7 +8,7 @@
 import { addDays, dayIn, instantIn } from "../i18n/format.ts";
 import { DOOR_IDS, type DoorId } from "./doors.ts";
 import {
-  firstOf, Late, Refused, SignInError, WaitingDoor,
+  firstOf, Late, Refused, TooMany, SignInError, WaitingDoor,
   type AccountView, type BookAnswer, type BookDone, type BookInput, type Booking, type CancelAnswer, type CancelForm, type CancelReceipt, type Child,
   type HealthQuestion, type HealthValues, type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort, type Messages,
   type MembershipAction, type MembershipView, type Moment, type Notice, type NoticeReceipt, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
@@ -402,7 +402,7 @@ export class SampleWorld implements MemberPort {
     const teen = this.teens[id];
     return {
       id, name: p.name, born: p.born, age: p.born === null ? null : ageOn(p.born, this.today), rulesSignedAt: this.signed.get(id) ?? null,
-      login: teen === undefined ? { state: "none" } : teen.since === null ? { state: "invited", to: masked(teen.email), at: teen.invitedAt } : { state: "own", since: teen.since, to: masked(teen.email), invitedAt: teen.invitedAt },
+      login: teen === undefined ? { state: "none" } : teen.since === null ? { state: "invited", to: masked(teen.email), until: new Date(Date.parse(teen.invitedAt) + 7 * 86_400_000).toISOString() } : { state: "own", since: teen.since, to: masked(teen.email), invitedAt: teen.invitedAt },
     };
   }
   async sendCode(): Promise<void> {
@@ -977,15 +977,29 @@ export class SampleWorld implements MemberPort {
     const [link] = this.asked.splice(at, 1);
     this.links.push({ guardian: link!.guardian, child: link!.child, since: this.moment });
   }
+  /** Five mails a day to addresses somebody types, as on a real studio's page. */
+  private mailed = 0;
+  private ask(): void {
+    if (this.mailed >= 5) throw new TooMany();
+    this.mailed += 1;
+  }
+  async takeBackLogin(childId: string): Promise<void> {
+    this.need("family");
+    this.forWhom(childId);
+    if (this.teens[childId]?.since != null) throw new Refused({ why: "ask" });
+    delete this.teens[childId];
+  }
   async inviteTeen(childId: string, email: string): Promise<void> {
     this.need("family");
     this.forWhom(childId);
+    this.ask();
     this.teens[childId] = { invitedAt: this.moment, since: null, email: email.trim() };
   }
   async inviteGuardian(childId: string): Promise<void> {
     this.need("family");
     this.forWhom(childId);
     this.reach();
+    this.ask();
   }
   async answerLink(): Promise<void> {
     this.need("family");

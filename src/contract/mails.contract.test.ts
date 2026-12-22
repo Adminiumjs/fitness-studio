@@ -86,7 +86,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
           const found = (await outbox(kind, about, column)).find((m) => m["to_address"] === to);
           if (found?.["status"] === "failed" || found?.["status"] === "skipped") throw new Error(`${kind} to ${to}: ${String(found["status"])}, ${String(found["error"])}`);
           // What waits a minute, an hour or for its day is let go now.
-          if (found?.["status"] === "queued" && found["due_at"] !== null && Date.parse(String(found["due_at"])) > Date.now()) await set("outbox", found["id"], { due_at: iso(-0.02) });
+          if (found?.["status"] === "queued" && found["due_at"] !== null && Date.parse(String(found["due_at"])) > Date.now()) await set("outbox", found["id"], { due_at: iso(-0.02) }).catch(() => undefined); // gone this very moment
           return found?.["status"] === "sent" ? found : undefined;
         }, `${kind} to ${to}`, 200_000, 1_500).catch(async (error: unknown) => {
           throw new Error(`${String(error)}\n${JSON.stringify((await outbox(kind, about, column)).map((m) => [m["to_address"], m["status"], m["error"], m["due_at"]]))}`);

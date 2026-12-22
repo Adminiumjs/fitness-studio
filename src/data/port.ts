@@ -220,7 +220,7 @@ export interface Child {
   born: Day | null;
   age: number | null;
   /** The child's own sign-in: none, invited (with the masked address), or theirs since a day. */
-  login: { state: "none" } | { state: "invited"; to: string; at: Moment } | { state: "own"; since: Moment; to: string; invitedAt: Moment };
+  login: { state: "none" } | { state: "invited"; to: string; until: Moment } | { state: "own"; since: Moment; to: string; invitedAt: Moment };
   rulesSignedAt: Moment | null;
 }
 /** A guardian link that waits for a grown person's own yes. */
@@ -818,6 +818,8 @@ export interface MemberPort {
   /** Yes, I look after this child. A `SignInError` "step-up" asks for a fresh sign-in first: it is the mailbox that is proved. */
   confirmChild(linkId: string): Promise<void>;
   inviteTeen(childId: string, email: string): Promise<void>;
+  /** A sign-in given and not used yet, taken back; any guardian of the child may. */
+  takeBackLogin(childId: string): Promise<void>;
   /** Ask a second guardian to follow a child. */
   inviteGuardian(childId: string, email: string): Promise<void>;
   /** Say yes to a link that waits, or end it. */
