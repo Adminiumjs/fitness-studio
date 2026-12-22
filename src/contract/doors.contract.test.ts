@@ -491,10 +491,18 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await ruth.port.takeBackLogin(lotta.id);
         expect((await ruth.port.me())!.children[0]!.login).toEqual({ state: "none" });
         await ruth.port.inviteTeen(lotta.id, email);
-        const letter = await until(async () => (await mailsTo(server, email)).at(-1), "the invitation", 60_000, 500);
+        const { memberPage } = await import("../testing/member.ts");
+        const invitation = () => until(async () => (await mailsTo(server, email)).at(-1), "the invitation", 60_000, 500);
+        await invitation();
+        // She types her address at the sign-in instead of opening it: nobody is made for it, and the invitation comes again.
+        const known = (await mailsTo(server, email)).length;
+        await later(now() + 65_000);
+        await (await memberPage(server, undefined, offset())).port.sendCode(email, "en-US");
+        await until(async () => ((await mailsTo(server, email)).length > known ? true : undefined), "the invitation again", 60_000, 500);
+        expect((await rows("people")).filter((p) => p["email"] === email)).toEqual([]);
+        const letter = await invitation();
         const token = /#([A-Za-z0-9_-]{20,}[^\s"<&]*)/.exec(letter.text)?.[1];
         expect(token, letter.text).toBeDefined();
-        const { memberPage } = await import("../testing/member.ts");
         const page = await memberPage(server, undefined, offset());
         expect(await page.port.openLink(token!)).toBe(true);
         const her = (await page.port.me())!;
