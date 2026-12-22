@@ -280,7 +280,7 @@ function build(): Rows {
   }
   const LIST_STATES: Record<string, string> = { waiting: "waiting", offered: "offered", lapsed: "waiting", booked: "booked", closed: "closed" };
   // Nobody waits for a class that has been.
-  const over = (session: unknown) => list("sessions").some((s) => s["id"] === session && String(s["starts"] ?? s["at"]) < NOW);
+  const over = (session: unknown) => list("sessions").some((s) => s["id"] === session && String(s["date"]) < "2026-10-15");
   for (const w of list("waitingList"))
     add("waiting_list", { session_id: link(`session:${w["session"]}`), person_id: person(w["person"]), joined_at: w["joinedAt"], state: over(w["session"]) ? (w["state"] === "booked" ? "booked" : "closed") : LIST_STATES[w["state"]], offered_at: w["offeredAt"], offer_until: w["offerUntil"], lapsed_at: w["state"] === "lapsed" ? w["offerUntil"] : undefined, booking_id: w["booking"] === undefined ? undefined : link(`booking:${w["booking"]}`), why: w["why"] });
   for (const s of list("strikes")) add("strikes", { created_at: s["at"], booking_id: link(`booking:${s["booking"]}`), person_id: person(s["person"]), kind: s["kind"] === "late_cancel" ? "late_cancelled" : "no_show" });
