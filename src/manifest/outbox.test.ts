@@ -10,7 +10,7 @@ import { MAIL_WORDS } from "./mail-words/index.ts";
 import { MAIL_GAPS, MAIL_WAITS } from "./outbox-waits.ts";
 import { OUTBOX_WORD, PRODUCERS } from "./outbox.ts";
 import { PENDING } from "./pending.ts";
-import { SURFACE_NAV } from "../surface-nav.ts";
+import { SURFACE_NAV, SURFACE_PARAMS } from "../surface-nav.ts";
 import { textTemplates } from "./texts.ts";
 
 const templates = emailTemplates() as unknown as { key: string; locales: Record<string, Letter> }[];
@@ -84,11 +84,11 @@ describe("what it says", () => {
     for (const t of templates) for (const tag of ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ"]) for (const s of strings(t.locales[tag])) expect(s, `${t.key} ${tag}`).not.toMatch(BAD);
   });
   it("every button opens a page there is", () => {
-    const paths = new Set(SURFACE_NAV.map((e) => `${e.side}:${e.path}`));
+    const paths = new Set([...SURFACE_NAV, ...SURFACE_PARAMS].map((e) => `${e.side}:${e.path}`));
     for (const t of templates) for (const b of t.locales["en-US"]!.blocks.filter((x) => x.block === "email.button")) {
       const url = String(b.data["url"]);
       if (url === "{{pay_url}}") continue;
-      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace(/\/l-\{\{order\.id\}\}$/, "")}`;
+      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace("/l-{{order.id}}", "")}`;
       expect(paths, `${t.key}: ${url}`).toContain(at);
     }
   });
