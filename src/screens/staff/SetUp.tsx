@@ -22,7 +22,7 @@ import { setupOf, type Setup } from "./Places.tsx";
 import { LocationSheet } from "./places/LocationSheet.tsx";
 import { RoomSheet } from "./places/RoomSheet.tsx";
 import { saveSettings, settingsThere } from "./Settings.tsx";
-import { useSettings } from "./settings/form.ts";
+import { useSettings, type Text } from "./settings/form.ts";
 import { LawPart, StudioPart } from "./settings/Sections.tsx";
 import { Tablets } from "./settings/Tablets.tsx";
 import { dayName } from "./Timetable.tsx";
@@ -63,11 +63,15 @@ export default function SetUp({ port, rest }: ScreenProps) {
   );
 }
 
+const FIRST: readonly Text[] = ["studio_name", "legal_name", "address", "country", "email", "phone", "currency", "vat_rate", "legal_profile", "consent_age"];
+
 function Steps({ port, w, step }: { port: StaffPort; w: World; step: Step }) {
   const { t } = useI18n();
   const f = useSettings(w.d.house);
   const p = usePress();
   const own = step === 1 || step === 5;
+  // A step is held up by its own fields alone: what is wrong on another one is said there.
+  const good = step !== 1 || FIRST.every((c) => f.wrong[c] === undefined);
   const next = async () => {
     if (own && !(await p.press(() => saveSettings(port, w.d.house, f.changed)))) return;
     goStaff("setup", String(step + 1));
@@ -86,7 +90,7 @@ function Steps({ port, w, step }: { port: StaffPort; w: World; step: Step }) {
       <div className="row" style={{ justifyContent: "flex-end" }}>
         {step > 1 ? <Btn kind="quiet" onClick={() => goStaff("setup", String(step - 1))}>{t("s.back")}</Btn> : null}
         <Btn kind="quiet" onClick={() => goStaff("today")}>{t("firstrun.later")}</Btn>
-        {step < 8 ? <Btn kind="primary" busy={p.busy} disabled={own && !f.good} onClick={() => void next()}>{t("firstrun.next")}</Btn> : null}
+        {step < 8 ? <Btn kind="primary" busy={p.busy} disabled={!good} onClick={() => void next()}>{t("firstrun.next")}</Btn> : null}
       </div>
     </div>
   );
@@ -142,7 +146,9 @@ function Booking({ d }: { d: Setup }) {
   return (
     <Panel title={t("firstrun.step4")}>
       <Facts rows={[
-        [t("bookset.opens"), s["opening"] === "weekly" ? rich("firstrun.weekly", { day: <span>{dayName(locale, str(s["release_day"]) ?? "sun")}</span>, time: clock("release_time") || "–", n: n("members_earlier_hours") }) : rich("firstrun.rolling", { days: n("open_days"), n: n("members_earlier_hours") })],
+        [t("bookset.opens"), s["opening"] === "weekly"
+          ? rich(n("members_earlier_hours") > 0 ? "firstrun.weekly" : "week.opensWeeklyAll", { day: <span>{dayName(locale, str(s["release_day"]) ?? "sun")}</span>, time: clock("release_time") || "–", n: n("members_earlier_hours") })
+          : n("members_earlier_hours") > 0 ? rich("firstrun.rolling", { days: n("open_days"), n: n("members_earlier_hours") }) : rich("week.opensRolling", { n: n("open_days") })],
         [t("firstrun.made"), rich("firstrun.weeks", { n: n("weeks_ahead") })], [t("s.freeUntil"), rich("firstrun.hours", { n: n("cancel_hours") })], [t("listset.title"), rich("firstrun.list", { hours: n("list_cutoff_hours"), minutes: n("claim_minutes") })],
         [t("firstrun.quiet"), clock("quiet_from") === "" ? t("s.off") : <Mono key="q">{`${clock("quiet_from")}–${clock("quiet_to")}`}</Mono>], [t("booking.no_show"), rich("firstrun.minutes", { n: n("no_show_minutes") })],
         [t("marks.title"), t("marks.rule", { n: n("strikes_count"), days: n("strikes_days"), off: n("strikes_block_days") })], [t("latefee.title"), t(yes(s["fee_on"]) ? "s.on" : "firstrun.feeOff")],

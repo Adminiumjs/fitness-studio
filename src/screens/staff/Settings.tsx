@@ -4,7 +4,7 @@ import { Btn } from "../../components/ui.tsx";
 import { str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import type { House } from "../../staff/facts.ts";
-import { BEFORE_SETTINGS, houseOf } from "../../staff/facts.ts";
+import { houseOf } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Pending, Problem } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -19,11 +19,11 @@ import { Tablets } from "./settings/Tablets.tsx";
 const PARTS = [["studio", "studioset.title"], ["booking", "bookset.title"], ["marks", "marks.title"], ["fee", "latefee.title"], ["list", "listset.title"], ["tablets", "tablets.title"], ["rules", "signed.title"], ["law", "lawset.title"], ["hand", "handset.title"], ["signin", "signset.title"], ["look", "lookset.title"]] as const;
 
 const made = new WeakMap<StaffPort, Promise<unknown>>();
-/** A new install has no row of settings yet: one is made, with Adminium's own defaults in it and no name. A row needs one column said. */
+/** A new install has no row of settings yet: one is made, with Adminium's own defaults in it and no name. A week opens at an hour, and that has no default. */
 export async function settingsThere(port: StaffPort): Promise<House> {
   const house = await houseOf(port);
   if (house.settings["id"] !== undefined) return house;
-  if (!made.has(port)) made.set(port, port.create("settings", { weeks_ahead: BEFORE_SETTINGS["weeks_ahead"] }).catch((e: unknown) => { made.delete(port); throw e; }));
+  if (!made.has(port)) made.set(port, port.create("settings", { release_time: "12:00" }).catch((e: unknown) => { made.delete(port); throw e; }));
   await made.get(port);
   changed();
   return houseOf(port);

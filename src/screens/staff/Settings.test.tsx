@@ -3,6 +3,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { BEFORE_SETTINGS } from "../../staff/facts.ts";
 import { changed } from "../../staff/state.ts";
 import { openStaff } from "../../testing/staff.tsx";
 
@@ -103,6 +104,17 @@ describe("the first set-up", () => {
     expect(await port.rows("settings")).toHaveLength(1);
     expect((field(page, "Marks before booking stops") as HTMLInputElement).value).toBe("3");
     expect(textOf(page)).toContain("The studio needs a name.");
+    await type(field(page, "Name"), "New Studio");
+    expect(disabled(control(page, "Save the settings"))).toBe(false);
+  });
+  it("goes on from the first step with nothing but a name", async () => {
+    for (const settings of [[], [{ id: "1", ...BEFORE_SETTINGS }]]) {
+      const { page, port } = await openStaff("setup", "katrin", { prepare: (t) => { t.set("settings", settings); } });
+      await type(field(page, "Name"), "New Studio");
+      await press(control(page, "Next"));
+      expect((await port.rows("settings"))[0]).toMatchObject({ studio_name: "New Studio" });
+      expect(textOf(page)).toContain("Add a location");
+    }
   });
   it("does not call it ready while the made-up studio is in", async () => {
     const { page } = await openStaff("setup", "katrin", { rest: "8" });
