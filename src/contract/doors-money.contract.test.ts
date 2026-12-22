@@ -141,9 +141,10 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
 
       it("a pack without the tick is good from the fifteenth day after its payment, whenever it was ordered", async () => {
         const uwe = await member("Uwe Spaeter", {}, true);
-        await staff.desk.port.desk.prepare({ person: String(uwe.row["id"]), pack: String(at.five["id"]) });
-        const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(uwe.row["id"]))!;
-        expect(order["usable_from"]).toBeNull();
+        // As the desk prepares one, by this day's clock: a page's own week could end before the money is here.
+        const order = await make("orders", { person_id: uwe.row["id"], channel: "link", proved: true, pay_until: iso(now() + 7 * DAY) });
+        await make("order_lines", { order_id: order["id"], kind: "pack", pack_product_id: at.five["id"] });
+        expect((await row("orders", order["id"]))["usable_from"] ?? null).toBeNull();
         await later(now() + 5 * DAY);
         await make("payments", { order_id: order["id"], amount: 120, method: "bank", paid_at: iso(now()) });
         await set("orders", order["id"], { state: "paid" });
