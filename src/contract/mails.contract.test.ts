@@ -357,7 +357,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         const row = await until(async () => (await outbox("first_visit", c.member, "about_id")).find((m) => m["status"] !== "queued"), "the mail after the first visit", 120_000, 1_000).catch(async (error: unknown) => {
           throw new Error(`${String(error)}\n${JSON.stringify((await rows("outbox")).filter((m) => m["kind"] === "first_visit"))}`);
         });
-        expect(row["status"]).toBe("skipped");
+        expect([row["status"], String(row["person_id"])]).toEqual(["skipped", String(c.member["id"])]);
       }, 300_000);
 
       both("coming of age ends the link, and tells both", async (c) => {

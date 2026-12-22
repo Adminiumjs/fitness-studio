@@ -30,6 +30,7 @@ const COMMON: Marks = {
   "{SC}": "{{practice.strikes_count}}",
   "{SD}": "{{practice.strikes_days}}",
   "{SB}": "{{practice.strikes_block_days}}",
+  "{PM}": "{{practice.pass_minutes}}",
 };
 /** A class, as the row the mail is about reads it. */
 const ofBooking: Marks = { "{T}": "{{booking.title}}", "{D}": "{{booking.starts_at.day_month}}", "{H}": "{{booking.starts_at.time}}", "{WHO}": "{{booking.person.name}}", "{A}": "{{booking.mail_fee.money}}" };
@@ -73,6 +74,9 @@ const MARKS: Record<OwnKind, Marks> = {
   house_rules: {},
   child_added: ofChild,
   guardian_confirm: ofChild,
+  link_asked: {},
+  // As long as Adminium waits for the answer (`comesOfAge` in `public.ts`).
+  of_age_asked: { "{OA}": "14" },
   came_of_age: ofChild,
   staff_substitute: ofClass,
   staff_cancelled: ofClass,
@@ -212,7 +216,7 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     case "member_ending":
       return [heading, when("membership.paid_through", lines("until", [n.until, "{{membership.paid_through}}"])), body(), membership];
     case "member_ended":
-      return [heading, body(), note("data", w.mail.member_ended.data), button(w.button.prices, page("prices"))];
+      return [heading, body(), button(w.button.prices, page("prices")), note("data", w.mail.member_ended.data)];
     case "pause_fee":
       return [heading, lines("pause", [n.from, "{{pause.from_on}}"], [n.until, "{{pause.until_on}}"], [n.toPay, "{A}"]), body(), ...pay];
     case "pause_booked":
@@ -225,7 +229,9 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
       return [heading, body(), account];
     case "child_added":
     case "guardian_confirm":
+    case "link_asked":
       return [heading, body(), button(w.button.account, page("account/family"))];
+    case "of_age_asked":
     case "came_of_age":
       return [heading, body(), account];
     case "staff_substitute":
@@ -270,14 +276,18 @@ const OUR_GERMAN: [string, string][] = [
 function withdrawalNotice() {
   const foot = Object.fromEntries(LOCALES.map((tag) => [tag, "{{appName}} · {{practice.address|}} · {{practice.email|}}"]));
   const made = receiptTemplate({ key: templateKey("withdrawal_notice"), identity: IDENTITY, orderNumber: CONTRACT, footer: foot }) as unknown as { key: string; locales: Record<string, Letter> };
-  return { ...made, name: l(MAIL_KINDS.withdrawal_notice), locales: { ...made.locales, "en-US": say(made.locales["en-US"]!, OUR_ENGLISH), "de-DE": say(made.locales["de-DE"]!, OUR_GERMAN) } };
+  return { ...made, name: l(MAIL_KINDS.withdrawal_notice), brand: BRAND, locales: { ...made.locales, "en-US": say(made.locales["en-US"]!, OUR_ENGLISH), "de-DE": say(made.locales["de-DE"]!, OUR_GERMAN) } };
 }
+
+/** The studio's own name and address, its logo where Adminium has one, and Tempo's accent in place of Adminium's. */
+export const BRAND = { name: "", mark: "logo", accent: "#1f4e79", fromName: "", fromEmail: "" };
 
 export function emailTemplates() {
   return [
     ...OWN_KINDS.map((kind) => ({
       key: templateKey(kind),
       name: l(MAIL_KINDS[kind]),
+      brand: BRAND,
       ...(MUST_CARRY[kind] === undefined ? {} : { mustCarry: MUST_CARRY[kind] }),
       locales: Object.fromEntries(LOCALES.map((tag) => [tag, letter(kind, tag)])) as Record<string, Letter>,
     })),

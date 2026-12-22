@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import { Sheet } from "../../../components/Sheet.tsx";
-import { Btn, Icon, Note } from "../../../components/ui.tsx";
+import { Btn, Note } from "../../../components/ui.tsx";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -31,8 +31,7 @@ export function Drafts({ profile, settings }: { profile: string; settings: Row }
       <p className="tiny">{t("lawset.draftsSub")}</p>
       <div className="row wrap">
         {drafts.map((d) => (
-          <Btn key={d.kind} small onClick={() => { setSaid(null); setOpen(d); }}>
-            <Icon name="file-text" size={15} />
+          <Btn key={d.kind} small icon="file-text" onClick={() => { setSaid(null); setOpen(d); }}>
             {t(LABEL[d.kind])}
           </Btn>
         ))}
@@ -41,7 +40,7 @@ export function Drafts({ profile, settings }: { profile: string; settings: Row }
         <Sheet title={t(LABEL[open.kind])} onClose={() => setOpen(null)} foot={<><Btn kind="quiet" onClick={() => setOpen(null)}>{t("s.cancel")}</Btn><Btn kind="primary" icon="copy" onClick={copy}>{t("lawset.copy")}</Btn></>}>
           <Note tone="t-warn" icon="triangle-alert">{t("lawset.draftIn", { language: new Intl.DisplayNames([locale], { type: "language" }).of(open.language.slice(0, 2)) ?? open.language })} {t("lawset.lawyer")}</Note>
           <div lang={open.language} dir="ltr">
-            <TextArea label={t(LABEL[open.kind])} value={text} rows={18} readOnly />
+            <TextArea label={t(LABEL[open.kind])} value={text} rows={24} readOnly />
           </div>
           <p role="status" className="sub">{said === null ? "" : t(said)}</p>
         </Sheet>

@@ -307,12 +307,12 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect((await owner.post(url("waiting_list"), { values: { session_id: s["id"], person_id: ana.row["id"] } })).status).toBe(403);
         const [first] = await mine(ana, s);
         await ana.port.cancel(first!, await ana.port.mayCancel(first!), false);
-        const up = await until(async () => (await mine(cem, s))[0], "the first in line booked", 150_000, 1_000);
+        const up = await until(async () => (await mine(cem, s))[0], "the first in line booked", 150_000, 4_000);
         expect(up).toMatchObject({ state: "booked", promoted: true, way: "pack" });
         expect(await cem.port.waiting()).toEqual([]);
         const [second] = await mine(ben, s);
         await ben.port.cancel(second!, await ben.port.mayCancel(second!), false);
-        const offer = await until(async () => { const o = await dora.port.offer(id); return o?.state === "open" ? o : undefined; }, "the place to claim", 150_000, 1_000);
+        const offer = await until(async () => { const o = await dora.port.offer(id); return o?.state === "open" ? o : undefined; }, "the place to claim", 150_000, 6_000);
         expect(offer).toMatchObject({ holding: null, dropIn: { price: 34 } });
         // It is hers alone while it stands: somebody with a membership waits like anybody.
         expect(await ana.port.mayBook(id, null)).toMatchObject({ may: "wait" });

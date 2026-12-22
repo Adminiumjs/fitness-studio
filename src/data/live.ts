@@ -173,8 +173,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     const names = new Map(data.map((b) => [b.id, b.name]));
     return list.map((b) => ({ ...b, used: names.get(b.id) ?? b.used }));
   };
-  const around = async (session: Session, forId: string | null): Promise<Around> => {
-    const [{ house, spotRows }, rules, intros] = await Promise.all([facts(), all("house_rules"), forId === null ? port.prices() : null]);
+  const around = async (session: Session, forId: string | null, newcomer = false): Promise<Around> => {
+    const [{ house, spotRows }, rules, intros] = await Promise.all([facts(), all("house_rules"), newcomer ? port.prices() : null]);
     const person = forId === null ? null : (await me())?.children.find((c) => c.id === forId);
     const rule = rules[0];
     return {
@@ -363,7 +363,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const session = await classOf(sessionId);
       const s = await sheet(sessionId, forId);
       if (s.refusal !== null) await classesOf(s.refusal);
-      return answerOf(s, await around(session, forId), forId, await dropInIdOf(session));
+      return answerOf(s, await around(session, forId, s.newcomer === true), forId, await dropInIdOf(session));
     },
     sign: async (version, name, forId) => {
       const { rule } = await rulesFor(forId);

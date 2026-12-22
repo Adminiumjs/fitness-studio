@@ -650,6 +650,7 @@
   "health.agree": "Jeg siger ja",
   "health.stillRight": "Passer stadig",
   "health.stillRightDone": "Tak. Gemmes højst et år mere.",
+  "health.children": "Dine børns helbredssvar findes under Familie.",
   "family.sub": "Børn under {n} har intet login: du booker, betaler og skriver under for dem.",
   "family.none": "Ingen børn endnu",
   "family.confirmTitle": "Er *{name}* dit barn?",

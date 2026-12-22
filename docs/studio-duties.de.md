@@ -65,4 +65,6 @@ eigenen Farben. Das Barrierefreiheitsstärkungsgesetz gilt für Unternehmen, die
 
 - Lies Anfragen, zurückgegebene Abbuchungen und Pauschalen unter **Heute**.
 - Nimm jemanden, der geht, noch am selben Tag aus dem Team.
+- Lösch die Notizen deines Teams über Menschen, die nicht mehr Mitglied sind, spätestens 30 Tage nach dem Ende. Die App macht
+  das noch nicht von selbst.
 - Prüf, ob deine E-Mail-Adresse noch funktioniert. Dort kommen die Antworten der Mitglieder an.

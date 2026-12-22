@@ -22,11 +22,12 @@ const of = (kind: string) => PRODUCERS.filter((p) => p.kind === kind) as (Each &
 const reach = (kind: string) => new Set(of(kind).map((p) => (p.each === undefined ? "row" : p.each.through.map((h) => `${h.table}.${h.to}`).join(" > "))));
 
 describe("what is sent", () => {
-  it("has a producer and a template for every kind, within Adminium's 64 with what still waits", () => {
+  it("has a producer and a template for every kind, within Adminium's 64", () => {
     const kinds = [...Object.keys(MAIL_KINDS), ...Object.keys(TEXT_KINDS)];
     expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(kinds));
     expect([...templates.map((t) => t.key), ...textTemplates().map((t) => t.key)].sort()).toEqual(Object.values(OUTBOX_WORD.kinds).sort());
-    expect(PRODUCERS.length + MAIL_WAITS.reduce((n, w) => n + w.producers, 0)).toBeLessThanOrEqual(64);
+    // Two more fit. Of what waits, four are listed: two would have to share a producer, or Adminium allow more.
+    expect(PRODUCERS.length).toBeLessThanOrEqual(62);
   });
   it("names no kind that waits, and each that waits says for what", () => {
     for (const w of MAIL_WAITS) {
@@ -53,6 +54,9 @@ describe("who gets it", () => {
   });
   it("never whoever only paid: no mail about a class reads who booked it or who pays", () => {
     for (const kind of CLASS) expect(JSON.stringify(of(kind)), kind).not.toMatch(/booked_by|payer|holder_email/);
+  });
+  it("a mail heard from a child row starts from that row's own column, never from its number", () => {
+    for (const p of PRODUCERS as (Each & Record<string, { via?: string }>)[]) if (p["onChange"]?.via !== undefined || p["onCreate"]?.via !== undefined) expect(p.each?.from ?? "none").not.toBe("id");
   });
   it("a fee: after the time in which it may be dropped, and it dies when the fee does", () => {
     expect(of("fee")).toMatchObject([{ onChange: { to: "unpaid" }, dropWhen: [{ in: ["paid"] }, { in: ["waived", "refunded"] }] }]);

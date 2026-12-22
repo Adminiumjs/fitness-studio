@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { HealthCard } from "../../components/HealthCard.tsx";
+import { LinkAsks } from "../../components/LinkAsks.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Nothing } from "../../components/States.tsx";
 import { Avatar, Btn, Card, Chip, Field, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
@@ -79,7 +80,7 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
       <h2 className="h3">{rich("family.confirmTitle", { name: <bdi key="n">{ask.name}</bdi> })}</h2>
       <p className="sub">{t("family.confirmSub", { name })}</p>
       {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
-      <Btn kind="primary" icon="check" busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
+      <Btn kind="primary" icon="check" style={{ alignSelf: "flex-start" }} busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
       <p className="tiny">{rich("family.confirmNot", { contact: <bdi key="c">{contact}</bdi> })}</p>
     </Card>
   );
@@ -158,6 +159,7 @@ export default function Family({ port, studio }: MemberScreenProps) {
     <>
       <h1 className="h1">{t("nav.account")} · {t("account.family")}</h1>
       {live ? null : <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>}
+      <LinkAsks port={port} asks={me.asks} />
       {me.toConfirm.map((ask) => <Confirm key={ask.linkId} port={port} ask={ask} contact={studio.email ?? studio.name} />)}
       <div className="split" style={{ "--split": "minmax(0, 1.2fr) minmax(0, 1fr)" } as React.CSSProperties}>
         <Card>

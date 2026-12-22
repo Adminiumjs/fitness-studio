@@ -909,7 +909,7 @@ CREATE TABLE fitness_withdrawal_notices (
 
 CREATE TABLE fitness_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'house_rules', 'child_added', 'guardian_confirm', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'house_rules', 'child_added', 'guardian_confirm', 'link_asked', 'of_age_asked', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
   "person_id" INTEGER REFERENCES fitness_people (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
   "waiting_id" INTEGER REFERENCES fitness_waiting_list (id),

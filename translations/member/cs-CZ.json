@@ -650,6 +650,7 @@
   "health.agree": "Souhlasím",
   "health.stillRight": "Stále platí",
   "health.stillRightDone": "Děkujeme. Uchová se nejvýše další rok.",
+  "health.children": "Zdravotní odpovědi vašich dětí najdete v části Rodina.",
   "family.sub": "Děti do {n} let nemají přihlášení: rezervujete, platíte a podepisujete za ně vy.",
   "family.none": "Zatím žádné děti",
   "family.confirmTitle": "Je *{name}* vaše dítě?",

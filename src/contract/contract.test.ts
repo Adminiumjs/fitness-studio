@@ -33,7 +33,7 @@ import { placesOf } from "../staff/facts.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { figuresOf, recordsOf } from "../staff/reports.ts";
-import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, skinBundle, until, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -170,7 +170,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const mail = await until(async () => (await rowsOf(at, "outbox")).find((m) => m["notice_id"] === kept[0]!["id"]), "the receipt", 30_000, 500);
         expect(mail).toMatchObject({ kind: "withdrawal_notice", to_address: notice.email });
         const letter = await until(async () => ((await (await fetch(`${at.server.sink}/messages`)).json()) as Record<string, unknown>[]).map((m) => JSON.stringify(m)).find((m) => m.includes(notice.email)), "the receipt in the mailbox", 60_000, 500);
-        for (const words of [`Ihr Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
+        for (const words of [`Dein Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
         expect(letter).not.toContain("{{");
         // Too often from one address: said so, and nothing more is kept.
         await port.withdrawNotice(notice, "de-DE", crypto.randomUUID());
@@ -386,6 +386,26 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           expect(Number((await rowsOf(at, "sessions")).find((s) => s["id"] === none["id"])!["pay"])).toBe(28);
         }, 180_000);
       });
+
+      it("hands the member side the studio's own skin, never one that breaks the contract", async () => {
+        const wear = async (skin: ReturnType<typeof skinBundle>) => {
+          const kept = await at.owner.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(skin.integrity)}`, skin.buffer);
+          expect([200, 201], JSON.stringify(kept.body).slice(0, 600)).toContain(kept.status);
+          ok(await at.owner.post("/api/v1/add-ons", { key: skin.key, version: skin.version, attachTo: [KEY], connectionId: at.connectionId }));
+          return ok(await new Caller(at.server.base).get<{ skin?: { key: string; base: string } }>(`/apps/${KEY}/customer/surface-config.json`)).skin;
+        };
+        const worn = await wear(skinBundle());
+        expect(worn?.key).toBe("local-harbour-skin");
+        // One with a link that runs a script: the studio is told where it breaks, and its pages keep the look they have.
+        const after = await wear(skinBundle({ key: "local-broken-skin", edit: (s) => s.slots["footer"]!.c.push({ t: "link", to: "javascript:alert(1)", text: "{emailText}" }) }));
+        expect(after?.key).toBe("local-harbour-skin");
+        const { shops } = ok(await at.owner.get<{ shops: { wears: boolean; problems: { path: string; message: string }[] }[] }>("/api/v1/add-ons/local-broken-skin/skin"));
+        expect(shops[0]?.wears).toBe(false);
+        expect(JSON.stringify(shops[0]?.problems)).toContain("javascript:alert(1)");
+        const css = await fetch(`${at.server.base}${worn!.base}css/header.css`);
+        expect([css.status, css.headers.get("x-content-type-options")]).toEqual([200, "nosniff"]);
+        expect((await fetch(`${at.server.base}${worn!.base}manifest.json`)).status).toBe(404);
+      }, 180_000);
 
       it("updates to the next version with nothing changed: every row as it was", async () => {
         const now = await counts();

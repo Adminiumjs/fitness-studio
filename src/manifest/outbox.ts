@@ -72,7 +72,7 @@ export const PRODUCERS: Producer[] = [
   { kind: "withdrawal", link: "withdrawal_id", onCreate: { table: "withdrawals" } },
   { ...receiptProducer({ kind: "withdrawal_notice", table: "withdrawal_notices" }), kind: "withdrawal_notice", link: "notice_id" },
   // Once a person, whichever class was their first; off until the studio wants it, and only to those who said yes to offers.
-  { kind: "first_visit", link: "about_id", onChange: { table: "bookings", via: "person_id", column: "state", to: "attended" }, gate: { setting: { table: "settings", column: "follow_up_on" } }, each: { from: "id", through: [THEMSELF] } },
+  { kind: "first_visit", link: "about_id", onChange: { table: "bookings", via: "person_id", column: "state", to: "attended" }, gate: { setting: { table: "settings", column: "follow_up_on" } }, each: { from: "person_id", through: [THEMSELF] } },
   // ── memberships, to whoever the contract is with ──
   { kind: "member_welcome", link: "membership_id", ...memberTo(["trial", "active"]) },
   { kind: "member_failed", link: "membership_id", ...memberTo("past_due"), repeat: true },
@@ -90,6 +90,9 @@ export const PRODUCERS: Producer[] = [
   { kind: "house_rules", link: "rules_id", onChange: { table: "house_rules", column: "state", to: "replaced" }, each: { from: "id", through: [{ table: "rule_signatures", from: "rules_id", to: "person_id" }] } },
   { kind: "child_added", link: "link_id", onCreate: { table: "guardian_links", where: [{ column: "state", eq: "active" }, { column: "started_by", eq: "guardian" }] }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to: "guardian_id" }] } },
   { kind: "guardian_confirm", link: "link_id", onCreate: { table: "guardian_links", where: [{ column: "state", eq: "invited" }, { column: "started_by", eq: "desk" }] }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to: "guardian_id" }] } },
+  // Asked for by a guardian on the page: told to both ends, and it names nobody, since anybody can type an address there.
+  ...["guardian_id", "child_id"].map((to) => ({ kind: "link_asked", link: "link_id", onCreate: { table: "guardian_links", where: [{ column: "state", eq: "invited" }, { column: "started_by", eq: "guardian" }] }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to }] } })),
+  { kind: "of_age_asked", link: "link_id", onChange: { table: "guardian_links", columns: ["of_age_asked_at"], changed: true, where: { column: "of_age_asked_at", isNull: false } }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to: "child_id" }] } },
   { kind: "came_of_age", link: "link_id", onChange: { table: "guardian_links", column: "state", to: "ended", where: { column: "ended_by", eq: "age" } }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to: "child_id" }] } },
   { kind: "came_of_age", link: "link_id", onChange: { table: "guardian_links", column: "state", to: "ended", where: { column: "ended_by", eq: "age" } }, each: { from: "id", through: [{ table: "guardian_links", from: "id", to: "guardian_id" }] } },
   // ── staff ──

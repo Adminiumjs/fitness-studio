@@ -41,6 +41,8 @@ export const MAIL_KINDS = {
   house_rules: "House rules changed",
   child_added: "Child added",
   guardian_confirm: "Guardian asked to confirm",
+  link_asked: "Guardian link asked for",
+  of_age_asked: "Of age: may the guardian go on",
   came_of_age: "Came of age",
   // staff
   staff_substitute: "Staff: you teach a class",

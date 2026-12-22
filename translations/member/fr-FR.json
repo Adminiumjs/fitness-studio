@@ -650,6 +650,7 @@
   "health.agree": "Je suis d'accord",
   "health.stillRight": "Toujours exact",
   "health.stillRightDone": "Merci. Conservé un an de plus au maximum.",
+  "health.children": "Les réponses de santé de vos enfants se trouvent sous Famille.",
   "family.sub": "Les enfants de moins de {n} ans n'ont pas de connexion : vous réservez, payez et signez pour eux.",
   "family.none": "Aucun enfant pour l’instant",
   "family.confirmTitle": "*{name}* est-il votre enfant ?",

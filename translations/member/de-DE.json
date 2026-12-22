@@ -650,6 +650,7 @@
   "health.agree": "Ich stimme zu",
   "health.stillRight": "Stimmt noch",
   "health.stillRightDone": "Danke. Höchstens ein weiteres Jahr gespeichert.",
+  "health.children": "Die Gesundheitsangaben deiner Kinder findest du unter Familie.",
   "family.sub": "Kinder unter {n} haben keinen eigenen Zugang: Du buchst, zahlst und unterschreibst für sie.",
   "family.none": "Noch keine Kinder",
   "family.confirmTitle": "Ist *{name}* dein Kind?",

@@ -164,6 +164,8 @@ export default function Account({ port, house }: MemberScreenProps) {
         </div>
         <div className="col">
           {view?.health != null ? <HealthCard port={port} view={view.health} forId={null} name={null} onChange={read.reload} /> : null}
+          {/* The yearly question about a child's answers leads here too. */}
+          {port.has("health") && me.children.length > 0 ? <p className="tiny"><button type="button" className="link" onClick={() => go("family")}>{t("health.children")}</button></p> : null}
           <Card>
             <h2 className="h3">{t("account.data")}</h2>
             <div className="row wrap">

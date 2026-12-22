@@ -3,7 +3,7 @@
  * lose a line another has. A mark in braces is a value, filled by `emails.ts` (`MARKS`):
  *
  *   {T} the class · {D} its day · {DAY} its date in full · {H} its time · {WHO} who is booked · {STUDIO} the studio
- *   {UD} {UH} until when something is open · {N} classes · {A} an amount · {P} a membership plan · {NAME} somebody
+ *   {PM} minutes before a class · {SC} {SD} {SB} the rule for late cancels · {UD} {UH} until when something is open · {N} classes · {A} an amount · {P} a membership plan · {NAME} somebody
  *
  * A class mail goes to the person and to their guardians, so it names who is booked and never says "you are booked".
  * No mail names a reason, anything about health, or what somebody else owes.
@@ -26,7 +26,7 @@ export const EN_US = {
     staff: "You get this e-mail because you work at {STUDIO}.",
   },
   mail: {
-    booked: { s: "Booked: {T}, {D}, {H}", p: "The place is booked.", h: "{T} is booked", b: "The pass appears in the account an hour before the class." },
+    booked: { s: "Booked: {T}, {D}, {H}", p: "The place is booked.", h: "{T} is booked", b: "The pass appears in the account {PM} minutes before the class." },
     reminder: { s: "Reminder: {T}, {D}, {H}", p: "See you soon.", h: "Reminder: {T}" },
     booking_cancelled: { s: "Cancelled: {T}, {D}, {H}", p: "It was cancelled in time.", h: "The booking is cancelled", b: "It was cancelled in time. What it used or cost comes back." },
     class_cancelled: { s: "Cancelled by the studio: {T}, {D}, {H}", p: "We are sorry. This class won’t take place.", h: "We had to cancel {T}", b: "We are sorry. This class won’t take place.", member: "Nothing was used from the membership.", other: "What the booking used or cost comes back." },
@@ -52,13 +52,15 @@ export const EN_US = {
     member_failed: { s: "Your payment for {P} didn’t go through", p: "Please check how you pay.", h: "Your payment didn’t go through", b: "We couldn’t collect the payment for {P}. Please check how you pay, so that you can keep booking." },
     member_lapsed: { s: "Your membership {P} is on hold", p: "The last payments didn’t go through.", h: "Your membership is on hold", b: "The last payments for {P} didn’t go through. You can book again once they are paid." },
     member_ending: { s: "Your membership {P} is ending", p: "You can book until its last day.", h: "Your membership is ending", b: "{P} is cancelled. You can book until its last day." },
-    member_ended: { s: "Your membership {P} has ended", p: "Thank you for training with us.", h: "Your membership has ended", b: "{P} has ended. Thank you for training with us.", data: "If you hold no other membership or pack, we delete our staff’s notes about you in 30 days. We keep payment records for as long as the law requires." },
+    member_ended: { s: "Your membership {P} has ended", p: "Thank you for training with us.", h: "Your membership has ended", b: "{P} has ended. Thank you for training with us.", data: "We keep payment records for as long as the law requires. If you don’t want an account with us any more, you can delete it there." },
     pause_fee: { s: "Pay {A} to pause your membership", p: "The pause starts once this is paid.", h: "One more step to your pause", b: "Your pause starts once the fee is paid." },
     pause_booked: { s: "Your pause is booked: from {FD} to {UD}", p: "Nothing is charged during the pause.", h: "Your pause is booked", b: "During the pause nothing is charged and no classes can be booked. Classes you booked for that time are cancelled at no cost." },
     pause_ending: { s: "Your pause ends on {UD}", p: "After that your membership continues.", h: "Your pause ends on {UD}", b: "After that your membership continues, the next payment is due, and you can book again." },
     resumed: { s: "Your membership continues", p: "You can book again.", h: "Welcome back", b: "Your pause is over and your membership continues. You can book again." },
     child_added: { s: "{NAME} is in your account", p: "You book, pay and sign for them.", h: "{NAME} is in your account", b: "You now book, pay and sign for {NAME}. If you didn’t add them, please tell the studio." },
     guardian_confirm: { s: "Please confirm: you look after {NAME}", p: "One press in your account is enough.", h: "Please confirm that you look after {NAME}", b: "The studio noted you as the parent or guardian of {NAME}. Please confirm it in your account. After that you can book, pay and sign for them. If this isn’t right, please tell the studio." },
+    link_asked: { s: "Somebody asks for a guardian link", p: "One press in your account answers it.", h: "A guardian link waits for a yes", b: "Somebody asked for a link between your account and another one at {STUDIO}: a parent or guardian, and a child or teenager. If you were asked, please answer it in your account. If you asked for it yourself, there is nothing to do." },
+    of_age_asked: { s: "May your guardian go on?", p: "You are of age now, so you decide.", h: "You are of age now, so you decide", b: "Your parent or guardian could book and sign for you until now. Please say in your account whether that goes on. Without your yes, the link ends in {OA} days." },
     came_of_age: { s: "{NAME} now looks after their own account", p: "The guardian link has ended.", h: "The guardian link has ended", b: "{NAME} is of age, so the guardian link has ended. {NAME} now books, pays and signs on their own." },
     staff_substitute: { s: "You teach {T}: {D}, {H}", p: "You are standing in for this class.", h: "You are standing in: {T}", b: "This class is now yours." },
     staff_cancelled: { s: "Cancelled: {T}, {D}, {H}", p: "Everybody who booked has been told.", h: "Your class is cancelled", b: "This class won’t take place. Everybody who booked has been told." },

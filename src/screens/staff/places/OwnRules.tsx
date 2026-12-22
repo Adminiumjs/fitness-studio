@@ -6,26 +6,29 @@ import { setting, type House } from "../../../staff/facts.ts";
 import { Pair, Switch } from "../../../staff/parts.tsx";
 
 export const OWN_RULES = ["cancel_hours", "list_cutoff_hours", "open_days"] as const;
-type Rule = (typeof OWN_RULES)[number];
-export type RuleForm = Record<Rule, string>;
-const MOST: Record<Rule, [number, number]> = { cancel_hours: [0, 168], list_cutoff_hours: [0, 72], open_days: [1, 365] };
+/** A kind of class also says when its reminder goes: a private wants a day, a lunchtime class two hours. */
+export const KIND_RULES = [...OWN_RULES, "reminder_hours"] as const;
+type Rule = (typeof KIND_RULES)[number];
+export type RuleForm = Partial<Record<Rule, string>>;
+const MOST: Record<Rule, [number, number]> = { cancel_hours: [0, 168], list_cutoff_hours: [0, 72], open_days: [1, 365], reminder_hours: [1, 72] };
 
-export const rulesFrom = (row: Row | null): RuleForm => Object.fromEntries(OWN_RULES.map((c) => [c, num(row?.[c]) === null ? "" : String(num(row?.[c]))])) as RuleForm;
+const used = (form: RuleForm) => KIND_RULES.filter((c) => form[c] !== undefined);
+export const rulesFrom = (row: Row | null, which: readonly Rule[] = OWN_RULES): RuleForm => Object.fromEntries(which.map((c) => [c, num(row?.[c]) === null ? "" : String(num(row?.[c]))]));
 export const ruleBad = (c: Rule, v: string): boolean => v !== "" && !(Number.isInteger(Number(v)) && Number(v) >= MOST[c][0] && Number(v) <= MOST[c][1]);
-export const rulesGood = (form: RuleForm): boolean => OWN_RULES.every((c) => !ruleBad(c, form[c]));
-export const ruleValues = (form: RuleForm): Row => Object.fromEntries(OWN_RULES.map((c) => [c, form[c] === "" ? null : Number(form[c])]));
+export const rulesGood = (form: RuleForm): boolean => used(form).every((c) => !ruleBad(c, form[c]!));
+export const ruleValues = (form: RuleForm): Row => Object.fromEntries(used(form).map((c) => [c, form[c] === "" ? null : Number(form[c])]));
 
 export function OwnRules({ house, form, onChange, words }: { house: House; form: RuleForm; onChange: (form: RuleForm) => void; words: string }) {
   const { t } = useI18n();
   return (
     <section className="col">
       <h3 className="h3">{t("kind.ownRules")}</h3>
-      {OWN_RULES.map((c) => (
+      {used(form).map((c) => (
         <div key={c} className="col" style={{ gap: 8 }}>
           <Switch on={form[c] !== ""} onChange={(on) => onChange({ ...form, [c]: on ? String(setting(house, c)) : "" })} label={t(`rule.${c}`)} sub={form[c] === "" ? t(c === "open_days" ? "rule.asDays" : "rule.asHours", { n: setting(house, c) }) : t("rule.setHere")} />
           {form[c] === "" ? null : (
             <Pair>
-              <TextField label={t(c === "open_days" ? "rule.days" : "rule.hours")} type="number" className="m" min={MOST[c][0]} max={MOST[c][1]} value={form[c]} error={ruleBad(c, form[c]) ? t("form.between", { from: MOST[c][0], to: MOST[c][1] }) : undefined} onChange={(e) => onChange({ ...form, [c]: e.target.value })} />
+              <TextField label={t(c === "open_days" ? "rule.days" : "rule.hours")} type="number" className="m" min={MOST[c][0]} max={MOST[c][1]} value={form[c]} error={ruleBad(c, form[c]!) ? t("form.between", { from: MOST[c][0], to: MOST[c][1] }) : undefined} onChange={(e) => onChange({ ...form, [c]: e.target.value })} />
             </Pair>
           )}
         </div>

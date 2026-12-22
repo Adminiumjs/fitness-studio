@@ -97,9 +97,22 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     "manifest.json": Buffer.from(`${JSON.stringify({ ...manifest, version }, null, 2)}\n`),
     "staff/index.html": Buffer.from('<!doctype html><html><body data-app="fitness-staff"></body></html>'),
     "customer/index.html": Buffer.from('<!doctype html><html><body data-app="fitness-customer"></body></html>'),
+    // Adminium reads which skins fit from the file beside the page.
+    "customer/skin-contract.json": readFileSync(join(REPO, "public", "skin-contract.json")),
   };
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   return { ...bundle(files), key: manifest.key, version };
+}
+
+/** The example skin as a studio uploads its own; `edit` changes `skin.json` first, and `key` names it another's. */
+export function skinBundle(options: { key?: string; edit?: (skin: { slots: Record<string, { c: unknown[] }> }) => void } = {}): Bundle {
+  const at = join(REPO, "skins", "harbour");
+  const manifest = JSON.parse(readFileSync(join(at, "manifest.json"), "utf8")) as { key: string; version: string; addOn: { skin: { assets: string[] } } };
+  manifest.key = options.key ?? manifest.key;
+  const skin = JSON.parse(readFileSync(join(at, "skin.json"), "utf8")) as { slots: Record<string, { c: unknown[] }> };
+  options.edit?.(skin);
+  const files = Object.fromEntries(manifest.addOn.skin.assets.map((path) => [path, readFileSync(join(at, path))]));
+  return { ...bundle({ ...files, "manifest.json": Buffer.from(JSON.stringify(manifest)), "skin.json": Buffer.from(JSON.stringify(skin)) }), key: manifest.key, version: manifest.version };
 }
 
 export interface Server {

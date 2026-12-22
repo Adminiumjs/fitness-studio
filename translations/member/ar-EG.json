@@ -650,6 +650,7 @@
   "health.agree": "أوافق",
   "health.stillRight": "ما زال صحيحًا",
   "health.stillRightDone": "شكرًا. تُحفظ لمدة سنة أخرى على الأكثر.",
+  "health.children": "تجد إجابات أطفالك الصحية ضمن العائلة.",
   "family.sub": "من هم دون {n} لا يملكون دخولًا: أنت تحجز وتدفع وتوقّع عنهم.",
   "family.none": "لا أطفال بعد",
   "family.confirmTitle": "هل *{name}* طفلك؟",

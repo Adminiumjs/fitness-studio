@@ -11,7 +11,7 @@ import type { StaffPort } from "../../../staff/port.ts";
 import { usePress } from "../../../staff/read.ts";
 import { tell } from "../../../staff/state.ts";
 import type { Setup } from "../Places.tsx";
-import { OwnRules, rulesFrom, rulesGood, ruleValues } from "./OwnRules.tsx";
+import { KIND_RULES, OwnRules, rulesFrom, rulesGood, ruleValues } from "./OwnRules.tsx";
 
 const KINDS = ["class", "kids", "private"] as const;
 const whole = (v: string, from: number, to: number) => v.trim() === "" || (Number.isInteger(Number(v)) && Number(v) >= from && Number(v) <= to);
@@ -23,7 +23,7 @@ export function KindSheet({ port, d, kind, onClose }: { port: StaffPort; d: Setu
   const p = usePress();
   const text = (c: string) => str(kind?.[c]) ?? "";
   const [form, setForm] = useState({ name: text("name"), kind: str(kind?.["kind"]) ?? "class", level: text("level"), minutes: text("minutes") || "50", about: text("about"), bring: text("bring"), age_from: text("age_from"), age_to: text("age_to"), places: text("places"), kept: text("kept_for_walk_ins") || "0", drop: idOf(kind?.["drop_in_id"]) ?? "", group: idOf(kind?.["group_id"]) ?? "", wide: idOf(kind?.["wide_group_id"]) ?? "", list: kind === null || yes(kind["list_on"]), active: kind === null || yes(kind["active"]) });
-  const [rules, setRules] = useState(() => rulesFrom(kind));
+  const [rules, setRules] = useState(() => rulesFrom(kind, KIND_RULES));
   const had = d.teachers.filter((x) => kind !== null && x["class_type_id"] === kind["id"]);
   const [who, setWho] = useState(() => new Set(had.map((x) => String(x["instructor_id"]))));
   const set = (patch: Partial<typeof form>) => setForm((now) => ({ ...now, ...patch }));

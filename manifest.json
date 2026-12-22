@@ -19994,6 +19994,8 @@
               "house_rules",
               "child_added",
               "guardian_confirm",
+              "link_asked",
+              "of_age_asked",
               "came_of_age",
               "staff_substitute",
               "staff_cancelled",
@@ -20345,6 +20347,26 @@
                     "ar-EG": "طُلب من وليّ الأمر التأكيد",
                     "zh-CN": "请监护人确认",
                     "zh-TW": "請監護人確認"
+                  },
+                  "link_asked": {
+                    "en-US": "Guardian link asked for",
+                    "de-DE": "Verknüpfung angefragt",
+                    "fr-FR": "Lien de tutelle demandé",
+                    "da-DK": "Værgeforbindelse ønsket",
+                    "cs-CZ": "Žádost o propojení se zástupcem",
+                    "ar-EG": "طُلب ارتباط بوليّ أمر",
+                    "zh-CN": "已请求监护关联",
+                    "zh-TW": "已請求監護關聯"
+                  },
+                  "of_age_asked": {
+                    "en-US": "Of age: may the guardian go on",
+                    "de-DE": "Volljährig: Darf es weitergehen",
+                    "fr-FR": "Majorité : le lien continue-t-il",
+                    "da-DK": "Myndig: må værgen fortsætte",
+                    "cs-CZ": "Plnoletost: má zástupce pokračovat",
+                    "ar-EG": "بلوغ الرشد: هل يستمر وليّ الأمر",
+                    "zh-CN": "成年：监护人是否继续",
+                    "zh-TW": "成年：監護人是否繼續"
                   },
                   "came_of_age": {
                     "en-US": "Came of age",
@@ -23010,6 +23032,10 @@
                   "control": "number"
                 },
                 {
+                  "column": "reminder_hours",
+                  "control": "number"
+                },
+                {
                   "column": "list_on",
                   "control": "toggle-row"
                 },
@@ -23427,6 +23453,14 @@
                 {
                   "column": "cancel_hours",
                   "control": "number"
+                },
+                {
+                  "column": "reminder_hours",
+                  "control": "number"
+                },
+                {
+                  "column": "follow_up_on",
+                  "control": "toggle-row"
                 },
                 {
                   "column": "list_cutoff_hours",
@@ -26922,6 +26956,8 @@
       "house_rules": "fitness-house-rules",
       "child_added": "fitness-child-added",
       "guardian_confirm": "fitness-guardian-confirm",
+      "link_asked": "fitness-link-asked",
+      "of_age_asked": "fitness-of-age-asked",
       "came_of_age": "fitness-came-of-age",
       "staff_substitute": "fitness-staff-substitute",
       "staff_cancelled": "fitness-staff-cancelled",
@@ -26971,6 +27007,8 @@
       "house_rules": "service",
       "child_added": "service",
       "guardian_confirm": "service",
+      "link_asked": "service",
+      "of_age_asked": "service",
       "came_of_age": "service",
       "staff_substitute": "service",
       "staff_cancelled": "service",
@@ -28159,7 +28197,7 @@
           }
         },
         "each": {
-          "from": "id",
+          "from": "person_id",
           "through": [
             {
               "table": "people",
@@ -28398,6 +28436,85 @@
         }
       },
       {
+        "kind": "link_asked",
+        "link": "link_id",
+        "onCreate": {
+          "table": "guardian_links",
+          "where": [
+            {
+              "column": "state",
+              "eq": "invited"
+            },
+            {
+              "column": "started_by",
+              "eq": "guardian"
+            }
+          ]
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "guardian_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "link_asked",
+        "link": "link_id",
+        "onCreate": {
+          "table": "guardian_links",
+          "where": [
+            {
+              "column": "state",
+              "eq": "invited"
+            },
+            {
+              "column": "started_by",
+              "eq": "guardian"
+            }
+          ]
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "child_id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "of_age_asked",
+        "link": "link_id",
+        "onChange": {
+          "table": "guardian_links",
+          "columns": [
+            "of_age_asked_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "of_age_asked_at",
+            "isNull": false
+          }
+        },
+        "each": {
+          "from": "id",
+          "through": [
+            {
+              "table": "guardian_links",
+              "from": "id",
+              "to": "child_id"
+            }
+          ]
+        }
+      },
+      {
         "kind": "came_of_age",
         "link": "link_id",
         "onChange": {
@@ -28599,6 +28716,13 @@
         "zh-CN": "已预约",
         "zh-TW": "已預約"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Booked: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -28713,7 +28837,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "The pass appears in the account an hour before the class."
+                  "The pass appears in the account {{practice.pass_minutes}} minutes before the class."
                 ],
                 "tone": "muted"
               }
@@ -28842,7 +28966,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Der Pass erscheint eine Stunde vor dem Kurs im Konto."
+                  "Der Pass erscheint {{practice.pass_minutes}} Minuten vor dem Kurs im Konto."
                 ],
                 "tone": "muted"
               }
@@ -28971,7 +29095,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Le pass apparaît dans le compte une heure avant le cours."
+                  "Le pass apparaît dans le compte {{practice.pass_minutes}} minutes avant le cours."
                 ],
                 "tone": "muted"
               }
@@ -29100,7 +29224,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Passet vises i kontoen en time før holdet."
+                  "Passet vises i kontoen {{practice.pass_minutes}} minutter før holdet."
                 ],
                 "tone": "muted"
               }
@@ -29229,7 +29353,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "Propustka se v účtu objeví hodinu před lekcí."
+                  "Propustka se v účtu objeví {{practice.pass_minutes}} minut před lekcí."
                 ],
                 "tone": "muted"
               }
@@ -29358,7 +29482,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "تظهر التذكرة في الحساب قبل الحصة بساعة."
+                  "تظهر التذكرة في الحساب قبل الحصة بـ {{practice.pass_minutes}} دقيقة."
                 ],
                 "tone": "muted"
               }
@@ -29487,7 +29611,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "通行码会在课前一小时出现在账户中。"
+                  "通行码会在课前 {{practice.pass_minutes}} 分钟出现在账户中。"
                 ],
                 "tone": "muted"
               }
@@ -29616,7 +29740,7 @@
               "id": "pass",
               "data": {
                 "paras": [
-                  "通行碼會在課前一小時出現在帳戶中。"
+                  "通行碼會在課前 {{practice.pass_minutes}} 分鐘出現在帳戶中。"
                 ],
                 "tone": "muted"
               }
@@ -29645,6 +29769,13 @@
         "ar-EG": "تذكير",
         "zh-CN": "就诊提醒",
         "zh-TW": "看診提醒"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -30717,6 +30848,13 @@
         "zh-CN": "预订已取消",
         "zh-TW": "預訂已取消"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Cancelled: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -31291,6 +31429,13 @@
         "ar-EG": "أُلغي متأخرًا",
         "zh-CN": "迟取消",
         "zh-TW": "逾時取消"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -32259,6 +32404,13 @@
         "zh-CN": "缺席课程",
         "zh-TW": "缺席課程"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "We missed {{booking.person.name}}: {{booking.title}}, {{booking.starts_at.day_month}}",
@@ -33226,6 +33378,13 @@
         "zh-CN": "课程已取消",
         "zh-TW": "課程已取消"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Cancelled by the studio: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -34001,6 +34160,13 @@
         "zh-CN": "课程已改期",
         "zh-TW": "課程已改期"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "{{session.title}} has moved: {{session.starts_at.day_month}}, {{session.starts_at.time}}",
@@ -34552,6 +34718,13 @@
         "zh-CN": "其他教练",
         "zh-TW": "其他教練"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "{{session.title}}, {{session.starts_at.day_month}}: now with {{session.instructor.name}}",
@@ -35006,6 +35179,13 @@
         "ar-EG": "على قائمة الانتظار",
         "zh-CN": "候补名单中",
         "zh-TW": "候補名單中"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -35581,6 +35761,13 @@
         "ar-EG": "انتقل من القائمة وحُجز",
         "zh-CN": "已递补并预订",
         "zh-TW": "已遞補並預訂"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -36621,6 +36808,13 @@
         "zh-CN": "可领取的名额",
         "zh-TW": "可領取的名額"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Take your place by {{waiting.offer_until.time}}: {{session.title}}, {{session.starts_at.day_month}}",
@@ -37076,6 +37270,13 @@
         "zh-CN": "未能预订的名额",
         "zh-TW": "未能預訂的名額"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "A place came free, but we couldn’t book it: {{session.title}}, {{session.starts_at.day_month}}",
@@ -37530,6 +37731,13 @@
         "ar-EG": "أُغلقت قائمة الانتظار",
         "zh-CN": "候补名单已关闭",
         "zh-TW": "候補名單已關閉"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -38018,6 +38226,13 @@
         "zh-CN": "预订暂停",
         "zh-TW": "預訂暫停"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Booking is paused until {{about.blocked_until.day_month}}",
@@ -38408,6 +38623,13 @@
         "ar-EG": "رسم ثابت",
         "zh-CN": "固定费用",
         "zh-TW": "固定費用"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "less"
@@ -39091,6 +39313,13 @@
         "zh-CN": "固定费用已免除",
         "zh-TW": "固定費用已免除"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "No fee for {{fee.title}}, {{fee.class_at.day_month}}",
@@ -39417,6 +39646,13 @@
         "ar-EG": "عملية الشراء",
         "zh-CN": "购买",
         "zh-TW": "購買"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "terms",
@@ -40782,6 +41018,13 @@
         "zh-CN": "付款被退回",
         "zh-TW": "付款被退回"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Please pay {{owed.due.money}}: your bank returned a debit",
@@ -41309,6 +41552,13 @@
         "zh-CN": "已收到撤回申请",
         "zh-TW": "已收到解約申請"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "We received your withdrawal",
@@ -41820,6 +42070,13 @@
         "zh-CN": "首次到访后",
         "zh-TW": "首次到訪後"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "How was your class?",
@@ -42082,6 +42339,13 @@
         "ar-EG": "العضوية: ترحيب",
         "zh-CN": "会员：欢迎",
         "zh-TW": "會員：歡迎"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "terms",
@@ -43639,6 +43903,13 @@
         "zh-CN": "会籍：付款失败",
         "zh-TW": "會籍：付款失敗"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your payment for {{membership.plan.name}} didn’t go through",
@@ -43902,6 +44173,13 @@
         "zh-CN": "会员：已暂停使用",
         "zh-TW": "會員：已暫停使用"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your membership {{membership.plan.name}} is on hold",
@@ -44164,6 +44442,13 @@
         "ar-EG": "العضوية: قيد الانتهاء",
         "zh-CN": "会员：即将结束",
         "zh-TW": "會員：即將結束"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -44548,6 +44833,13 @@
         "zh-CN": "会员：已结束",
         "zh-TW": "會員：已結束"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your membership {{membership.plan.name}} has ended",
@@ -44570,21 +44862,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "If you hold no other membership or pack, we delete our staff’s notes about you in 30 days. We keep payment records for as long as the law requires."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "See the prices",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "We keep payment records for as long as the law requires. If you don’t want an account with us any more, you can delete it there."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44611,21 +44903,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Wenn du keine andere Mitgliedschaft oder Kurskarte hast, löschen wir die Notizen unseres Teams über dich in 30 Tagen. Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Preise ansehen",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Zahlungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt. Wenn du kein Konto mehr bei uns möchtest, kannst du es dort löschen."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44652,21 +44944,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Si vous n’avez pas d’autre abonnement ni de carte, nous supprimons dans 30 jours les notes de l’équipe à votre sujet. Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Voir les prix",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Nous conservons les justificatifs de paiement aussi longtemps que la loi l’exige. Si vous ne voulez plus de compte chez nous, vous pouvez l’y supprimer."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44693,21 +44985,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Hvis du ikke har et andet medlemskab eller klippekort, sletter vi personalets noter om dig om 30 dage. Vi gemmer betalingsbilag, så længe loven kræver det."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Se priserne",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Vi gemmer betalingsbilag, så længe loven kræver det. Vil du ikke længere have en konto hos os, kan du slette den der."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44734,21 +45026,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "Pokud nemáte jiné členství ani permanentku, poznámky personálu o vás za 30 dní smažeme. Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Zobrazit ceny",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "Doklady o platbách uchováváme tak dlouho, jak vyžaduje zákon. Pokud už u nás účet nechcete, můžete ho tam smazat."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44775,21 +45067,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "إن لم تكن لديك عضوية أو باقة أخرى نحذف ملاحظات الفريق عنك بعد 30 يومًا. نحتفظ بسجلات الدفع ما دام القانون يطلب ذلك."
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "اعرض الأسعار",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "نحتفظ بسجلات الدفع ما دام القانون يطلب ذلك. إن لم تعد تريد حسابًا لدينا فيمكنك حذفه من هناك."
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44816,21 +45108,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "如果你没有其他会籍或课程卡，我们会在 30 天后删除员工关于你的备注。付款记录按法律要求保留。"
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "查看价格",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "付款记录按法律要求保留。如果你不再需要账户，可以在账户中删除。"
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44857,21 +45149,21 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "data",
-              "data": {
-                "paras": [
-                  "如果你沒有其他會籍或課程卡，我們會在 30 天後刪除員工關於你的備註。付款記錄依法律要求保留。"
-                ],
-                "tone": "muted"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "查看價格",
                 "url": "{{booking_url}}prices"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "data",
+              "data": {
+                "paras": [
+                  "付款記錄依法律要求保留。如果你不再需要帳戶，可以在帳戶中刪除。"
+                ],
+                "tone": "muted"
               }
             }
           ],
@@ -44890,6 +45182,13 @@
         "ar-EG": "الإيقاف: رسم مطلوب",
         "zh-CN": "暂停：待付费用",
         "zh-TW": "暫停：待付費用"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -45418,6 +45717,13 @@
         "zh-CN": "暂停已预约",
         "zh-TW": "暫停已預約"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your pause is booked: from {{pause.from_on.day_month}} to {{pause.until_on.day_month}}",
@@ -45809,6 +46115,13 @@
         "zh-CN": "暂停即将结束",
         "zh-TW": "暫停即將結束"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your pause ends on {{pause.until_on.day_month}}",
@@ -46071,6 +46384,13 @@
         "ar-EG": "العضوية مستمرة مجددًا",
         "zh-CN": "会籍已恢复",
         "zh-TW": "會籍已恢復"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -46335,6 +46655,13 @@
         "zh-CN": "守则已更新",
         "zh-TW": "守則已更新"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "New house rules at {{appName}}",
@@ -46597,6 +46924,13 @@
         "ar-EG": "أُضيف طفل",
         "zh-CN": "已添加孩子",
         "zh-TW": "已新增孩子"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -46861,6 +47195,13 @@
         "zh-CN": "请监护人确认",
         "zh-TW": "請監護人確認"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Please confirm: you look after {{guardian_link.child.name}}",
@@ -47113,6 +47454,546 @@
       }
     },
     {
+      "key": "fitness-link-asked",
+      "name": {
+        "en-US": "Guardian link asked for",
+        "de-DE": "Verknüpfung angefragt",
+        "fr-FR": "Lien de tutelle demandé",
+        "da-DK": "Værgeforbindelse ønsket",
+        "cs-CZ": "Žádost o propojení se zástupcem",
+        "ar-EG": "طُلب ارتباط بوليّ أمر",
+        "zh-CN": "已请求监护关联",
+        "zh-TW": "已請求監護關聯"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Somebody asks for a guardian link",
+          "preheader": "One press in your account answers it.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A guardian link waits for a yes"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Somebody asked for a link between your account and another one at {{appName}}: a parent or guardian, and a child or teenager. If you were asked, please answer it in your account. If you asked for it yourself, there is nothing to do."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open my account",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Jemand bittet um eine Verknüpfung",
+          "preheader": "Ein Klick in deinem Konto genügt als Antwort.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Eine Verknüpfung wartet auf ein Ja"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jemand möchte bei {{appName}} dein Konto mit einem anderen verknüpfen: eine sorgeberechtigte Person und ein Kind oder einen Jugendlichen. Wenn du gefragt wurdest, antworte bitte in deinem Konto. Wenn du selbst darum gebeten hast, musst du nichts tun."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Mein Konto öffnen",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast."
+        },
+        "fr-FR": {
+          "subject": "Quelqu’un demande un lien de tutelle",
+          "preheader": "Un clic dans votre compte suffit pour répondre.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Un lien attend une réponse"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Quelqu’un a demandé un lien entre votre compte et un autre chez {{appName}} : un parent ou tuteur, et un enfant ou un adolescent. Si la demande vous est adressée, répondez-y dans votre compte. Si vous l’avez faite vous-même, vous n’avez rien à faire."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir mon compte",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nVous recevez cet e-mail parce que vous avez un compte chez {{appName}}."
+        },
+        "da-DK": {
+          "subject": "Nogen beder om en værgeforbindelse",
+          "preheader": "Ét klik i din konto er svar nok.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "En forbindelse venter på et ja"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nogen har bedt om en forbindelse mellem din konto og en anden hos {{appName}}: en forælder eller værge og et barn eller en teenager. Hvis du er blevet spurgt, så svar i din konto. Hvis du selv har bedt om det, skal du ikke gøre noget."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn min konto",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu får denne e-mail, fordi du har en konto hos {{appName}}."
+        },
+        "cs-CZ": {
+          "subject": "Někdo žádá o propojení se zástupcem",
+          "preheader": "Odpovíte jedním kliknutím ve svém účtu.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Propojení čeká na souhlas"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Někdo požádal o propojení vašeho účtu s jiným účtem ve studiu {{appName}}: rodič nebo zákonný zástupce a dítě nebo dospívající. Pokud se žádost týká vás, odpovězte ve svém účtu. Pokud jste o propojení žádali vy, nemusíte dělat nic."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít můj účet",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet ve studiu {{appName}}."
+        },
+        "ar-EG": {
+          "subject": "طلب ارتباط بوليّ أمر",
+          "preheader": "تكفي نقرة واحدة في حسابك للرد.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "ارتباط ينتظر الموافقة"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "طلب شخص ما ربط حسابك بحساب آخر في {{appName}}: وليّ أمر، وطفل أو مراهق. إن كان الطلب موجّهًا إليك فأجب عنه في حسابك. وإن كنت أنت من طلبه فلا حاجة إلى فعل شيء."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح حسابي",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا لدى {{appName}}."
+        },
+        "zh-CN": {
+          "subject": "有人请求建立监护关联",
+          "preheader": "在账户中点一下即可答复。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有一项关联等待同意"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "有人请求在{{appName}}将你的账户与另一账户关联：一方是家长或监护人，另一方是儿童或青少年。如果这是发给你的请求，请在账户中答复。如果是你自己提出的，则无需操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开我的账户",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此邮件，是因为你在{{appName}}有账户。"
+        },
+        "zh-TW": {
+          "subject": "有人請求建立監護關聯",
+          "preheader": "在帳戶中點一下即可答覆。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "有一項關聯等待同意"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "有人請求在{{appName}}將你的帳戶與另一帳戶關聯：一方是家長或監護人，另一方是兒童或青少年。如果這是發給你的請求，請在帳戶中答覆。如果是你自己提出的，則無需操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟我的帳戶",
+                "url": "{{booking_url}}account/family"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此郵件，是因為你在{{appName}}有帳戶。"
+        }
+      }
+    },
+    {
+      "key": "fitness-of-age-asked",
+      "name": {
+        "en-US": "Of age: may the guardian go on",
+        "de-DE": "Volljährig: Darf es weitergehen",
+        "fr-FR": "Majorité : le lien continue-t-il",
+        "da-DK": "Myndig: må værgen fortsætte",
+        "cs-CZ": "Plnoletost: má zástupce pokračovat",
+        "ar-EG": "بلوغ الرشد: هل يستمر وليّ الأمر",
+        "zh-CN": "成年：监护人是否继续",
+        "zh-TW": "成年：監護人是否繼續"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "May your guardian go on?",
+          "preheader": "You are of age now, so you decide.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You are of age now, so you decide"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Your parent or guardian could book and sign for you until now. Please say in your account whether that goes on. Without your yes, the link ends in 14 days."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open my account",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Darf es so weitergehen?",
+          "preheader": "Du bist jetzt volljährig und entscheidest selbst.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du bist jetzt volljährig und entscheidest selbst"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Bisher konnte eine sorgeberechtigte Person für dich buchen und unterschreiben. Bitte sag in deinem Konto, ob das so bleiben soll. Ohne dein Ja endet die Verknüpfung in 14 Tagen."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Mein Konto öffnen",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast."
+        },
+        "fr-FR": {
+          "subject": "Est-ce que cela continue ?",
+          "preheader": "Vous avez atteint la majorité : à vous de décider.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vous avez atteint la majorité : à vous de décider"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jusqu’ici, un parent ou tuteur pouvait réserver et signer pour vous. Dites dans votre compte si cela continue. Sans votre accord, le lien prend fin dans 14 jours."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir mon compte",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nVous recevez cet e-mail parce que vous avez un compte chez {{appName}}."
+        },
+        "da-DK": {
+          "subject": "Skal det fortsætte?",
+          "preheader": "Du er myndig nu, så du bestemmer.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du er myndig nu, så du bestemmer"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hidtil har en forælder eller værge kunnet booke og skrive under for dig. Sig i din konto, om det skal fortsætte. Uden dit ja slutter forbindelsen om 14 dage."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn min konto",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu får denne e-mail, fordi du har en konto hos {{appName}}."
+        },
+        "cs-CZ": {
+          "subject": "Má to pokračovat?",
+          "preheader": "Jste plnoletí, rozhodnutí je na vás.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Jste plnoletí, rozhodnutí je na vás"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dosud za vás mohl rezervovat a podepisovat rodič nebo zákonný zástupce. Řekněte ve svém účtu, zda to má pokračovat. Bez vašeho souhlasu propojení skončí za 14 dní."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít můj účet",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet ve studiu {{appName}}."
+        },
+        "ar-EG": {
+          "subject": "هل يستمر ذلك؟",
+          "preheader": "بلغت سن الرشد، والقرار لك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "بلغت سن الرشد، والقرار لك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "كان بإمكان وليّ أمرك الحجز والتوقيع عنك حتى الآن. يرجى أن تحدد في حسابك هل يستمر ذلك. دون موافقتك ينتهي الارتباط خلال 14 يومًا."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح حسابي",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا لدى {{appName}}."
+        },
+        "zh-CN": {
+          "subject": "是否继续？",
+          "preheader": "你已成年，由你决定。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你已成年，由你决定"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "此前你的家长或监护人可以为你预订和签署。请在账户中说明是否继续。若没有你的同意，关联将在 14 天后终止。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开我的账户",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此邮件，是因为你在{{appName}}有账户。"
+        },
+        "zh-TW": {
+          "subject": "是否繼續？",
+          "preheader": "你已成年，由你決定。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你已成年，由你決定"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "先前你的家長或監護人可以為你預約和簽署。請在帳戶中說明是否繼續。若沒有你的同意，關聯將在 14 天後終止。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟我的帳戶",
+                "url": "{{manage_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此郵件，是因為你在{{appName}}有帳戶。"
+        }
+      }
+    },
+    {
       "key": "fitness-came-of-age",
       "name": {
         "en-US": "Came of age",
@@ -47123,6 +48004,13 @@
         "ar-EG": "بلغ سن الرشد",
         "zh-CN": "已成年",
         "zh-TW": "已成年"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -47386,6 +48274,13 @@
         "ar-EG": "الفريق: تقدّم حصة",
         "zh-CN": "员工：你将授课",
         "zh-TW": "員工：你將授課"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -47841,6 +48736,13 @@
         "ar-EG": "الفريق: أُلغيت حصة",
         "zh-CN": "员工：课程取消",
         "zh-TW": "員工：課程取消"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -48392,6 +49294,13 @@
         "ar-EG": "الفريق: بلا قاعدة أجر",
         "zh-CN": "员工：没有薪酬规则",
         "zh-TW": "員工：沒有薪酬規則"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -49284,6 +50193,13 @@
           ],
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}"
         }
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       }
     },
     {
@@ -49297,6 +50213,13 @@
         "ar-EG": "صباح المدير",
         "zh-CN": "经理早报",
         "zh-TW": "經理早報"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {

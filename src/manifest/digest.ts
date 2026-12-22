@@ -2,7 +2,7 @@
  * The manager's morning: one e-mail at 07:00 with what waits at their locations. Counts, classes and plans: never a
  * person's name, a reason or an amount somebody owes. Each reader's own reach decides what is counted.
  */
-import { fillMarks } from "./emails.ts";
+import { BRAND, fillMarks } from "./emails.ts";
 import { l, LOCALES, type Tag } from "./labels.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
 import { MANAGER } from "./role-keys.ts";
@@ -33,7 +33,7 @@ export function digestTemplate() {
       ],
     };
   };
-  return { key: DIGEST_TEMPLATE, name: l("The manager's morning"), locales: Object.fromEntries(LOCALES.map((tag) => [tag, content(tag)])) };
+  return { key: DIGEST_TEMPLATE, name: l("The manager's morning"), brand: BRAND, locales: Object.fromEntries(LOCALES.map((tag) => [tag, content(tag)])) };
 }
 
 /** A rule the owner can switch off, or send to more roles. */
