@@ -126,6 +126,13 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
       it("whatever they call themselves, whoever pays for a pack has it", async () => {
         const max = await member("Max Weber 2 / Hamburg", { email: `max.zwei.${engine}@fitness-members.dev` }, true);
         expect(await buys(max)).toMatchObject({ left: 5 });
+        // A gift card's words too: too long is refused on the order, and what fits is never refused once it is paid.
+        const gift = await make("orders", { person_id: max.row["id"], channel: "desk", proved: true });
+        const card = (message: string) => ({ order_id: gift["id"], kind: "gift_card", gift_amount: 50, to_name: "Oma Erna 80", to_email: `oma.${engine}@fitness-members.dev`, message });
+        expect((await owner.post(url("order_lines"), { values: card("x".repeat(201)) })).status).toBe(422);
+        await make("order_lines", card(`For 10 classes / with love. ${"x ".repeat(100)}`.slice(0, 200)));
+        await make("payments", { order_id: gift["id"], amount: 50, method: "bank", paid_at: iso(now()) });
+        expect((await set("orders", gift["id"], { state: "paid" }))["state"]).toBe("paid");
         // And what can't be sold is said at the order: nobody pays first.
         const nomail = await make("people", { name: "Ohne Adresse", born_on: "1990-05-05", home_location_id: at.ottensen["id"] });
         expect(await refusedWith(staff.desk.port.desk.prepare({ person: String(nomail["id"]), pack: String(at.five["id"]) }))).not.toBe("nothing refused");

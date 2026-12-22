@@ -812,7 +812,7 @@ CREATE TABLE fitness_order_lines (
   "gift_amount" NUMERIC(12, 2),
   "to_name" VARCHAR(120),
   "to_email" VARCHAR(254),
-  "message" VARCHAR(300),
+  "message" VARCHAR(200),
   "amount" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   UNIQUE ("order_id", "pack_product_id")
 );

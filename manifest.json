@@ -137,7 +137,7 @@
     "suggests": [
       {
         "key": "offers",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": true,
         "reason": {
           "en-US": "Packs, intro offers and gift cards",
@@ -152,7 +152,7 @@
       },
       {
         "key": "earnings",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": true,
         "reason": {
           "en-US": "Instructors' pay, one line a class",
@@ -167,7 +167,7 @@
       },
       {
         "key": "payments-stripe",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": false,
         "reason": {
           "en-US": "Memberships and packs paid by card",
@@ -182,7 +182,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": false,
         "reason": {
           "en-US": "Memberships and packs paid through PayPal",
@@ -197,7 +197,7 @@
       },
       {
         "key": "forms",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": false,
         "reason": {
           "en-US": "Health questions for whoever teaches a member",
@@ -212,7 +212,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": false,
         "reason": {
           "en-US": "Public holidays to close on",
@@ -227,7 +227,7 @@
       },
       {
         "key": "invoices",
-        "range": "^1.0.55",
+        "range": "^1.0.56",
         "checked": false,
         "reason": {
           "en-US": "Invoices and credit notes",
@@ -17749,7 +17749,7 @@
           {
             "ref": "message",
             "type": "text",
-            "maxLength": 300,
+            "maxLength": 200,
             "label": {
               "en-US": "Message",
               "de-DE": "Nachricht",

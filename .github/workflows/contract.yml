@@ -19,7 +19,7 @@ on:
 env:
   ADMINIUM_REF: v0.4.5
   # The add-ons the doors are walked with: Offers, Forms, the holiday calendars (`addOns.suggests` in manifest.json).
-  ADD_ONS_REF: v1.0.55
+  ADD_ONS_REF: v1.0.56
 
 jobs:
   contract:

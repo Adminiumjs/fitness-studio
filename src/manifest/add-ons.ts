@@ -12,7 +12,7 @@
 import { l } from "./labels.ts";
 
 /** The add-ons released beside this version: a pack good from a day and at some locations, health questions, the calendars. */
-export const RANGE = "^1.0.55";
+export const RANGE = "^1.0.56";
 
 export const PACKS = "packs";
 export const GIFT_CARDS = "gift-cards";
