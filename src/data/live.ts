@@ -45,7 +45,7 @@ const LEGAL: Record<LegalKind, string> = { notice: "legal_notice", privacy: "pri
 const WITHDRAW_DAYS = 14;
 
 /** A guardian link as Adminium answers it. */
-interface LinkWire { id: string; state: string; person: { key: string; name: string | null }; reaches: boolean }
+interface LinkWire { id: string; state: string; person: { key: string; name: string | null }; reaches: boolean; guardianProved: boolean; officeConfirmed: boolean; ended: boolean; invitationEndsAt?: string | null; invitationEnded?: boolean }
 
 export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string; offsetMs: number; currency: string | null; plans?: PublicMembershipPlan[] }): MemberPort {
   let refs: Promise<Readonly<Record<string, PublicRefConfig>>> | null = null;
@@ -98,7 +98,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   };
   const links = async (): Promise<LinkWire[]> => {
     if (!(await signedIn())) return [];
-    return (await raw.send<{ data: { following: LinkWire[] } }>("GET", "/public/guardians").catch(() => ({ data: { following: [] as LinkWire[] } }))).data.following.filter((l) => l.reaches);
+    return (await raw.send<{ data: { following: LinkWire[] } }>("GET", "/public/guardians").catch(() => ({ data: { following: [] as LinkWire[] } }))).data.following;
   };
   const spotName = async (id: string | null) => (id === null ? null : str((await facts()).spotRows.find((s) => String(s["id"]) === id)?.["name"]));
   const me = async (): Promise<Me | null> => {
@@ -107,11 +107,13 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     const [row] = (await client.list<Row>(await ref("people"), { limit: 1 })).data;
     if (row === undefined) return null;
     const [following, held] = await Promise.all([links(), client.memberships.mine().catch(() => ({ memberships: [] as PublicMembership[] }))]);
-    const children: Child[] = following.map((l) => ({ id: l.person.key, name: l.person.name ?? "", born: null, age: null, login: { state: "none" }, rulesSignedAt: null }));
+    const children: Child[] = following.filter((l) => l.reaches).map((l) => ({ id: l.person.key, name: l.person.name ?? "", born: null, age: null, login: { state: "none" }, rulesSignedAt: null }));
     const until = str(row["blocked_until"]);
     return {
       id: String(row["id"]), name: str(row["name"]) ?? "", email: who.email, phone: str(row["phone"]), language: str(row["language"]), homeLocationId: idOf(row["home_location_id"]),
-      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy: null, children, member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
+      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy: null, children, reminders: row["reminders"] !== false, texts: row["texts_ok"] === true,
+      toConfirm: following.filter((l) => l.officeConfirmed && !l.guardianProved && !l.ended && l.invitationEnded !== true).map((l) => ({ linkId: l.id, name: l.person.name ?? "", endsAt: l.invitationEndsAt ?? null })),
+      member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
     };
   };
 
@@ -424,6 +426,10 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (mine === null) throw new SignInError("other");
       await client.update(await ref("people", "update"), mine.id, { name: details.name.trim(), phone: details.phone, home_location_id: details.homeLocationId });
     },
+    saveMessages: async (m) => {
+      const mine = await me();
+      if (mine !== null) await client.update(await ref("people", "update"), mine.id, { reminders: m.reminders, texts_ok: m.texts, phone: m.phone });
+    },
     saveLanguage: async (language) => {
       const mine = await me();
       if (mine !== null) await client.update(await ref("people", "update"), mine.id, { language });
@@ -436,6 +442,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     erase: async () => ({ kept: (await client.forgetMe().catch(fresh)).keptBalances }),
     addChild: async () => wait("family"),
+    confirmChild: async (linkId) => void (await raw.send("POST", `/public/guardians/${encodeURIComponent(linkId)}/prove`).catch(fresh)),
     inviteTeen: async () => wait("family"),
     inviteGuardian: async () => wait("family"),
   };

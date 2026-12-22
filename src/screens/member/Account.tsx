@@ -46,6 +46,35 @@ function Details({ port, me, places }: { port: MemberPort; me: Me; places: { id:
   );
 }
 
+/** Reminders by e-mail, and texts to one's own number: neither is needed to book. */
+function Messages({ port, me }: { port: MemberPort; me: Me }) {
+  const { t } = useI18n();
+  const [reminders, setReminders] = useState(me.reminders);
+  const [texts, setTexts] = useState(me.texts);
+  const [phone, setPhone] = useState(me.phone ?? "");
+  const [busy, setBusy] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  const number = phone.trim() === "" ? null : phone.trim();
+  const changed = reminders !== me.reminders || texts !== me.texts || number !== me.phone;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (texts && !/^\+?[\d\s()/-]{6,}$/.test(number ?? "")) return setEmpty(true);
+    setBusy(true);
+    port.saveMessages({ reminders, texts, phone: number }).then(refreshMine).then(() => say(t("account.saved")), () => say(t("common.notSaved"))).finally(() => setBusy(false));
+  };
+  return (
+    <Card>
+      <h2 className="h3">{t("account.messages")}</h2>
+      <form className="col" noValidate onSubmit={submit}>
+        <Check checked={reminders} onChange={setReminders} label={t("account.reminders")} />
+        <Check checked={texts} onChange={(on) => { setTexts(on); setEmpty(false); }} label={t("account.texts")} />
+        <TextField label={t("account.phone")} type="tel" autoComplete="tel" dir="ltr" value={phone} hint={t("account.phoneHint")} error={empty ? t("account.phoneFirst") : undefined} onChange={(e) => { setPhone(e.target.value); setEmpty(false); }} />
+        {changed ? <Btn kind="primary" type="submit" busy={busy}>{t("common.save")}</Btn> : null}
+      </form>
+    </Card>
+  );
+}
+
 /** Asked for by nobody, needed for nothing: what somebody chose to say, who reads it, and one press to take it back. */
 function Health({ port, view, onChange }: { port: MemberPort; view: NonNullable<AccountView["health"]>; onChange: () => void }) {
   const { t, rich } = useI18n();
@@ -150,6 +179,7 @@ export default function Account({ port, house }: MemberScreenProps) {
       <div className="split" style={{ "--split": "minmax(0, 1fr) minmax(0, 1fr)" } as React.CSSProperties}>
         <div className="col">
           <Details key={me.id} port={port} me={me} places={house.locations} />
+          <Messages key={`messages-${me.id}`} port={port} me={me} />
           <Card>
             <fieldset>
               <legend className="h3" style={{ marginBottom: 10 }}>{t("account.language")}</legend>

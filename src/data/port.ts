@@ -201,9 +201,17 @@ export interface Me {
   /** A young person with a sign-in of their own: who pays for them. They never buy. */
   paidBy: string | null;
   children: Child[];
+  /** Reminders before a class, and texts beside the e-mails. */
+  reminders: boolean;
+  texts: boolean;
+  /** Children the studio added for them, who are theirs once they say so. */
+  toConfirm: ToConfirm[];
   /** Holds a membership that runs: booking opens earlier for them. */
   member: boolean;
 }
+export interface Messages { reminders: boolean; texts: boolean; phone: string | null }
+/** A link the studio made at the desk, waiting for the guardian's own yes. `endsAt`: until when the studio waits for it. */
+export interface ToConfirm { linkId: string; name: string; endsAt: Moment | null }
 export interface Child {
   id: string;
   name: string;
@@ -736,6 +744,8 @@ export interface MemberPort {
   // the account
   account(): Promise<AccountView>;
   saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void>;
+  /** Texts go to this number and nowhere else, so a yes to texts and its number are saved together. */
+  saveMessages(messages: Messages): Promise<void>;
   saveLanguage(language: string): Promise<void>;
   saveHealth(answer: string): Promise<void>;
   dropHealth(): Promise<void>;
@@ -744,6 +754,8 @@ export interface MemberPort {
   /** Empty one's own details and end every sign-in. `kept`: packs and gift cards that keep the name until they are used up. */
   erase(): Promise<{ kept: number }>;
   addChild(name: string, born: Day): Promise<void>;
+  /** Yes, I look after this child. A `SignInError` "step-up" asks for a fresh sign-in first: it is the mailbox that is proved. */
+  confirmChild(linkId: string): Promise<void>;
   inviteTeen(childId: string, email: string): Promise<void>;
   inviteGuardian(email: string): Promise<void>;
 }

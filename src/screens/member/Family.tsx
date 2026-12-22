@@ -8,10 +8,10 @@ import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Nothing } from "../../components/States.tsx";
 import { Avatar, Btn, Card, Chip, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
-import { firstOf, Refused, type Child, type MemberPort } from "../../data/port.ts";
+import { firstOf, Refused, SignInError, type Child, type MemberPort, type ToConfirm } from "../../data/port.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import { refreshMine, say, useApp } from "../../state/app.ts";
+import { refreshMine, say, signInThen, useApp } from "../../state/app.ts";
 import { SignInFirst } from "./SignInFirst.tsx";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,6 +48,37 @@ function AddChild({ port, today, consentAge }: { port: MemberPort; today: string
         {alert}
         <Btn kind="primary" type="submit" icon="user-plus" busy={busy}>{name.trim() === "" ? t("family.add") : t("family.addNamed", { name: firstOf(name) })}</Btn>
       </form>
+    </Card>
+  );
+}
+
+/** A child the studio added at the desk: theirs once they say so, with one press. */
+function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; contact: string }) {
+  const { t, rich } = useI18n();
+  const name = firstOf(ask.name);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ReactNode>(null);
+  const yes = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await port.confirmChild(ask.linkId);
+      await refreshMine();
+      say(t("family.confirmed", { name }));
+    } catch (error) {
+      setProblem(error instanceof SignInError && error.problem === "step-up"
+        ? <>{t("account.stepUp")} <button type="button" className="link" onClick={() => signInThen("family")}>{t("nav.signIn")}</button></>
+        : t(error instanceof Refused ? "family.refused" : "common.notSaved"));
+      setBusy(false);
+    }
+  };
+  return (
+    <Card>
+      <h2 className="h3">{rich("family.confirmTitle", { name: <bdi key="n">{ask.name}</bdi> })}</h2>
+      <p className="sub">{t("family.confirmSub", { name })}</p>
+      {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
+      <Btn kind="primary" icon="check" busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
+      <p className="tiny">{rich("family.confirmNot", { contact: <bdi key="c">{contact}</bdi> })}</p>
     </Card>
   );
 }
@@ -122,6 +153,7 @@ export default function Family({ port, studio }: MemberScreenProps) {
     <>
       <h1 className="h1">{t("nav.account")} · {t("account.family")}</h1>
       {live ? null : <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>}
+      {me.toConfirm.map((ask) => <Confirm key={ask.linkId} port={port} ask={ask} contact={studio.email ?? studio.name} />)}
       <div className="split" style={{ "--split": "minmax(0, 1.2fr) minmax(0, 1fr)" } as React.CSSProperties}>
         <Card>
           <h2 className="h2">{t("account.family")}</h2>
