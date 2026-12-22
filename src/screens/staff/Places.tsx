@@ -16,7 +16,7 @@ import { useRead } from "../../staff/read.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { KindSheet } from "./places/KindSheet.tsx";
 import { LocationSheet } from "./places/LocationSheet.tsx";
-import { OWN_RULES } from "./places/OwnRules.tsx";
+import { KIND_RULES, OWN_RULES } from "./places/OwnRules.tsx";
 import { RoomSheet } from "./places/RoomSheet.tsx";
 import { SpotEditor } from "./places/SpotEditor.tsx";
 import { dayName } from "./Timetable.tsx";
@@ -136,7 +136,7 @@ function Kinds({ port, d, onOpen }: { port: StaffPort; d: Setup; onOpen: (kind: 
     if (!yes(k["list_on"])) out.push(t("kind.noList"));
     if (num(k["age_from"]) !== null || num(k["age_to"]) !== null) out.push(t("kind.ages", { from: num(k["age_from"]) ?? 0, to: num(k["age_to"]) ?? 99 }));
     if (num(k["places"]) !== null) out.push(t("room.places", { n: num(k["places"])! }));
-    for (const c of OWN_RULES) if (num(k[c]) !== null) out.push(`${t(`rule.${c}`)}: ${String(num(k[c]))}`);
+    for (const c of KIND_RULES) if (num(k[c]) !== null) out.push(`${t(`rule.${c}`)}: ${String(num(k[c]))}`);
     return out;
   };
   return (

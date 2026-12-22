@@ -20522,6 +20522,10 @@
                   "control": "number"
                 },
                 {
+                  "column": "reminder_hours",
+                  "control": "number"
+                },
+                {
                   "column": "list_on",
                   "control": "toggle-row"
                 },
@@ -20939,6 +20943,14 @@
                 {
                   "column": "cancel_hours",
                   "control": "number"
+                },
+                {
+                  "column": "reminder_hours",
+                  "control": "number"
+                },
+                {
+                  "column": "follow_up_on",
+                  "control": "toggle-row"
                 },
                 {
                   "column": "list_cutoff_hours",

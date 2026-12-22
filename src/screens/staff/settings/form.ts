@@ -15,7 +15,7 @@ export const WHOLE = {
 } as const satisfies Record<string, readonly [number, number]>;
 const MONEY = ["fee_amount", "typical_loss"] as const;
 const WORDS = ["studio_name", "legal_name", "tagline", "address", "country", "email", "phone", "announcement", "currency", "vat_rate", "legal_profile", "opening", "release_day", "release_time", "quiet_from", "quiet_to", "typical_loss_note", "look", "accent"] as const;
-const SWITCHES = ["fee_on", "hand_bank", "hand_till", "hand_terminal", "kiosk_on"] as const;
+const SWITCHES = ["fee_on", "follow_up_on", "hand_bank", "hand_till", "hand_terminal", "kiosk_on"] as const;
 export type Whole = keyof typeof WHOLE;
 export type Text = Whole | (typeof MONEY)[number] | (typeof WORDS)[number];
 export type Flip = (typeof SWITCHES)[number];
