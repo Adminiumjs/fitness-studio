@@ -79,8 +79,8 @@ function People({ port, d, onPay, onEdit }: { port: StaffPort; d: Team; onPay: (
   const shown = d.teachers.filter((x) => (yes(x["active"]) || owner) && (owner && place === null ? true : place === null ? d.at.has(String(x["id"])) : d.at.get(String(x["id"]))?.has(place) === true));
   const paid = (x: Row) => yes(x["employed"]) || idOf(x["pay_rule_id"]) !== null;
   const lacks = owner ? d.teachers.filter((x) => yes(x["active"]) && !paid(x)) : [];
-  // Made while there was no rule, and Adminium pays a class by what it was made with.
-  const late = owner ? d.missing.filter((c) => c.teacherId !== null && paid(d.house.teachers.get(c.teacherId) ?? {})) : [];
+  // Made while there was no rule: an Adminium without the timetable's word pays a class by what it was made with.
+  const late = owner && !port.desk.open("preview") ? d.missing.filter((c) => c.teacherId !== null && paid(d.house.teachers.get(c.teacherId) ?? {})) : [];
   const teaches = (x: Row) => d.teach.filter((r) => String(r["instructor_id"]) === String(x["id"])).map((r) => nameIn(d.house.types, String(r["class_type_id"]))).filter((n) => n !== "").join(", ");
   return (
     <>

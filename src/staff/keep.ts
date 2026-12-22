@@ -219,6 +219,11 @@ export class Keeper {
     this.issue(table, before, row);
     return row;
   }
+  /** Copies taken anew through the links named, as when a rule given later reaches a row made before it. */
+  copyAgain(table: string, id: string, links: readonly string[]): void {
+    const row = this.find(table, id);
+    if (row !== undefined) this.work(table, row, { ...row, ...Object.fromEntries(links.map((c) => [c, undefined])) });
+  }
   remove(table: string, id: string): void {
     const rows = this.list(table);
     const at = rows.findIndex((r) => String(r["id"]) === id);

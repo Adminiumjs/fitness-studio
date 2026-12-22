@@ -25,7 +25,7 @@ const TABS = ["locations", "kinds", "spots"] as const;
 type Tab = (typeof TABS)[number];
 export interface Setup { house: House; spots: Row[]; blocks: Row[]; devices: Row[]; teachers: Row[]; drops: Row[]; groups: Row[] }
 
-const setupOf = async (port: StaffPort): Promise<Setup> => {
+export const setupOf = async (port: StaffPort): Promise<Setup> => {
   const [house, spots, blocks, devices, teachers, drops, groups] = await Promise.all([houseOf(port), port.rows("spots"), port.rows("spot_blocks"), port.rows("devices"), port.rows("class_type_instructors"), port.rows("drop_ins"), port.rows("class_groups")]);
   return { house, spots, blocks, devices, teachers, drops, groups };
 };

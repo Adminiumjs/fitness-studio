@@ -354,8 +354,23 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     return tally(inside.filter((s) => reaches(s["location_id"])).map((s) => ({ id: String(s["id"]), what: heldIn(s) > 0 || s["slot_id"] == null ? "kept" : "removed", startsAt: String(s["starts_at"]), from: null, because: heldIn(s) > 0 ? "held" : s["slot_id"] == null ? "made-by-hand" : null, byHand: [], held: heldIn(s), title: str(s["title"]) })));
   };
 
+  /** A rule of booking or of pay changed: every class that has not started takes it, as the timetable's word has it. */
+  const reach = () => {
+    const own = (s: Row, c: string) => num(row("class_types", s["class_type_id"])[c]) ?? num(row("locations", s["location_id"])[c]) ?? setting(c);
+    const before = (s: Row, c: string) => new Date(Date.parse(String(s["starts_at"])) - own(s, c) * 3_600_000).toISOString();
+    for (const s of keep.list("sessions").filter((x) => x["state"] === "planned" && Date.parse(String(x["starts_at"])) > now())) {
+      const free = before(s, "cancel_hours");
+      // Nobody already in loses time to cancel.
+      if (heldIn(s) === 0 || free > String(s["cancel_until"])) s["cancel_until"] = free;
+      s["list_cutoff_at"] = before(s, "list_cutoff_hours");
+      s["fee_applies"] = num(keep.setting("fee_applies")) ?? 0;
+      s["fee_amount"] = keep.setting("fee_amount");
+      keep.copyAgain("sessions", String(s["id"]), ["instructor_id", "pay_rule_id"]);
+    }
+  };
   const follow = (table: string, values: Row, id: string | null) => {
     if (shut.has("preview")) return () => undefined;
+    if (table !== "timetable_slots" && table !== "closures") return reach;
     const plan = table === "closures" ? previewClosure(values, id) : previewSlot(values, id);
     return (saved: Row) => {
       const rule = (starts: string, hours: number) => new Date(Date.parse(starts) - hours * 3_600_000).toISOString();

@@ -1,0 +1,96 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from "vitest";
+
+import { clean, control, dialog, field, has, press, textOf, type } from "../../testing/render.tsx";
+import { openStaff } from "../../testing/staff.tsx";
+
+afterEach(clean);
+const disabled = (el: Element) => (el as HTMLButtonElement).disabled;
+
+describe("settings", () => {
+  it("writes only what changed, and it reaches the classes to come", async () => {
+    const { page, port } = await openStaff("settings", "katrin");
+    expect(disabled(control(page, "Save the settings"))).toBe(true);
+    await type(field(page, "Free to cancel until (hours before)"), "6");
+    expect(textOf(page)).toContain("Not saved yet.");
+    await press(control(page, "Save the settings"));
+    expect((await port.rows("settings"))[0]).toMatchObject({ cancel_hours: 6, strikes_count: 3 });
+    const [s] = await port.rows("sessions", { where: [{ column: "id", op: "eq", value: "s1016-1800-ref" }] });
+    expect(Date.parse(String(s!["starts_at"])) - Date.parse(String(s!["cancel_until"]))).toBe(6 * 3_600_000);
+    expect(textOf(page)).toContain("Everything is saved.");
+  });
+  it("refuses a flat fee above what an empty place costs, and one with no such figure", async () => {
+    const { page } = await openStaff("settings", "katrin");
+    await type(field(page, "Amount"), "30");
+    expect(textOf(page)).toContain("More than an empty place costs you.");
+    expect(disabled(control(page, "Save the settings"))).toBe(true);
+    await type(field(page, "What an empty place typically costs you"), "");
+    expect(textOf(page)).toContain("State this first: without it no fee may be asked.");
+    await press(control(page, "Discard"));
+    expect(textOf(page)).not.toContain("State this first");
+  });
+  it("offers no way to record notes and coins, and says why", async () => {
+    const { page } = await openStaff("settings", "katrin");
+    expect(textOf(page)).toContain("Notes and coins are never recorded here");
+    expect(textOf(page)).not.toMatch(/penalt/i);
+  });
+  it("refuses a colour white words can't be read on", async () => {
+    const { page } = await openStaff("settings", "katrin");
+    await type(field(page, "Your colour"), "#ffee00");
+    expect(textOf(page)).toContain("White words can't be read on this colour.");
+  });
+  it("switches one tablet off at once", async () => {
+    const { page, port } = await openStaff("settings", "katrin");
+    await press(field(page, /Tablet at the Winterhude door/));
+    expect((await port.rows("devices")).filter((d) => d["active"] === false)).toHaveLength(1);
+  });
+  it("publishes the next house rules and keeps the last ones", async () => {
+    const { page, port } = await openStaff("settings", "katrin");
+    await press(control(page, "Write the next version"));
+    expect(textOf(dialog())).toContain("Everybody signs again before their next class.");
+    expect(disabled(control(dialog(), "Publish it"))).toBe(true);
+    await type(field(dialog(), "The rules, one a line"), "Be kind.\nBe on time.");
+    await press(control(dialog(), "Publish it"));
+    expect((await port.rows("house_rules")).map((r) => [r["version"], r["state"]])).toEqual([[2, "replaced"], [3, "replaced"], [4, "current"]]);
+    expect(textOf(page)).toContain("Be on time.");
+  });
+  it("is the owner's alone", async () => {
+    for (const as of ["jonas", "mia", "anna"]) for (const view of ["settings", "setup"] as const) expect(has((await openStaff(view, as)).page, /Save the settings|Next/)).toBe(false);
+  });
+});
+
+describe("the first set-up", () => {
+  it("asks for the studio first, on Today and here", async () => {
+    const fresh = { prepare: (t: Map<string, Record<string, unknown>[]>) => { t.get("settings")![0]!["studio_name"] = null; } };
+    const today = await openStaff("today", "katrin", fresh);
+    expect(textOf(today.page)).toContain("Set up your studio");
+    const { page, port } = await openStaff("setup", "katrin", fresh);
+    expect(textOf(page)).toContain("The studio needs a name.");
+    expect(disabled(control(page, "Next"))).toBe(true);
+    await type(field(page, "Name"), "New Studio");
+    await press(control(page, "Next"));
+    expect((await port.rows("settings"))[0]).toMatchObject({ studio_name: "New Studio" });
+    expect(textOf(page)).toContain("Add a location");
+  });
+  it("starts a new install from Adminium's own defaults", async () => {
+    const { page, port } = await openStaff("settings", "katrin", { prepare: (t) => { t.set("settings", []); } });
+    expect(await port.rows("settings")).toHaveLength(1);
+    expect((field(page, "Marks before booking stops") as HTMLInputElement).value).toBe("3");
+    expect(textOf(page)).toContain("The studio needs a name.");
+  });
+  it("does not call it ready while the made-up studio is in", async () => {
+    const { page } = await openStaff("setup", "katrin", { rest: "8" });
+    expect(textOf(page)).toContain("Remove the made-up studio first: its classes would take real bookings.");
+    expect(textOf(page)).not.toContain("Open this app in Adminium");
+    const remove = (await openStaff("setup", "katrin", { rest: "6" })).page;
+    await press(control(remove, "Remove it"));
+    expect(textOf(dialog())).toContain("What you added or changed yourself stays.");
+    await press(control(dialog(), "Remove it"));
+    await press(control(remove, "8 Ready?"));
+    expect(textOf(remove)).toContain("Ready. Members can sign in, join and book");
+  });
+  it("stops at the owner's missing second factor", async () => {
+    const { page } = await openStaff("setup", "katrin", { rest: "8", secondFactorNeeded: true });
+    expect(textOf(page)).toMatch(/Your second factor.*Still to do/);
+  });
+});

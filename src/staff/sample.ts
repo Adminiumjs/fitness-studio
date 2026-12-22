@@ -39,7 +39,7 @@ function ahead(tables: Map<string, Row[]>): void {
   if ((tables.get("withdrawal_notices") ?? []).length === 0) tables.set("withdrawal_notices", [{ id: "wn1", number: "W-2026-0001", name: "Kira Dittmer", order_ref: "The intro offer I bought last week", scope: "all", which: null, email: "kira.dittmer@example.com", language: "en-US", received_at: instantIn("2026-10-14", "20:12", SAMPLE_ZONE), order_id: null, checked: false, checked_at: null, checked_by: null, staff_note: null }]);
 }
 /** A save of these moves the classes made from them. */
-const FOLLOWED = ["timetable_slots", "closures"];
+const FOLLOWED = ["timetable_slots", "closures", "settings", "locations", "class_types", "instructors", "pay_rules"];
 /** What somebody changes on one class stays as they left it. */
 const handsOf = (patch: Row, before: Row): Row => ({
   ...("starts_at" in patch && patch["starts_at"] !== before["starts_at"] ? { time_by_hand: true } : {}),

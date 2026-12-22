@@ -883,3 +883,59 @@
   overflow: hidden;
   border-radius: 6px 6px 0 0;
 }
+
+/* ── the settings: a list to jump by, and the save at hand ── */
+.fs .s-settings {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 860px);
+  gap: 20px;
+  align-items: start;
+}
+
+.fs .s-settings [id^="set-"] {
+  scroll-margin-top: 16px;
+}
+
+.fs .s-jump {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 2px;
+}
+
+.fs .s-jump a {
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
+.fs .s-jump a:hover {
+  background: var(--accent-soft, var(--surface-2));
+  color: var(--accent);
+}
+
+.fs .s-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  background: var(--bg);
+}
+
+@media (max-width: 1023px) {
+  .fs .s-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs .s-jump {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

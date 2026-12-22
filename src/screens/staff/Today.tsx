@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { State } from "../../components/States.tsx";
 import { Btn, Chip, IconBtn, Mono } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -104,6 +105,7 @@ function DeskDay({ port }: ScreenProps) {
       <Pending read={read} />
       {d !== null ? (
         <>
+          {port.me().role === "owner" && str(d.house.settings["studio_name"]) === null ? <State tone="t-info" icon="rocket" title={t("firstrun.start")} action={<Btn small kind="primary" onClick={() => goStaff("setup")}>{t("firstrun.title")}</Btn>}>{t("firstrun.startSub")}</State> : null}
           <Kpis>
             <Kpi label={t("staffnav.sessions")} value={d.classes.length} />
             <Kpi label={t("s.booked")} value={sum((c) => c.booked)} />

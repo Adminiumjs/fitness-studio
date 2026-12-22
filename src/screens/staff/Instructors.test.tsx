@@ -41,14 +41,16 @@ describe("instructors and pay", () => {
     expect(await rule("tobias")).toBe(35);
   });
   it("sets a missing rule, and says what becomes of classes already made", async () => {
-    const { page } = await openStaff("instructors", "katrin");
+    const { page, port } = await openStaff("instructors", "katrin");
     await press(control(page, "Pay rule of Felix"));
     await press(field(dialog(), "The same sum for every class"));
     await type(field(dialog(), "A class"), "35");
     await type(field(dialog(), "Payee in Earnings"), "HL-PAY-08");
     await press(control(dialog(), "Save"));
     expect(textOf(page)).not.toContain("Felix Brenner has no pay rule.");
-    expect(textOf(page)).toContain("Classes made before their instructor had a pay rule: 10.");
+    expect((await port.rows("sessions", { where: [{ column: "instructor_id", op: "eq", value: "felix" }] })).filter((s) => s["pay_missing"] === 1)).toEqual([]);
+    const old = await openStaff("instructors", "katrin", { without: ["preview"], prepare: (t) => { t.get("instructors")!.find((i) => i["id"] === "felix")!["pay_rule_id"] = t.get("pay_rules")![0]!["id"]; } });
+    expect(textOf(old.page)).toContain("Classes made before their instructor had a pay rule: 10.");
   });
   it("adds an instructor", async () => {
     const { page, port } = await openStaff("instructors", "katrin");
