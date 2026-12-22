@@ -12,7 +12,7 @@ export const DOORS = {
   /** Say while cancelling late that there is a reason to show: the studio may then let the fee go. */
   excuse: {},
   /** Join and leave a waiting list, and take a place it offers. */
-  list: { waits: "list" },
+  list: {},
   /** The code of one's own booking, from an hour before the class. */
   pass: {},
   /** Sign the house rules on the page, for oneself or a child. */
@@ -22,7 +22,7 @@ export const DOORS = {
   /** Buy a pack or a single class, and open a purchase the desk prepared. */
   sell: {},
   /** An intro offer bought on the page: only by somebody who never came or bought before. */
-  intro: { waits: "intro" },
+  intro: {},
   /** Join a plan so that it starts on day 15 unless an early start was asked for. */
   join: {},
   /** Ask for a pause and pay its fee. */

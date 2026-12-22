@@ -70,7 +70,7 @@ export const MEMBERSHIPS = [
       fee: "fee",
       state: { column: "state", unpaid: "unpaid", booked: "booked", running: "running", over: "over", dropped: "dropped" },
     },
-    requests: { table: "serious_requests", ref: "ref", membership: "membership_id", state: { column: "state", open: "open", decided: "decided" } },
+    requests: { table: "serious_requests", ref: "ref", membership: "membership_id", state: { column: "state", open: "open", decided: "decided" }, counted: ["manager", "desk"] },
     returnTo: MEMBERSHIP_RETURN,
   },
 ];

@@ -31,7 +31,6 @@ const PACK_LINE = {
   writable: ["pack_product_id"],
   requires: ["pack_product_id"],
   defaults: { kind: "pack" },
-  agrees: [{ column: "pack_product_id", path: ["intro"], eq: { value: false } }],
 };
 
 export const PUBLIC_ACCESS = [
@@ -134,11 +133,10 @@ export const PUBLIC_ACCESS = [
   { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id", "reminders", "texts_ok"], writable: ["name", "phone", "language", "home_location_id", "reminders", "texts_ok"], textConsent: TEXT_CONSENT, claimedBy: { table: "people", column: "id" }, level: "verified" },
   // Booked, cancelled and given up through Adminium's own door, for oneself or for a child one follows.
   { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused", "excused_asked_at"], ...mine, guardian: true, book: { guardian: true } },
-  { table: "waiting_list", methods: ["GET"], select: ["id", "session_id", "location_id", "state", "joined_at", "offer_until", "why"], ...mine, guardian: true },
   // The house rules, signed by typing one's name: for oneself, or by a guardian for their child. Adminium writes the moment.
   { table: "rule_signatures", methods: ["GET", "POST"], select: ["id", "version", "signed_at"], writable: ["rules_id", "typed_name"], defaults: { where: "online" }, ...mine, guardian: { writes: ["POST"], stamp: "given_by_id" } },
   // A pack, bought for oneself or for a child one follows: an order with its one line, then paid on Adminium's own page. An
-  // intro offer is sold at the desk until Adminium can tell a first purchase (`pending.ts`).
+  // intro offer goes to somebody new (`book.ts`); for a child it is sold at the desk, since its line is put on afterwards.
   { table: "orders", name: "buy", methods: ["POST"], ...ORDER, ...mine, children: { order_lines: { via: "order_id", ...PACK_LINE, min: 1, max: 1 } } },
   // For a child: the order names the child and the pack, and Adminium stamps the guardian through a link that is active now,
   // and puts the pack's line on it.

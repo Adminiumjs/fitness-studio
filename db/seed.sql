@@ -1294,33 +1294,33 @@ INSERT INTO fitness_orders ("id", "created_at", "client_key", "ref", "bought_by_
   (25, '2026-10-14T07:58:00.000Z'::timestamptz, NULL, 'OR-000025', NULL, 127, NULL, NULL, 0, 'Hanna Asmussen', 'hanna.asmussen@example.com', TRUE, 2, 'desk', 'Emre Aydın', 'paid', 220, 19, 35.13, 'EUR', 220, 0, NULL, '2026-10-14T07:58:00.000Z'::timestamptz, NULL, '2026-10-14T07:58:00.000Z'::timestamptz, TRUE, '2026-10-14', '2026-10-29', 1, TRUE, 10, 0, 1, 0, 220, NULL, 1),
   (26, '2026-10-01T19:05:00.000Z'::timestamptz, NULL, 'OR-000026', NULL, 2, NULL, NULL, 0, 'Tim Berger', 'tim.berger@example.com', TRUE, 1, 'online', NULL, 'lapsed', 39, 19, 6.23, 'EUR', 0, 39, '2026-10-01T19:35:00.000Z'::timestamptz, NULL, NULL, NULL, FALSE, '2026-10-01', '2026-10-16', 0, FALSE, 3, 0, 0, 0, 39, 1, NULL);
 
-INSERT INTO fitness_order_lines ("id", "order_id", "kind", "pack_product_id", "for_person_id", "name", "pack_price", "classes", "valid_days", "covers", "class_type_id", "group_id", "everywhere", "only_at", "intro", "gift_amount", "to_name", "to_email", "message", "amount") VALUES
-  (1, 1, 'pack', 4, 156, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (2, 2, 'pack', 4, 145, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (3, 3, 'pack', 1, 131, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (4, 4, 'pack', 4, 155, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (5, 5, 'pack', 4, 148, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (6, 6, 'pack', 4, 157, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (7, 7, 'pack', 4, 147, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (8, 8, 'pack', 4, 146, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (9, 9, 'pack', 1, 27, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (10, 10, 'pack', 4, 1, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (11, 11, 'pack', 4, 152, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (12, 12, 'pack', 1, 132, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (13, 13, 'pack', 4, 154, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (14, 14, 'pack', 1, 126, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (15, 15, 'pack', 4, 151, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (16, 16, 'pack', 4, 150, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (17, 17, 'pack', 2, 147, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 120),
-  (18, 18, 'pack', 2, 148, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 120),
-  (19, 19, 'pack', 4, 153, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (20, 20, 'pack', 4, 149, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39),
-  (21, 21, 'pack', 2, 6, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 120),
-  (22, 22, 'pack', 1, 1, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (23, 23, 'pack', 1, 14, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (24, 24, 'pack', 1, 125, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (25, 25, 'pack', 1, 127, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, 220),
-  (26, 26, 'pack', 4, 2, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, 39);
+INSERT INTO fitness_order_lines ("id", "order_id", "kind", "pack_product_id", "for_person_id", "name", "pack_price", "classes", "valid_days", "covers", "class_type_id", "group_id", "everywhere", "only_at", "intro", "intro_reason", "gift_amount", "to_name", "to_email", "message", "amount") VALUES
+  (1, 1, 'pack', 4, 156, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (2, 2, 'pack', 4, 145, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (3, 3, 'pack', 1, 131, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (4, 4, 'pack', 4, 155, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (5, 5, 'pack', 4, 148, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (6, 6, 'pack', 4, 157, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (7, 7, 'pack', 4, 147, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (8, 8, 'pack', 4, 146, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (9, 9, 'pack', 1, 27, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (10, 10, 'pack', 4, 1, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (11, 11, 'pack', 4, 152, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (12, 12, 'pack', 1, 132, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (13, 13, 'pack', 4, 154, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (14, 14, 'pack', 1, 126, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (15, 15, 'pack', 4, 151, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (16, 16, 'pack', 4, 150, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (17, 17, 'pack', 2, 147, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 120),
+  (18, 18, 'pack', 2, 148, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 120),
+  (19, 19, 'pack', 4, 153, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (20, 20, 'pack', 4, 149, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39),
+  (21, 21, 'pack', 2, 6, 'Five Classes', 120, 5, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 120),
+  (22, 22, 'pack', 1, 1, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (23, 23, 'pack', 1, 14, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (24, 24, 'pack', 1, 125, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (25, 25, 'pack', 1, 127, 'Ten Classes', 220, 10, 365, 'type', NULL, 1, TRUE, NULL, FALSE, NULL, NULL, NULL, NULL, NULL, 220),
+  (26, 26, 'pack', 4, 2, 'Three for €39', 39, 3, 92, 'type', NULL, 1, TRUE, NULL, TRUE, NULL, NULL, NULL, NULL, NULL, 39);
 
 INSERT INTO fitness_bookings ("id", "created_at", "client_key", "ref", "session_id", "person_id", "booked_by_id", "payer_id", "payer_link_id", "pays_themself", "way", "membership_id", "location_id", "instructor_id", "class_type_id", "group_id", "wide_group_id", "title", "starts_at", "ends_at", "cancel_until", "promoted_free_until", "spot_id", "spot_number", "spot_name", "spot_taken", "state", "stands", "fills", "holds_place", "holds_online_place", "channel", "made_by", "held_until", "booked_at", "ended_at", "came_by", "device_id", "came_at", "let_in_by", "promoted", "refilled", "excused", "excused_asked_at", "excuse_refused_at", "reason_open", "override_reason", "pass_code", "list_price", "price", "line_discount", "discount", "total", "paid", "due", "pay_open", "holder_email", "proved", "gives_back", "called_off", "paid_by_hand", "given_back_at", "given_back_by", "to_give_back", "marks", "class_fee", "class_fee_amount", "charges_fee", "reminder_kind", "reminder_studio", "reminds", "mail_mark", "mail_fee", "mail_kept", "mail_member") VALUES
   (1, '2026-09-20T18:10:00.000Z'::timestamptz, NULL, 'BO-000001', 115, 9, 9, 9, NULL, 1, 'membership', 6, 1, 2, 1, 2, 1, 'Reformer Flow', '2026-09-22T05:00:00.000Z'::timestamptz, '2026-09-22T05:50:00.000Z'::timestamptz, '2026-09-21T17:00:00.000Z'::timestamptz, NULL, 5, 5, 'R5', 5, 'no_show', 1, NULL, 1, 1, 'online', NULL, NULL, '2026-09-20T18:10:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, FALSE, FALSE, FALSE, NULL, NULL, 0, NULL, '0000000000000001', 34, 0, NULL, NULL, 0, 0, 0, 0, 'yusuf.demir@example.com', TRUE, 0, 0, 0, NULL, NULL, 0, 1, 1, 10, 1, NULL, NULL, 1, 1, 10, NULL, 1),
@@ -1670,13 +1670,13 @@ INSERT INTO fitness_bookings ("id", "created_at", "client_key", "ref", "session_
   (345, '2026-10-13T13:35:00.000Z'::timestamptz, NULL, 'BO-000345', 232, 27, 27, 27, NULL, 1, 'pack', NULL, 1, 1, 1, 2, 1, 'Reformer Flow', '2026-10-13T16:00:00.000Z'::timestamptz, '2026-10-13T16:50:00.000Z'::timestamptz, '2026-10-13T04:00:00.000Z'::timestamptz, '2026-10-13T15:00:00.000Z'::timestamptz, 7, 7, 'R7', 7, 'attended', 1, NULL, 1, 1, 'list', NULL, NULL, '2026-10-13T13:35:00.000Z'::timestamptz, NULL, 'kiosk', 1, '2026-10-13T15:45:00.000Z'::timestamptz, 'Kiosk Ottensen', TRUE, FALSE, FALSE, NULL, NULL, 0, NULL, '0000000000000345', 34, 34, 34, 34, 0, 0, 0, 0, 'nils.hansen@example.com', TRUE, 0, 0, 0, NULL, NULL, 0, 0, 1, 10, 0, NULL, NULL, 0, NULL, NULL, NULL, NULL),
   (346, '2026-10-14T16:48:00.000Z'::timestamptz, NULL, 'BO-000346', 240, 26, 26, 26, NULL, 1, 'single', NULL, 2, 4, 5, 3, 1, 'Yin Yoga', '2026-10-14T17:00:00.000Z'::timestamptz, '2026-10-14T18:15:00.000Z'::timestamptz, '2026-10-14T05:00:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL, 'attended', 1, NULL, 1, 0, 'desk', 'Emre Aydın', NULL, '2026-10-14T16:48:00.000Z'::timestamptz, NULL, 'desk', NULL, '2026-10-14T16:50:00.000Z'::timestamptz, 'Emre Aydın', FALSE, FALSE, FALSE, NULL, NULL, 0, NULL, '0000000000000346', 26, 26, NULL, NULL, 26, 26, 0, 0, 'mira.jansen@example.com', TRUE, 0, 0, 26, NULL, NULL, 0, 0, 1, 10, 0, NULL, NULL, 0, NULL, NULL, NULL, NULL);
 
-INSERT INTO fitness_waiting_list ("id", "client_key", "session_id", "person_id", "booked_by_id", "location_id", "priority", "joined_at", "state", "offered_at", "offer_until", "lapses", "booking_id", "why") VALUES
-  (1, NULL, 244, 1, NULL, 1, 0, '2026-10-14T18:31:00.000Z'::timestamptz, 'waiting', NULL, NULL, 0, NULL, NULL),
-  (2, NULL, 244, 2, NULL, 1, 0, '2026-10-15T07:12:00.000Z'::timestamptz, 'waiting', NULL, NULL, 0, NULL, NULL),
-  (3, NULL, 249, 19, NULL, 1, 0, '2026-10-14T16:02:00.000Z'::timestamptz, 'offered', '2026-10-15T13:40:00.000Z'::timestamptz, '2026-10-15T14:10:00.000Z'::timestamptz, 0, NULL, NULL),
-  (4, NULL, 232, 26, NULL, 1, 0, '2026-10-12T19:40:00.000Z'::timestamptz, 'waiting', '2026-10-13T13:05:00.000Z'::timestamptz, '2026-10-13T13:35:00.000Z'::timestamptz, 1, NULL, NULL),
-  (5, NULL, 232, 27, NULL, 1, 0, '2026-10-13T06:15:00.000Z'::timestamptz, 'booked', NULL, NULL, 0, 345, NULL),
-  (6, NULL, 226, 28, NULL, 1, 0, '2026-10-11T18:05:00.000Z'::timestamptz, 'closed', NULL, NULL, 0, NULL, 'no place freed before the cut-off');
+INSERT INTO fitness_waiting_list ("id", "session_id", "person_id", "booked_by_id", "location_id", "priority", "joined_at", "state", "offered_at", "offer_until", "spot_id", "lapsed_at", "passed_at", "why", "booking_id") VALUES
+  (1, 244, 1, NULL, 1, 0, '2026-10-14T18:31:00.000Z'::timestamptz, 'waiting', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (2, 244, 2, NULL, 1, 0, '2026-10-15T07:12:00.000Z'::timestamptz, 'waiting', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (3, 249, 19, NULL, 1, 0, '2026-10-14T16:02:00.000Z'::timestamptz, 'offered', '2026-10-15T13:40:00.000Z'::timestamptz, '2026-10-15T14:10:00.000Z'::timestamptz, NULL, NULL, NULL, NULL, NULL),
+  (4, 232, 26, NULL, 1, 0, '2026-10-12T19:40:00.000Z'::timestamptz, 'waiting', '2026-10-13T13:05:00.000Z'::timestamptz, '2026-10-13T13:35:00.000Z'::timestamptz, NULL, '2026-10-13T13:35:00.000Z'::timestamptz, NULL, NULL, NULL),
+  (5, 232, 27, NULL, 1, 0, '2026-10-13T06:15:00.000Z'::timestamptz, 'booked', NULL, NULL, NULL, NULL, NULL, NULL, 345),
+  (6, 226, 28, NULL, 1, 0, '2026-10-11T18:05:00.000Z'::timestamptz, 'closed', NULL, NULL, NULL, NULL, NULL, 'no place freed before the cut-off', NULL);
 
 INSERT INTO fitness_strikes ("id", "created_at", "booking_id", "person_id", "location_id", "kind", "stands", "waived_at", "waived_by", "counts") VALUES
   (1, '2026-09-22T05:10:00.000Z'::timestamptz, 1, 9, 1, 'no_show', 1, NULL, NULL, 1),

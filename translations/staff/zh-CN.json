@@ -866,6 +866,8 @@
   "buylink.noEmail": "此档案没有邮箱。",
   "buylink.send": "发送给 {name}",
   "buylink.sent": "链接正发往 {name}。",
+  "buylink.why": "再次提供新人优惠的原因",
+  "buylink.known": "{name} 曾在此预订或购买，而新人优惠仅限首次到访。",
   "ask.title": "重大原因申请",
   "ask.sub": "只有你能看到此页面。",
   "ask.waiting": "等待你处理",

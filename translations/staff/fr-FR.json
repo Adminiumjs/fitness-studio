@@ -866,6 +866,8 @@
   "buylink.noEmail": "Cette fiche n'a pas d'e-mail.",
   "buylink.send": "Envoyer à {name}",
   "buylink.sent": "Le lien part vers {name}.",
+  "buylink.why": "Pourquoi l'offre découverte est proposée à nouveau",
+  "buylink.known": "{name} a déjà réservé ou acheté ici, et une offre découverte est réservée à une première visite.",
   "ask.title": "Demandes pour motif sérieux",
   "ask.sub": "Vous seul voyez cette page.",
   "ask.waiting": "En attente de vous",

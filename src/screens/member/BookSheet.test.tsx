@@ -64,9 +64,10 @@ describe("the first booking", () => {
     expect(textOf(sheet)).toContain("Intro offer · Three for €39€39.00");
     expect(textOf(sheet)).toContain("Drop-in · this class only€26.00");
     expect(textOf(sheet)).toContain("Sold by Hafenlicht Studio. Prices include 19% VAT.");
-    await press(control(sheet, "Buy and book this class"));
-    expect(textOf(dialog())).toContain("You’re booked.");
-    expect((await world.wallet()).packs).toMatchObject([{ name: "Three for €39", left: 2 }]);
+    // Bought on its own page, with everything one must see and tick before paying; the class is booked with it after.
+    await press(control(sheet, "See the intro offer"));
+    expect(app.get()).toMatchObject({ view: "join" });
+    expect((await world.wallet()).packs).toEqual([]);
   });
 });
 

@@ -164,6 +164,7 @@ export const ORDER_LINES: Table = table(
     bool("everywhere", "At every location", true, { nullable: true, rules: copied("pack_product_id", "everywhere") }),
     text("only_at", 500, "Good at (locations)", { ...opt, rules: { personal: false, ...copied("pack_product_id", "only_at") } }),
     bool("intro", "Intro offer", false, { nullable: true, rules: copied("pack_product_id", "intro") }),
+    text("intro_reason", 120, "Why an intro offer was sold again", opt),
     money("gift_amount", "Loaded", { ...opt, rules: { validation: { min: 1 }, requiredWhen: { column: "kind", in: ["gift_card"] } } }),
     text("to_name", 120, "To", { ...opt, semantic: "name" }),
     text("to_email", 254, "To (e-mail)", { ...opt, semantic: "email", rules: { validation: { format: "email" } } }),
@@ -255,7 +256,7 @@ export const PAYMENTS_TABLE: Table = table(
     money("vat", "VAT in it", { ...opt, rules: { personal: false, formula: { round: [{ div: [{ mul: ["amount", zero("vat_rate")] }, { add: [100, zero("vat_rate")] }] }, 2] } } }),
     choice("method", "Paid by", { online: "Online", bank: "Bank transfer", till: "The studio's own till", card: "Card terminal" }),
     // The number on the till's own receipt.
-    text("till_receipt", 40, "Till receipt number", { ...opt, rules: { personal: false, requiredWhen: { column: "method", in: ["till"] } } }),
+    text("till_receipt", 40, "Till receipt number", { ...opt, unique: true, rules: { personal: false, requiredWhen: { column: "method", in: ["till"] } } }),
     at("paid_at", "Paid"),
     money("fee", "Provider fee", opt),
     text("country", 2, "Payer's country (from the payment service)", opt),

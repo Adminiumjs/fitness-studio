@@ -8,6 +8,7 @@ import { DoorError } from "./raw.ts";
 const session: Session = { id: "412", typeId: "3", title: "Reformer Strong", locationId: "1", roomId: "1", instructorId: "2", sub: false, startsAt: "2026-10-17T08:00:00Z", endsAt: "2026-10-17T08:50:00Z", state: "planned", places: 10, free: 3, waiting: 0, listOn: true, opensAt: null, membersOpenAt: null, cancelUntil: "2026-10-16T20:00:00Z", listCutoffAt: "2026-10-17T06:00:00Z" };
 const house: House = { locations: [], rooms: [{ id: "1", locationId: "1", name: "Reformer Room", pickSpot: true, spotKind: "reformer" }], types: [{ id: "3", name: "Reformer Strong", kind: "class", level: null, minutes: 50, icon: null, about: null, bring: null, ageFrom: null, ageTo: null, dropIn: { name: "Reformer drop-in", price: 34 } }], instructors: [], closures: [] };
 const around: Around = {
+  intro: null,
   session, house, age: null, now: Date.parse("2026-10-15T13:40:00Z"), rules: { version: 4, body: "Wear socks.", publishedAt: "" },
   other: (id) => (id === "77" ? { ...session, id: "77", title: "Mat Pilates" } : null), spots: [2, 3, 7].map((n) => ({ id: `s${String(n)}`, name: `R${String(n)}`, row: 1, col: n, kind: "reformer" as const })),
 };
@@ -50,7 +51,7 @@ describe("the sheet", () => {
     expect(answerOf({ ...sheet, ways: [starts, single] }, around, null, "d1")).toMatchObject({ may: "book", refusal: { why: "scheduled", plan: "Unlimited", startsOn: "2026-10-27" }, buy: { dropIn: { price: 34 } } });
   });
   it("a full class with a list open can be waited for until its honest end; without one it can't", () => {
-    const full: Sheet = { ...sheet, state: "full", refusal: { reason: "full", params: {} }, ways: [], list: { on: true, cutoff: "2026-10-16T20:00:00Z", waiting: 0, position: null, uses: null, offer: null } };
+    const full: Sheet = { ...sheet, state: "full", refusal: { reason: "full", params: {} }, ways: [], list: { on: true, until: "2026-10-16T20:00:00Z", waiting: 0, me: null, uses: null } };
     expect(answerOf(full, around, null, null)).toMatchObject({ may: "wait", refusal: { why: "full" }, list: { waiting: 0, position: 1, cutoffAt: "2026-10-16T20:00:00Z" } });
     expect(answerOf({ ...full, list: null }, around, null, null)).toMatchObject({ may: "no", refusal: { why: "full" } });
   });

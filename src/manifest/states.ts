@@ -72,10 +72,9 @@ export const STATES: Record<string, Record<string, unknown>> = {
     },
   ),
   waiting_list: states("state", "waiting", {
-    waiting: ["offered", "booked", "skipped", "left", "closed"],
+    waiting: ["offered", "booked", "left", "closed"],
     offered: ["booked", "waiting", "left", "closed"],
-    booked: [],
-    skipped: ["waiting"],
+    booked: ["waiting"],
     left: ["waiting"],
     closed: [],
   }),

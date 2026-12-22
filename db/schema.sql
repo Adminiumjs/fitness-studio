@@ -664,19 +664,20 @@ CREATE TABLE fitness_booking_codes (
 
 CREATE TABLE fitness_waiting_list (
   id SERIAL PRIMARY KEY,
-  "client_key" VARCHAR(36) UNIQUE,
   "session_id" INTEGER NOT NULL REFERENCES fitness_sessions (id),
   "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
   "booked_by_id" INTEGER REFERENCES fitness_people (id),
   "location_id" INTEGER REFERENCES fitness_locations (id),
   "priority" INTEGER NOT NULL DEFAULT 0,
   "joined_at" TIMESTAMPTZ,
-  "state" TEXT NOT NULL DEFAULT 'waiting' CHECK ("state" IN ('waiting', 'offered', 'booked', 'skipped', 'left', 'closed')),
+  "state" TEXT NOT NULL DEFAULT 'waiting' CHECK ("state" IN ('waiting', 'offered', 'booked', 'left', 'closed')),
   "offered_at" TIMESTAMPTZ,
   "offer_until" TIMESTAMPTZ,
-  "lapses" INTEGER NOT NULL DEFAULT 0,
+  "spot_id" INTEGER REFERENCES fitness_spots (id),
+  "lapsed_at" TIMESTAMPTZ,
+  "passed_at" TIMESTAMPTZ,
+  "why" VARCHAR(40),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
-  "why" VARCHAR(200),
   UNIQUE ("session_id", "person_id")
 );
 
@@ -793,6 +794,7 @@ CREATE TABLE fitness_order_lines (
   "everywhere" BOOLEAN DEFAULT TRUE,
   "only_at" VARCHAR(500),
   "intro" BOOLEAN DEFAULT FALSE,
+  "intro_reason" VARCHAR(120),
   "gift_amount" NUMERIC(12, 2),
   "to_name" VARCHAR(120),
   "to_email" VARCHAR(254),
@@ -842,7 +844,7 @@ CREATE TABLE fitness_payments (
   "vat_rate" NUMERIC(18, 2),
   "vat" NUMERIC(12, 2),
   "method" TEXT NOT NULL CHECK ("method" IN ('online', 'bank', 'till', 'card')),
-  "till_receipt" VARCHAR(40),
+  "till_receipt" VARCHAR(40) UNIQUE,
   "paid_at" TIMESTAMPTZ NOT NULL,
   "fee" NUMERIC(12, 2),
   "country" VARCHAR(2),
@@ -1047,6 +1049,7 @@ CREATE INDEX idx_waiting_list_session_id ON fitness_waiting_list ("session_id");
 CREATE INDEX idx_waiting_list_person_id ON fitness_waiting_list ("person_id");
 CREATE INDEX idx_waiting_list_booked_by_id ON fitness_waiting_list ("booked_by_id");
 CREATE INDEX idx_waiting_list_location_id ON fitness_waiting_list ("location_id");
+CREATE INDEX idx_waiting_list_spot_id ON fitness_waiting_list ("spot_id");
 CREATE INDEX idx_waiting_list_booking_id ON fitness_waiting_list ("booking_id");
 CREATE INDEX idx_strikes_booking_id ON fitness_strikes ("booking_id");
 CREATE INDEX idx_strikes_person_id ON fitness_strikes ("person_id");

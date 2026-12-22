@@ -866,6 +866,8 @@
   "buylink.noEmail": "Der er ingen e-mail på kortet.",
   "buylink.send": "Send til {name}",
   "buylink.sent": "Linket er på vej til {name}.",
+  "buylink.why": "Hvorfor de får introtilbuddet igen",
+  "buylink.known": "{name} har booket eller købt her før, og et introtilbud er til et første besøg.",
   "ask.title": "Anmodninger af en alvorlig grund",
   "ask.sub": "Kun du ser denne side.",
   "ask.waiting": "Venter på dig",

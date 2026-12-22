@@ -314,7 +314,7 @@ export interface BookInput {
   sessionId: string;
   forId: string | null;
   /** The holding's key; or what is bought in the sheet. */
-  with: { holding: string } | { pack: string } | { dropIn: string };
+  with: { holding: string } | { dropIn: string };
   spotId: string | null;
   /** The price the button showed, where one is paid: another one books nothing. */
   price: number | null;

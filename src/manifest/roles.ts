@@ -30,10 +30,10 @@ export const SHARED = [
 /** What a role reaches at its own locations alone. */
 const AT_LOCATION = [
   "timetable_slots", "slot_refusals", "sessions", "bookings", "waiting_list", "strikes", "fees", "devices", "people", "notes", "rule_signatures", "guardian_links",
-  "memberships", "membership_periods", "pauses", "orders", "order_lines", "booking_codes", "payments", "money_events", "owed", "withdrawals", "serious_requests",
+  "memberships", "membership_periods", "pauses", "orders", "order_lines", "booking_codes", "payments", "money_events", "owed", "withdrawals",
 ];
 /** Written by Adminium alone. */
-const ENGINE_ONLY = new Set(["money_events", "membership_periods", "serious_requests"]);
+const ENGINE_ONLY = new Set(["money_events", "membership_periods"]);
 
 const own = { reach: "own" };
 /** A role's limits, with "own rows" on every table of `tables` for each action it holds there. */
@@ -69,7 +69,8 @@ const MANAGER_PERMISSIONS = [
   ...MANAGER_WRITES.flatMap((t) => grant(t, "create", "update", "delete")),
   ...grant("locations", "update"),
   ...grant("slot_refusals", "update"),
-  ...["bookings", "waiting_list", "people"].flatMap((t) => grant(t, "create", "update")),
+  ...["bookings", "people"].flatMap((t) => grant(t, "create", "update")),
+  ...grant("waiting_list", "update"),
   // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
   ...grant("orders", "create"),
   ...["strikes", "fees", "guardian_links", "memberships"].flatMap((t) => grant(t, "update")),
@@ -87,7 +88,8 @@ const DESK_PERMISSIONS = [
   ...DESK_TABLES.map(read),
   // A private, and the substitute of a class.
   ...grant("sessions", "create", "update"),
-  ...["bookings", "waiting_list", "people"].flatMap((t) => grant(t, "create", "update")),
+  ...["bookings", "people"].flatMap((t) => grant(t, "create", "update")),
+  ...grant("waiting_list", "update"),
   // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
   ...grant("orders", "create"),
   ...["strikes", "fees"].flatMap((t) => grant(t, "update")),
@@ -117,6 +119,8 @@ const DESK_SESSION = { ...SESSION_SEEN, writable: ["instructor_id", "usual_instr
 const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by", "given_back_at"] };
 /** Its own locations and their rooms: a class put into another location's room would be that location's. */
 const OWN_PLACES = { locations: { rows: { read: own } }, rooms: { rows: { read: own } } };
+/** Adminium moves the list; the studio says who goes first. */
+const FIRST_IN_LINE = { writable: ["priority"] };
 const WAIVE_MARK = { writable: ["waived_at"] };
 /** House rules somebody signs on the desk's own screen: said to be signed there, never online. */
 const SIGNED_HERE = { creatable: ["person_id", "rules_id", "typed_name", "where"], creatableValues: { where: ["desk"] } };
@@ -142,6 +146,7 @@ const WRITTEN = [
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
       rule_signatures: SIGNED_HERE,
+      waiting_list: FIRST_IN_LINE,
       fees: WAIVE_FEE,
       memberships: MEMBER_NOTE,
       // What the studio checked, and that it did. The guardian's and the teenager's own proofs are Adminium's.
@@ -165,6 +170,7 @@ const WRITTEN = [
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
       rule_signatures: SIGNED_HERE,
+      waiting_list: FIRST_IN_LINE,
       fees: WAIVE_FEE,
     }),
   },

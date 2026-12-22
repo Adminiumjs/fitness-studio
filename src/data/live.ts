@@ -174,16 +174,23 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     return list.map((b) => ({ ...b, used: names.get(b.id) ?? b.used }));
   };
   const around = async (session: Session, forId: string | null): Promise<Around> => {
-    const [{ house, spotRows }, rules] = await Promise.all([facts(), all("house_rules")]);
+    const [{ house, spotRows }, rules, intros] = await Promise.all([facts(), all("house_rules"), forId === null ? port.prices() : null]);
     const person = forId === null ? null : (await me())?.children.find((c) => c.id === forId);
     const rule = rules[0];
     return {
-      session, house, age: person?.age ?? null, now: now(), other: (id) => seen.get(id) ?? null,
+      session, house, intro: intros?.packs.find((p) => p.intro) ?? null, age: person?.age ?? null, now: now(), other: (id) => seen.get(id) ?? null,
       spots: spotRows.filter((r) => idOf(r["room_id"]) === session.roomId).map((r) => ({ id: String(r["id"]), name: str(r["name"]) ?? "", row: num(r["row"]) ?? 1, col: num(r["col"]) ?? 1, kind: spotKindOf(r["kind"]) })),
       rules: rule === undefined ? null : { version: num(rule["version"]) ?? 1, body: str(rule["body"]) ?? "", publishedAt: str(rule["published_at"]) ?? "" },
     };
   };
   const sheet = async (sessionId: string, forId: string | null): Promise<Sheet> => (await raw.send<{ data: Sheet }>("GET", `/public/book/${await ref("bookings")}/${encodeURIComponent(sessionId)}`, { forId })).data;
+  /** Where the place on this class's list is: their own, or that of a child they follow. */
+  const offered = async (sessionId: string) => {
+    const mine = (await port.waiting()).filter((w) => w.sessionId === sessionId);
+    const forId = (mine.find((w) => w.state === "offered") ?? mine.find((w) => w.forId === null) ?? mine[0])?.forId ?? null;
+    const s = await sheet(sessionId, forId);
+    return { forId, sheet: s, me: s.list?.me ?? null };
+  };
   const classOf = async (id: string): Promise<Session> => {
     await classes([id]);
     const s = seen.get(id);
@@ -342,14 +349,14 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       return [...(await named(await bookingsOf(mine, null), null)), ...theirs.flat()].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     },
     waiting: async () => {
-      const [mine, kidsLinks] = await Promise.all([all("waiting_list"), following()]);
-      const rows = [...mine.map((r) => ({ r, forId: null as string | null })), ...(await Promise.all(kidsLinks.map(async (l) => (await ofChild("waiting_list", l.person.key)).map((r) => ({ r, forId: l.person.key as string | null }))))).flat()].filter(({ r }) => r["state"] === "waiting" || r["state"] === "offered");
-      await classes(rows.map(({ r }) => String(r["session_id"])));
-      return rows.flatMap(({ r, forId }): Waiting[] => {
-        const s = seen.get(String(r["session_id"]));
-        if (s === undefined || Date.parse(s.startsAt) <= now()) return [];
-        return [{ id: String(r["id"]), sessionId: s.id, forId, position: num(r["position"]) ?? 0, of: s.waiting, state: r["state"] === "offered" ? "offered" : "waiting", offerUntil: str(r["offer_until"]), spot: null, cutoffAt: null, uses: null, way: null, freeUntil: null }];
-      });
+      const at = await ref("bookings");
+      const [mine, kidsLinks] = await Promise.all([client.book.waiting(at), following()]);
+      const rows = [...mine.map((r) => ({ r, forId: null as string | null })), ...(await Promise.all(kidsLinks.map(async (l) => (await client.book.waiting(at, { for: l.person.key })).map((r) => ({ r, forId: l.person.key as string | null }))))).flat()];
+      await classes(rows.map(({ r }) => r.session));
+      return Promise.all(rows.map(async ({ r, forId }): Promise<Waiting> => {
+        const way = r.uses?.way;
+        return { id: `${r.session}/${forId ?? ""}`, sessionId: r.session, forId, position: r.position, of: Math.max(seen.get(r.session)?.waiting ?? 0, r.position), state: r.state, offerUntil: r.offer?.until ?? null, spot: await spotName(r.offer?.spot ?? null), cutoffAt: r.until, uses: r.uses?.name ?? null, way: way === "membership" || way === "pack" ? way : null, freeUntil: null };
+      }));
     },
     mayBook: async (sessionId, forId): Promise<BookAnswer> => {
       need("book");
@@ -373,7 +380,6 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     book: async (input) => {
       need("book");
-      if ("pack" in input.with) wait("intro");
       const way = "holding" in input.with ? { id: input.with.holding } : { way: "single" };
       const held = "holding" in input.with ? (await sheet(input.sessionId, input.forId)).ways.find((w) => w.id === (input.with as { holding: string }).holding) : undefined;
       try {
@@ -386,19 +392,21 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         return refused(error, input.sessionId, input.forId);
       }
     },
-    joinList: async (sessionId, forId, key) => {
+    // The same press twice is one place on the list: Adminium keeps one a person and class.
+    joinList: async (sessionId, forId) => {
       need("list");
-      const s = await classOf(sessionId);
       try {
-        const { data } = await raw.send<{ data: { place: Row; position: number; uses: { way: "membership" | "pack"; name: string } | null; cutoff: string | null } }>("POST", `/public/book/${await ref("bookings")}/${encodeURIComponent(sessionId)}/wait`, { body: { key }, forId });
-        return { id: String(data.place["id"]), sessionId, forId, position: data.position, of: Math.max(s.waiting + 1, data.position), state: "waiting", offerUntil: null, spot: null, cutoffAt: data.cutoff, uses: data.uses?.name ?? null, way: data.uses?.way ?? null, freeUntil: null };
+        await client.book.wait(await ref("bookings"), sessionId, forId === null ? {} : { for: forId });
       } catch (error) {
-        return refused(error, sessionId, forId);
+        return refused(error instanceof PublicApiError ? new DoorError(error.status, error.code, error.message, error.params) : error, sessionId, forId);
       }
+      const place = (await port.waiting()).find((w) => w.sessionId === sessionId && w.forId === forId);
+      if (place === undefined) throw new Refused({ why: "over" });
+      return place;
     },
     leaveList: async (place) => {
       need("list");
-      await raw.send("DELETE", `/public/book/${await ref("bookings")}/${encodeURIComponent(place.sessionId)}/wait`, { forId: place.forId });
+      await client.book.leave(await ref("bookings"), place.sessionId, place.forId === null ? {} : { for: place.forId });
     },
     mayCancel: async (booking) => {
       need("book");
@@ -419,20 +427,21 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     saveBorn: async (born, forId) => void (await client.family.giveBirthDate(born, forId === null ? {} : { for: forId }).catch(said)),
     offer: async (sessionId) => {
       need("list");
-      const s = await sheet(sessionId, null);
-      const session = await classOf(sessionId);
-      const answer = answerOf(s, await around(session, null), null, await dropInIdOf(session));
-      const until = s.list?.offer?.until ?? null;
-      if (until === null) return s.booking !== null || s.list?.position == null ? null : { sessionId, state: "late", offeredAt: null, until: null, spot: null, holding: null, dropIn: null, cancel: answer.cancel };
-      return { sessionId, state: Date.parse(until) <= now() ? "late" : "open", offeredAt: null, until, spot: null, holding: answer.holdings[0] ?? null, dropIn: answer.buy.dropIn, cancel: answer.cancel };
+      const { forId, me: place, sheet: s } = await offered(sessionId);
+      if (place === null || s.booking !== null) return null;
+      const answer = answerOf(s, await around(await classOf(sessionId), forId), forId, await dropInIdOf(await classOf(sessionId)));
+      const state = place.offer !== null ? "open" : place.ended;
+      if (state === null) return null;
+      return { sessionId, state, offeredAt: place.offer?.at ?? null, until: place.offer?.until ?? null, spot: await spotName(place.offer?.spot ?? null), holding: answer.holdings[0] ?? null, dropIn: answer.buy.dropIn, cancel: answer.cancel };
     },
     takeOffer: async (sessionId) => {
+      const { forId, me: place } = await offered(sessionId);
       const offer = await port.offer(sessionId);
-      if (offer === null || offer.state === "late") return { kind: "late" };
+      if (offer === null || place?.offer == null || offer.state === "late") return { kind: "late" };
       const way = offer.holding !== null ? { holding: offer.holding.key } : offer.dropIn !== null ? { dropIn: offer.dropIn.id } : null;
-      if (way === null) return { kind: "taken" };
+      if (way === null || offer.state === "taken") return { kind: "taken" };
       try {
-        const done = await port.book({ sessionId, forId: null, with: way, spotId: null, price: offer.holding === null ? (offer.dropIn?.price ?? null) : null, key: `take-offer-${sessionId}-${String(offer.until === null ? 0 : Date.parse(offer.until))}` });
+        const done = await port.book({ sessionId, forId, with: way, spotId: place.offer.spot, price: offer.holding === null ? (offer.dropIn?.price ?? null) : null, key: `take-offer-${sessionId}-${String(Date.parse(place.offer.until))}` });
         return done.kind === "pay" ? done : { ...done, paid: null };
       } catch (error) {
         if (error instanceof Refused && error.refusal.why === "full") return { kind: "taken" };
@@ -441,7 +450,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     passOffer: async (sessionId) => {
       need("list");
-      await raw.send("DELETE", `/public/book/${await ref("bookings")}/${encodeURIComponent(sessionId)}/wait`);
+      const { forId } = await offered(sessionId);
+      await client.book.leave(await ref("bookings"), sessionId, forId === null ? {} : { for: forId });
     },
     pass: async (forId) => {
       const mine = (await bookingsOf(forId === null ? await all("bookings") : await ofChild("bookings", forId), forId)).filter((b) => b.state === "booked" && Date.parse(b.endsAt) > now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -518,12 +528,13 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const pack = packId === null ? undefined : prices.packs.find((p) => p.id === packId);
       const thing = plan ?? pack;
       if (thing === undefined || (plan?.guardiansOnly === true && forId === null)) return null;
+      const known = pack?.intro === true && prepared === null && (forId !== null || (await client.book.me(await ref("bookings"))).newcomer !== true);
       const [{ rule, signedAt }, { age }, studio, health, ways] = await Promise.all([rulesFor(forId), client.family.age(), port.studio(), plan === undefined ? null : port.health(forId), plan === undefined ? null : client.memberships.available().then((a) => a.ways)]);
       const dates = (startsOn: string): JoinDates => ({
         startsOn, minimumEnds: plan === undefined || plan.minimum === null ? null : termEnd(plan, startsOn), firstCharge: { amount: thing.price + (plan?.joiningFee ?? 0), on: plan === undefined ? today() : startsOn },
         remindBy: plan === undefined ? null : addDays(addMonths(startsOn, 6), -7), coolingOffUntil: addDays(today(), WITHDRAW_DAYS),
       });
-      const open = plan === undefined ? prices.payOnline && !(pack!.intro && prepared === null) : ways!.provider || ways!.link;
+      const open = plan === undefined ? prices.payOnline && !known : ways!.provider || ways!.link;
       return {
         kind: plan === undefined ? "pack" : "plan", id: thing.id, forId, price: thing.price, services: open ? [{ service: null, noticeDays: null, pause: plan?.pause != null }] : [],
         asksEarly: studio.profile !== "us", askBorn: age === "unknown", minor: age === "minor", early: dates(today()), later: dates(addDays(today(), START_DAYS)),

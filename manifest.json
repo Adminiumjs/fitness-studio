@@ -5275,7 +5275,22 @@
               "zh-CN": "邀请截止",
               "zh-TW": "邀請截止"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addMinutes": {
+                    "hours": 336
+                  }
+                },
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "invited"
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "ended_at",
@@ -13427,6 +13442,122 @@
               "age",
               "free"
             ]
+          },
+          "list": {
+            "table": "waiting_list",
+            "session": "session_id",
+            "person": "person_id",
+            "by": "booked_by_id",
+            "booking": "booking_id",
+            "spot": "spot_id",
+            "priority": "priority",
+            "joined": "joined_at",
+            "state": {
+              "column": "state",
+              "waiting": "waiting",
+              "offered": "offered",
+              "booked": "booked",
+              "left": "left",
+              "closed": "closed"
+            },
+            "offered": "offered_at",
+            "until": "offer_until",
+            "lapsed": "lapsed_at",
+            "passed": {
+              "at": "passed_at",
+              "why": "why"
+            },
+            "on": "list_on",
+            "cutoff": "list_cutoff_at",
+            "minutes": {
+              "table": "settings",
+              "column": "claim_minutes"
+            },
+            "most": 5,
+            "lapse": {
+              "most": 2,
+              "days": 30,
+              "back": 14
+            },
+            "quiet": {
+              "from": {
+                "table": "settings",
+                "column": "quiet_from"
+              },
+              "to": {
+                "table": "settings",
+                "column": "quiet_to"
+              }
+            },
+            "promoted": {
+              "column": "promoted",
+              "minutes": {
+                "table": "settings",
+                "column": "promoted_free_minutes"
+              }
+            }
+          },
+          "newcomer": {
+            "table": "order_lines",
+            "for": "for_person_id",
+            "order": {
+              "column": "order_id",
+              "table": "orders",
+              "buyer": "person_id"
+            },
+            "when": {
+              "column": "intro",
+              "in": [
+                true
+              ]
+            },
+            "column": "pack_product_id",
+            "counts": {
+              "column": "state",
+              "in": [
+                "open",
+                "paid",
+                "refunded",
+                "returned"
+              ]
+            },
+            "before": [
+              {
+                "table": "bookings",
+                "person": "person_id",
+                "where": [
+                  {
+                    "column": "state",
+                    "in": [
+                      "booked",
+                      "attended",
+                      "no_show",
+                      "late_cancelled"
+                    ]
+                  }
+                ]
+              },
+              {
+                "table": "memberships",
+                "person": "person_id",
+                "where": [
+                  {
+                    "column": "status",
+                    "in": [
+                      "trial",
+                      "scheduled",
+                      "active",
+                      "past_due",
+                      "lapsed",
+                      "paused",
+                      "ending",
+                      "ended"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "reason": "intro_reason"
           }
         },
         "capacity": {
@@ -13990,23 +14121,6 @@
             "role": "pk"
           },
           {
-            "ref": "client_key",
-            "type": "text",
-            "maxLength": 36,
-            "nullable": true,
-            "unique": true,
-            "label": {
-              "en-US": "Action key",
-              "de-DE": "Aktionsschlüssel",
-              "fr-FR": "Clé d'action",
-              "da-DK": "Handlingsnøgle",
-              "cs-CZ": "Klíč akce",
-              "ar-EG": "مفتاح الإجراء",
-              "zh-CN": "操作键",
-              "zh-TW": "操作鍵"
-            }
-          },
-          {
             "ref": "session_id",
             "type": "fk",
             "references": "sessions",
@@ -14104,21 +14218,7 @@
               "zh-CN": "加入时间",
               "zh-TW": "已加入"
             },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": "now",
-                "on": [
-                  "create",
-                  {
-                    "column": "state",
-                    "values": [
-                      "waiting"
-                    ]
-                  }
-                ]
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "state",
@@ -14127,7 +14227,6 @@
               "waiting",
               "offered",
               "booked",
-              "skipped",
               "left",
               "closed"
             ],
@@ -14175,16 +14274,6 @@
                     "zh-CN": "已预约",
                     "zh-TW": "已預約"
                   },
-                  "skipped": {
-                    "en-US": "Skipped",
-                    "de-DE": "Übersprungen",
-                    "fr-FR": "Ignoré",
-                    "da-DK": "Sprunget over",
-                    "cs-CZ": "Přeskočeno",
-                    "ar-EG": "تم التخطي",
-                    "zh-CN": "已跳过",
-                    "zh-TW": "已略過"
-                  },
                   "left": {
                     "en-US": "Left",
                     "de-DE": "Verlassen",
@@ -14210,7 +14299,6 @@
                   "waiting": "info",
                   "offered": "accent",
                   "booked": "pos",
-                  "skipped": "neutral",
                   "left": "neutral",
                   "closed": "neutral"
                 }
@@ -14230,18 +14318,7 @@
               "zh-CN": "已提供",
               "zh-TW": "已提供"
             },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": "now",
-                "on": {
-                  "column": "state",
-                  "values": [
-                    "offered"
-                  ]
-                }
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "offer_until",
@@ -14259,19 +14336,66 @@
             "nullable": true
           },
           {
-            "ref": "lapses",
-            "type": "int",
+            "ref": "spot_id",
+            "type": "fk",
+            "references": "spots",
             "label": {
-              "en-US": "Offers let go",
-              "de-DE": "Nicht genommene Angebote",
-              "fr-FR": "Offres laissées",
-              "da-DK": "Tilbud, der blev sluppet",
-              "cs-CZ": "Propadlé nabídky",
-              "ar-EG": "عروض لم تؤخذ",
-              "zh-CN": "放弃的名额次数",
-              "zh-TW": "放棄的名額次數"
+              "en-US": "Spot",
+              "de-DE": "Platz",
+              "fr-FR": "Place",
+              "da-DK": "Plads",
+              "cs-CZ": "Místo",
+              "ar-EG": "الموضع",
+              "zh-CN": "位置",
+              "zh-TW": "位置"
             },
-            "default": 0
+            "nullable": true
+          },
+          {
+            "ref": "lapsed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Offer let go",
+              "de-DE": "Angebot verfallen",
+              "fr-FR": "Offre non prise",
+              "da-DK": "Tilbud ikke taget",
+              "cs-CZ": "Nabídka propadla",
+              "ar-EG": "عرض لم يُستخدم",
+              "zh-CN": "放弃的名额",
+              "zh-TW": "放棄的名額"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "passed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Passed over",
+              "de-DE": "Übersprungen",
+              "fr-FR": "Sauté",
+              "da-DK": "Sprunget over",
+              "cs-CZ": "Přeskočeno",
+              "ar-EG": "تم التخطي",
+              "zh-CN": "已跳过",
+              "zh-TW": "已略過"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "why",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Why passed over",
+              "de-DE": "Grund fürs Überspringen",
+              "fr-FR": "Motif du saut",
+              "da-DK": "Hvorfor sprunget over",
+              "cs-CZ": "Proč přeskočeno",
+              "ar-EG": "سبب التخطي",
+              "zh-CN": "被跳过的原因",
+              "zh-TW": "被略過的原因"
+            },
+            "nullable": true
           },
           {
             "ref": "booking_id",
@@ -14286,22 +14410,6 @@
               "ar-EG": "أصبحت",
               "zh-CN": "转为",
               "zh-TW": "轉為"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "why",
-            "type": "text",
-            "maxLength": 200,
-            "label": {
-              "en-US": "Why it ended",
-              "de-DE": "Warum es endete",
-              "fr-FR": "Pourquoi cela a pris fin",
-              "da-DK": "Hvorfor det sluttede",
-              "cs-CZ": "Proč skončilo",
-              "ar-EG": "سبب الانتهاء",
-              "zh-CN": "结束原因",
-              "zh-TW": "結束原因"
             },
             "nullable": true
           }
@@ -14319,7 +14427,6 @@
             "waiting": [
               "offered",
               "booked",
-              "skipped",
               "left",
               "closed"
             ],
@@ -14329,8 +14436,7 @@
               "left",
               "closed"
             ],
-            "booked": [],
-            "skipped": [
+            "booked": [
               "waiting"
             ],
             "left": [
@@ -17202,6 +17308,22 @@
             }
           },
           {
+            "ref": "intro_reason",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Why an intro offer was sold again",
+              "de-DE": "Warum ein Einstiegsangebot erneut verkauft wurde",
+              "fr-FR": "Pourquoi une offre découverte a été revendue",
+              "da-DK": "Hvorfor et introtilbud blev solgt igen",
+              "cs-CZ": "Proč byla úvodní nabídka prodána znovu",
+              "ar-EG": "سبب بيع عرض البداية مرة أخرى",
+              "zh-CN": "再次出售新人优惠的原因",
+              "zh-TW": "再次出售新人優惠的原因"
+            },
+            "nullable": true
+          },
+          {
             "ref": "gift_amount",
             "type": "money",
             "label": {
@@ -18507,6 +18629,7 @@
               "zh-TW": "收銀收據編號"
             },
             "nullable": true,
+            "unique": true,
             "rules": {
               "personal": false,
               "requiredWhen": {
@@ -23406,7 +23529,6 @@
         "table:@money_events:read",
         "table:@owed:read",
         "table:@withdrawals:read",
-        "table:@serious_requests:read",
         "table:@outbox:read",
         "table:@timetable_slots:create",
         "table:@timetable_slots:update",
@@ -23433,10 +23555,9 @@
         "table:@slot_refusals:update",
         "table:@bookings:create",
         "table:@bookings:update",
-        "table:@waiting_list:create",
-        "table:@waiting_list:update",
         "table:@people:create",
         "table:@people:update",
+        "table:@waiting_list:update",
         "table:@orders:create",
         "table:@strikes:update",
         "table:@fees:update",
@@ -23729,6 +23850,19 @@
             }
           }
         },
+        "waiting_list": {
+          "writable": [
+            "priority"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
         "fees": {
           "writable": [
             "state"
@@ -23819,28 +23953,6 @@
             "reason",
             "detail",
             "seen"
-          ]
-        },
-        "waiting_list": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          },
-          "writable": [
-            "client_key",
-            "session_id",
-            "person_id",
-            "booked_by_id",
-            "priority",
-            "state",
-            "offer_until",
-            "lapses",
-            "booking_id",
-            "why"
           ]
         },
         "devices": {
@@ -23961,13 +24073,6 @@
             }
           }
         },
-        "serious_requests": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
-        },
         "outbox": {
           "rows": {
             "read": {
@@ -24047,15 +24152,13 @@
         "table:@booking_codes:read",
         "table:@payments:read",
         "table:@owed:read",
-        "table:@serious_requests:read",
         "table:@sessions:create",
         "table:@sessions:update",
         "table:@bookings:create",
         "table:@bookings:update",
-        "table:@waiting_list:create",
-        "table:@waiting_list:update",
         "table:@people:create",
         "table:@people:update",
+        "table:@waiting_list:update",
         "table:@orders:create",
         "table:@strikes:update",
         "table:@fees:update",
@@ -24245,6 +24348,19 @@
             }
           }
         },
+        "waiting_list": {
+          "writable": [
+            "priority"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "update": {
+              "reach": "own"
+            }
+          }
+        },
         "fees": {
           "writable": [
             "state"
@@ -24269,28 +24385,6 @@
               "reach": "own"
             }
           }
-        },
-        "waiting_list": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            },
-            "update": {
-              "reach": "own"
-            }
-          },
-          "writable": [
-            "client_key",
-            "session_id",
-            "person_id",
-            "booked_by_id",
-            "priority",
-            "state",
-            "offer_until",
-            "lapses",
-            "booking_id",
-            "why"
-          ]
         },
         "devices": {
           "rows": {
@@ -24388,13 +24482,6 @@
           }
         },
         "owed": {
-          "rows": {
-            "read": {
-              "reach": "own"
-            }
-          }
-        },
-        "serious_requests": {
           "rows": {
             "read": {
               "reach": "own"
@@ -25550,27 +25637,6 @@
       }
     },
     {
-      "table": "waiting_list",
-      "methods": [
-        "GET"
-      ],
-      "select": [
-        "id",
-        "session_id",
-        "location_id",
-        "state",
-        "joined_at",
-        "offer_until",
-        "why"
-      ],
-      "claimedBy": {
-        "table": "people",
-        "column": "person_id"
-      },
-      "level": "verified",
-      "guardian": true
-    },
-    {
       "table": "rule_signatures",
       "methods": [
         "GET",
@@ -25658,17 +25724,6 @@
           "defaults": {
             "kind": "pack"
           },
-          "agrees": [
-            {
-              "column": "pack_product_id",
-              "path": [
-                "intro"
-              ],
-              "eq": {
-                "value": false
-              }
-            }
-          ],
           "min": 1,
           "max": 1
         }
@@ -26630,7 +26685,11 @@
           "column": "state",
           "open": "open",
           "decided": "decided"
-        }
+        },
+        "counted": [
+          "manager",
+          "desk"
+        ]
       },
       "returnTo": "/membership"
     }
@@ -27752,8 +27811,7 @@
             "in": [
               "booked",
               "left",
-              "closed",
-              "skipped"
+              "closed"
             ],
             "reason": "no-longer-needed"
           }
@@ -27785,8 +27843,7 @@
             "in": [
               "booked",
               "left",
-              "closed",
-              "skipped"
+              "closed"
             ],
             "reason": "no-longer-needed"
           }
@@ -27816,10 +27873,15 @@
         "link": "waiting_id",
         "onChange": {
           "table": "waiting_list",
-          "column": "state",
-          "to": "skipped"
+          "columns": [
+            "passed_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "passed_at",
+            "isNull": false
+          }
         },
-        "repeat": true,
         "each": {
           "from": "person_id",
           "through": [
@@ -27836,10 +27898,15 @@
         "link": "waiting_id",
         "onChange": {
           "table": "waiting_list",
-          "column": "state",
-          "to": "skipped"
+          "columns": [
+            "passed_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "passed_at",
+            "isNull": false
+          }
         },
-        "repeat": true,
         "each": {
           "from": "person_id",
           "through": [
@@ -28501,8 +28568,7 @@
             "in": [
               "booked",
               "left",
-              "closed",
-              "skipped"
+              "closed"
             ],
             "reason": "no-longer-needed"
           }

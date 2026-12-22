@@ -866,6 +866,8 @@
   "buylink.noEmail": "There is no e-mail on this record to send it to.",
   "buylink.send": "Send it to {name}",
   "buylink.sent": "The link is on its way to {name}.",
+  "buylink.why": "Why they get the intro offer again",
+  "buylink.known": "{name} has booked or bought here before, and an intro offer is for a first visit.",
   "ask.title": "Requests for a serious reason",
   "ask.sub": "Only you see this page.",
   "ask.waiting": "Waiting for you",

@@ -102,7 +102,7 @@ interface Props {
   sessionId: string;
   onPrices: () => void;
 }
-type Bought = { pack: string } | { dropIn: string };
+type Bought = BookInput["with"];
 
 export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
   const { t, rich, locale } = useI18n();
@@ -173,8 +173,8 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
       setProblem(t("spot.needed"));
       return;
     }
-    void send("holding" in withWhat ? "holding" : "pack" in withWhat ? "pack" : "single", async () => {
-      const made = await port.book({ sessionId, forId, with: withWhat, spotId: spot, price: "dropIn" in withWhat ? (answer.buy.dropIn?.price ?? null) : "pack" in withWhat ? (answer.buy.intro?.price ?? null) : null, key });
+    void send("holding" in withWhat ? "holding" : "single", async () => {
+      const made = await port.book({ sessionId, forId, with: withWhat, spotId: spot, price: "dropIn" in withWhat ? (answer.buy.dropIn?.price ?? null) : null, key });
       if (made.kind === "pay") {
         window.location.assign(made.url);
         return;
@@ -308,7 +308,7 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
             <div className="card pad-s col" style={{ gap: 6, borderColor: "var(--accent)" }}>
               <div className="row"><b className="grow">{t("book.intro", { name: intro.name })}</b><b className="m">{f.money(intro.price)}</b></div>
               <p className="tiny">{rich("book.introSub", { n: intro.classes })}</p>
-              {buy({ pack: intro.id }, t("book.introDo"), true, "pack")}
+              <Btn small kind="primary" onClick={() => go("join", `k-${intro.id}`)}>{t("book.introDo")}</Btn>
             </div>
           ) : null}
           {dropIn !== null ? (

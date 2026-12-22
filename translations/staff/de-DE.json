@@ -866,6 +866,8 @@
   "buylink.noEmail": "In dieser Akte fehlt eine E-Mail.",
   "buylink.send": "An {name} senden",
   "buylink.sent": "Der Link ist unterwegs an {name}.",
+  "buylink.why": "Warum es das Einstiegsangebot noch einmal gibt",
+  "buylink.known": "{name} hat hier schon gebucht oder gekauft, und ein Einstiegsangebot ist für den ersten Besuch.",
   "ask.title": "Kündigungen aus wichtigem Grund",
   "ask.sub": "Nur du siehst diese Seite.",
   "ask.waiting": "Wartet auf dich",

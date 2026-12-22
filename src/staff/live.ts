@@ -7,7 +7,7 @@ import { linesOf, questionsOf } from "../data/health.ts";
 import { refOf } from "../data/live.ts";
 import { num, str, yes } from "../data/rows.ts";
 import type { Sheet } from "../data/answers.ts";
-import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
+import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Verdict, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
 import type { Row, RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 
@@ -218,7 +218,13 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     moveSpot: gate("book", async (ask) => {
       await send(`${await path("bookings")}/book/spot`, "POST", ask).catch(refused);
     }),
-    verdicts: waits("list"),
+    verdicts: gate("list", async (session) => {
+      interface Line { id: string; person: { id: string }; books: boolean; reason: string | null; holding: string | null }
+      const { data } = await transport.get<{ data: Line[] }>(`${await path("bookings")}/book/list?session=${encodeURIComponent(session)}`);
+      // Without anything that pays they get the place to buy; anything else in the way, and they are passed over once.
+      const NOTHING = ["nothing", "no-membership", "no-pack", "cover", "pack-cover"];
+      return new Map(data.map((l): [string, Verdict] => [l.id, { person: l.person.id, then: l.books ? "booked" : NOTHING.includes(l.reason ?? "") ? "offered" : "passed", holds: l.holding === null ? null : { name: l.holding, left: null } }]));
+    }),
     look: gate("pass", (text) => (me.role === "kiosk" ? enter(text) : lookAt(text))),
     kiosk: gate("pass", tabletOf),
     signRules: gate("sign", async (booking, name) => {
@@ -239,12 +245,15 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const days = tables["holiday-calendars/holidays"] === undefined ? [] : await rows("holiday-calendars/holidays", { where: [{ column: "country", op: "eq", value: country }] });
       return { calendar: country, days: days.map((d) => ({ id: String(d["id"]), day: String(d["day"]).slice(0, 10), name: str(d["name"]) ?? "" })).sort((a, b) => a.day.localeCompare(b.day)) };
     }),
-    prepare: gate("sell", async ({ person, pack, place }) => {
+    prepare: gate("sell", async ({ person, pack, place, why }) => {
       const [who] = await rows("people", { where: [{ column: "id", op: "eq", value: person }] });
       const email = str(who?.["email"]);
       if (email === null) throw new DeskRefused("nobody");
       // It waits a week for its buyer, who sees every fact and makes every tick themself.
-      await send(await path("orders"), "POST", { values: { person_id: person, ...(place == null ? {} : { location_id: place }), channel: "link", proved: true, pay_until: new Date(now() + 7 * 86_400_000).toISOString() }, children: { order_lines: [{ values: { kind: "pack", pack_product_id: pack } }] } });
+      await send(await path("orders"), "POST", { values: { person_id: person, ...(place == null ? {} : { location_id: place }), channel: "link", proved: true, pay_until: new Date(now() + 7 * 86_400_000).toISOString() }, children: { order_lines: [{ values: { kind: "pack", pack_product_id: pack, ...(why === undefined ? {} : { intro_reason: why }) } }] } }).catch((error: unknown) => {
+        if (JSON.stringify((error as { details?: unknown }).details ?? {}).includes("newcomers-only")) throw new DeskRefused("newcomers-only");
+        throw error;
+      });
       return { sentTo: email };
     }),
     // Reached by whoever teaches the person's next class alone, from the day before; each opening is written down by Adminium.
@@ -330,29 +339,37 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       }
       return out;
     },
-    // That one waits, and nothing of it: the app's own row says no more. What somebody wrote is the owner's to read.
-    waitingRequests: async () => (can("serious_requests", "read") ? (await rows("serious_requests", { where: [{ column: "state", op: "eq", value: "open" }] })).length : null),
+    // That one waits, and nothing of it: what somebody wrote, and who, is the owner's to read.
+    waitingRequests: async () => {
+      try {
+        return (await transport.get<{ data: { waiting: number } }>(`/api/v1/payments/memberships/requests/count?app=${APP_KEY}`)).data.waiting;
+      } catch (error) {
+        if ([403, 404].includes((error as { status?: number }).status ?? 0)) return null;
+        throw error;
+      }
+    },
     decide: async (id, decision) => {
       await send("/api/v1/payments/memberships/request", "POST", decision.accept ? { id, decision: "accept", end: decision.end, refund: null } : { id, decision: "refuse", note: decision.note });
     },
     // Adminium keeps each offer on its membership and answers one at a time: only whoever pays another price than their
     // plan's is asked about, which is nobody in a studio whose prices stand still.
+    // Every price asked about that somebody pays or was offered: Adminium keeps the answers, a page of them at a time.
     priceChanges: async () => {
-      const [plans, members, periods] = await Promise.all([rows("membership_plans"), rows("memberships", { where: [{ column: "status", op: "in", value: ["active", "ending", "past_due", "paused"] }] }), rows("membership_periods", { where: [{ column: "kind", op: "eq", value: "period" }, { column: "ends_on", op: "gte", value: new Date(now()).toISOString().slice(0, 10) }] })]);
-      const price = new Map(plans.map((p) => [String(p["id"]), num(p["price"])]));
-      const pays = new Map(periods.map((p) => [String(p["membership_id"]), num(p["amount"])]));
-      const running = members.filter((m) => { const paid = pays.get(String(m["id"])); return paid !== undefined && paid !== price.get(String(m["plan_id"])); });
+      interface Reply { data: { offers: { memberKey: string | null; planKey: string; amount: string; previous: string; movesFrom: string; offeredAt: string; acceptedAt: string | null }[]; next: string | null } }
+      const members = new Map((await rows("memberships")).map((m) => [String(m["id"]), String(m["person_id"])]));
       const found = new Map<string, PriceAnswers>();
-      for (let i = 0; i < running.length; i += 6) {
-        const part = running.slice(i, i + 6);
-        const panels = await Promise.all(part.map((m) => panelOf(String(m["id"]))));
-        panels.forEach((p, n) => {
-          if (p?.offer == null) return;
-          const plan = String(part[n]!["plan_id"]);
-          const one = found.get(plan) ?? { plan, from: p.offer.previous, to: p.offer.amount, on: p.offer.from.slice(0, 10), askedAt: p.offer.offeredAt, answers: [] };
-          one.answers.push({ member: String(part[n]!["id"]), person: String(part[n]!["person_id"]), answer: p.offer.acceptedAt !== null ? "accepted" : Date.parse(p.offer.from) <= now() ? "kept" : "waiting", askedAt: p.offer.offeredAt });
-          found.set(plan, one);
-        });
+      for (const id of await settingsIds()) {
+        for (let after: string | null = "", n = 0; after !== null && n < 50; n += 1) {
+          const page: Reply = await transport.get<Reply>(`/api/v1/payments/memberships/price-offers?${new URLSearchParams({ settingsId: id, limit: "200", ...(after === "" ? {} : { after }) }).toString()}`);
+          for (const o of page.data.offers) {
+            if (o.memberKey === null) continue;
+            const one = found.get(o.planKey) ?? { plan: o.planKey, from: Number(o.previous), to: Number(o.amount), on: o.movesFrom.slice(0, 10), askedAt: o.offeredAt, answers: [] };
+            if (one.on !== o.movesFrom.slice(0, 10)) continue;
+            one.answers.push({ member: o.memberKey, person: members.get(o.memberKey) ?? "", answer: o.acceptedAt !== null ? "accepted" : Date.parse(o.movesFrom) <= now() ? "kept" : "waiting", askedAt: o.offeredAt });
+            found.set(o.planKey, one);
+          }
+          after = page.data.next;
+        }
       }
       return [...found.values()];
     },

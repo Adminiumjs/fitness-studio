@@ -58,8 +58,9 @@ export const PRODUCERS: Producer[] = [
   // ── the waiting list ──
   ...toBoth("list_joined", "waiting_id", { onCreate: { table: "waiting_list", where: { column: "state", eq: "waiting" } } }),
   ...toBoth("list_booked", "booking_id", { onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] } }),
-  ...toBoth("list_offer", "waiting_id", { ...listTo("offered"), dropWhen: gone("booked", "left", "closed", "skipped"), holdSeconds: 5 }),
-  ...toBoth("list_skipped", "waiting_id", listTo("skipped")),
+  ...toBoth("list_offer", "waiting_id", { ...listTo("offered"), dropWhen: gone("booked", "left", "closed"), holdSeconds: 5 }),
+  // Passed over, once: they go on waiting.
+  ...toBoth("list_skipped", "waiting_id", { onChange: { table: "waiting_list", columns: ["passed_at"], changed: true, where: { column: "passed_at", isNull: false } } }),
   ...toBoth("list_closed", "waiting_id", listTo("closed")),
   ...toBoth("blocked", "about_id", { onChange: { table: "people", columns: ["blocked_until"], changed: true, where: { column: "blocked_until", isNull: false } }, repeat: true, holdSeconds: 30, dropWhen: [{ column: "blocked_until", isNull: true, reason: "no-longer-needed" }] }, "id"),
   // ── money ──
@@ -99,7 +100,7 @@ export const PRODUCERS: Producer[] = [
   // ── texts, beside the e-mail, to the person's own number ──
   { kind: "reminder_text", link: "booking_id", ...REMINDER, optIn: true },
   { kind: "list_booked_text", link: "booking_id", onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] } },
-  { kind: "list_offer_text", link: "waiting_id", ...listTo("offered"), holdSeconds: 5, dropWhen: gone("booked", "left", "closed", "skipped") },
+  { kind: "list_offer_text", link: "waiting_id", ...listTo("offered"), holdSeconds: 5, dropWhen: gone("booked", "left", "closed") },
   { kind: "class_cancelled_text", link: "booking_id", ...bookingTo("class_cancelled") },
 ];
 

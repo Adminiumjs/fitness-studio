@@ -229,30 +229,32 @@ export const BOOKING_CODES: Table = table(
   ],
 );
 
+/** Who waits for a full class. Adminium writes all of it as the list moves on, but for the priority, which is the studio's. */
 export const WAITING_LIST: Table = table(
   "waiting_list",
   "Place on a waiting list",
   "Waiting lists",
   [
     id,
-    clientKey,
     fk("session_id", "sessions", "Class"),
     fk("person_id", "people", "Person"),
     fk("booked_by_id", "people", "Joined by", true),
     fk("location_id", "locations", "Location", true, { rules: { copy: { via: "session_id", from: "location_id", mode: "always", follow: true } } }),
     // Higher first, then the longest waiting.
     int("priority", "Priority", { default: 0 }),
-    at("joined_at", "Joined", { ...opt, rules: { stamp: { set: "now", on: ["create", { column: "state", values: ["waiting"] }] } } }),
-    choice("state", "Status", { waiting: "Waiting", offered: "A place to claim", booked: "Booked", skipped: "Skipped", left: "Left", closed: "Closed" }, {
+    at("joined_at", "Joined", opt),
+    choice("state", "Status", { waiting: "Waiting", offered: "A place to claim", booked: "Booked", left: "Left", closed: "Closed" }, {
       default: "waiting",
-      tones: { waiting: "info", offered: "accent", booked: "pos", skipped: "neutral", left: "neutral", closed: "neutral" },
+      tones: { waiting: "info", offered: "accent", booked: "pos", left: "neutral", closed: "neutral" },
     }),
-    at("offered_at", "Offered", { ...opt, rules: stampNow("state", ["offered"]) }),
+    at("offered_at", "Offered", opt),
     at("offer_until", "Claim until", opt),
-    // Offers let go in the last weeks: two of them move a person to the back for a while.
-    int("lapses", "Offers let go", { default: 0 }),
+    fk("spot_id", "spots", "Spot", true),
+    // Two offers let go in thirty days move a person to the back for two weeks.
+    at("lapsed_at", "Offer let go", opt),
+    at("passed_at", "Passed over", opt),
+    text("why", 40, "Why passed over", opt),
     fk("booking_id", "bookings", "Became", true),
-    text("why", 200, "Why it ended", opt),
   ],
   { unique: [["session_id", "person_id"]] },
 );

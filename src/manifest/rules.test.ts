@@ -21,8 +21,7 @@ describe("what a page may do", () => {
       ["people", ["PATCH"], ["home_location_id", "language", "name", "phone", "reminders", "texts_ok"]],
       ["rule_signatures", ["GET", "POST"], ["rules_id", "typed_name"]],
       ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],
-      ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],
-      ["order_lines", ["POST"], ["order_id", "pack_product_id"]],
+      ["orders", ["POST"], ["child_pack_id", "client_key", "early_use", "knows_used_up", "legal_version"]],
       ["orders", ["PATCH"], ["early_use", "knows_used_up", "legal_version"]],
     ]);
   });

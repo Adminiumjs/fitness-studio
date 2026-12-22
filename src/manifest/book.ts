@@ -83,4 +83,42 @@ export const BOOK = {
     until: "blocked_until",
   },
   desk: { reason: "override_reason", may: ["block", "owes", "age", "free"] },
+  // A full class: the first in line whose membership or pack pays is booked as a place frees; somebody with neither gets the
+  // place to buy for some minutes. At night nobody is offered one, and nobody is booked who could not say no in the morning.
+  list: {
+    table: "waiting_list",
+    session: "session_id",
+    person: "person_id",
+    by: "booked_by_id",
+    booking: "booking_id",
+    spot: "spot_id",
+    priority: "priority",
+    joined: "joined_at",
+    state: { column: "state", waiting: "waiting", offered: "offered", booked: "booked", left: "left", closed: "closed" },
+    offered: "offered_at",
+    until: "offer_until",
+    lapsed: "lapsed_at",
+    passed: { at: "passed_at", why: "why" },
+    on: "list_on",
+    cutoff: "list_cutoff_at",
+    minutes: setting("claim_minutes"),
+    most: 5,
+    lapse: { most: 2, days: 30, back: 14 },
+    quiet: { from: setting("quiet_from"), to: setting("quiet_to") },
+    promoted: { column: "promoted", minutes: setting("promoted_free_minutes") },
+  },
+  // An intro offer is sold once, to somebody who never came, bought or joined here. Staff sell it again with a reason.
+  newcomer: {
+    table: "order_lines",
+    for: "for_person_id",
+    order: { column: "order_id", table: "orders", buyer: "person_id" },
+    when: oneOf("intro", true),
+    column: "pack_product_id",
+    counts: oneOf("state", "open", "paid", "refunded", "returned"),
+    before: [
+      { table: "bookings", person: "person_id", where: [oneOf("state", "booked", "attended", "no_show", "late_cancelled")] },
+      { table: "memberships", person: "person_id", where: [oneOf("status", "trial", "scheduled", "active", "past_due", "lapsed", "paused", "ending", "ended")] },
+    ],
+    reason: "intro_reason",
+  },
 };

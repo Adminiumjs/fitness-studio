@@ -538,11 +538,6 @@ export class SampleWorld implements MemberPort {
       const h = answer.holdings.find((x) => x.key === key);
       if (h === undefined) throw new Refused({ why: "ask" });
       [way, held] = [h.way, h.key];
-    } else if ("pack" in input.with) {
-      if (answer.buy.intro?.id !== input.with.pack) throw new Refused({ why: "ask" });
-      const pack: HeldPack = { id: this.next("pack"), product: input.with.pack, holder: person, for: person, usedEarlier: 0, boughtAt: this.moment, online: true, usableFrom: null, endedAt: null, service: "stripe" };
-      this.packs.push(pack);
-      [way, held] = ["pack", pack.id];
     } else {
       if (answer.buy.dropIn?.id !== input.with.dropIn) throw new Refused({ why: "ask" });
       way = "single";

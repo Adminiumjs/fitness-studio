@@ -12,7 +12,7 @@ export const STAFF_DOORS = {
   /** What somebody holds for a class, a place booked for them, given up, excused, moved to another spot. */
   book: {},
   /** Whether each person waiting would be booked now, or passed over. */
-  list: { waits: "list" },
+  list: {},
   /** A pass read at the door: may this person come in? The tablet stands on it alone. */
   pass: {},
   /** The house rules signed on the tablet, or in front of the desk. */
@@ -215,7 +215,8 @@ export interface DeskDoors {
   previewSlot(values: Row, id: string | null): Promise<Preview>;
   previewClosure(values: Row, id: string | null): Promise<Preview>;
   holidays(): Promise<{ calendar: string; days: { id: string | null; day: string; name: string }[] }>;
-  prepare(ask: { person: string; pack: string; place?: string | null }): Promise<{ sentTo: string }>;
+  /** `why`: an intro offer sold to somebody who is not new; refused as `newcomers-only` without it. */
+  prepare(ask: { person: string; pack: string; place?: string | null; why?: string }): Promise<{ sentTo: string }>;
   packs(people: readonly string[]): Promise<HeldPack[]>;
   /** The last class each person came to; a person who never came is not in it. */
   lastVisits(): Promise<Map<string, string>>;

@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ZONE } from "../data/sample.ts";
 import { instantIn } from "../i18n/format.ts";
-import { PENDING } from "../manifest/pending.ts";
-import { DeskRefused, DoorWaits, isOpen, STAFF_DOOR_IDS, STAFF_DOORS, type StaffDoorId } from "./desk.ts";
+import { DeskRefused, DoorWaits, isOpen, STAFF_DOOR_IDS } from "./desk.ts";
 import { liveStaff } from "./live.ts";
 import { sampleStaff } from "./sample.ts";
 
@@ -15,19 +14,13 @@ const clock = (moment: string) => Date.parse(instantIn(moment.slice(0, 10), mome
 const config = (more: Record<string, unknown> = {}) => ({ tables: {}, connectionId: "c", installId: null, csrfToken: "t", now: null, access: null, addOns: {}, publicKeys: {}, user: null, ...more }) as never;
 const says = (answer: unknown, asked: string[] = []) => (async (url: string) => { asked.push(String(url)); return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } }); }) as never;
 
-describe("the doors that wait", () => {
-  it("each names its reason", () => {
-    for (const id of STAFF_DOOR_IDS) if (!isOpen(id)) expect(PENDING.map((p) => p.id), id).toContain((STAFF_DOORS[id] as { waits?: string }).waits);
-  });
-  it("a live page says a door waits, and does nothing", async () => {
-    const { desk } = liveStaff(config(), async () => null, (() => { throw new Error("nothing is asked"); }) as never);
-    const calls: Partial<Record<StaffDoorId, () => Promise<unknown>>> = { list: () => desk.verdicts("1") };
-    for (const door of STAFF_DOOR_IDS) if (!isOpen(door)) await expect(calls[door]!(), door).rejects.toMatchObject({ door });
-  });
-  it("a shut door of the sample waits as well", async () => {
+describe("a shut door", () => {
+  it("waits, and does nothing", async () => {
     await expect(sampleStaff("mia", { without: ["book"] }).desk.sheet(FULL, { person: "lena" })).rejects.toBeInstanceOf(DoorWaits);
   });
-  it.todo("list: whether each person waiting would be booked now");
+  it("none is shut on a live install", () => {
+    expect(STAFF_DOOR_IDS.filter((d) => !isOpen(d))).toEqual([]);
+  });
 });
 
 describe("a live page", () => {

@@ -265,11 +265,62 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(await buys(kai, at.five, false)).toMatchObject({ left: 5, state: "waiting", usableFrom: "2027-01-26" });
         const before = await klass({ at: NOW + 9 * DAY });
         expect((await kai.port.mayBook(String(before["id"]), null)).holdings).toEqual([]);
-        // An intro offer is sold to nobody on the page.
-        const intro = await make("pack_products", { name: "Intro Three", price: 30, classes: 3, covers: "type", group_id: at.five["group_id"], intro: true });
-        expect((await kai.port.joinTerms({ what: { pack: String(intro["id"]) }, forId: null }))!.services).toEqual([]);
-        expect(await refusedWith(kai.port.join({ what: { pack: String(intro["id"]) }, forId: null }, { service: null, early: true, signature: null, health: null }))).toBe("ask");
       }, 300_000);
+
+      it("an intro offer is sold once, to somebody new; the desk sells it again and says why", async () => {
+        const intro = await make("pack_products", { name: "Intro Three", price: 30, classes: 3, valid_days: 30, covers: "type", group_id: at.five["group_id"], intro: true });
+        const nia = await member("Nia Frisch", {}, true);
+        const s = await klass();
+        const offer = await nia.port.mayBook(String(s["id"]), null);
+        expect(offer).toMatchObject({ holdings: [], buy: { intro: { id: String(intro["id"]), price: 30 } } });
+        const what = { what: { pack: String(intro["id"]) }, forId: null };
+        const consent = { service: null, early: true, signature: null, health: null };
+        expect(await buys(nia, intro)).toMatchObject({ left: 3 });
+        await books(nia, s);
+        // Not again: neither offered on the page nor taken by it, however it is asked.
+        expect((await nia.port.joinTerms(what))!.services).toEqual([]);
+        const buy = Object.entries((await nia.client.config()).refs).find(([name, r]) => /orders_verified$/.test(name) && r.actions.includes("create"))![0];
+        await expect(nia.client.createTree(buy, { values: { early_use: true, client_key: crypto.randomUUID() }, children: { order_lines: [{ values: { pack_product_id: intro["id"] } }] } })).rejects.toMatchObject({ code: "PUBLIC_WRITE_REFUSED" });
+        expect(await refusedWith(nia.port.join(what, consent))).toBe("ask");
+        const ask = { person: String(nia.row["id"]), pack: String(intro["id"]) };
+        expect(await refusedWith(staff.desk.port.desk.prepare(ask))).toBe("newcomers-only");
+        expect(await staff.desk.port.desk.prepare({ ...ask, why: "Her first class fell out" })).toEqual({ sentTo: String(nia.row["email"]) });
+        expect((await rows("order_lines")).at(-1)).toMatchObject({ intro: true, intro_reason: "Her first class fell out" });
+      }, 240_000);
+
+      it("a full class: the first whose holding pays is booked as a place frees, one with nothing gets it to buy, and the desk sees who is next", async () => {
+        const [ana, ben, cem, dora] = [await member("Ana Voll", {}, true), await member("Ben Voll", {}, true), await member("Cem Wartet", {}, true), await member("Dora Wartet", {}, true)] as [Member, Member, Member, Member];
+        for (const m of [ana, ben]) await joined(m);
+        await buys(cem);
+        const s = await klass({ places: 2 });
+        const id = String(s["id"]);
+        for (const m of [ana, ben]) await books(m, s);
+        expect(await cem.port.mayBook(id, null)).toMatchObject({ may: "wait", refusal: { why: "full" }, list: { waiting: 0, position: 1 } });
+        const place = await cem.port.joinList(id, null, "k");
+        expect(place).toMatchObject({ position: 1, of: 1, state: "waiting", uses: "Five Classes", way: "pack" });
+        expect(await dora.port.joinList(id, null, "k")).toMatchObject({ position: 2, uses: null });
+        // The desk sees who is next and what would pay; another location's desk nothing; and nobody types themself onto it.
+        const line = await staff.desk.port.rows("waiting_list", { where: [{ column: "session_id", op: "eq", value: id }] });
+        const verdicts = await staff.desk.port.desk.verdicts(id);
+        expect(line.map((w) => verdicts.get(String(w["id"]))?.then)).toEqual(["booked", "offered"]);
+        await expect(staff.other.port.desk.verdicts(id)).rejects.toThrow();
+        expect((await owner.post(url("waiting_list"), { values: { session_id: s["id"], person_id: ana.row["id"] } })).status).toBe(403);
+        const [first] = await mine(ana, s);
+        await ana.port.cancel(first!, await ana.port.mayCancel(first!), false);
+        const up = await until(async () => (await mine(cem, s))[0], "the first in line booked", 150_000, 1_000);
+        expect(up).toMatchObject({ state: "booked", promoted: true, way: "pack" });
+        expect(await cem.port.waiting()).toEqual([]);
+        const [second] = await mine(ben, s);
+        await ben.port.cancel(second!, await ben.port.mayCancel(second!), false);
+        const offer = await until(async () => { const o = await dora.port.offer(id); return o?.state === "open" ? o : undefined; }, "the place to claim", 150_000, 1_000);
+        expect(offer).toMatchObject({ holding: null, dropIn: { price: 34 } });
+        // It is hers alone while it stands: somebody with a membership waits like anybody.
+        expect(await ana.port.mayBook(id, null)).toMatchObject({ may: "wait" });
+        const taken = await dora.port.takeOffer(id);
+        expect(taken.kind).toBe("pay");
+        await payOnDemo(server, owner, (taken as { url: string }).url);
+        await until(async () => (await mine(dora, s)).find((b) => b.state === "booked"), "the claimed place", 60_000, 500);
+      }, 700_000);
 
       it("one class at its price: held until it is paid, and its price given back with a cancel in time; an open day costs nothing", async () => {
         const mara = await member("Mara Klein", {}, true);
@@ -316,10 +367,11 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect((await back.port.wallet()).fees).toMatchObject([{ state: "unpaid", amount: 10 }]);
         // (No service takes real money here, and a fee is nobody's rehearsal: it is paid outside, and written down.)
         expect(await back.port.pay({ fee: String(refused["id"]) }).then(() => null, (error: unknown) => (error as { params?: { reason?: string } }).params?.reason)).toBe("off");
-        await expect(staff.desk.port.update("fees", String(refused["id"]), { state: "paid" })).rejects.toThrow();
+        // Paid is what its payments say: nobody writes it before one, the owner included.
+        expect((await owner.patch(`${url("fees")}/${String(refused["id"])}`, { values: { state: "paid" } })).status).toBe(409);
         const made = await staff.desk.port.create("payments", { fee_id: String(refused["id"]), amount: 10, method: "till", till_receipt: "0418", paid_at: iso(now()) });
         expect(Number((await row("payments", made["id"]))["counts_for"])).toBe(Number(at.ottensen["id"]));
-        await staff.desk.port.update("fees", String(refused["id"]), { state: "paid" });
+        await set("fees", refused["id"], { state: "paid" });
         expect(await row("fees", refused["id"])).toMatchObject({ state: "paid" });
       }, 700_000);
 
@@ -491,8 +543,11 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const link = { what: { link: String(order["id"]) }, forId: null };
         expect(await zoe.port.joinTerms(link)).toBeNull();
         expect(await uma.port.joinTerms(link)).toMatchObject({ kind: "pack", price: 120, asksEarly: true, prepared: { at: expect.any(String) as string } });
-        const done = await uma.port.join(link, { service: null, early: true, signature: null, health: null });
-        await payOnDemo(server, owner, (done as { url: string }).url);
+        // Her ticks are kept. (No service takes real money here, and what the desk prepared is no rehearsal: it is paid outside.)
+        expect(await refusedWith(uma.port.join(link, { service: null, early: true, signature: null, health: null }))).toBe("ask");
+        expect(await row("orders", order["id"])).toMatchObject({ early_use: true, knows_used_up: true });
+        await staff.desk.port.create("payments", { order_id: String(order["id"]), amount: 120, method: "bank", paid_at: iso(now()) });
+        await set("orders", order["id"], { state: "paid" });
         const pack = await until(async () => (await uma.port.wallet()).packs[0], "the pack", 60_000, 500);
         expect(pack).toMatchObject({ left: 5, state: "ready" });
         // Agreed to and paid for, the ticks stay.

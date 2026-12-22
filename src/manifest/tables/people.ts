@@ -63,7 +63,7 @@ export const GUARDIAN_LINKS: Table = table(
     at("of_age_asked_at", "Asked on coming of age", opt),
     text("desk_confirmed_by", 120, "Confirmed by", opt),
     text("desk_check", 200, "How the studio checked", opt),
-    at("invite_ends_at", "Invitation ends", opt),
+    at("invite_ends_at", "Invitation ends", { ...opt, rules: { stamp: { set: { addMinutes: { hours: 336 } }, on: { column: "state", values: ["invited"] } } } }),
     at("ended_at", "Ended", { ...opt, rules: stampNow("state", ["ended"]) }),
     choice("ended_by", "Ended by", { student: "The teenager", guardian: "The guardian", desk: "The studio", age: "Came of age" }, opt),
   ],

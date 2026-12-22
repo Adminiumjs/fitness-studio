@@ -866,6 +866,8 @@
   "buylink.noEmail": "V kartě chybí e-mail.",
   "buylink.send": "Poslat: {name}",
   "buylink.sent": "Odkaz míří k: {name}.",
+  "buylink.why": "Proč dostanou úvodní nabídku znovu",
+  "buylink.known": "{name} už zde rezervoval(a) nebo nakupoval(a) a úvodní nabídka je pro první návštěvu.",
   "ask.title": "Žádosti z vážného důvodu",
   "ask.sub": "Tuto stránku vidíte jen vy.",
   "ask.waiting": "Čeká na vás",

@@ -2,8 +2,10 @@
  * The shapes Adminium's booking door answers with, and how the screens read them. One place, so a shape that
  * changes changes here. The doors themselves are called in `live.ts`, once they are there (`doors.ts`).
  */
+import type { BookLine } from "@adminiumjs/public-client";
+
 import { DoorError } from "./raw.ts";
-import type { BookAnswer, CancelAnswer, Holding, House, LateCost, Moment, Refusal, RulesText, Session, Spot, Way } from "./port.ts";
+import type { BookAnswer, CancelAnswer, Holding, House, LateCost, Moment, PackProduct, Refusal, RulesText, Session, Spot, Way } from "./port.ts";
 
 /** Why a booking is refused, by Adminium's word for it, with what goes with the word. */
 export interface SheetRefusal {
@@ -56,8 +58,10 @@ export interface Sheet {
   cancel: { freeUntil: string; fee: string | null };
   /** Whether they may buy for themself; `ask-born`: once their date of birth is known. */
   buys: "yes" | "no" | "ask-born";
-  /** The waiting list, once Adminium moves one: `cutoff` is the last moment at which a freed place still books somebody. */
-  list?: { on: boolean; cutoff: string | null; waiting: number; position: number | null; uses: { way: Way; name: string } | null; offer: { until: string } | null } | null;
+  /** The waiting list: `until` is the last moment at which a freed place still books somebody. */
+  list?: BookLine | null;
+  /** Whether an intro offer is for them; null: none is sold. */
+  newcomer?: boolean | null;
 }
 
 const amount = (v: string | null | undefined): number | null => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -72,6 +76,8 @@ export interface Around {
   /** Another class of theirs, by its id, for "you are already booked then". */
   other: (id: string) => Session | null;
   rules: RulesText | null;
+  /** The studio's intro offer, where it sells one. */
+  intro: PackProduct | null;
   /** Adminium's clock, in milliseconds. */
   now: number;
 }
@@ -133,7 +139,7 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
   // Something of theirs that doesn't pay for this class, and why: said beside what can be bought.
   const stopped = holdings.length > 0 ? undefined : sheet.ways.find((w) => !w.canBook && w.reason !== undefined && ["starts", "week", "month"].includes(w.reason));
   const refusal = stop !== null ? refusalOf(stop, around) : stopped !== undefined ? refusalOf({ reason: stopped.reason!, params: stopped.params ?? {} }, around, stopped.name) : null;
-  const waitable = sheet.list?.on === true && sheet.state === "full" && (stop === null || stop.reason === "full");
+  const waitable = sheet.list?.on === true && sheet.list.until !== null && sheet.list.me === null && sheet.state === "full" && (stop === null || stop.reason === "full");
   const until = sheet.cancel.freeUntil;
   return {
     sessionId: sheet.session,
@@ -143,11 +149,10 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
     holdings,
     spots: sheet.spots === null ? null : around.spots.map((s): Spot => { const out = sheet.spots!.out.find((o) => o.id === s.id); return { ...s, state: out !== undefined ? "off" : sheet.spots!.taken.includes(s.id) ? "taken" : "free", backOn: out?.until == null ? null : day(out.until) }; }),
     cancel: { until, free: !isPast(until, around.now) },
-    // The intro offer needs to know that somebody never came before: the door that sells it will say.
-    buy: { intro: null, dropIn: single === undefined || dropInId === null || sheet.buys !== "yes" ? null : { id: dropInId, name: around.house.types.find((t) => t.id === around.session.typeId)?.dropIn?.name ?? "", price: amount(single.price) ?? 0, deskOnly: false } },
+    buy: { intro: sheet.newcomer === true && holdings.length === 0 && sheet.buys === "yes" && around.house.types.find((t) => t.id === around.session.typeId)?.kind === "class" ? around.intro : null, dropIn: single === undefined || dropInId === null || sheet.buys !== "yes" ? null : { id: dropInId, name: around.house.types.find((t) => t.id === around.session.typeId)?.dropIn?.name ?? "", price: amount(single.price) ?? 0, deskOnly: false } },
     askBorn,
     rules: sheet.rules.signed ? null : around.rules,
-    list: sheet.list == null || !sheet.list.on || sheet.list.cutoff === null ? null : { waiting: sheet.list.waiting, position: sheet.list.position ?? sheet.list.waiting + 1, cutoffAt: sheet.list.cutoff, freeUntil: null },
+    list: sheet.list == null || !sheet.list.on || sheet.list.until === null ? null : { waiting: sheet.list.waiting, position: sheet.list.me?.position ?? sheet.list.waiting + 1, cutoffAt: sheet.list.until, freeUntil: null },
   };
 }
 
