@@ -77,7 +77,7 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
       <h2 className="h3">{rich("family.confirmTitle", { name: <bdi key="n">{ask.name}</bdi> })}</h2>
       <p className="sub">{t("family.confirmSub", { name })}</p>
       {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
-      <Btn kind="primary" icon="check" busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
+      <Btn kind="primary" icon="check" style={{ alignSelf: "flex-start" }} busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
       <p className="tiny">{rich("family.confirmNot", { contact: <bdi key="c">{contact}</bdi> })}</p>
     </Card>
   );
