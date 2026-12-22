@@ -20,7 +20,7 @@ export function AddChild({ port, guardian, onClose }: { port: StaffPort; guardia
   const adult = born !== "" && `${String(Number(born.slice(0, 4)) + 18)}${born.slice(4)}` <= today;
   const book = firstName(str(guardian["name"]) ?? "");
   const save = () => p.press(async () => {
-    const child = await port.create("people", { name: name.trim(), born_on: born, minor: true, made_by: "desk", home_location_id: guardian["home_location_id"] });
+    const child = await port.create("people", { name: name.trim(), born_on: born, made_by: "desk", home_location_id: guardian["home_location_id"] });
     const now = new Date(port.now()).toISOString();
     // Adminium makes the link active itself, once the guardian proved their mailbox beside the studio's check.
     await port.create("guardian_links", { guardian_id: guardian["id"], child_id: child["id"], started_by: "desk", desk_confirmed_at: now, desk_confirmed_by: port.me().name, desk_check: check.trim() });

@@ -108,14 +108,16 @@ export default function Membership({ port, studio }: MemberScreenProps) {
       </div>
       {m.service !== null || m.renewalDay !== null ? <p className="tiny">{payLine(m)}</p> : null}
       {m.minimumEnds !== null ? <p className="tiny">{rich(m.minimumOver ? "money.termOver" : "money.term", { day: f.dayYear(m.minimumEnds) })}</p> : null}
-      {m.pause !== null ? <p className="tiny">{rich("money.pauseLine", { from: f.day(m.pause.from), to: f.day(m.pause.until) })}{m.pause.fee !== null && m.pause.paidAt !== null ? <> · {rich("money.pauseFee", { fee: f.money(m.pause.fee), day: f.day(m.pause.paidAt) })}</> : null} · {rich("money.pausesUsed", { n: m.pause.used, of: m.pause.perYear })}</p> : null}
+      {m.pause !== null ? <p className="tiny">{rich("money.pauseLine", { from: f.day(m.pause.from), to: f.day(m.pause.until) })}{m.pause.fee !== null && m.pause.paidAt !== null ? <> · {rich("money.pauseFee", { fee: f.money(m.pause.fee), day: f.day(m.pause.paidAt) })}</> : null}{m.pause.used !== null ? <> · {rich("money.pausesUsed", { n: m.pause.used, of: m.pause.perYear })}</> : null}</p> : null}
       {m.firstCharge !== null ? <p className="tiny">{rich("money.firstCharge", { amount: f.money(m.firstCharge.amount), day: f.day(m.firstCharge.on), when: f.when(m.joinedAt) })}</p> : null}
       {m.state === "ending" && m.endsOn !== null ? <p className="tiny">{m.cancelledAt !== null ? <>{rich("money.youCancelled", { when: f.when(m.cancelledAt) })} </> : null}{rich("money.bookUntil", { day: f.day(m.endsOn) })}</p> : null}
       {m.service !== null && m.service !== "stripe" && m.state === "active" && !m.actions.includes("pause") && port.has("pause") ? <Note tone="t-n" icon="circle-pause">{t("service.noPause", { service: t(`service.${m.service}.name`) })} {t("money.askStudio")}</Note> : null}
-      {m.actions.some((a) => a === "pause" || a === "manage" || a === "pay" || a === "undo-cancel") ? (
+      {m.actions.some((a) => a === "pause" || a === "pay-pause" || a === "resume" || a === "manage" || a === "pay" || a === "undo-cancel") ? (
         <div className="row wrap">
-          {m.actions.includes("pay") ? <Btn small kind="primary" onClick={() => run(m.id, () => port.manage(m.id))}>{t("money.pay")}</Btn> : null}
+          {m.actions.includes("pay") ? <Btn small kind="primary" onClick={() => run(m.id, () => port.payDue(m.id))}>{t("money.pay")}</Btn> : null}
           {m.actions.includes("pause") && port.has("pause") ? <Btn small icon="circle-pause" onClick={() => setPausing(m)}>{t("money.pause")}</Btn> : null}
+          {m.actions.includes("pay-pause") ? <Btn small kind="primary" busy={busy === `fee-${m.id}`} onClick={() => run(`fee-${m.id}`, () => port.payPause(m.id))}>{t("pause.payFee")}</Btn> : null}
+          {m.actions.includes("resume") ? <Btn small busy={busy === `on-${m.id}`} onClick={() => run(`on-${m.id}`, () => port.resume(m.id), t("pause.ended", { plan: m.plan }))}>{t("pause.end")}</Btn> : null}
           {m.actions.includes("undo-cancel") ? <Btn small busy={busy === `keep-${m.id}`} onClick={() => run(`keep-${m.id}`, () => port.keep(m.id), t("money.kept", { plan: m.plan }))}>{t("money.keep")}</Btn> : null}
           {m.actions.includes("manage") ? <Btn small kind="quiet" icon="external-link" busy={busy === m.id} onClick={() => run(m.id, () => port.manage(m.id))}>{m.service === "paypal" || m.service === "gocardless" ? t("money.card", { service: t(`service.${m.service}.name`) }) : t("money.cardStripe")}</Btn> : null}
         </div>
@@ -191,7 +193,7 @@ export default function Membership({ port, studio }: MemberScreenProps) {
                 {p.state === "withdrawn" ? <Icon name="ticket" size={18} style={{ color: "var(--fg-muted)" }} /> : null}
                 <span className="grow">
                   <b>{p.name}{p.forName !== null ? ` · ${t("mine.for", { name: p.forName })}` : ""}</b>
-                  <span className="tiny" style={{ display: "block" }}>{p.state === "withdrawn" ? p.endedAt !== null ? rich("money.packWithdrawn", { when: f.when(p.endedAt) }) : null : port.source === "live" ? rich("money.packBought", { n: p.classes, day: f.day(p.boughtAt) }) : packLine(p)}</span>
+                  <span className="tiny" style={{ display: "block" }}>{p.state === "withdrawn" ? p.endedAt !== null ? rich("money.packWithdrawn", { when: f.when(p.endedAt) }) : null : p.left === null ? rich("money.packBought", { n: p.classes, day: f.day(p.boughtAt) }) : packLine(p)}</span>
                 </span>
                 {p.state === "withdrawn" ? <Chip>{t("money.ended")}</Chip> : null}
               </div>

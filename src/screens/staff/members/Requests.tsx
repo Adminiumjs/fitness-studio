@@ -95,7 +95,7 @@ function Decide({ port, asked: { request: r, membership: m, name, person }, onCl
         <span className="lbl row" style={{ gap: 8 }}>{t("ask.proof")} <Chip icon="lock">{t("ask.ownerOnly")}</Chip></span>
         {proof.status === "waiting" ? <Waits door="proof" /> : proof.status !== "ready" ? <Pending read={proof} /> : proof.value === null ? <p className="sub">{t("ask.noProof")}</p> : (
           <>
-            <div className="s-quote row"><Icon name="file-text" size={20} style={{ color: "var(--accent)" }} /><span className="grow"><b><bdi>{proof.value.name}</bdi></b><span className="tiny" style={{ display: "block" }}>{rich("ask.uploaded", { when: f.when(proof.value.at) })}</span></span><Btn small icon="external-link" busy={p.busy} onClick={() => void look()}>{t("s.open")}</Btn></div>
+            <div className="s-quote row"><Icon name="file-text" size={20} style={{ color: "var(--accent)" }} /><span className="grow"><b>{proof.value.name === null ? t("ask.oneFile") : <bdi>{proof.value.name}</bdi>}</b>{proof.value.at === null ? null : <span className="tiny" style={{ display: "block" }}>{rich("ask.uploaded", { when: f.when(proof.value.at) })}</span>}</span><Btn small icon="external-link" busy={p.busy} onClick={() => void look()}>{t("s.open")}</Btn></div>
             <p className="tiny">{rich("ask.closes", { when: f.when(proof.value.closesAt) })}</p>
             <Note tone="t-warn" icon="trash-2">{rich("ask.deleted")}</Note>
           </>

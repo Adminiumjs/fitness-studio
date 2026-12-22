@@ -1,5 +1,5 @@
 /**
- * The shapes Adminium's booking and pause doors answer with, and how the screens read them. One place, so a shape that
+ * The shapes Adminium's booking door answers with, and how the screens read them. One place, so a shape that
  * changes changes here. The doors themselves are called in `live.ts`, once they are there (`doors.ts`).
  */
 import { DoorError } from "./raw.ts";
@@ -58,15 +58,6 @@ export interface Sheet {
   buys: "yes" | "no" | "ask-born";
   /** The waiting list, once Adminium moves one: `cutoff` is the last moment at which a freed place still books somebody. */
   list?: { on: boolean; cutoff: string | null; waiting: number; position: number | null; uses: { way: Way; name: string } | null; offer: { until: string } | null } | null;
-}
-export interface PausePreview {
-  from: string;
-  until: string;
-  fee: string | null;
-  left: number;
-  minimumEnds: string | null;
-  minimumEndsAfter: string | null;
-  quote: string;
 }
 
 const amount = (v: string | null | undefined): number | null => (v === null || v === undefined || v === "" ? null : Number(v));

@@ -7,17 +7,15 @@ import { useState } from "react";
 import { Mono } from "../../../components/ui.tsx";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
-import { firstName, nameIn, rowsFor, type House, type Klass } from "../../../staff/facts.ts";
+import { firstName, nameIn, type House, type Klass } from "../../../staff/facts.ts";
 import { Ask, Switch, TextArea } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress } from "../../../staff/read.ts";
 import { tell } from "../../../staff/state.ts";
 
-/** Until Adminium closes a cancelled class's bookings by itself, the page does it, a booking at a time. */
+/** Adminium closes the class's bookings by itself, whatever became of each: everything goes back, with no mark and no fee. */
 export async function callOff(port: StaffPort, klass: Klass, note: string, told: boolean): Promise<void> {
   await port.update("sessions", klass.id, { state: "cancelled", tell_members: told, ...(note.trim() === "" ? {} : { change_note: note.trim() }) });
-  const standing = await rowsFor(port, "bookings", "session_id", [klass.id], [{ column: "state", op: "in", value: ["held", "booked"] }]);
-  for (const b of standing) await port.update("bookings", String(b["id"]), { state: "class_cancelled" });
 }
 
 export function CancelClass({ port, house, classes, onClose }: { port: StaffPort; house: House; classes: Klass[]; onClose: () => void }) {

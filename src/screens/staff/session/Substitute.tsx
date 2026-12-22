@@ -21,11 +21,14 @@ export function Substitute({ port, house, klass, onClose }: { port: StaffPort; h
   const [who, setWho] = useState(klass.teacherId);
   const [told, setTold] = useState(true);
   const read = useRead(async () => {
-    const [may, day] = await Promise.all([port.rows("class_type_instructors", { where: [{ column: "class_type_id", op: "eq", value: klass.typeId }] }), classesOn(port, dayIn(klass.startsAt, port.zone()))]);
+    const [may, here, day] = await Promise.all([port.rows("class_type_instructors", { where: [{ column: "class_type_id", op: "eq", value: klass.typeId }] }), port.rows("instructor_locations", { where: [{ column: "location_id", op: "eq", value: klass.placeId }] }), classesOn(port, dayIn(klass.startsAt, port.zone()))]);
     // Only the classes the reader may see: Adminium judges the rest when the change is saved.
     const busy = new Map(day.filter((c) => c.id !== klass.id && c.state !== "cancelled" && c.startsAt < klass.endsAt && klass.startsAt < c.endsAt && c.teacherId !== null).map((c) => [c.teacherId!, c]));
-    const ids = [...new Set([...(usual === null ? [] : [usual]), ...may.map((m) => String(m["instructor_id"]))])].filter((id) => yes(house.teachers.get(id)?.["active"]) || id === klass.teacherId);
-    return { ids, busy };
+    // Whoever teaches at this location, those who teach this kind of class first. Adminium takes nobody else.
+    const teaches = new Set(may.map((m) => String(m["instructor_id"])));
+    const place = here.map((x) => String(x["instructor_id"])).sort((a, b) => Number(teaches.has(b)) - Number(teaches.has(a)));
+    const ids = [...new Set([...(usual === null ? [] : [usual]), ...place])].filter((id) => yes(house.teachers.get(id)?.["active"]) || id === klass.teacherId);
+    return { ids, busy, teaches };
   }, [port, klass.id]);
   const name = nameIn(house.teachers, who);
   if (port.me().role !== "owner" && !port.desk.open("substitute")) return <Sheet title={t("sub.title")} onClose={onClose}><Waits door="substitute" /></Sheet>;
@@ -40,7 +43,7 @@ export function Substitute({ port, house, klass, onClose }: { port: StaffPort; h
         <Choices legend={t("sub.who")}>
           {read.value.ids.map((id) => {
             const taken = read.value.busy.get(id);
-            return <Radio key={id} name="sub" checked={who === id} onChange={() => setWho(id)} label={<bdi>{nameIn(house.teachers, id)}</bdi>} sub={taken !== undefined ? rich("sub.busy", { title: <bdi>{taken.title}</bdi>, time: f.time(taken.startsAt) }) : id === usual ? t("sub.usual") : t("sub.teaches", { title: klass.title })} />;
+            return <Radio key={id} name="sub" checked={who === id} onChange={() => setWho(id)} label={<bdi>{nameIn(house.teachers, id)}</bdi>} sub={taken !== undefined ? rich("sub.busy", { title: <bdi>{taken.title}</bdi>, time: f.time(taken.startsAt) }) : id === usual ? t("sub.usual") : t(read.value.teaches.has(id) ? "sub.teaches" : "sub.teachesNot", { title: klass.title })} />;
           })}
         </Choices>
       ) : null}

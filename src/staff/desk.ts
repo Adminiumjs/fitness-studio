@@ -10,27 +10,27 @@ import type { Row } from "../data/rows.ts";
 
 export const STAFF_DOORS = {
   /** What somebody holds for a class, a place booked for them, given up, excused, moved to another spot. */
-  book: { waits: "book" },
+  book: {},
   /** Whether each person waiting would be booked now, or passed over. */
   list: { waits: "list" },
   /** A pass read at the door: may this person come in? The tablet stands on it alone. */
-  pass: { waits: "look-up" },
-  /** The house rules signed on the tablet or at the desk. */
-  sign: { waits: "sign" },
+  pass: {},
+  /** The house rules signed on the tablet, or in front of the desk. */
+  sign: {},
   /** What a change of the weekly timetable, or a closure, does to the classes made. */
-  preview: { waits: "timetable" },
+  preview: {},
   /** A class given to another instructor by its manager or the front desk; the owner needs no door for it. */
-  substitute: { waits: "substitute" },
+  substitute: {},
   /** A purchase prepared at the desk, opened by its link. */
-  sell: { waits: "sell" },
+  sell: {},
   /** A pack held to some locations. */
-  packPlaces: { waits: "pack-scope" },
+  packPlaces: {},
   /** Health answers members chose to share with whoever teaches them. */
-  health: { waits: "special" },
+  health: {},
   /** The proof of a serious reason. */
-  proof: { waits: "proof-door" },
+  proof: {},
   /** Public holidays copied from a calendar. */
-  holidays: { waits: "holidays" },
+  holidays: {},
 } as const satisfies Record<string, { waits?: string }>;
 
 export type StaffDoorId = keyof typeof STAFF_DOORS;
@@ -119,6 +119,8 @@ export type Entry =
       /** From when the pass is good, when they came in, or until when booking is paused. */
       at?: string;
       amount?: number;
+      /** Whether the rules may be signed here: a child is sent to the desk. */
+      sign?: boolean;
     };
 /** What a tablet needs to draw itself: its studio and place, whether it is switched on, the rules it may ask to sign. */
 export interface Kiosk {
@@ -212,12 +214,12 @@ export interface DeskDoors {
   kiosk(): Promise<Kiosk>;
   previewSlot(values: Row, id: string | null): Promise<Preview>;
   previewClosure(values: Row, id: string | null): Promise<Preview>;
-  holidays(): Promise<{ calendar: string; days: { day: string; name: string }[] }>;
+  holidays(): Promise<{ calendar: string; days: { id: string | null; day: string; name: string }[] }>;
   prepare(ask: { person: string; pack: string }): Promise<{ sentTo: string }>;
   packs(people: readonly string[]): Promise<HeldPack[]>;
   /** The last class each person came to; a person who never came is not in it. */
   lastVisits(): Promise<Map<string, string>>;
-  health(person: string, session: string): Promise<{ answer: string; confirmedOn: string; givenBy: string | null }>;
+  health(person: string, session: string): Promise<{ lines: { question: string; answer: string }[]; confirmedOn: string; givenBy: string | null }>;
   shares(session: string): Promise<string[]>;
   panel(membership: string): Promise<MemberPanel | null>;
   act(id: string, input: MemberActionInput): Promise<void>;
@@ -225,7 +227,7 @@ export interface DeskDoors {
   /** How many requests wait for the owner at the caller's locations: the number alone. Null when Adminium does not tell this person. */
   waitingRequests(): Promise<number | null>;
   decide(id: string, decision: { accept: true; end: "now" | "asked" } | { accept: false; note: string }): Promise<void>;
-  proof(request: string): Promise<{ name: string; at: string; closesAt: string; open: () => Promise<Blob> } | null>;
+  proof(request: string): Promise<{ name: string | null; at: string | null; closesAt: string; open: () => Promise<Blob> } | null>;
   priceChanges(): Promise<PriceAnswers[]>;
   /** Whether money can be taken online, and which services are connected. */
   payments(): Promise<{ on: boolean; online: boolean; services: string[] }>;

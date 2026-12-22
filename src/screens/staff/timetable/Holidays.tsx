@@ -23,7 +23,7 @@ export function Holidays({ port, closures, onClose }: { port: StaffPort; closure
   const have = (day: string) => closures.some((c) => String(c["from_on"]).slice(0, 10) === day && String(c["to_on"]).slice(0, 10) === day && (c["location_id"] == null || c["location_id"] === where));
   const copy = days.filter((d) => !have(d.day));
   return (
-    <Ask title={t("shut.holidays")} yes={t("shut.copy", { n: copy.length })} no={t("s.cancel")} busy={p.busy} disabled={copy.length === 0} error={p.error} onNo={onClose} onYes={() => void p.press(async () => { for (const d of copy) await port.create("closures", { location_id: where === "" ? null : where, from_on: d.day, to_on: d.day, reason: d.name, active: true }); }).then((ok) => { if (ok) { tell(t("shut.copied", { n: copy.length })); onClose(); } })}>
+    <Ask title={t("shut.holidays")} yes={t("shut.copy", { n: copy.length })} no={t("s.cancel")} busy={p.busy} disabled={copy.length === 0} error={p.error} onNo={onClose} onYes={() => void p.press(async () => { for (const d of copy) await port.create("closures", { location_id: where === "" ? null : where, ...(owner ? { everywhere: where === "" } : {}), from_on: d.day, to_on: d.day, reason: d.name, active: true, ...(d.id === null ? {} : { holiday_id: Number(d.id) }) }); }).then((ok) => { if (ok) { tell(t("shut.copied", { n: copy.length })); onClose(); } })}>
       <Pending read={read} />
       {read.status === "ready" ? (
         <>

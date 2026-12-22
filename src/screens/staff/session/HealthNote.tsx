@@ -18,7 +18,7 @@ export function HealthNote({ port, klass, seat, onClose }: { port: StaffPort; kl
       <Pending read={read} />
       {read.status === "ready" ? (
         <>
-          <blockquote className="s-quote" dir="auto">{read.value.answer}</blockquote>
+          <dl className="s-quote col" style={{ gap: 8 }}>{read.value.lines.map((l) => <div key={l.question}><dt className="tiny"><bdi>{l.question}</bdi></dt><dd dir="auto">{l.answer}</dd></div>)}</dl>
           <p className="tiny">{rich("shared.confirmed", { day: f.day(read.value.confirmedOn) })}{read.value.givenBy === null ? null : <> · {rich("shared.givenBy", { name: <bdi>{read.value.givenBy}</bdi> })}</>}</p>
         </>
       ) : null}

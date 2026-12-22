@@ -28,7 +28,7 @@ export function ClosureSheet({ port, house, closure, onClose }: { port: StaffPor
   const p = usePress();
   const last = to === "" ? from : to;
   const dated = from !== "" && last >= from;
-  const values: Row = { location_id: where === "" ? null : where, from_on: from, to_on: last, reason: reason.trim(), active: true };
+  const values: Row = { location_id: where === "" ? null : where, ...(owner ? { everywhere: where === "" } : {}), from_on: from, to_on: last, reason: reason.trim(), active: true };
   const seen = port.desk.open("preview");
   const preview = useRead(() => (dated && seen ? port.desk.previewClosure(values, closure === null ? null : String(closure["id"])) : Promise.resolve(null)), [dated, where, from, last]);
   const held = preview.status === "ready" ? (preview.value?.rows.filter((r) => r.what === "kept" && r.id !== null) ?? []) : [];

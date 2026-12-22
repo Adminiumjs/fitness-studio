@@ -5,13 +5,15 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
+import { HealthCard } from "../../components/HealthCard.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Nothing } from "../../components/States.tsx";
-import { Avatar, Btn, Card, Chip, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
+import { Avatar, Btn, Card, Chip, Field, Icon, Mono, Note, TextField } from "../../components/ui.tsx";
 import { firstOf, Refused, SignInError, type Child, type MemberPort, type ToConfirm } from "../../data/port.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { refreshMine, say, signInThen, useApp } from "../../state/app.ts";
+import { useAsync } from "../../state/useAsync.ts";
 import { SignInFirst } from "./SignInFirst.tsx";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -83,17 +85,19 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
   );
 }
 
-function OtherGuardian({ port }: { port: MemberPort }) {
+function OtherGuardian({ port, kids }: { port: MemberPort; kids: Child[] }) {
   const { t } = useI18n();
   const [email, setEmail] = useState("");
+  const [child, setChild] = useState(kids[0]!.id);
   const [sent, setSent] = useState(false);
   const { busy, send, alert } = useSend(() => setSent(true));
   return (
     <Card>
       <h2 className="h3">{t("family.other")}</h2>
       {sent ? <Note icon="shield-check" live><b>{t("family.sent")}</b> {t("family.otherSent")}</Note> : (
-        <form className="col" noValidate onSubmit={send(() => (EMAIL.test(email.trim()) ? null : t("signin.errEmail")), () => port.inviteGuardian(email))}>
+        <form className="col" noValidate onSubmit={send(() => (EMAIL.test(email.trim()) ? null : t("signin.errEmail")), () => port.inviteGuardian(child, email))}>
           <p className="sub">{t("family.otherSub")}</p>
+          {kids.length > 1 ? <Field label={t("family.otherFor")}>{(p) => <select className="in" {...p} value={child} onChange={(e) => setChild(e.target.value)}>{kids.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</Field> : null}
           <TextField label={t("family.otherEmail")} type="email" autoComplete="off" dir="ltr" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           {alert}
           <Btn type="submit" icon="send" busy={busy}>{t("family.send")}</Btn>
@@ -126,6 +130,7 @@ export default function Family({ port, studio }: MemberScreenProps) {
   const f = useFormat();
   const me = useApp((s) => s.me);
   const [giving, setGiving] = useState<Child | null>(null);
+  const health = useAsync(async () => (me === null || !port.has("health") ? [] : Promise.all(me.children.map(async (c) => ({ child: c, view: await port.health(c.id) })))), [port, me?.id, me?.children.length]);
   if (me === null) return <SignInFirst title={t("account.family")} view="family" />;
   if (me.paidBy !== null) return <Nothing icon="gift" title={t("price.teen", { name: me.paidBy })}>{t("mine.teen", { name: me.paidBy })}</Nothing>;
   const live = port.has("family");
@@ -162,8 +167,9 @@ export default function Family({ port, studio }: MemberScreenProps) {
         </Card>
         {live ? (
           <div className="col">
+            {health.status === "ready" ? health.value.map(({ child, view }) => (view === null ? null : <HealthCard key={child.id} port={port} view={view} forId={child.id} name={firstOf(child.name)} onChange={health.reload} />)) : null}
             <AddChild port={port} today={f.dayOf(new Date(port.now()).toISOString())} consentAge={studio.consentAge} />
-            {me.children.length > 0 ? <OtherGuardian port={port} /> : null}
+            {me.children.length > 0 ? <OtherGuardian port={port} kids={me.children} /> : null}
           </div>
         ) : null}
       </div>

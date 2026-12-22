@@ -3,7 +3,10 @@
  * off the list, whether a pass is good, what the timetable would do. It judges as Adminium does, over the same rows the
  * screens read, and keeps what is done while the page is open. Nothing is sent and nobody is charged.
  */
-import { ageOn, addMonths } from "../data/sample-world.ts";
+import { ageOn } from "../data/sample-world.ts";
+import { placesIn } from "../data/rows.ts";
+import { underAge } from "../lib/age.ts";
+import { addMonths } from "../lib/months.ts";
 import type { SheetRefusal, SheetWay } from "../data/answers.ts";
 import { num, str, yes, type Row } from "../data/rows.ts";
 import { EXTRA } from "../data/sample-extra.ts";
@@ -81,7 +84,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     (plan["covers"] === "chosen" ? linked("plan_class_types", "plan_id", plan["id"], "class_type_id").includes(String(s["class_type_id"])) : s["kind"] === "class");
   const packCovers = (p: Pack, s: Row) => {
     const product = productOf(p);
-    if (!yes(product["everywhere"]) && !linked("pack_product_locations", "pack_product_id", product["id"], "location_id").includes(String(s["location_id"]))) return false;
+    if (placesIn(product)?.includes(String(s["location_id"])) === false) return false;
     return product["covers"] === "item" ? product["class_type_id"] === s["class_type_id"] : [s["group_id"], s["wide_group_id"]].includes(product["group_id"]);
   };
   const pauseOf = (m: Row, day: string) => keep.list("pauses").find((p) => p["membership_id"] === m["id"] && ["booked", "running"].includes(String(p["state"])) && day >= String(p["from_on"]) && day <= String(p["until_on"]));
@@ -101,6 +104,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     const count = keep.list("bookings").filter((b) => b["membership_id"] === m["id"] && standing(b) && dayOf(b["starts_at"]) >= from && dayOf(b["starts_at"]) < to).length;
     return { count, of: month ?? week, per: month !== null ? "month" : "week", resets: to };
   };
+  const isMinor = (p: Row) => underAge(str(p["born_on"]), today(), setting("age_of_majority"));
   const guardians = (person: string) => keep.list("guardian_links").filter((l) => l["child_id"] === person && l["state"] === "active").map((l) => String(l["guardian_id"]));
 
   const waysFor = (person: string, s: Row): SheetWay[] => {
@@ -186,7 +190,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     const id = String(p["id"]);
     const own = keep.list("bookings").find((b) => b["session_id"] === session && b["person_id"] === id && TAKES.includes(String(b["state"])));
     const late = own !== undefined && Date.parse(cutOff(own, s)) <= now();
-    const minor = yes(p["minor"]);
+    const minor = isMinor(p);
     const link = Object.values(EXTRA.links).find((l) => l.person === id);
     return {
       person: { id, name: name(id), home: str(p["home_location_id"]) },
@@ -229,7 +233,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     const ways = waysFor(ask.person, s);
     const way = ways.find((w) => (ask.way === undefined ? w.canBook && w.way !== "single" : w.way === ask.way && (ask.id == null || w.id === ask.id)));
     if (way === undefined || !way.canBook) throw new DeskRefused(way?.reason ?? "nothing", way?.params);
-    const payer = ask.payer ?? (yes(p["minor"]) ? (guardians(ask.person)[0] ?? ask.person) : ask.person);
+    const payer = ask.payer ?? (isMinor(p) ? (guardians(ask.person)[0] ?? ask.person) : ask.person);
     const link = way.way === "single" && ask.pays?.by !== undefined && ask.pays.by === "link";
     // A private is booked at once with something to pay; a walk-in's place is theirs once the link is paid.
     const held = link && s["kind"] !== "private";
@@ -302,7 +306,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     if (Date.parse(String(s["ends_at"])) <= now()) return { ok: false, why: "over", person: said, ...quiet(facts(open)) };
     const from = new Date(Date.parse(String(s["starts_at"])) - setting("pass_minutes") * 60_000).toISOString();
     if (Date.parse(from) > now()) return { ok: false, why: "early", person: said, at: from, ...quiet(facts(open)) };
-    if (!signedNow(id)) return { ok: false, why: "rules", person: said, ...facts(open) };
+    if (!signedNow(id)) return { ok: false, why: "rules", person: said, ...facts(open), sign: true };
     const pack = packs.find((p) => p.id === spends.get(String(open["id"])));
     const f = facts(open);
     return {
@@ -459,7 +463,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     signRules: door("sign", (booking: string, typed: string) => {
       const b = row("bookings", booking);
       const current = keep.list("house_rules").find((r) => r["state"] === "current")!;
-      keep.create("rule_signatures", { person_id: b["person_id"], rules_id: current["id"], typed_name: typed, where: "kiosk" });
+      keep.create("rule_signatures", { person_id: b["person_id"], rules_id: current["id"], typed_name: typed, where: options.role === "kiosk" ? "kiosk" : "desk" });
     }),
     kiosk: door("pass", () => {
       const rules = keep.list("house_rules").find((r) => r["state"] === "current");
@@ -467,7 +471,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     }),
     previewSlot: door("preview", previewSlot),
     previewClosure: door("preview", previewClosure),
-    holidays: door("holidays", () => extra.holidays),
+    holidays: door("holidays", () => ({ ...extra.holidays, days: extra.holidays.days.map((d) => ({ id: null, ...d })) })),
     prepare: door("sell", ({ person }: { person: string; pack: string }) => ({ sentTo: str(row("people", person)["email"]) ?? "" })),
     packs: async (people) => packs.filter((p) => !p.ended && (people.includes(p.for) || people.includes(p.holder))).map((p): HeldPack => ({ id: p.id, name: str(productOf(p)["name"]) ?? "", left: leftOf(p), of: num(productOf(p)["classes"]) ?? 0, until: untilOf(p), holder: p.holder, forPerson: p.for === p.holder ? null : p.for })),
     lastVisits: async () => {

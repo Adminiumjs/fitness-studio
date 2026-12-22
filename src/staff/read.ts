@@ -67,6 +67,7 @@ export function sayError(t: T, error: unknown): string {
   if (error instanceof DeskRefused) return t(refusalKey(error.refusal.reason));
   const e = error as { code?: unknown; status?: unknown; message?: unknown; name?: unknown } | null;
   const code = typeof e?.code === "string" ? e.code : "";
+  if ((e as { details?: { reason?: unknown } } | null)?.details?.reason === "not-there") return t("sub.notThere");
   if (BY_CODE[code] !== undefined) return t(BY_CODE[code]);
   if (e?.status === 403) return t("err.right");
   if (error instanceof TypeError || e?.name === "NoAnswerError") return t("err.reach");

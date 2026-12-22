@@ -12,7 +12,7 @@ import { useAsync } from "../../state/useAsync.ts";
 import { NotFound } from "./NotFound.tsx";
 import { SignInFirst } from "./SignInFirst.tsx";
 
-const KINDS = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
+const KINDS = ["application/pdf", "image/jpeg", "image/png"];
 
 export default function Proof({ port, studio, rest }: MemberScreenProps) {
   const { t, rich } = useI18n();
@@ -60,7 +60,7 @@ export default function Proof({ port, studio, rest }: MemberScreenProps) {
         <><Note tone="t-warn" icon="clock">{rich("proof.expired", { when: f.when(page.until) })}</Note>{write}</>
       ) : page.state === "sent" && page.file !== null && !again ? (
         <>
-          <Note tone="t-pos" icon="file-check" live><b>{rich("proof.received", { file: <Mono key="f">{page.file.name}</Mono> })}</b>, <Mono>{f.when(page.file.at)}</Mono>. {t("proof.receivedSub")}</Note>
+          <Note tone="t-pos" icon="file-check" live><b>{page.file.name === null ? t("proof.receivedOne") : rich("proof.received", { file: <Mono key="f">{page.file.name}</Mono> })}</b>{page.file.at === null ? "" : <>, <Mono>{f.when(page.file.at)}</Mono></>}. {t("proof.receivedSub")}</Note>
           {owner}
           <div><Btn small onClick={() => setAgain(true)}>{t("proof.replace")}</Btn></div>
         </>

@@ -26,8 +26,6 @@ export function LiftBlock({ port, house, person, strikes, onClose }: { port: Sta
   const go = () => p.press(async () => {
     const now = new Date(port.now()).toISOString();
     for (const x of lift) await port.update("strikes", String(x["id"]), { waived_at: now });
-    // Until Adminium works the date out from the marks by itself, it is taken off here.
-    if (!port.desk.open("book")) await port.update("people", String(person["id"]), { blocked_until: null });
     if (why.trim() !== "" && port.me().can("notes", "create")) await port.create("notes", { person_id: person["id"], body: why.trim() });
   });
   return (

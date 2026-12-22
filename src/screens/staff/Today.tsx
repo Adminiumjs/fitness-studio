@@ -12,7 +12,7 @@ import { classesOn, houseOf, isPast, klassOf, lapsedOf, nameIn, rowsFor, setting
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Count, Item, Kpi, Kpis, Link, None, Panel, Pending, Table } from "../../staff/parts.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { useRead } from "../../staff/read.ts";
+import { usePress, useRead } from "../../staff/read.ts";
 import { goStaff, tell, useStaff } from "../../staff/state.ts";
 import MyDay from "./MyDay.tsx";
 import { StateChip } from "./session/parts.tsx";
@@ -33,6 +33,10 @@ interface Day {
   blocked: { id: string; name: string; until: string }[];
   refused: number;
   noPay: Klass[];
+  /** Money the studio took itself for a class that gives it back: only the studio can. */
+  back: { id: string; person: string; name: string; amount: number }[];
+  /** Late cancels with a reason to show that nobody answered, by class. */
+  reasons: string[];
 }
 
 async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
@@ -41,7 +45,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
   const here = (row: Row, column = "location_id") => place === null || row[column] === place || (row[column] ?? null) === null;
   const can = (table: string) => port.me().can(table, "read");
   const none = Promise.resolve([] as Row[]);
-  const [house, all, owed, requests, notices, fees, waiting, visits, people, refusals] = await Promise.all([
+  const [house, all, owed, requests, notices, fees, waiting, visits, people, refusals, back, reasons] = await Promise.all([
     houseOf(port),
     classesOn(port, day),
     can("owed") ? port.rows("owed", { where: [{ column: "state", op: "eq", value: "unpaid" }] }) : none,
@@ -52,6 +56,8 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     port.desk.lastVisits(),
     port.rows("people"),
     can("slot_refusals") ? port.rows("slot_refusals", { where: [{ column: "seen", op: "eq", value: false }] }) : none,
+    port.rows("bookings", { where: [{ column: "to_give_back", op: "gt", value: 0 }] }),
+    port.rows("bookings", { where: [{ column: "reason_open", op: "eq", value: 1 }] }),
   ]);
   const classes = all.filter((c) => place === null || c.placeId === place);
   const name = new Map(people.map((p) => [String(p["id"]), str(p["name"]) ?? ""]));
@@ -74,6 +80,8 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     blocked: people.filter((p) => str(p["blocked_until"]) !== null && !isPast(port, str(p["blocked_until"])) && (place === null || p["home_location_id"] === place)).map((p) => ({ id: String(p["id"]), name: str(p["name"]) ?? "", until: String(p["blocked_until"]) })),
     refused: refusals.filter((r) => here(r)).length,
     noPay: ahead.map(klassOf).filter((c) => c.state === "planned"),
+    back: back.filter((b) => here(b)).map((b) => ({ id: String(b["id"]), person: String(b["payer_id"] ?? b["person_id"]), name: name.get(String(b["payer_id"] ?? b["person_id"])) ?? "", amount: num(b["to_give_back"]) ?? 0 })),
+    reasons: reasons.filter((b) => here(b)).map((b) => String(b["session_id"])),
   };
 }
 
@@ -149,9 +157,10 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
   const { t, rich } = useI18n();
   const f = useFormat();
   const [waive, setWaive] = useState<FeeView | null>(null);
+  const press = usePress();
   const owner = port.me().role === "owner";
   const where = place === null ? null : nameIn(d.house.places, place);
-  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0);
+  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0) + d.back.length + (d.reasons.length > 0 ? 1 : 0);
   return (
     <Panel title={t("needs.title")} right={<Count n={n} tone={n > 0 ? "t-warn" : "t-n"} />}>
       <ul>
@@ -181,6 +190,8 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
             </ul>
           </Item>
         ) : null}
+        {d.back.map((b) => <Item key={b.id} icon="undo-2" tone="var(--warn)" title={rich("needs.giveBack", { amount: f.money(b.amount), name: <bdi>{b.name}</bdi> })} sub={t("needs.giveBackSub")} action={<Btn small busy={press.busy} aria-label={t("needs.gaveBackFor", { name: b.name })} onClick={() => void press.press(async () => { await port.update("bookings", b.id, { given_back_at: new Date(port.now()).toISOString() }); })}>{t("needs.gaveBack")}</Btn>} />)}
+        {d.reasons.length > 0 ? <Item icon="file-text" tone="var(--info)" title={t("needs.reasons", { n: d.reasons.length })} sub={t("needs.reasonsSub")} action={<Btn small onClick={() => goStaff("session", d.reasons[0]!)}>{t("needs.openClass")}</Btn>} /> : null}
         {d.offers.length > 0 ? (
           <Item icon="timer" tone="var(--info)" title={t("needs.offers", { n: d.offers.length })} sub={d.offers.map((o) => <span key={o.id} style={{ display: "block" }}><bdi>{o.name}</bdi>{o.klass === null ? null : <> · {o.klass.title} <Mono>{f.when(o.klass.startsAt)}</Mono></>} · {rich("needs.offerUntil", { time: f.time(o.until) })}</span>)} />
         ) : null}

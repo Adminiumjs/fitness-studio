@@ -1,9 +1,13 @@
 /** The staff port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
-import { num, str } from "../data/rows.ts";
+import { createPublicClient, type PublicClient } from "@adminiumjs/public-client";
+
+import { linesOf, questionsOf } from "../data/health.ts";
+import { refOf } from "../data/live.ts";
+import { num, str, yes } from "../data/rows.ts";
 import type { Sheet } from "../data/answers.ts";
-import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Preview, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
+import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type StaffDoorId } from "./desk.ts";
 import type { Row, RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 
@@ -143,6 +147,53 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       waiting: reply.requests.some((r) => r.state === "open"), unused: reply.unused === null ? null : Number(reply.unused.amount),
     };
   };
+  // ── the door ──
+  interface Read { ok: boolean; why?: Extract<Entry, { ok: false }>["why"]; at?: string | null; place?: string | null; row?: About | null }
+  interface About { key: string; person: { key: string; name: string | null } | null; startsAt: string | null; place: string | null; record: Row; signed: boolean | null }
+  const lookAt = async (text: string): Promise<Entry> => {
+    const { data } = await send<{ data: Read & Partial<About> }>(`/api/v1/apps/${APP_KEY}/look-up`, "POST", { value: text.trim() });
+    const about = data.ok ? (data as unknown as About) : (data.row ?? null);
+    const person = about?.person == null ? null : { id: about.person.key, name: about.person.name ?? "" };
+    const [klass] = about === null || about.record["session_id"] == null ? [] : await rows("sessions", { where: [{ column: "id", op: "eq", value: about.record["session_id"] }] });
+    const [[room], [teacher]] = klass === undefined ? [[], []] : await Promise.all([rows("rooms", { where: [{ column: "id", op: "eq", value: klass["room_id"] }] }), klass["instructor_id"] == null ? [] : rows("instructors", { where: [{ column: "id", op: "eq", value: klass["instructor_id"] }] })]);
+    const facts = about === null ? {} : { booking: about.key, title: str(about.record["title"]) ?? "", startsAt: about.startsAt ?? "", spot: str(about.record["spot_name"]), room: str(room?.["name"]) ?? "" };
+    if (!data.ok) return { ok: false, why: data.why!, person, ...facts, ...(data.at == null ? {} : { at: data.at }), ...(data.place == null ? {} : { place: data.place }), sign: data.why === "rules" };
+    return { ok: true, person, first: person?.name.split(" ")[0] ?? "", instructor: str(teacher?.["name"]), promoted: yes(about!.record["promoted"]), used: null, signed: about!.signed !== false, booking: "", title: "", startsAt: "", spot: null, room: "", ...facts };
+  };
+  /** The tablet's own key, beside its sign-in: absent while tablets are switched off. It reads a pass and lets in at once. */
+  let tablet: PublicClient | null = null;
+  const asTablet = (): PublicClient | null => {
+    const key = config.publicKeys?.["kiosk"];
+    if (key === undefined) return null;
+    return (tablet ??= createPublicClient({ baseUrl: typeof location === "undefined" ? "http://tablet.invalid" : location.origin, publishableKey: key, csrfToken: () => config.csrfToken, ...(fetchImpl === undefined ? {} : { fetch: ((url: string, init?: RequestInit) => fetchImpl(url.replace("http://tablet.invalid", ""), init)) as typeof fetch }) }));
+  };
+  /** What was read last, and the words shown under it: signed, the same is read again. */
+  let shown: { value: string; text: string | null } | null = null;
+  const enter = async (value: string, sign?: { name: string; text: string }): Promise<Entry> => {
+    const door = asTablet();
+    if (door === null) return { ok: false, why: "none", person: null };
+    const e = await door.passes.enter(value, sign);
+    if (e.ok) return { ok: true, booking: "", person: null, first: e.first, title: str(e.record["title"]) ?? "", startsAt: e.startsAt ?? "", spot: str(e.record["spot_name"]), room: "", instructor: null, promoted: false, used: null, signed: true };
+    shown = { value, text: e.sign?.text ?? null };
+    return { ok: false, why: e.why, person: null, ...(e.at === null ? {} : { at: e.at }), ...(e.place === null ? {} : { place: e.place }), sign: e.sign !== null };
+  };
+  const tabletOf = async (): Promise<Kiosk> => {
+    const door = asTablet();
+    const off: Kiosk = { studio: "", place: "", on: false, rules: null };
+    if (door === null) return off;
+    try {
+      const { refs } = await door.config();
+      const first = async (table: string) => (await door.list<Row>(refOf(refs, table, "read"), { limit: 1 })).data[0];
+      const [studio, place, rules] = await Promise.all([first("settings"), first("locations"), first("house_rules")]);
+      return { studio: str(studio?.["studio_name"]) ?? "", place: str(place?.["name"]) ?? "", on: place !== undefined, rules: rules === undefined ? null : { version: num(rules["version"]) ?? 1, body: str(rules["body"]) ?? "", from: str(rules["published_at"]) } };
+    } catch (error) {
+      // Switched off in the settings, or this tablet's sign-in was taken back.
+      const status = (error as { status?: number }).status ?? 0;
+      if (status === 401 || status === 403 || status === 404) return off;
+      throw error;
+    }
+  };
+
   const settingsIds = async (): Promise<string[]> => (await transport.get<{ data: { tables: { settings: { id: string; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.filter((t) => t.settings.appKey === APP_KEY).map((t) => t.settings.id);
 
   const desk: DeskDoors = {
@@ -165,23 +216,76 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       await send(`${await path("bookings")}/book/spot`, "POST", ask).catch(refused);
     }),
     verdicts: waits("list"),
-    look: waits("pass"),
-    kiosk: waits("pass"),
-    signRules: waits("sign"),
+    look: gate("pass", (text) => (me.role === "kiosk" ? enter(text) : lookAt(text))),
+    kiosk: gate("pass", tabletOf),
+    signRules: gate("sign", async (booking, name) => {
+      if (me.role === "kiosk") {
+        if (shown?.text == null) throw new Error("no text was shown");
+        const done = await enter(shown.value, { name, text: shown.text });
+        if (!done.ok) throw new DeskRefused(done.why);
+        return;
+      }
+      const [[seat], [rules]] = await Promise.all([rows("bookings", { where: [{ column: "id", op: "eq", value: booking }] }), rows("house_rules", { where: [{ column: "state", op: "eq", value: "current" }] })]);
+      await send(await path("rule_signatures"), "POST", { values: { person_id: seat!["person_id"], rules_id: rules!["id"], typed_name: name, where: "desk" } });
+    }),
     previewSlot: gate("preview", (values, id) => tried("timetable_slots", values, id)),
     previewClosure: gate("preview", (values, id) => tried("closures", values, id)),
-    holidays: waits("holidays"),
-    prepare: waits("sell"),
-    health: waits("health"),
-    shares: async () => [],
-    proof: waits("proof"),
+    holidays: gate("holidays", async () => {
+      const [settings] = await rows("settings");
+      const country = str(settings?.["country"]) ?? "";
+      const days = tables["holiday-calendars/holidays"] === undefined ? [] : await rows("holiday-calendars/holidays", { where: [{ column: "country", op: "eq", value: country }] });
+      return { calendar: country, days: days.map((d) => ({ id: String(d["id"]), day: String(d["date"]).slice(0, 10), name: str(d["name"]) ?? "" })).sort((a, b) => a.day.localeCompare(b.day)) };
+    }),
+    prepare: gate("sell", async ({ person, pack }) => {
+      const [who] = await rows("people", { where: [{ column: "id", op: "eq", value: person }] });
+      const email = str(who?.["email"]);
+      if (email === null) throw new DeskRefused("nobody");
+      // It waits a week for its buyer, who sees every fact and makes every tick themself.
+      await send(await path("orders"), "POST", { values: { person_id: person, channel: "link", proved: true, pay_until: new Date(now() + 7 * 86_400_000).toISOString() }, children: { order_lines: [{ values: { kind: "pack", pack_product_id: pack } }] } });
+      return { sentTo: email };
+    }),
+    // Reached by whoever teaches the person's next class alone, from the day before; each opening is written down by Adminium.
+    health: gate("health", async (person) => {
+      const [consent] = await rows("health_consents", { where: [{ column: "person_id", op: "eq", value: person }] });
+      const answers = consent === undefined ? null : str(consent["answer_id"]);
+      if (consent === undefined || answers === null) throw new DeskRefused("nobody");
+      const { data } = await transport.get<{ data: Row }>(`${await path("forms/health_answers")}/${encodeURIComponent(answers)}`);
+      const read = (v: unknown) => (typeof v === "string" ? (JSON.parse(v) as unknown) : v);
+      const values = read(data["values"]) as Record<string, unknown>;
+      const guardian = consent["given_by_id"] == null ? [] : await rows("guardian_links", { where: [{ column: "guardian_id", op: "eq", value: consent["given_by_id"] }] }).catch(() => []);
+      return { lines: linesOf(questionsOf(read(data["asked"]) as unknown[], str(data["language"]) ?? ""), values), confirmedOn: String(consent["confirmed_at"]), givenBy: str(guardian[0]?.["guardian_name"]) };
+    }),
+    shares: async () => (can("health_consents", "read") ? (await rows("health_consents")).map((c) => String(c["person_id"])) : []),
+    // The owner's alone. The request has no name of its own here, and the file none it ever had.
+    proof: gate("proof", async (request) => {
+      const [asked] = await rows("serious_requests", { where: [{ column: "ref", op: "eq", value: request }] });
+      if (asked === undefined) return null;
+      const files = await rows("serious_reason_files", { where: [{ column: "person_id", op: "in", value: [asked["person_id"], asked["payer_id"]].filter((x) => x != null) }] });
+      const mine = files.find((x) => String(x["request_id"]) === String(asked["id"]));
+      const file = str(mine?.["file"]);
+      if (file === null) return null;
+      return {
+        name: null, at: null, closesAt: new Date(Date.parse(String(asked["created_at"])) + 30 * 86_400_000).toISOString(),
+        open: async () => {
+          const res = await (fetchImpl ?? fetch)(`/api/v1/files/${encodeURIComponent(file)}/content`);
+          if (!res.ok) throw Object.assign(new Error("the proof can't be opened"), { status: res.status });
+          return res.blob();
+        },
+      };
+    }),
     find: async (exact) => {
       const [row] = await rows("people", { where: [{ column: "email", op: "eq", value: exact.trim().toLowerCase() }] });
-      // Somebody kept at another location is not "nobody": only the booking door, or the owner, can tell the two apart.
-      if (row === undefined && me.role !== "owner") throw new DoorWaits("book");
+      if (row === undefined && me.role !== "owner") {
+        // Somebody kept at another location is not "nobody", and only the booking door names them: asked beside any class to come.
+        const [klass] = (await rows("sessions", { where: [{ column: "state", op: "eq", value: "planned" }, { column: "starts_at", op: "gte", value: new Date(now()).toISOString() }] })).slice(0, 1);
+        if (klass === undefined) throw new DoorWaits("book");
+        return readSheet(String(klass["id"]), { exact }).then((s) => s.person, (error: unknown) => { if (error instanceof DeskRefused && error.refusal.reason === "nobody") return null; throw error; });
+      }
       return row === undefined ? null : { id: String(row["id"]), name: str(row["name"]) ?? "", home: str(row["home_location_id"]) };
     },
     letIn: async (booking) => {
+      // Read on the tablet, a good pass has let them in already.
+      if (me.role === "kiosk") return;
       await send(`${await path("bookings")}/${encodeURIComponent(booking)}`, "PATCH", { values: { state: "attended", came_by: me.role === "instructor" ? "instructor" : "desk" } });
     },
     // Offers keeps the packs. Whoever may not read them sees what was bought, and nothing about what is left.

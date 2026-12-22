@@ -42,7 +42,7 @@ export default function Prices({ port, studio, house }: MemberScreenProps) {
       {p.description !== null ? <p className="tiny" dir="auto">{p.description}</p> : null}
       {p.intro ? <p className="tiny">{t("price.introFor")}</p> : null}
       <span className="grow" />
-      {port.has("sell") ? <Btn wide kind={p.intro ? "second" : "plain"} aria-label={t("price.buyThis", { name: p.name })} onClick={() => go("join", `k-${p.id}`)}>{t("price.buy")}</Btn> : null}
+      {port.has("sell") && (!p.intro || port.has("intro")) ? <Btn wide kind={p.intro ? "second" : "plain"} aria-label={t("price.buyThis", { name: p.name })} onClick={() => go("join", `k-${p.id}`)}>{t("price.buy")}</Btn> : null}
     </article>
   );
   const planCard = (p: Plan, first: boolean) => {

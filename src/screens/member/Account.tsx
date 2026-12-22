@@ -3,10 +3,12 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { hrefOf } from "../../app/address.ts";
+import { HealthCard } from "../../components/HealthCard.tsx";
+import { LinkAsks } from "../../components/LinkAsks.tsx";
 import { RulesList, RulesWords } from "../../components/HouseRules.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Card, Check, Field, Icon, LineLink, Note, Radio, TextField } from "../../components/ui.tsx";
-import { SignInError, type AccountView, type Me, type MemberPort } from "../../data/port.ts";
+import { SignInError, type Me, type MemberPort } from "../../data/port.ts";
 import { LANGUAGES, matchLanguage, NATIVE } from "../../i18n/locale.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -75,64 +77,6 @@ function Messages({ port, me }: { port: MemberPort; me: Me }) {
   );
 }
 
-/** Asked for by nobody, needed for nothing: what somebody chose to say, who reads it, and one press to take it back. */
-function Health({ port, view, onChange }: { port: MemberPort; view: NonNullable<AccountView["health"]>; onChange: () => void }) {
-  const { t, rich } = useI18n();
-  const f = useFormat();
-  const studio = useApp((s) => s.studio);
-  const given = view.given;
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(given?.answer ?? "");
-  const [agreed, setAgreed] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = (work: Promise<void>, done: string) => {
-    setBusy(true);
-    work.then(() => { setOpen(false); setAgreed(false); onChange(); say(done); }, () => say(t("common.notSaved"))).finally(() => setBusy(false));
-  };
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (text.trim() === "") return setProblem(t("health.empty"));
-    if (!agreed) return setProblem(t("health.agreeFirst"));
-    setProblem(null);
-    run(port.saveHealth(text.trim()), t("health.saved"));
-  };
-  return (
-    <Card>
-      <h2 className="h3">{t("health.title")}</h2>
-      <p className="sub">{t("health.who")}</p>
-      {open ? (
-        <form className="col" noValidate onSubmit={submit}>
-          <Field label={t("health.ask")}>{(p) => <textarea className="in" rows={3} dir="auto" maxLength={1000} autoComplete="off" {...p} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
-          <Check checked={agreed} onChange={setAgreed} label={t("health.consent", { studio: studio?.name ?? "" })} />
-          <p className="tiny">{t("health.free")} {t("health.until")}</p>
-          {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
-          <div className="row wrap">
-            <Btn small kind="primary" type="submit" busy={busy}>{t("common.save")}</Btn>
-            <Btn small kind="quiet" onClick={() => { setOpen(false); setProblem(null); }}>{t("common.back")}</Btn>
-          </div>
-        </form>
-      ) : given === null ? (
-        <>
-          <p className="tiny">{t("health.none")}</p>
-          <Btn small icon="pencil" onClick={() => { setText(""); setOpen(true); }}>{t("health.add")}</Btn>
-        </>
-      ) : (
-        <>
-          <div className="card pad-s" style={{ background: "var(--surface-2)", boxShadow: "none" }}>
-            <p dir="auto">{given.answer}</p>
-            <p className="tiny" style={{ marginTop: 4 }}>{rich("health.confirmed", { n: given.version, day: f.day(given.confirmedOn) })}</p>
-          </div>
-          <div className="row wrap">
-            <Btn small icon="pencil" onClick={() => { setText(given.answer); setOpen(true); }}>{t("health.update")}</Btn>
-            <Btn small kind="danger" icon="trash-2" busy={busy} onClick={() => run(port.dropHealth(), t("health.dropped"))}>{t("health.drop")}</Btn>
-          </div>
-        </>
-      )}
-    </Card>
-  );
-}
-
 export default function Account({ port, house }: MemberScreenProps) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
@@ -178,6 +122,7 @@ export default function Account({ port, house }: MemberScreenProps) {
       <h1 className="h1">{t("nav.account")}</h1>
       <div className="split" style={{ "--split": "minmax(0, 1fr) minmax(0, 1fr)" } as React.CSSProperties}>
         <div className="col">
+          <LinkAsks port={port} asks={me.asks} />
           <Details key={me.id} port={port} me={me} places={house.locations} />
           <Messages key={`messages-${me.id}`} port={port} me={me} />
           <Card>
@@ -218,7 +163,7 @@ export default function Account({ port, house }: MemberScreenProps) {
           )}
         </div>
         <div className="col">
-          {view?.health != null ? <Health port={port} view={view.health} onChange={read.reload} /> : null}
+          {view?.health != null ? <HealthCard port={port} view={view.health} forId={null} name={null} onChange={read.reload} /> : null}
           <Card>
             <h2 className="h3">{t("account.data")}</h2>
             <div className="row wrap">

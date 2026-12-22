@@ -10,11 +10,13 @@ import { DOOR_IDS, type DoorId } from "./doors.ts";
 import {
   firstOf, Late, Refused, SignInError, WaitingDoor,
   type AccountView, type BookAnswer, type BookDone, type BookInput, type Booking, type CancelAnswer, type CancelForm, type CancelReceipt, type Child,
-  type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort, type Messages,
+  type HealthQuestion, type HealthValues, type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort, type Messages,
   type MembershipAction, type MembershipView, type Moment, type Notice, type NoticeReceipt, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
   type Refusal, type RulesText, type Service, type Session, type Spot, type Studio, type Waiting, type Wallet, type Withdrawable, type WithdrawReceipt,
 } from "./port.ts";
 import { dropInsOf, houseOf, packsOf, placesLeft, plansOf, sessionOf, spotKindOf, studioOf, type Row } from "./rows.ts";
+import { addMonths } from "../lib/months.ts";
+import { linesOf } from "./health.ts";
 import { EXTRA } from "./sample-extra.ts";
 import { SAMPLE_LEGAL } from "./sample-legal.ts";
 import { wireRows } from "./sample-rows.ts";
@@ -83,7 +85,7 @@ export class SampleWorld implements MemberPort {
   private readonly fees: { id: string; booking: string; person: string; amount: number; state: "waiting" | "unpaid" | "paid" | "waived"; waiveUntil: Moment; sentAt: Moment | null }[];
   private readonly debts: { id: string; person: string; amount: number; bankCharge: number; period: string; paid: boolean }[];
   readonly requests = Object.fromEntries(Object.entries(EXTRA.requests).map(([k, v]) => [k, { ...v }]));
-  private readonly health = new Map<string, HealthView>();
+  private readonly healthSaid = new Map<string, { values: HealthValues; on: string }>();
   private readonly seenAge = new Set<string>();
   /** Whose date of birth nobody knows yet: asked at their first purchase. The sample's own adults gave theirs at the desk. */
   readonly ageless = new Set<string>();
@@ -101,7 +103,7 @@ export class SampleWorld implements MemberPort {
     this.studioRow = { ...studioOf(all("settings")[0]!, SAMPLE_ZONE, "EUR"), ...(options.profile === undefined ? {} : { profile: options.profile }), ...(options.look === undefined ? {} : { look: options.look }) };
     this.houseFacts = houseOf({ locations: all("locations"), rooms: all("rooms"), spots: all("spots"), class_types: all("class_types"), drop_ins: all("drop_ins"), instructors: all("instructors"), closures: all("closures") });
     this.planList = plansOf({ membership_plans: all("membership_plans"), plan_class_types: all("plan_class_types"), plan_locations: all("plan_locations") });
-    this.packList = packsOf({ pack_products: all("pack_products"), pack_product_locations: all("pack_product_locations"), class_groups: all("class_groups"), class_types: all("class_types") });
+    this.packList = packsOf({ pack_products: all("pack_products"), class_groups: all("class_groups"), class_types: all("class_types") });
     this.dropInList = dropInsOf(all("drop_ins"));
     this.sessionRows = new Map(all("sessions").map((r) => [String(r["id"]), sessionOf(r)]));
     this.spotRows = all("spots");
@@ -385,7 +387,7 @@ export class SampleWorld implements MemberPort {
     const teen = p.id in this.teens && this.teens[p.id]!.since !== null;
     return {
       id: p.id, name: p.name, email: p.email, phone: p.phone, language: p.language, homeLocationId: p.home, blockedUntil: this.blockedUntil(p.id),
-      paidBy: teen ? firstOf(this.name(this.guardianOf(p.id)!)) : null, children: this.childrenOf(p.id).map((c) => this.child(c)),
+      paidBy: teen ? firstOf(this.name(this.guardianOf(p.id)!)) : null, children: this.childrenOf(p.id).map((c) => this.child(c)), asks: [],
       toConfirm: this.asked.filter((l) => l.guardian === p.id).map((l) => ({ linkId: l.id, name: this.name(l.child), endsAt: null })),
       reminders: this.messages.get(p.id)?.reminders ?? true, texts: this.messages.get(p.id)?.texts ?? false, member: this.isMember(p.id),
     };
@@ -716,7 +718,7 @@ export class SampleWorld implements MemberPort {
     const state = withdrawn ? "withdrawn" : left <= 0 ? "used" : p.usableFrom !== null && p.usableFrom > this.today ? "waiting" : "ready";
     return {
       id: p.id, name: product.name, forName: p.for === me ? null : firstOf(this.name(p.for)), from: p.holder === me ? null : firstOf(this.name(p.holder)), classes: product.classes, left: Math.max(0, left), usableFrom: p.usableFrom, until: this.packUntil(p), boughtAt: p.boughtAt,
-      orderId: p.id, withdrawUntil: p.holder === me && p.online && state !== "withdrawn" && state !== "used" ? this.withdrawUntil(p.boughtAt) : null, state, endedAt: p.endedAt,
+      orderId: p.id, places: product.locations, withdrawUntil: p.holder === me && p.online && state !== "withdrawn" && state !== "used" ? this.withdrawUntil(p.boughtAt) : null, state, endedAt: p.endedAt,
     };
   }
   async wallet(): Promise<Wallet> {
@@ -780,6 +782,18 @@ export class SampleWorld implements MemberPort {
     this.recount();
     return { url: null };
   }
+  async payDue(): Promise<{ url: string | null }> {
+    return { url: null };
+  }
+  async payPause(): Promise<{ url: string | null }> {
+    return { url: null };
+  }
+  async resume(id: string): Promise<{ url: string | null }> {
+    const m = this.mine(id);
+    m.pause = null;
+    m.state = "active";
+    return { url: null };
+  }
   async answerPrice(id: string, accept: boolean): Promise<void> {
     const m = this.mine(id);
     if (accept && m.offer !== null) m.price = m.offer.to;
@@ -823,7 +837,7 @@ export class SampleWorld implements MemberPort {
     return {
       kind: plan === undefined ? "pack" : "plan", id: thing.id, forId: input.forId, price: thing.price,
       services: [{ service: "stripe", noticeDays: null, pause: plan?.pause != null }, { service: "paypal", noticeDays: null, pause: false }, { service: "gocardless", noticeDays: 3, pause: false }],
-      asksEarly: this.studioRow.profile !== "us", askBorn: this.who !== null && this.ageless.has(this.who), early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
+      asksEarly: this.studioRow.profile !== "us", askBorn: this.who !== null && this.ageless.has(this.who), minor: false, early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
       later: dates(addDays(this.today, 15)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),
       health: plan !== undefined, prepared: link === undefined ? null : { at: at(link.at) },
     };
@@ -840,7 +854,7 @@ export class SampleWorld implements MemberPort {
     const early = consent.early || !terms.asksEarly;
     const dates = early ? terms.early : terms.later;
     if (terms.kind === "pack") this.packs.push({ id: this.next("pack"), product: terms.id, holder: me, for: person, usedEarlier: 0, boughtAt: this.moment, online: true, usableFrom: early ? null : dates.startsOn, endedAt: null, service: consent.service });
-    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early, service: consent.service, location: this.people.get(person)!.home, price: terms.price, paidThrough: early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
+    else this.memberships.push({ id: this.next("m"), plan: terms.id, member: person, payer: me, state: early ? "active" : "scheduled", start: dates.startsOn, madeAt: this.moment, early, service: consent.service ?? "stripe", location: this.people.get(person)!.home, price: terms.price, paidThrough: early ? addDays(addMonths(dates.startsOn, 1), -1) : null, endsOn: null, cancelledAt: null, pause: null, pausesUsed: 0, offer: null });
     return { kind: "done", startsOn: dates.startsOn };
   }
 
@@ -898,7 +912,7 @@ export class SampleWorld implements MemberPort {
   // ── the account ──
   async account(): Promise<AccountView> {
     const me = this.self;
-    return { rules: { version: this.rulesNow.version, from: this.rulesNow.publishedAt, signedAt: this.signed.get(me) ?? null, body: this.rulesNow.body }, health: this.has("health") ? { given: this.health.get(me) ?? null } : null, keptSignedIn: this.kept };
+    return { rules: { version: this.rulesNow.version, from: this.rulesNow.publishedAt, signedAt: this.signed.get(me) ?? null, body: this.rulesNow.body }, health: await this.health(null), keptSignedIn: this.kept };
   }
   async saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void> {
     const p = this.people.get(this.self)!;
@@ -907,20 +921,33 @@ export class SampleWorld implements MemberPort {
   async saveLanguage(language: string): Promise<void> {
     if (this.who !== null) this.people.set(this.who, { ...this.people.get(this.who)!, language });
   }
-  async saveHealth(answer: string): Promise<void> {
-    this.need("health");
-    this.health.set(this.self, { answer, version: 1, confirmedOn: this.today });
+  async health(forId: string | null): Promise<HealthView | null> {
+    if (!this.has("health")) return null;
+    const said = this.healthSaid.get(this.forWhom(forId));
+    return {
+      form: { ...HEALTH_FORM, consent: `I explicitly agree that ${this.studioRow.name} may use my answers about my health so the instructor can adapt exercises for me.` },
+      given: said === undefined ? null : { waiting: false, yours: false, lines: linesOf(HEALTH_FORM.questions, said.values), values: said.values, confirmedOn: said.on, keptUntil: addMonths(said.on, 12) }, stop: null, both: false,
+    };
   }
-  async dropHealth(): Promise<void> {
+  async saveHealth(values: HealthValues, _version: number, _language: string, forId: string | null): Promise<"kept"> {
     this.need("health");
-    this.health.delete(this.self);
+    this.healthSaid.set(this.forWhom(forId), { values, on: this.today });
+    return "kept";
+  }
+  async agreeHealth(_what: "agree" | "confirm", _version: number, forId: string | null): Promise<void> {
+    const said = this.healthSaid.get(this.forWhom(forId));
+    if (said !== undefined) said.on = this.today;
+  }
+  async dropHealth(forId: string | null): Promise<void> {
+    this.need("health");
+    this.healthSaid.delete(this.forWhom(forId));
   }
   async download(): Promise<{ blob: Blob; filename: string }> {
     const data = { me: await this.me(), bookings: await this.bookings(), wallet: await this.wallet() };
     return { blob: new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), filename: "my-data.json" };
   }
   async erase(): Promise<{ kept: number }> {
-    const kept = (await this.wallet()).packs.filter((p) => p.left > 0 && p.state !== "withdrawn").length;
+    const kept = (await this.wallet()).packs.filter((p) => (p.left ?? 0) > 0 && p.state !== "withdrawn").length;
     this.who = null;
     return { kept };
   }
@@ -955,11 +982,18 @@ export class SampleWorld implements MemberPort {
     this.forWhom(childId);
     this.teens[childId] = { invitedAt: this.moment, since: null, email: email.trim() };
   }
-  async inviteGuardian(): Promise<void> {
+  async inviteGuardian(childId: string): Promise<void> {
     this.need("family");
+    this.forWhom(childId);
     this.reach();
   }
+  async answerLink(): Promise<void> {
+    this.need("family");
+  }
 }
+
+/** The one question the sample studio asks. A real one writes its own in Forms. */
+const HEALTH_FORM = { language: "en-US", intro: null, version: 1, questions: [{ id: "q1", kind: "long", label: "What should your instructor know?", help: null, required: false, choices: [], shownFor: null }] as HealthQuestion[] };
 
 /** A code for the sample's passes and links: made from what it is for, and no secret of anybody's. */
 function sampleCode(seed: string): string {

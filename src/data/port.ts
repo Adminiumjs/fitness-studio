@@ -626,7 +626,8 @@ export interface ProofPage {
   receivedAt: Moment;
   state: "open" | "sent" | "decided" | "expired";
   until: Moment;
-  file: { name: string; at: Moment } | null;
+  /** `name`: known only on the page that has just sent it. */
+  file: { name: string | null; at: Moment | null } | null;
 }
 
 // ── the account ──
@@ -766,6 +767,8 @@ export interface MemberPort {
   wallet(): Promise<Wallet>;
   mayPause(membershipId: string): Promise<PauseAnswer>;
   pause(membershipId: string, periods: number): Promise<{ url: string | null }>;
+  /** The payment page of a period that is due. */
+  payDue(membershipId: string): Promise<{ url: string | null }>;
   /** The payment page of a pause that waits for its fee. */
   payPause(membershipId: string): Promise<{ url: string | null }>;
   /** Take a pause back before it begins, or end one that runs. */

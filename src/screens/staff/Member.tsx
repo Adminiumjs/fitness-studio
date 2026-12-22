@@ -4,11 +4,12 @@ import { useState, type FormEvent } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Avatar, Btn, Chip, Icon, IconBtn, Mono, Note, type Tone } from "../../components/ui.tsx";
 import { State } from "../../components/States.tsx";
-import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { idOf, num, str, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { HeldPack, MemberPanel } from "../../staff/desk.ts";
+import { underAge, yearsOn } from "../../lib/age.ts";
 import { firstName, houseOf, nameIn, rowsFor, setting, todayOf, type House } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Done, Item, Link, None, Panel, Pending, Problem, Stack, Table, TextArea } from "../../staff/parts.tsx";
@@ -87,7 +88,7 @@ export default function Member({ port, rest }: ScreenProps) {
   const close = () => setOpen(null);
   const me = port.me();
   const blocked = isBlocked(port, person);
-  const minor = yes(person["minor"]);
+  const minor = underAge(str(person["born_on"]), todayOf(port), setting(house, "age_of_majority"));
   const kids = d.family.map((x) => String(x.child["id"]));
   const people = [id, ...kids];
   const minority = minor ? t("rec.minor") : null;
@@ -276,12 +277,11 @@ function Fees({ d, port, onWaive }: { d: Rec; port: StaffPort; onWaive: (fee: Fe
   );
 }
 
-const ageOn = (born: string, day: string): number => Number(day.slice(0, 4)) - Number(born.slice(0, 4)) - (day.slice(5) < born.slice(5) ? 1 : 0);
 function Family({ d, port, onAdd }: { d: Rec; port: StaffPort; onAdd: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
-  const minor = yes(d.person["minor"]);
   const today = todayOf(port);
+  const minor = underAge(str(d.person["born_on"]), today, setting(d.house, "age_of_majority"));
   return (
     <Panel title={t("kin.title")} right={!minor && port.me().can("guardian_links", "create") ? <Btn small icon="plus" onClick={onAdd}>{t("kin.add")}</Btn> : undefined}>
       {d.family.length === 0 && d.guardians.length === 0 ? <p className="sub">{t("kin.none")}</p> : null}
@@ -293,7 +293,7 @@ function Family({ d, port, onAdd }: { d: Rec; port: StaffPort; onAdd: () => void
             <li key={String(link["id"])} className="s-line">
               <Avatar name={str(child["name"]) ?? ""} />
               <div className="grow">
-                <Link view="member" rest={String(child["id"])}><bdi>{str(child["name"])}</bdi></Link>{born === null ? null : <span className="tiny"> · {rich("kin.years", { n: ageOn(born, today) })}</span>}
+                <Link view="member" rest={String(child["id"])}><bdi>{str(child["name"])}</bdi></Link>{born === null ? null : <span className="tiny"> · {rich("kin.years", { n: yearsOn(born, today) })}</span>}
                 <div className="tiny">{t(login ? "kin.login" : "kin.noLogin", { name: firstName(d.name) })}</div>
                 {str(link["desk_confirmed_at"]) === null ? null : <div className="tiny">{rich("kin.checked", { when: f.when(String(link["desk_confirmed_at"])) })}{str(link["desk_check"]) === null ? null : <> · <bdi>{str(link["desk_check"])}</bdi></>}</div>}
               </div>

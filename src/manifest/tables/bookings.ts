@@ -142,8 +142,10 @@ export const BOOKINGS: Table = table(
     // What the pack is told: a class the studio called off gives it more time as well as the class.
     flag("called_off", "Called off by the studio", eq("state", "class_cancelled")),
     money("paid_by_hand", "Paid at the desk", { default: 0, rules: { rollup: { from: "payments", via: "booking_id", sum: "by_hand" } } }),
-    // Taken by hand, so given back by hand: the desk's list.
-    money("to_give_back", "To give back", { default: 0, rules: { formula: { if: [eq("gives_back", 1), zero("paid_by_hand"), 0] } } }),
+    // Taken by hand, so given back by hand: the desk's list, until somebody there says it was.
+    at("given_back_at", "Given back", opt),
+    text("given_back_by", 120, "Given back by", { ...opt, rules: { stamp: { set: "user-name", on: { column: "given_back_at", filled: true } } } }),
+    money("to_give_back", "To give back", { default: 0, rules: { formula: { if: [{ and: [eq("gives_back", 1), { isNull: "given_back_at" }] }, zero("paid_by_hand"), 0] } } }),
     // A mark and a fee are for a membership's booking, neither excused nor filled again.
     flag("marks", "Leaves a mark", {
       and: [eq("way", "membership"), { or: [eq("state", "late_cancelled"), eq("state", "no_show")] }, eq("refilled", false), eq("excused", false)],

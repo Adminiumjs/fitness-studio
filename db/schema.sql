@@ -634,6 +634,8 @@ CREATE TABLE fitness_bookings (
   "gives_back" INTEGER NOT NULL DEFAULT 0,
   "called_off" INTEGER NOT NULL DEFAULT 0,
   "paid_by_hand" NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  "given_back_at" TIMESTAMPTZ,
+  "given_back_by" VARCHAR(120),
   "to_give_back" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "marks" INTEGER NOT NULL DEFAULT 0,
   "class_fee" INTEGER,

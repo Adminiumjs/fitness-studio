@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Btn, Chip, Icon, IconBtn, Mono, Note } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, placesIn, str, yes, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -19,14 +19,14 @@ import { PackSheet } from "./prices/PackSheet.tsx";
 import { PlanSheet } from "./prices/PlanSheet.tsx";
 import { PriceChange } from "./prices/PriceChange.tsx";
 
-export interface Shelf { house: House; plans: Row[]; planKinds: Row[]; planPlaces: Row[]; packs: Row[]; packPlaces: Row[]; groups: Row[]; drops: Row[] }
+export interface Shelf { house: House; plans: Row[]; planKinds: Row[]; planPlaces: Row[]; packs: Row[]; groups: Row[]; drops: Row[] }
 const sorted = (rows: Row[], by: string) => [...rows].sort((a, b) => (num(a[by]) ?? 0) - (num(b[by]) ?? 0));
 
 const shelfOf = async (port: StaffPort): Promise<Shelf> => {
-  const [house, plans, planKinds, planPlaces, packs, packPlaces, groups, drops] = await Promise.all([
-    houseOf(port), port.rows("membership_plans"), port.rows("plan_class_types"), port.rows("plan_locations"), port.rows("pack_products"), port.rows("pack_product_locations"), port.rows("class_groups"), port.rows("drop_ins"),
+  const [house, plans, planKinds, planPlaces, packs, groups, drops] = await Promise.all([
+    houseOf(port), port.rows("membership_plans"), port.rows("plan_class_types"), port.rows("plan_locations"), port.rows("pack_products"), port.rows("class_groups"), port.rows("drop_ins"),
   ]);
-  return { house, plans: sorted(plans, "sort"), planKinds, planPlaces, packs: sorted(packs, "position"), packPlaces, groups: sorted(groups, "position"), drops: sorted(drops, "position") };
+  return { house, plans: sorted(plans, "sort"), planKinds, planPlaces, packs: sorted(packs, "position"), groups: sorted(groups, "position"), drops: sorted(drops, "position") };
 };
 /** Months a pack lasts, where its days come to whole ones. */
 export const monthsOf = (days: number): number | null => { const n = Math.round(days / 30.4375); return n >= 1 && Math.abs(days - n * 30.4375) < 3 ? n : null; };
@@ -53,7 +53,7 @@ export default function Prices({ port, rest }: ScreenProps) {
   const where = (row: Row, places: string[]) => (yes(row["everywhere"]) ? t("staff.allPlaces") : places.map((x) => nameIn(d.house.places, x)).join(", "));
   const valid = (row: Row, places: string[]) => place === null || yes(row["everywhere"]) || places.includes(place);
   const plans = d.plans.filter((p) => valid(p, at(d.planPlaces, "plan_id", p["id"])));
-  const packs = d.packs.filter((p) => valid(p, at(d.packPlaces, "pack_product_id", p["id"])));
+  const packs = d.packs.filter((p) => valid(p, placesIn(p) ?? []));
   const s = d.house.settings;
   const covers = (p: Row) => (p["covers"] === "chosen" ? d.planKinds.filter((k) => String(k["plan_id"]) === String(p["id"])).map((k) => nameIn(d.house.types, String(k["class_type_id"]))).join(", ") : t("plan.every"));
   const packFor = (p: Row) => (p["covers"] === "item" ? nameIn(d.house.types, String(p["class_type_id"])) : (str(d.groups.find((g) => g["id"] === p["group_id"])?.["name"]) ?? ""));
@@ -88,7 +88,7 @@ export default function Prices({ port, rest }: ScreenProps) {
               { head: t("plan.price"), figure: true, cell: (p) => f.money(num(p["price"]) ?? 0) },
               { head: t("plan.classes"), cell: (p) => <><Mono>{num(p["classes"])}</Mono> · <bdi>{packFor(p)}</bdi></> },
               { head: t("pack.lasts"), cell: (p) => lasts(num(p["valid_days"]) ?? 0) },
-              { head: t("shut.where"), cell: (p) => where(p, at(d.packPlaces, "pack_product_id", p["id"])) },
+              { head: t("shut.where"), cell: (p) => where(p, placesIn(p) ?? []) },
               { head: "", cell: (p) => edit(p, () => setOpen({ pack: p })) },
             ]} />
           )}

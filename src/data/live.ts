@@ -8,8 +8,9 @@ import { cancelFieldProblem } from "@adminiumjs/legal-kit";
 import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn } from "../i18n/format.ts";
+import { yearsOn } from "../lib/age.ts";
 import { addMonths } from "../lib/months.ts";
-import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type PausePreview, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
+import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
 import { isLive, type DoorId } from "./doors.ts";
 import { healthOf } from "./health.ts";
 import {
@@ -485,6 +486,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const terms = await client.memberships.previewPause(membershipId, periods).catch(said);
       return client.memberships.pause(membershipId, terms).catch(said);
     },
+    payDue: (membershipId) => client.memberships.pay(membershipId).catch(said),
     payPause: (membershipId) => client.memberships.payPause(membershipId).catch(said),
     resume: (membershipId) => client.memberships.resume(membershipId).catch(said),
     // Silence keeps the old price: only a yes is sent.
@@ -661,8 +663,6 @@ export function termEnd(plan: Pick<Plan, "minimum" | "every" | "period">, from: 
   const next = plan.period === "month" ? addMonths(from, n) : plan.period === "year" ? addMonths(from, 12 * n) : addDays(from, plan.period === "week" ? 7 * n : n);
   return addDays(next, -1);
 }
-/** Whole years between two days: 29 February's birthday is on 1 March in other years. */
-export const yearsOn = (born: string, on: string): number => Number(on.slice(0, 4)) - Number(born.slice(0, 4)) - (on.slice(5) < born.slice(5) ? 1 : 0);
 /** The address of one's own calendar; an Adminium that has no address of its own on the web can make none. */
 function feedLink(reply: { data: { link: string | null } }): string {
   if (reply.data.link === null) throw new Refused({ why: "ask" });

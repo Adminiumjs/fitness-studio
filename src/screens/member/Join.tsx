@@ -84,6 +84,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
   const offer: Plan | PackProduct | undefined = plan ?? pack;
   if (offer === undefined) return <NotFound />;
 
+  if (x.minor) return <Nothing icon="users-round" title={t("join.minor")}>{t("join.minorSub")}</Nothing>;
   if (x.askBorn)
     return (
       <div className="narrow col">
@@ -107,7 +108,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
   const pay = x.services.find((s) => s.service === service) ?? x.services[0];
   const starts = early || !x.asksEarly;
   const dates = starts ? x.early : x.later;
-  const serviceName = pay === undefined ? "" : t(`service.${pay.service}.name`);
+  const serviceName = pay === undefined ? "" : pay.service === null ? "" : t(`service.${pay.service}.name`);
 
   const send = async () => {
     if (pay === undefined) return;
@@ -227,11 +228,19 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
       <p className="tiny"><b>{t("health.noNeed")}</b></p>
     </Card>
   ) : null;
-  const ways = (
+  // PayPal takes a joining fee when somebody signs up, also when the membership starts later.
+  const feeNow = plan !== undefined && plan.joiningFee !== null && !starts && (pay?.service === "paypal" || pay?.service === null) ? <Note icon="info" live>{t(pay.service === null ? "join.feeIfPaypal" : "join.feePaypal", { fee: f.money(plan.joiningFee) })}</Note> : null;
+  const ways = x.services.every((s) => s.service === null) ? (x.services.length === 0 ? null : (
+    <Card>
+      <span className="eyebrow">{t("join.payWith")}</span>
+      <p className="sub">{t(plan === undefined ? "service.pageOnce" : "service.pageSub")}</p>
+      {feeNow}
+    </Card>
+  )) : (
     <Card>
       <fieldset className="col" style={{ gap: 8 }}>
         <legend className="eyebrow" style={{ marginBottom: 8 }}>{t("join.payWith")}</legend>
-        {x.services.map((s) => (
+        {x.services.flatMap((s) => (s.service === null ? [] : [{ ...s, service: s.service }])).map((s) => (
           <div key={s.service} className="card pad-s" style={{ boxShadow: "none", ...(s.service === pay?.service ? { borderColor: "var(--accent)" } : {}) }}>
             <Radio
               name="service"
@@ -243,6 +252,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
           </div>
         ))}
       </fieldset>
+      {feeNow}
     </Card>
   );
   const start = !x.asksEarly ? null : (
@@ -304,7 +314,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
         <KeyFacts title={t(studio.profile === "uk" && plan !== undefined ? "fact.titleUk" : "fact.title")} facts={facts} />
         {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
         <Btn kind="primary" wide icon="lock" busy={busy} disabled={pay === undefined} style={{ minHeight: 48, fontSize: 15 }} onClick={press}>{t(plan !== undefined ? "join.do" : "join.doBuy")}</Btn>
-        {pay !== undefined ? <p className="tiny" style={{ textAlign: "center" }}>{t("join.next", { service: serviceName })}</p> : <p className="tiny" style={{ textAlign: "center" }}>{t("join.noService")}</p>}
+        {pay !== undefined ? <p className="tiny" style={{ textAlign: "center" }}>{pay.service === null ? t("join.nextPage") : t("join.next", { service: serviceName })}</p> : <p className="tiny" style={{ textAlign: "center" }}>{t("join.noService")}</p>}
         <p className="tiny row" style={{ gap: 6 }}><Icon name="file-text" size={14} /><span>{rich("join.terms", { terms: <Go key="t" href={hrefOf("legal", "terms")} onGo={() => go("legal", "terms")}>{t("legal.terms")}</Go>, withdrawal: <Go key="w" href={hrefOf("legal", "withdrawal")} onGo={() => go("legal", "withdrawal")}>{t("legal.withdrawal")}</Go> })}</span></p>
         <SoldBy studio={studio} />
       </aside>

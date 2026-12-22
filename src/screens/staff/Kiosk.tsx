@@ -105,7 +105,7 @@ function Door({ port, tablet }: { port: StaffPort; tablet: Tablet }) {
     try {
       const entry = await port.desk.look(text, place);
       if (entry.ok) await port.desk.letIn(entry.booking);
-      setShown(!entry.ok && entry.why === "rules" && entry.booking !== undefined && tablet.rules !== null && port.desk.open("sign") ? { is: "sign", booking: entry.booking, startsAt: entry.startsAt ?? "", spot: entry.spot ?? null, title: entry.title ?? "" } : { is: "answer", entry });
+      setShown(!entry.ok && entry.why === "rules" && entry.sign === true && tablet.rules !== null && port.desk.open("sign") ? { is: "sign", booking: entry.booking ?? "", startsAt: entry.startsAt ?? "", spot: entry.spot ?? null, title: entry.title ?? "" } : { is: "answer", entry });
     } catch (error) {
       setShown({ is: "trouble", words: sayError(t, error) });
     } finally {

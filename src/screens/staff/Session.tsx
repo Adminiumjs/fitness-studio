@@ -199,10 +199,10 @@ function Roster({ d, port, opens, missed, onSeat, onHealth }: { d: Room; port: S
       {d.seats.some((s) => s.state === "no_show") ? <p className="tiny">{t("roster.missedStays")}</p> : null}
       {instructor ? <p className="tiny">{t("roster.deskAdds")}</p> : null}
       {!instructor && d.gone.length > 0 ? (
-        <details>
+        <details open={d.gone.some((s) => num(s.row["reason_open"]) === 1)}>
           <summary className="tiny" style={{ cursor: "pointer" }}>{t("roster.gone", { n: d.gone.length })}</summary>
           <ul className="col" style={{ gap: 6, marginTop: 8 }}>
-            {d.gone.map((s) => <li key={s.id} className="row" style={{ gap: 10 }}><Person id={s.person} name={s.name} /><BookingChip booking={s.row} />{yes(s.row["refilled"]) ? <span className="tiny">{t("roster.refilled")}</span> : null}</li>)}
+            {d.gone.map((s) => <li key={s.id} className="row" style={{ gap: 10 }}><Person id={s.person} name={s.name} /><BookingChip booking={s.row} />{yes(s.row["refilled"]) ? <span className="tiny">{t("roster.refilled")}</span> : null}{s.state === "late_cancelled" ? <><span className="grow" />{num(s.row["reason_open"]) === 1 ? <Chip tone="t-info">{t("excuse.waits")}</Chip> : null}<IconBtn small kind="quiet" icon="ellipsis" label={t("roster.moreWho", { name: s.name })} onClick={() => onSeat(s)} /></> : null}</li>)}
           </ul>
         </details>
       ) : null}

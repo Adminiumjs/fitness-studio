@@ -8,7 +8,7 @@ import type { Spot } from "../../../data/port.ts";
 import { idOf, num, yes } from "../../../data/rows.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
-import { firstName, rowsFor, type Klass } from "../../../staff/facts.ts";
+import { firstName, type Klass } from "../../../staff/facts.ts";
 import { Pending, Problem, Switch } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress, useRead } from "../../../staff/read.ts";
@@ -26,11 +26,11 @@ export function BookingSheet({ port, klass, seat, spots, onClose }: { port: Staf
   const read = useRead(() => (seat.state === "booked" || seat.state === "held" ? port.desk.sheet(klass.id, { person: seat.person }) : Promise.resolve(null)), [port, seat.id]);
   const booking = read.status === "ready" ? read.value?.booking ?? null : null;
   const fee = num(booking?.loses.fee);
-  // Excused: no mark counts, and a flat fee that was not asked for yet is let go with it.
-  const excuse = async () => {
-    await port.update("bookings", seat.id, { excused });
-    if (excused) for (const fee of await rowsFor(port, "fees", "booking_id", [seat.id], [{ column: "state", op: "eq", value: "waiting" }])) await port.update("fees", String(fee["id"]), { state: "waived" });
-  };
+  // Excused: no mark counts, and Adminium waives the flat fee with it.
+  const excuse = async () => { await port.update("bookings", seat.id, { excused }); };
+  /** They said they have a reason to show: no fee is asked for until somebody answers. */
+  const asked = num(seat.row["reason_open"]) === 1;
+  const answer = (yes: boolean) => p.press(async () => { await port.update("bookings", seat.id, yes ? { excused: true } : { excuse_refused_at: new Date(port.now()).toISOString() }); }).then(done(t(yes ? "excuse.done" : "excuse.refused")));
   const done = (words: string) => (ok: boolean) => {
     if (!ok) return;
     tell(words);
@@ -40,7 +40,16 @@ export function BookingSheet({ port, klass, seat, spots, onClose }: { port: Staf
   return (
     <Sheet title={<bdi>{seat.name}</bdi>} onClose={onClose}>
       <p className="sub">{klass.title} · {rich("s.at", { when: f.when(klass.startsAt) })}</p>
-      {seat.state === "no_show" ? (
+      {asked ? (
+        <>
+          <Note tone="t-info" icon="file-text">{t("excuse.asked", { name: first })}</Note>
+          <div className="row wrap">
+            <Btn kind="primary" busy={p.busy} onClick={() => void answer(true)}>{t("excuse.accept")}</Btn>
+            <Btn busy={p.busy} onClick={() => void answer(false)}>{t("excuse.refuse")}</Btn>
+          </div>
+          <p className="tiny">{t("excuse.sub")}</p>
+        </>
+      ) : seat.state === "no_show" || seat.state === "late_cancelled" ? (
         <>
           <Switch on={excused} onChange={setExcused} label={t("excuse.title")} sub={t("excuse.sub")} />
           <Btn kind="primary" busy={p.busy} disabled={excused === (yes(seat.row["excused"]))} onClick={() => void p.press(excuse).then(done(t("excuse.done")))}>{t("s.save")}</Btn>

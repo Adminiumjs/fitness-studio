@@ -85,7 +85,7 @@ function Desk({ port, place }: { port: StaffPort; place: string }) {
               <Btn type="submit" busy={scan.busy}>{t("roster.checkIn")}</Btn>
             </form>
             <div aria-live="assertive">
-              {answer !== null ? <Result entry={answer.entry} onSign={setSign} canSign={port.desk.open("sign")} /> : null}
+              {answer !== null ? <Result entry={answer.entry} onSign={setSign} canSign={port.desk.open("sign") && port.me().can("rule_signatures", "create")} /> : null}
               <Problem error={scan.error} />
             </div>
             <p className="tiny">{t("door.rule", { n: d === null ? 60 : setting(d.house, "pass_minutes") })}</p>

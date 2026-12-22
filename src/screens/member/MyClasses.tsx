@@ -46,7 +46,7 @@ export default function MyClasses({ port, house }: MemberScreenProps) {
   const past = bookings.filter((b) => over(b) && b.state !== "lapsed").sort((a, b) => b.startsAt.localeCompare(a.startsAt));
   const offered = mine.waiting.filter((w) => theirs(w) && w.state === "offered");
   const waiting = mine.waiting.filter((w) => theirs(w) && w.state === "waiting");
-  const packs = wallet.status === "ready" ? (wallet.value?.packs ?? []).filter((p) => p.left > 0 && (p.state === "ready" || p.state === "waiting") && p.forName === (forId === null ? null : childName(forId))) : [];
+  const packs = wallet.status === "ready" ? (wallet.value?.packs ?? []).filter((p) => (p.left ?? p.classes) > 0 && (p.state === "ready" || p.state === "waiting") && p.forName === (forId === null ? null : childName(forId))) : [];
   const roomOf = (id: string | null) => house.rooms.find((r) => r.id === id)?.name;
   const placeOf = (id: string) => house.locations.find((l) => l.id === id)?.name;
   const when = (at: string) => <Mono>{`${f.day(at)} ${f.time(at)}`}</Mono>;

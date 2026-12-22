@@ -12614,6 +12614,46 @@
             }
           },
           {
+            "ref": "given_back_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Given back",
+              "de-DE": "Zurückgegeben",
+              "fr-FR": "Remboursé",
+              "da-DK": "Givet tilbage",
+              "cs-CZ": "Vráceno",
+              "ar-EG": "تم الإرجاع",
+              "zh-CN": "已退还",
+              "zh-TW": "已退還"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "given_back_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Given back by",
+              "de-DE": "Zurückgegeben von",
+              "fr-FR": "Remboursé par",
+              "da-DK": "Givet tilbage af",
+              "cs-CZ": "Vrátil",
+              "ar-EG": "أرجعه",
+              "zh-CN": "退还人",
+              "zh-TW": "退還人"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "given_back_at",
+                  "filled": true
+                }
+              }
+            }
+          },
+          {
             "ref": "to_give_back",
             "type": "money",
             "label": {
@@ -12631,9 +12671,16 @@
               "formula": {
                 "if": [
                   {
-                    "eq": [
-                      "gives_back",
-                      1
+                    "and": [
+                      {
+                        "eq": [
+                          "gives_back",
+                          1
+                        ]
+                      },
+                      {
+                        "isNull": "given_back_at"
+                      }
                     ]
                   },
                   {
@@ -14967,12 +15014,12 @@
                   "refunded": {
                     "en-US": "Given back",
                     "de-DE": "Zurückgegeben",
-                    "fr-FR": "Rendu",
+                    "fr-FR": "Remboursé",
                     "da-DK": "Givet tilbage",
                     "cs-CZ": "Vráceno",
-                    "ar-EG": "أُعيد",
-                    "zh-CN": "已退回",
-                    "zh-TW": "已退回"
+                    "ar-EG": "تم الإرجاع",
+                    "zh-CN": "已退还",
+                    "zh-TW": "已退還"
                   }
                 },
                 "tones": {
@@ -23083,6 +23130,7 @@
         "table:@spots:read",
         "table:@spot_blocks:read",
         "table:@closures:read",
+        "table:@instructor_locations:read",
         "table:@timetable_slots:read",
         "table:@slot_refusals:read",
         "table:@sessions:read",
@@ -23385,7 +23433,8 @@
             "state",
             "excused",
             "excuse_refused_at",
-            "came_by"
+            "came_by",
+            "given_back_at"
           ],
           "rows": {
             "read": {
@@ -23725,6 +23774,7 @@
         "table:@spots:read",
         "table:@spot_blocks:read",
         "table:@closures:read",
+        "table:@instructor_locations:read",
         "table:@timetable_slots:read",
         "table:@sessions:read",
         "table:@bookings:read",
@@ -23899,7 +23949,8 @@
             "state",
             "excused",
             "excuse_refused_at",
-            "came_by"
+            "came_by",
+            "given_back_at"
           ],
           "rows": {
             "read": {

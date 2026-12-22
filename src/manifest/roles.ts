@@ -25,7 +25,7 @@ type Limit = Record<string, unknown>;
 /** What the whole studio shares: the same at every location, and changed by the owner. */
 export const SHARED = [
   "settings", "locations", "class_groups", "drop_ins", "class_types", "class_type_instructors", "instructors", "house_rules",
-  "membership_plans", "plan_class_types", "plan_locations", "pack_products", "rooms", "spots", "spot_blocks", "closures",
+  "membership_plans", "plan_class_types", "plan_locations", "pack_products", "rooms", "spots", "spot_blocks", "closures", "instructor_locations",
 ];
 /** What a role reaches at its own locations alone. */
 const AT_LOCATION = [
@@ -113,8 +113,8 @@ const INSTRUCTOR_PERMISSIONS = [
 
 /** What staff at the desk may change of a class: who teaches it and its note. Its time, room and places are the manager's. */
 const DESK_SESSION = { ...SESSION_SEEN, writable: ["instructor_id", "usual_instructor_id", "change_note", "state", "tell_members", "heads_counted"] };
-/** A place is booked, given up and moved by Adminium's own door, which `create` opens. By hand: who came, and an excuse. */
-const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by"] };
+/** A place is booked, given up and moved by Adminium's own door, which `create` opens. By hand: who came, an excuse, and money given back. */
+const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by", "given_back_at"] };
 /** Its own locations and their rooms: a class put into another location's room would be that location's. */
 const OWN_PLACES = { locations: { rows: { read: own } }, rooms: { rows: { read: own } } };
 const WAIVE_MARK = { writable: ["waived_at"] };

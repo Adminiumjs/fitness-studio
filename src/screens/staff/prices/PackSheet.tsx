@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Sheet } from "../../../components/Sheet.tsx";
 import { Btn, Check, Note, TextField } from "../../../components/ui.tsx";
-import { idOf, num, str, yes, type Row } from "../../../data/rows.ts";
+import { idOf, num, placesIn, str, yes, type Row } from "../../../data/rows.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { Pair, Problem, Select, Switch } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
@@ -24,10 +24,8 @@ export function PackSheet({ port, d, pack, onClose }: { port: StaffPort; d: Shel
     what: pack === null ? (d.groups[0] === undefined ? "" : `group:${String(d.groups[0]["id"])}`) : pack["covers"] === "item" ? `kind:${idOf(pack["class_type_id"]) ?? ""}` : `group:${idOf(pack["group_id"]) ?? ""}`,
     everywhere: pack === null || yes(pack["everywhere"]), intro: yes(pack?.["intro"]), active: pack === null || yes(pack["active"]),
   });
-  const had = d.packPlaces.filter((x) => pack !== null && String(x["pack_product_id"]) === String(pack["id"]));
-  const [at, setAt] = useState(() => new Set(had.map((x) => String(x["location_id"]))));
+  const [at, setAt] = useState(() => new Set(pack === null ? [] : (placesIn(pack) ?? [])));
   const set = (patch: Partial<typeof form>) => setForm((now) => ({ ...now, ...patch }));
-  const scoped = port.desk.open("packPlaces");
   const price = amountOf(form.price);
   const [classes, span] = [Number(form.classes), Number(form.lasts)];
   const days = form.unit === "month" ? daysOf(span) : span;
@@ -42,12 +40,10 @@ export function PackSheet({ port, d, pack, onClose }: { port: StaffPort; d: Shel
   const save = () => p.press(async () => {
     const [sort, id] = [form.what.slice(0, form.what.indexOf(":")), form.what.slice(form.what.indexOf(":") + 1)];
     const values: Row = {
-      name: form.name.trim(), description: form.about.trim() || null, price, classes, valid_days: days, covers: sort === "kind" ? "item" : wide(id) ? "type" : "category", class_type_id: sort === "kind" ? id : null, group_id: sort === "kind" ? null : id, everywhere: form.everywhere, intro: form.intro, active: form.active,
+      name: form.name.trim(), description: form.about.trim() || null, price, classes, valid_days: days, covers: sort === "kind" ? "item" : wide(id) ? "type" : "category", class_type_id: sort === "kind" ? id : null, group_id: sort === "kind" ? null : id, everywhere: form.everywhere, only_at: form.everywhere ? null : [...at].join(","), intro: form.intro, active: form.active,
     };
-    const saved = String((pack === null ? await port.create("pack_products", { ...values, position: d.packs.length }) : await port.update("pack_products", String(pack["id"]), values))["id"]);
-    const want = form.everywhere ? new Set<string>() : at;
-    for (const x of had) if (!want.has(String(x["location_id"]))) await port.remove("pack_product_locations", String(x["id"]));
-    for (const x of want) if (!had.some((h) => String(h["location_id"]) === x)) await port.create("pack_product_locations", { pack_product_id: saved, location_id: x });
+    if (pack === null) await port.create("pack_products", { ...values, position: d.packs.length });
+    else await port.update("pack_products", String(pack["id"]), values);
   }).then((ok) => { if (ok) { tell(t("s.saved")); onClose(); } });
   return (
     <Sheet title={pack === null ? t("pack.add") : <bdi>{str(pack["name"])}</bdi>} onClose={onClose} foot={<><Btn kind="quiet" onClick={onClose}>{t("s.cancel")}</Btn><Btn kind="primary" busy={p.busy} disabled={!good} onClick={() => void save()}>{t("s.save")}</Btn></>}>
@@ -60,7 +56,7 @@ export function PackSheet({ port, d, pack, onClose }: { port: StaffPort; d: Shel
         <Select label={t("plan.unit")} value={form.unit} options={(["month", "day"] as const).map((u) => ({ value: u, label: t(`unit.${u}`) }))} onChange={(unit) => set({ unit })} />
       </Pair>
       <Select label={t("pack.goodFor")} value={form.what} options={[...d.groups.map((g) => ({ value: `group:${String(g["id"])}`, label: str(g["name"]) ?? "" })), ...[...d.house.types.values()].map((k) => ({ value: `kind:${String(k["id"])}`, label: t("pack.onlyKind", { title: str(k["name"]) ?? "" }) }))]} onChange={(what) => set({ what })} />
-      <Switch on={form.everywhere} onChange={(everywhere) => set({ everywhere })} locked={!scoped && form.everywhere} label={t("plan.everywhere")} sub={scoped ? undefined : t("waits.packPlaces")} />
+      <Switch on={form.everywhere} onChange={(everywhere) => set({ everywhere })} label={t("plan.everywhere")} sub={form.everywhere ? undefined : t("pack.soldKeeps")} />
       {form.everywhere ? null : places.map((x) => <Check key={x.id} checked={at.has(x.id)} onChange={(on) => setAt((s) => { const next = new Set(s); if (on) next.add(x.id); else next.delete(x.id); return next; })} label={x.name} />)}
       <Switch on={form.intro} onChange={(intro) => set({ intro })} label={t("pack.intro")} sub={t("pack.introSub")} />
       {short ? <Note tone="t-warn" icon="scale">{t("pack.short")}</Note> : null}
