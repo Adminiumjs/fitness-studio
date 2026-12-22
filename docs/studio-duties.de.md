@@ -67,5 +67,8 @@ eigenen Farben. Das Barrierefreiheitsstärkungsgesetz gilt für Unternehmen, die
 - Nimm jemanden, der geht, noch am selben Tag aus dem Team.
 - Sieh unter **Datenschutz → Aufzeichnungen** nach, was du über Menschen speicherst. Notizen deines Teams über jemanden löschen
   sich von selbst, 30 Tage nach der letzten Mitgliedschaft, Karte oder dem letzten Kurs; du kannst eine andere Frist wählen,
-  mindestens eine Woche.
+  mindestens eine Woche. Nach der Installation und nach jeder Änderung der Frist zählt Adminium sie zuerst nur und löscht ab dem
+  siebten Tag.
+- **Lösch von Hand** die Notizen über jemanden, der nur einmal gefragt hat und nie eine Mitgliedschaft, eine Karte oder einen Kurs
+  hatte. Sie gehen nie von selbst: Es gibt keinen letzten Tag, ab dem man zählen könnte.
 - Prüf, ob deine E-Mail-Adresse noch funktioniert. Dort kommen die Antworten der Mitglieder an.

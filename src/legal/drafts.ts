@@ -136,6 +136,9 @@ Wenn du uns freiwillig etwas zu deiner Gesundheit schreibst, verarbeiten wir es 
 ## Kündigung aus wichtigem Grund
 Lädst du dafür einen Nachweis hoch, öffnet ihn nur die Inhaberin bzw. der Inhaber des Studios. Wir löschen ihn, sobald entschieden ist. Die Entscheidung selbst bewahren wir auf.
 
+## Notizen unseres Teams
+Unser Team notiert sich, was für deine Kurse wichtig ist, nie etwas über Gesundheit. Diese Notizen löschen wir 30 Tage nach dem Ende deiner letzten Mitgliedschaft oder Karte oder nach deinem letzten Kurs. Hast du nur bei uns angefragt, löschen wir sie nach [Frist, zum Beispiel sechs Monate].
+
 ## E-Mails und SMS
 Zu deinen Kursen schreiben wir dir per E-Mail. SMS bekommst du nur, wenn du in deinem Konto zustimmst. Das kannst du dort jederzeit ändern.
 
@@ -260,6 +263,9 @@ We use it only with your explicit consent, so that the instructor can adapt exer
 ## Ending a contract for a serious reason
 If you upload something to show the reason, only the studio owner opens it. We delete it once we have decided, and keep the decision.
 
+## Our team's notes
+Our team writes down what matters for your classes, never anything about health. We delete these notes 30 days after your last membership or pack ends, or after your last class. If you only asked us something, we delete them after [period, for example six months].
+
 ## E-mails and texts
 We write to you by e-mail about your classes. We send texts only if you agree to them in your account, where you can change that at any time.
 
@@ -359,6 +365,9 @@ We keep a child's name and date of birth, given by their parent or guardian. Chi
 
 ## Anything you choose to tell us about your health
 We use it only if you agree, so that the instructor can adapt exercises for you. Only the instructors of the classes you book and the studio owner can read it. You can take it back at any time in your account, and we then delete it at once.
+
+## Our team's notes
+Our team writes down what matters for your classes, never anything about health. We delete these notes 30 days after your last membership or pack ends, or after your last class. If you only asked us something, we delete them after [period, for example six months].
 
 ## E-mails and texts
 We write to you by e-mail about your classes. We send texts only if you agree to them in your account. Reply STOP to end them.

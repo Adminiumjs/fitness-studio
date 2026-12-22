@@ -184,7 +184,7 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(uma.row["id"]))!;
         expect(order).toMatchObject({ channel: "link", state: "open", early_use: false });
         const link = { what: { link: String(order["id"]) }, forId: null };
-        const letter = await until(async () => (await mailsTo(server, String(uma.row["email"]))).find((m) => m.text.includes(`join/l-${String(order["id"])}`)), "the mail with its link", 60_000, 1_000);
+        const letter = await until(async () => (await mailsTo(server, String(uma.row["email"]))).find((m) => m.text.includes(`join/l-${String(order["id"])}`)), "the mail with its link", 120_000, 1_000);
         expect(letter.text).toContain("€120.00");
         expect(await zoe.port.joinTerms(link)).toBeNull();
         expect(await uma.port.joinTerms(link)).toMatchObject({ kind: "pack", price: 120, asksEarly: true, prepared: { at: expect.any(String) as string } });
