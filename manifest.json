@@ -25403,6 +25403,13 @@
         "zh-CN": "已预约",
         "zh-TW": "已預約"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Booked: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -26449,6 +26456,13 @@
         "ar-EG": "تذكير",
         "zh-CN": "就诊提醒",
         "zh-TW": "看診提醒"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -27521,6 +27535,13 @@
         "zh-CN": "预订已取消",
         "zh-TW": "預訂已取消"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Cancelled: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -28095,6 +28116,13 @@
         "ar-EG": "أُلغي متأخرًا",
         "zh-CN": "迟取消",
         "zh-TW": "逾時取消"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -29063,6 +29091,13 @@
         "zh-CN": "缺席课程",
         "zh-TW": "缺席課程"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "We missed {{booking.person.name}}: {{booking.title}}, {{booking.starts_at.day_month}}",
@@ -30030,6 +30065,13 @@
         "zh-CN": "课程已取消",
         "zh-TW": "課程已取消"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Cancelled by the studio: {{booking.title}}, {{booking.starts_at.day_month}}, {{booking.starts_at.time}}",
@@ -30805,6 +30847,13 @@
         "zh-CN": "课程已改期",
         "zh-TW": "課程已改期"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "{{session.title}} has moved: {{session.starts_at.day_month}}, {{session.starts_at.time}}",
@@ -31356,6 +31405,13 @@
         "zh-CN": "其他教练",
         "zh-TW": "其他教練"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "{{session.title}}, {{session.starts_at.day_month}}: now with {{session.instructor.name}}",
@@ -31810,6 +31866,13 @@
         "ar-EG": "على قائمة الانتظار",
         "zh-CN": "候补名单中",
         "zh-TW": "候補名單中"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -32385,6 +32448,13 @@
         "ar-EG": "انتقل من القائمة وحُجز",
         "zh-CN": "已递补并预订",
         "zh-TW": "已遞補並預訂"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -33425,6 +33495,13 @@
         "zh-CN": "可领取的名额",
         "zh-TW": "可領取的名額"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Take your place by {{waiting.offer_until.time}}: {{session.title}}, {{session.starts_at.day_month}}",
@@ -33880,6 +33957,13 @@
         "zh-CN": "未能预订的名额",
         "zh-TW": "未能預訂的名額"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "A place came free, but we couldn’t book it: {{session.title}}, {{session.starts_at.day_month}}",
@@ -34334,6 +34418,13 @@
         "ar-EG": "أُغلقت قائمة الانتظار",
         "zh-CN": "候补名单已关闭",
         "zh-TW": "候補名單已關閉"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -34822,6 +34913,13 @@
         "zh-CN": "预订暂停",
         "zh-TW": "預訂暫停"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Booking is paused until {{about.blocked_until.day_month}}",
@@ -35212,6 +35310,13 @@
         "ar-EG": "رسم ثابت",
         "zh-CN": "固定费用",
         "zh-TW": "固定費用"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "less"
@@ -35895,6 +36000,13 @@
         "zh-CN": "固定费用已免除",
         "zh-TW": "固定費用已免除"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "No fee for {{fee.title}}, {{fee.class_at.day_month}}",
@@ -36221,6 +36333,13 @@
         "ar-EG": "عملية الشراء",
         "zh-CN": "购买",
         "zh-TW": "購買"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "terms",
@@ -37586,6 +37705,13 @@
         "zh-CN": "付款被退回",
         "zh-TW": "付款被退回"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Please pay {{owed.due.money}}: your bank returned a debit",
@@ -38113,6 +38239,13 @@
         "zh-CN": "已收到撤回申请",
         "zh-TW": "已收到解約申請"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "We received your withdrawal",
@@ -38624,6 +38757,13 @@
         "zh-CN": "首次到访后",
         "zh-TW": "首次到訪後"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "How was your class?",
@@ -38886,6 +39026,13 @@
         "ar-EG": "العضوية: ترحيب",
         "zh-CN": "会员：欢迎",
         "zh-TW": "會員：歡迎"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "mustCarry": [
         "terms",
@@ -40443,6 +40590,13 @@
         "zh-CN": "会籍：付款失败",
         "zh-TW": "會籍：付款失敗"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your payment for {{membership.plan.name}} didn’t go through",
@@ -40706,6 +40860,13 @@
         "zh-CN": "会员：已暂停使用",
         "zh-TW": "會員：已暫停使用"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your membership {{membership.plan.name}} is on hold",
@@ -40968,6 +41129,13 @@
         "ar-EG": "العضوية: قيد الانتهاء",
         "zh-CN": "会员：即将结束",
         "zh-TW": "會員：即將結束"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -41352,6 +41520,13 @@
         "zh-CN": "会员：已结束",
         "zh-TW": "會員：已結束"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your membership {{membership.plan.name}} has ended",
@@ -41694,6 +41869,13 @@
         "ar-EG": "الإيقاف: رسم مطلوب",
         "zh-CN": "暂停：待付费用",
         "zh-TW": "暫停：待付費用"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -42222,6 +42404,13 @@
         "zh-CN": "暂停已预约",
         "zh-TW": "暫停已預約"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your pause is booked: from {{pause.from_on.day_month}} to {{pause.until_on.day_month}}",
@@ -42613,6 +42802,13 @@
         "zh-CN": "暂停即将结束",
         "zh-TW": "暫停即將結束"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Your pause ends on {{pause.until_on.day_month}}",
@@ -42875,6 +43071,13 @@
         "ar-EG": "العضوية مستمرة مجددًا",
         "zh-CN": "会籍已恢复",
         "zh-TW": "會籍已恢復"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -43139,6 +43342,13 @@
         "zh-CN": "守则已更新",
         "zh-TW": "守則已更新"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "New house rules at {{appName}}",
@@ -43401,6 +43611,13 @@
         "ar-EG": "أُضيف طفل",
         "zh-CN": "已添加孩子",
         "zh-TW": "已新增孩子"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -43665,6 +43882,13 @@
         "zh-CN": "请监护人确认",
         "zh-TW": "請監護人確認"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "Please confirm: you look after {{guardian_link.child.name}}",
@@ -43928,6 +44152,13 @@
         "zh-CN": "已成年",
         "zh-TW": "已成年"
       },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
       "locales": {
         "en-US": {
           "subject": "{{guardian_link.child.name}} now looks after their own account",
@@ -44190,6 +44421,13 @@
         "ar-EG": "الفريق: تقدّم حصة",
         "zh-CN": "员工：你将授课",
         "zh-TW": "員工：你將授課"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -44645,6 +44883,13 @@
         "ar-EG": "الفريق: أُلغيت حصة",
         "zh-CN": "员工：课程取消",
         "zh-TW": "員工：課程取消"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -45196,6 +45441,13 @@
         "ar-EG": "الفريق: بلا قاعدة أجر",
         "zh-CN": "员工：没有薪酬规则",
         "zh-TW": "員工：沒有薪酬規則"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {
@@ -46088,6 +46340,13 @@
           ],
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}"
         }
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       }
     },
     {
@@ -46101,6 +46360,13 @@
         "ar-EG": "صباح المدير",
         "zh-CN": "经理早报",
         "zh-TW": "經理早報"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
       },
       "locales": {
         "en-US": {

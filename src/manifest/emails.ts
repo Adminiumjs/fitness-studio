@@ -271,14 +271,18 @@ const OUR_GERMAN: [string, string][] = [
 function withdrawalNotice() {
   const foot = Object.fromEntries(LOCALES.map((tag) => [tag, "{{appName}} · {{practice.address|}} · {{practice.email|}}"]));
   const made = receiptTemplate({ key: templateKey("withdrawal_notice"), identity: IDENTITY, orderNumber: CONTRACT, footer: foot }) as unknown as { key: string; locales: Record<string, Letter> };
-  return { ...made, name: l(MAIL_KINDS.withdrawal_notice), locales: { ...made.locales, "en-US": say(made.locales["en-US"]!, OUR_ENGLISH), "de-DE": say(made.locales["de-DE"]!, OUR_GERMAN) } };
+  return { ...made, name: l(MAIL_KINDS.withdrawal_notice), brand: BRAND, locales: { ...made.locales, "en-US": say(made.locales["en-US"]!, OUR_ENGLISH), "de-DE": say(made.locales["de-DE"]!, OUR_GERMAN) } };
 }
+
+/** The studio's own name and address, its logo where Adminium has one, and Tempo's accent in place of Adminium's. */
+export const BRAND = { name: "", mark: "logo", accent: "#1f4e79", fromName: "", fromEmail: "" };
 
 export function emailTemplates() {
   return [
     ...OWN_KINDS.map((kind) => ({
       key: templateKey(kind),
       name: l(MAIL_KINDS[kind]),
+      brand: BRAND,
       ...(MUST_CARRY[kind] === undefined ? {} : { mustCarry: MUST_CARRY[kind] }),
       locales: Object.fromEntries(LOCALES.map((tag) => [tag, letter(kind, tag)])) as Record<string, Letter>,
     })),
