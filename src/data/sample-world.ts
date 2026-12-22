@@ -150,6 +150,11 @@ export class SampleWorld implements MemberPort {
   signInAs(id: string | null): void {
     this.who = id;
   }
+  /** The classes as the desk left them: taught, called off, moved. */
+  takeSessions(rows: readonly Row[]): void {
+    for (const r of rows) this.sessionRows.set(String(r["id"]), sessionOf(r));
+    this.recount();
+  }
   has(door: DoorId): boolean {
     return DOOR_IDS.includes(door) && !this.without.has(door);
   }
@@ -220,7 +225,7 @@ export class SampleWorld implements MemberPort {
     return this.waits.filter((w) => w.session === session && (w.state === "waiting" || w.state === "offered")).sort((a, b) => a.joinedAt.localeCompare(b.joinedAt));
   }
   /** Each class's places left and people waiting, counted again after a change. An open offer holds its place. */
-  private recount(only?: string): void {
+  recount(only?: string): void {
     const online = new Map((studio.sessions as { id: string; onlineCap: number }[]).map((s) => [s.id, s.onlineCap]));
     for (const [id, s] of this.sessionRows) {
       if (only !== undefined && id !== only) continue;
@@ -991,7 +996,7 @@ export class SampleWorld implements MemberPort {
 const HEALTH_FORM = { language: "en-US", intro: null, version: 1, questions: [{ id: "q1", kind: "long", label: "What should your instructor know?", help: null, required: false, choices: [], shownFor: null }] as HealthQuestion[] };
 
 /** A code for the sample's passes and links: made from what it is for, and no secret of anybody's. */
-function sampleCode(seed: string): string {
+export function sampleCode(seed: string): string {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let h = 2166136261;
   let out = "";

@@ -1,0 +1,20 @@
+{
+  "demo.note": "{studio} er fundet på til denne demo. Intet bliver sendt, og ingen betaler noget.",
+  "demo.screen.lena": "Lena · medlem",
+  "demo.screen.jana": "Jana · værge",
+  "demo.screen.desk": "Reception · hold",
+  "demo.screen.kiosk": "Check-in-tablet",
+  "demo.screen.anna": "Anna · instruktør",
+  "demo.screen.today": "I dag",
+  "demo.move.cancel": "Et medlem melder afbud til holdet kl. {time}",
+  "demo.move.pass": "Åbn hendes pas",
+  "demo.move.scan": "Vis Lenas pas",
+  "demo.move.taught": "Markér holdet kl. {time} som afholdt",
+  "demo.move.kids": "Book {class} til {child}",
+  "demo.clock.later": "{hours} timer senere",
+  "demo.clock.reset": "Tilbage til {when}",
+  "demo.told": "*Du er med: {title}, {when}, plads {spot}.* Et klip på {pack} er brugt, {left} tilbage.",
+  "demo.filled": "*{by} meldte sent afbud, og ventelisten fyldte pladsen.* {name} er booket på plads {spot} med {pack} ({left} tilbage) og har fået besked.",
+  "demo.filledPlain": "*{by} meldte sent afbud, og ventelisten fyldte pladsen.* {name} er booket på plads {spot} og har fået besked.",
+  "demo.spared": "{by} mister ikke noget og får ingen anmærkning, fordi pladsen blev fyldt."
+}

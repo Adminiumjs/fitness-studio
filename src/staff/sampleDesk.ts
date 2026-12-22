@@ -32,7 +32,16 @@ export interface SampleDeskOptions {
   /** The person's own locations, or null for all. */
   places: readonly string[] | null;
   who: string;
+  /** The packs, when several people's screens are open on one studio. */
+  held?: HeldPacks;
 }
+/** The packs people hold, and which pack or membership a booking spends. */
+export interface HeldPacks { packs: Pack[]; spends: Map<string, string> }
+export const heldPacks = (): HeldPacks => ({
+  packs: (studio.vouchers as unknown as { id: string; product: string; holder: string; earmarkedFor?: string; bought: string; usedEarlier: number; state: string }[])
+    .map((v) => ({ id: v.id, product: v.product, holder: v.holder, for: v.earmarkedFor ?? v.holder, usedEarlier: v.usedEarlier, bought: at(v.bought), ended: v.state === "ended" })),
+  spends: new Map((studio.bookings as unknown as { id: string; way: string; holdingRef?: string }[]).filter((b) => b.way === "pack" && b.holdingRef !== undefined).map((b) => [b.id, b.holdingRef!])),
+});
 
 export interface SampleDesk {
   desk: DeskDoors;
@@ -59,10 +68,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
   const setting = (c: string) => num(keep.setting(c)) ?? 0;
 
   // ── packs: Offers keeps them, so the sample does here ──
-  const packs: Pack[] = (studio.vouchers as unknown as { id: string; product: string; holder: string; earmarkedFor?: string; bought: string; usedEarlier: number; state: string }[])
-    .map((v) => ({ id: v.id, product: v.product, holder: v.holder, for: v.earmarkedFor ?? v.holder, usedEarlier: v.usedEarlier, bought: at(v.bought), ended: v.state === "ended" }));
-  /** Which pack or membership a booking spends. */
-  const spends = new Map<string, string>((studio.bookings as unknown as { id: string; way: string; holdingRef?: string }[]).filter((b) => b.way === "pack" && b.holdingRef !== undefined).map((b) => [b.id, b.holdingRef!]));
+  const { packs, spends } = options.held ?? heldPacks();
   const standing = (b: Row) => TAKES.includes(String(b["state"])) || (b["state"] === "late_cancelled" && !yes(b["refilled"]));
   const usesOf = (p: Pack) => keep.list("bookings").filter((b) => spends.get(String(b["id"])) === p.id && standing(b));
   const productOf = (p: Pack) => row("pack_products", p.product);
@@ -442,7 +448,11 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
       const late = b["state"] === "booked" && Date.parse(cutOff(b, s)) <= now();
       const spot = str(b["spot_id"]);
       keep.update("bookings", String(b["id"]), { state: b["state"] === "held" ? "lapsed" : late ? "late_cancelled" : "cancelled", ...(excused === true ? { excused: true } : {}) }, "owner");
-      if (moveOn(session, spot) !== null && late) keep.update("bookings", String(b["id"]), { refilled: true }, "owner");
+      if (moveOn(session, spot) !== null && late) {
+        keep.update("bookings", String(b["id"]), { refilled: true }, "owner");
+        // Filled in the same moment, so no fee is asked.
+        for (const f of keep.list("fees").filter((x) => x["booking_id"] === b["id"] && x["state"] === "waiting")) keep.remove("fees", String(f["id"]));
+      }
       return { late, gaveBack: num(b["gives_back"]) === 1 };
     }),
     moveSpot: door("book", ({ session, person, spot }: { session: string; person: string; spot: string }) => {

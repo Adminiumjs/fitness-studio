@@ -6,7 +6,7 @@
  * Each language has its own member, guardian and child. Nothing of the sample is used: a sample row sends no mail. `MAIL_OUT`
  * names a folder to write what was sent, to be read by a person.
  *
- * It runs where `contract.test.ts` runs and takes four ports from `MAIL_PORT_BASE` (5061).
+ * It runs where `contract.test.ts` runs and takes four ports from `MAIL_PORT_BASE` (5071).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +20,7 @@ import { inbox, joinOnDemo, signedIn, type Mail } from "../testing/member.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
-const PORT_BASE = Number(process.env["MAIL_PORT_BASE"] ?? 5061);
+const PORT_BASE = Number(process.env["MAIL_PORT_BASE"] ?? 5071);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const OUT = process.env["MAIL_OUT"];
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };

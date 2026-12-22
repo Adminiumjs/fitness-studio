@@ -16,7 +16,7 @@ import type { MemberPort } from "./data/port.ts";
 import { LanguageRoot } from "./i18n/index.tsx";
 import { browserLanguages, keptLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
 import { showStartupFailure } from "./startupFailure.ts";
-import { CONNECTED, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
+import { CONNECTED, DEMO, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { APP_KEY, SURFACE_NAV, SURFACE_PARAMS, type StaffView } from "./surface-nav.ts";
 
 const container = document.getElementById("root");
@@ -117,13 +117,7 @@ async function bootStaff(): Promise<void> {
   staff.set({ embedded: bridge.embedded });
   staff.subscribe(sync.reflect);
   const port = staff.get().port!;
-  // The studio's name and the locations they work at; without them the frame stands and says less.
-  await Promise.all([
-    port.me().role === "kiosk" ? undefined : port.rows("settings").then((rows) => staff.set({ studio: String(rows[0]?.["studio_name"] ?? "") })),
-    port.me().role === "kiosk" ? undefined : import("./staff/facts.ts").then(({ placesOf }) => placesOf(port)).then((places) => {
-      staff.set({ places, place: places.length > 1 ? null : (places[0]?.id ?? null) });
-    }),
-  ]).catch(() => undefined);
+  await (await import("./staff/enter.ts")).enter(port);
   render(<StaffApp />);
 }
 
@@ -131,7 +125,15 @@ const failed = (error: unknown) => {
   console.error(error);
   showStartupFailure(mount, "startup.title", typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null);
 };
+async function bootDemo(): Promise<void> {
+  await import("./styles/member.css");
+  const { DemoRoot, startDemo } = await import("./demo/boot.tsx");
+  await startDemo(dark() ? "dark" : "light");
+  render(<DemoRoot />);
+}
+
 // The sample build holds both sides: `?side=staff` opens the staff side.
-if (SURFACE_SIDE === "staff") void bootStaff().catch(failed);
+if (DEMO) void bootDemo().catch(failed);
+else if (SURFACE_SIDE === "staff") void bootStaff().catch(failed);
 else if (SAMPLE && new URLSearchParams(location.search).get("side") === "staff") void bootStaff().catch(failed);
 else if (HOSTED || CONNECTED || SAMPLE) void bootMember().catch(failed);
