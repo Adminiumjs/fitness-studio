@@ -12,7 +12,6 @@ import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 import { at, bool, choice, clientKey, copied, createdAt, date, decimal, fk, flag, id, int, longText, money, opt, setting, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Table } from "../columns.ts";
 import { GIFT_CARDS, PACKS } from "../add-ons.ts";
 import { MAIL_KINDS, TEXT_KINDS } from "../mail-kinds.ts";
-import { MORE_ROOM } from "../outbox-room.ts";
 
 const zero = (column: string) => ({ coalesce: [column, 0] });
 const eq = (column: string, value: string | number | boolean) => ({ eq: [column, value] });
@@ -295,7 +294,7 @@ export const MONEY_EVENTS: Table = table(
     text("currency", 3, "Currency", opt),
     choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
     int("counts_for", "Counts for", { ...opt, rules: { copy: { via: "payment_id", from: "counts_for" } } }),
-    ...(MORE_ROOM ? [fk("period_id", "membership_periods", "Membership payment", true, { rules: { copy: { via: "payment_id", from: "period_id" } } })] : []),
+    fk("period_id", "membership_periods", "Membership payment", true, { rules: { copy: { via: "payment_id", from: "period_id" } } }),
   ],
   { keep: KEPT_FOR_TAX },
 );

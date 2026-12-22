@@ -7,7 +7,6 @@
  * A child's membership is the child's: they are the member (`person_id`), and their guardian is who pays (`payer_id`).
  */
 import { at, bool, choice, createdAt, date, fk, id, int, money, opt, stampNow, table, text, KEPT_FOR_TAX, type Table } from "../columns.ts";
-import { MORE_ROOM } from "../outbox-room.ts";
 import { l } from "../labels.ts";
 
 export const PLAN_PERIODS = { day: "Daily", week: "Weekly", month: "Monthly", year: "Yearly" };
@@ -149,13 +148,10 @@ export const MEMBERSHIP_PERIODS: Table = table(
     money("due", "Still to pay", { default: 0 }),
     choice("state", "Payment state", PERIOD_STATES, { default: "due", tones: { due: "warn", paid: "pos", refunded: "neutral", disputed: "danger", void: "neutral" } }),
     text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "membership_id", from: "email", mode: "always" } } }),
-    ...(MORE_ROOM
-      ? [
-          text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
-          int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "money_events", via: "period_id", count: true, where: { column: "kind", eq: "dispute_lost" } } } }),
-          int("came_back", "The payment was taken back", { ...opt, rules: { formula: { if: [{ gt: ["returned", 0] }, 1, 0] }, announce: true } }),
-        ]
-      : []),
+    // Its bank took the payment back after it was paid: the mail about it hears the last of these.
+    text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
+    int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "money_events", via: "period_id", count: true, where: { column: "kind", eq: "dispute_lost" } } } }),
+    int("came_back", "The payment was taken back", { ...opt, rules: { formula: { if: [{ gt: ["returned", 0] }, 1, 0] }, announce: true } }),
     createdAt,
   ],
   { keyField: "ref", keep: KEPT_FOR_TAX },

@@ -4,9 +4,6 @@ A class studio on your own database, installed into [Adminium](https://adminium.
 martial arts and boutique gyms, with one or several locations. One studio, one app: the timetable members book from, and the
 screens the team works in.
 
-> **In development.** There is no release yet. Some of what the screens do waits for an Adminium release that can run it. Those
-> pages say so instead of pretending; the list, with what happens until then, is `src/manifest/pending.ts`.
-
 The sample is **Hafenlicht Studio**, a made-up studio in Hamburg with two locations.
 
 ## What it does
@@ -25,7 +22,7 @@ guardian their own children. Adminium holds the rules when a row is saved. A pag
 
 ## What it needs
 
-- Adminium **0.4.5** or later, on SQLite, PostgreSQL or MySQL.
+- Adminium **0.4.9** or later, on SQLite, PostgreSQL or MySQL.
 - E-mail set up in Adminium, for sign-in codes, bookings and receipts.
 - Nothing else. The add-ons below are offered at install:
 
@@ -33,6 +30,8 @@ guardian their own children. Adminium holds the rules when a row is saved. A pag
 |---|---|---|
 | **Offers & gift cards** | Class packs, intro offers, gift cards. | Memberships and single classes only. |
 | **Earnings** | Statements for freelance instructors, one line a class. | What a class pays is worked out and shown; paying is up to you. |
+| **Forms** | Optional health questions, read by whoever teaches a member's next class. | Nobody is asked about their health. |
+| **Holiday calendars** | Public holidays to copy into closed days. | Closed days are typed in. |
 | **Invoices** | Invoices and credit notes. | Adminium's own receipts. |
 | **Stripe**, **PayPal** | Paying online: cards, direct debit, PayPal. | The desk records transfers and receipts of your own till. |
 

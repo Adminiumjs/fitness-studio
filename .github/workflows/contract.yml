@@ -2,7 +2,7 @@
 #
 # Fitness Studio's own checks, beside `ci.yml`, which is the same file in every app and is never edited here.
 #
-#   the contract   `src/contract/contract.test.ts`: this repo's manifest and sample installed on a BUILT Adminium. One job
+#   the contract   `src/contract/`: this repo's manifest and sample installed on a BUILT Adminium, and its doors walked. One job
 #                  an engine, side by side: SQLite, PostgreSQL and MySQL do not wait for each other.
 #
 # Adminium is taken at `ADMINIUM_REF`, the release this version of the app asks for (manifest.json's floor). The checkout is
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.5
+  ADMINIUM_REF: v0.4.9
   # The add-ons the doors are walked with: Offers, Forms, the holiday calendars (`addOns.suggests` in manifest.json).
   ADD_ONS_REF: v1.0.56
 

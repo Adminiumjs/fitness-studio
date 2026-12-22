@@ -561,6 +561,9 @@ CREATE TABLE fitness_membership_periods (
   "due" NUMERIC(12, 2) NOT NULL DEFAULT 0,
   "state" TEXT NOT NULL DEFAULT 'due' CHECK ("state" IN ('due', 'paid', 'refunded', 'disputed', 'void')),
   "holder_email" VARCHAR(254),
+  "language" VARCHAR(16),
+  "returned" INTEGER NOT NULL DEFAULT 0,
+  "came_back" INTEGER,
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -880,7 +883,8 @@ CREATE TABLE fitness_money_events (
   "at" TIMESTAMPTZ NOT NULL,
   "currency" VARCHAR(3),
   "source" TEXT CHECK ("source" IN ('staff', 'member', 'app', 'auto', 'provider', 'dispute')),
-  "counts_for" INTEGER
+  "counts_for" INTEGER,
+  "period_id" INTEGER REFERENCES fitness_membership_periods (id)
 );
 
 CREATE TABLE fitness_withdrawals (
@@ -939,7 +943,7 @@ CREATE TABLE fitness_serious_requests (
 
 CREATE TABLE fitness_outbox (
   id SERIAL PRIMARY KEY,
-  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'purchase_link', 'receipt', 'owed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'proof_link', 'house_rules', 'child_added', 'guardian_confirm', 'link_asked', 'of_age_asked', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
+  "kind" TEXT NOT NULL CHECK ("kind" IN ('booked', 'reminder', 'booking_cancelled', 'late_cancel', 'no_show', 'class_cancelled', 'class_moved', 'substitute', 'list_joined', 'list_booked', 'list_offer', 'list_skipped', 'list_closed', 'blocked', 'fee', 'fee_waived', 'purchase_link', 'receipt', 'owed', 'debit_failed', 'withdrawal', 'withdrawal_notice', 'first_visit', 'member_welcome', 'member_failed', 'member_lapsed', 'member_ending', 'member_ended', 'pause_fee', 'pause_booked', 'pause_ending', 'resumed', 'proof_link', 'house_rules', 'child_added', 'guardian_confirm', 'link_asked', 'of_age_asked', 'came_of_age', 'staff_substitute', 'staff_cancelled', 'staff_no_pay_rule', 'reminder_text', 'list_booked_text', 'list_offer_text', 'class_cancelled_text')),
   "person_id" INTEGER REFERENCES fitness_people (id),
   "booking_id" INTEGER REFERENCES fitness_bookings (id),
   "waiting_id" INTEGER REFERENCES fitness_waiting_list (id),
@@ -1101,6 +1105,7 @@ CREATE INDEX idx_payments_fee_id ON fitness_payments ("fee_id");
 CREATE INDEX idx_payments_pause_id ON fitness_payments ("pause_id");
 CREATE INDEX idx_payments_owed_id ON fitness_payments ("owed_id");
 CREATE INDEX idx_money_events_payment_id ON fitness_money_events ("payment_id");
+CREATE INDEX idx_money_events_period_id ON fitness_money_events ("period_id");
 CREATE INDEX idx_withdrawals_order_id ON fitness_withdrawals ("order_id");
 CREATE INDEX idx_withdrawals_person_id ON fitness_withdrawals ("person_id");
 CREATE INDEX idx_withdrawal_notices_order_id ON fitness_withdrawal_notices ("order_id");

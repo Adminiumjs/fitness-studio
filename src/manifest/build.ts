@@ -24,7 +24,7 @@ import { TEXT_REPLIES, textTemplates } from "./texts.ts";
 export const KEY = "fitness";
 export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.5";
+export const MIN_ADMINIUM = "0.4.9";
 
 /** What a studio's own skin package is written for: `public/skin-contract.json`, served beside the member side's page. */
 export const SKIN_CONTRACT = "1.0";

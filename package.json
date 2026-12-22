@@ -22,9 +22,9 @@
     "sample": "vite-node db/write-sample.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "0.4.5",
-    "@adminiumjs/public-client": "0.4.5",
-    "@adminiumjs/skin-kit": "0.4.5",
+    "@adminiumjs/legal-kit": "0.4.9",
+    "@adminiumjs/public-client": "0.4.9",
+    "@adminiumjs/skin-kit": "0.4.9",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.462.0",
     "qrcode-generator": "2.0.4",
@@ -32,8 +32,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adminiumjs/app-kit": "0.4.5",
-    "@adminiumjs/manifest": "0.4.5",
+    "@adminiumjs/app-kit": "0.4.9",
+    "@adminiumjs/manifest": "0.4.9",
     "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.62.1",
     "@types/node": "^26.1.2",

@@ -15,7 +15,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { KEY } from "../manifest/build.ts";
 import { MAIL_KINDS, TEXT_KINDS, type MailKind } from "../manifest/mail-kinds.ts";
-import { MORE_ROOM } from "../manifest/outbox-room.ts";
 import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
 import { inbox, joinOnDemo, signedIn, type Mail } from "../testing/member.ts";
 
@@ -334,12 +333,10 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         await act("rehearse", { step: "service-gives-up" });
         await told("member_lapsed");
         await act("rehearse", { step: "pay-outstanding" });
-        if (MORE_ROOM) {
-          const period = await until(async () => (await rows("membership_periods")).find((x) => String(x["membership_id"]) === String(m["id"]) && x["state"] === "paid"), "a paid period", 60_000, 1_000);
-          const paid = await make("payments", { period_id: period["id"], amount: 89, method: "bank", paid_at: iso(0) });
-          await make("money_events", { payment_id: paid["id"], ref: `lost-${lang}`, kind: "dispute_lost", amount: 89, at: iso(0) });
-          await sent("debit_failed", period, "period_id", ADMIN.email, lang);
-        }
+        const period = await until(async () => (await rows("membership_periods")).find((x) => String(x["membership_id"]) === String(m["id"]) && x["state"] === "paid"), "a paid period", 60_000, 1_000);
+        const paid = await make("payments", { period_id: period["id"], amount: 89, method: "bank", paid_at: iso(0) });
+        await make("money_events", { payment_id: paid["id"], ref: `lost-${lang}`, kind: "dispute_lost", amount: 89, at: iso(0) });
+        await sent("debit_failed", period, "period_id", ADMIN.email, lang);
         // Asked by letter: where to send a document, and never the reason. Nothing goes once it is decided.
         await act("action", { action: "record-cancel", receivedAt: new Date().toISOString(), kind: "extraordinary", reason: "My knee is broken.", endsOn: null, locale: lang });
         const request = await until(async () => (await rows("serious_requests")).find((r) => String(r["membership_id"]) === String(m["id"])), "the request", 60_000, 500);

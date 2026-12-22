@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.5",
+    "minAdminiumVersion": "0.4.9",
     "engines": [
       "sqlite",
       "postgres",
@@ -10545,6 +10545,85 @@
             }
           },
           {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "language",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "returned",
+            "type": "int",
+            "label": {
+              "en-US": "Taken back by the bank",
+              "de-DE": "Von der Bank zurückgebucht",
+              "fr-FR": "Repris par la banque",
+              "da-DK": "Ført tilbage af banken",
+              "cs-CZ": "Vráceno bankou",
+              "ar-EG": "استرده المصرف",
+              "zh-CN": "银行已退回",
+              "zh-TW": "銀行已退回"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "money_events",
+                "via": "period_id",
+                "count": true,
+                "where": {
+                  "column": "kind",
+                  "eq": "dispute_lost"
+                }
+              }
+            }
+          },
+          {
+            "ref": "came_back",
+            "type": "int",
+            "label": {
+              "en-US": "The payment was taken back",
+              "de-DE": "Die Zahlung wurde zurückgebucht",
+              "fr-FR": "Le paiement a été repris",
+              "da-DK": "Betalingen blev ført tilbage",
+              "cs-CZ": "Platba byla vrácena",
+              "ar-EG": "استُردت الدفعة",
+              "zh-CN": "付款已退回",
+              "zh-TW": "付款已退回"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "returned",
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              },
+              "announce": true
+            }
+          },
+          {
             "ref": "created_at",
             "type": "timestamptz",
             "role": "created_at",
@@ -19519,6 +19598,28 @@
                 "from": "counts_for"
               }
             }
+          },
+          {
+            "ref": "period_id",
+            "type": "fk",
+            "references": "membership_periods",
+            "label": {
+              "en-US": "Membership payment",
+              "de-DE": "Mitgliedschaftszahlung",
+              "fr-FR": "Paiement d'abonnement",
+              "da-DK": "Medlemskabsbetaling",
+              "cs-CZ": "Platba za členství",
+              "ar-EG": "دفعة العضوية",
+              "zh-CN": "会员付款",
+              "zh-TW": "會員方案付款"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "payment_id",
+                "from": "period_id"
+              }
+            }
           }
         ],
         "keep": {
@@ -19532,6 +19633,9 @@
               "on": "counts_for",
               "user": "user_id"
             }
+          },
+          {
+            "via": "period_id"
           }
         ]
       },
@@ -20347,6 +20451,7 @@
               "purchase_link",
               "receipt",
               "owed",
+              "debit_failed",
               "withdrawal",
               "withdrawal_notice",
               "first_visit",
@@ -20576,6 +20681,16 @@
                     "ar-EG": "أُعيدت الدفعة",
                     "zh-CN": "付款被退回",
                     "zh-TW": "付款被退回"
+                  },
+                  "debit_failed": {
+                    "en-US": "Payment taken back by the bank",
+                    "de-DE": "Zahlung von der Bank zurückgebucht",
+                    "fr-FR": "Paiement repris par la banque",
+                    "da-DK": "Betaling ført tilbage af banken",
+                    "cs-CZ": "Platba vrácená bankou",
+                    "ar-EG": "دفعة استردها المصرف",
+                    "zh-CN": "银行退回的付款",
+                    "zh-TW": "銀行退回的付款"
                   },
                   "withdrawal": {
                     "en-US": "Withdrawal received",
@@ -27575,6 +27690,7 @@
       "returned": "withdrawal_id",
       "withdrawal": "notice_id",
       "membership": "membership_id",
+      "period": "period_id",
       "rules": "rules_id",
       "guardian_link": "link_id",
       "request": "request_id",
@@ -27620,6 +27736,7 @@
       "purchase_link": "fitness-purchase-link",
       "receipt": "fitness-receipt",
       "owed": "fitness-owed",
+      "debit_failed": "fitness-debit-failed",
       "withdrawal": "fitness-withdrawal",
       "withdrawal_notice": "fitness-withdrawal-notice",
       "first_visit": "fitness-first-visit",
@@ -27673,6 +27790,7 @@
       "purchase_link": "service",
       "receipt": "service",
       "owed": "service",
+      "debit_failed": "service",
       "withdrawal": "service",
       "withdrawal_notice": "service",
       "first_visit": "marketing",
@@ -29396,6 +29514,19 @@
             "reason": "no-longer-needed"
           }
         ]
+      },
+      {
+        "kind": "debit_failed",
+        "link": "period_id",
+        "onChange": {
+          "table": "membership_periods",
+          "column": "came_back",
+          "to": 1
+        },
+        "recipient": {
+          "column": "holder_email",
+          "language": "language"
+        }
       },
       {
         "kind": "reminder_text",
@@ -48040,6 +48171,276 @@
                   "只有工作室負責人能看到它，工作室作出決定後即刪除。請不要透過電子郵件傳送。"
                 ],
                 "tone": "muted"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此郵件，是因為你在{{appName}}有帳戶。"
+        }
+      }
+    },
+    {
+      "key": "fitness-debit-failed",
+      "name": {
+        "en-US": "Payment taken back by the bank",
+        "de-DE": "Zahlung von der Bank zurückgebucht",
+        "fr-FR": "Paiement repris par la banque",
+        "da-DK": "Betaling ført tilbage af banken",
+        "cs-CZ": "Platba vrácená bankou",
+        "ar-EG": "دفعة استردها المصرف",
+        "zh-CN": "银行退回的付款",
+        "zh-TW": "銀行退回的付款"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your bank took back a payment for {{period.plan_name}}",
+          "preheader": "You don’t have to do anything yet.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your bank took back a payment"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Your bank took back the payment of {{period.amount.money}} for {{period.plan_name}}. The studio writes to you if anything is still open."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open my membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Deine Bank hat eine Zahlung für {{period.plan_name}} zurückgebucht",
+          "preheader": "Du musst noch nichts tun.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Deine Bank hat eine Zahlung zurückgebucht"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Deine Bank hat die Zahlung von {{period.amount.money}} für {{period.plan_name}} zurückgebucht. Das Studio schreibt dir, falls noch etwas offen ist."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Meine Mitgliedschaft öffnen",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast."
+        },
+        "fr-FR": {
+          "subject": "Votre banque a repris un paiement pour {{period.plan_name}}",
+          "preheader": "Vous n’avez rien à faire pour l’instant.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Votre banque a repris un paiement"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Votre banque a repris le paiement de {{period.amount.money}} pour {{period.plan_name}}. Le studio vous écrit s’il reste quelque chose à payer."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ouvrir mon abonnement",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nVous recevez cet e-mail parce que vous avez un compte chez {{appName}}."
+        },
+        "da-DK": {
+          "subject": "Din bank har ført en betaling for {{period.plan_name}} tilbage",
+          "preheader": "Du skal ikke gøre noget endnu.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Din bank har ført en betaling tilbage"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Din bank har ført betalingen på {{period.amount.money}} for {{period.plan_name}} tilbage. Studiet skriver til dig, hvis der stadig mangler noget."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Åbn mit medlemskab",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu får denne e-mail, fordi du har en konto hos {{appName}}."
+        },
+        "cs-CZ": {
+          "subject": "Vaše banka vrátila platbu za {{period.plan_name}}",
+          "preheader": "Zatím nemusíte nic dělat.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vaše banka vrátila platbu"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vaše banka vrátila platbu {{period.amount.money}} za {{period.plan_name}}. Studio vám napíše, pokud ještě něco zbývá."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Otevřít mé členství",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet ve studiu {{appName}}."
+        },
+        "ar-EG": {
+          "subject": "استرد مصرفك دفعة تخص {{period.plan_name}}",
+          "preheader": "لا حاجة إلى فعل شيء الآن.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "استرد مصرفك دفعة"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "استرد مصرفك دفعة {{period.amount.money}} الخاصة بـ {{period.plan_name}}. سيكتب لك الاستوديو إن بقي شيء مستحق."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "افتح عضويتي",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا لدى {{appName}}."
+        },
+        "zh-CN": {
+          "subject": "你的银行退回了{{period.plan_name}}的一笔付款",
+          "preheader": "你暂时无需操作。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你的银行退回了一笔付款"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你的银行退回了{{period.plan_name}}的 {{period.amount.money}} 付款。如仍有未付款项，工作室会写信告知。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "打开我的会籍",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此邮件，是因为你在{{appName}}有账户。"
+        },
+        "zh-TW": {
+          "subject": "你的銀行退回了{{period.plan_name}}的一筆付款",
+          "preheader": "你暫時無需操作。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "你的銀行退回了一筆付款"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你的銀行退回了{{period.plan_name}}的 {{period.amount.money}} 付款。如仍有未付款項，工作室會寫信告知。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "開啟我的會籍",
+                "url": "{{booking_url}}membership"
               }
             }
           ],

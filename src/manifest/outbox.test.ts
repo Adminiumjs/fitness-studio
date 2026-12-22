@@ -8,8 +8,7 @@ import { LOCALES } from "./labels.ts";
 import { MAIL_KINDS, TEXT_KINDS } from "./mail-kinds.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
 import { MAIL_GAPS, MAIL_WAITS } from "./outbox-waits.ts";
-import { MORE_ROOM, OUTBOX_ROOM } from "./outbox-room.ts";
-import { OUTBOX_WORD, PRODUCERS, WITH_ROOM } from "./outbox.ts";
+import { OUTBOX_WORD, PRODUCERS } from "./outbox.ts";
 import { PENDING } from "./pending.ts";
 import { SURFACE_NAV, SURFACE_PARAMS } from "../surface-nav.ts";
 import { textTemplates } from "./texts.ts";
@@ -27,8 +26,7 @@ describe("what is sent", () => {
     const kinds = [...Object.keys(MAIL_KINDS), ...Object.keys(TEXT_KINDS)];
     expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(kinds));
     expect([...templates.map((t) => t.key), ...textTemplates().map((t) => t.key)].sort()).toEqual(Object.values(OUTBOX_WORD.kinds).sort());
-    expect(PRODUCERS.length).toBeLessThanOrEqual(OUTBOX_ROOM);
-    expect(PRODUCERS.length + (MORE_ROOM ? 0 : WITH_ROOM.length)).toBeLessThanOrEqual(96);
+    expect(PRODUCERS.length).toBeLessThanOrEqual(96);
   });
   it("names no kind that waits, and each that waits says for what", () => {
     for (const w of MAIL_WAITS) {
