@@ -117,8 +117,19 @@ describe("withdrawing", () => {
     const { page, world } = await openMember("withdraw", { as: "lena" });
     await press(control(page, "Confirm withdrawal"));
     const text = textOf(main(page));
-    for (const words of ["We received your withdrawalThu 15 Oct, 15:40", "Classes used3 of 10", "Refund€154.00 = €220.00 × 7/10", "A copy went to l…@example.com."]) expect(text).toContain(words);
+    for (const words of ["We received your withdrawalThu 15 Oct, 15:40", "Classes used1 of 10", "Refund€198.00 = €220.00 × 9/10", "A copy went to l…@example.com."]) expect(text).toContain(words);
     expect((await world.wallet()).withdrawals.length).toBe(1);
+  });
+  it("a membership: what is booked with it goes, and the days until today are the most it costs", async () => {
+    const { page } = await openMember("withdraw", {
+      as: "lena",
+      prepare: (world) => {
+        const packs = world.withdrawable.bind(world);
+        world.withdrawable = async () => (await packs()).map((w) => ({ ...w, kind: "membership" as const }));
+      },
+    });
+    expect(textOf(main(page))).toContain("Classes you have booked with it that haven’t begun are cancelled.");
+    expect(textOf(main(page))).toContain("At most, you pay for the days until today.");
   });
   it("says that what is booked ahead goes with it, and why it wasn't made when it wasn't", async () => {
     const { page, world } = await openMember("withdraw", { as: "lena" });

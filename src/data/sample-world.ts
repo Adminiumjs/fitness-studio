@@ -871,17 +871,27 @@ export class SampleWorld implements MemberPort {
       ...wallet.packs.filter((p) => p.withdrawUntil !== null).map((p): Withdrawable => ({ kind: "pack", id: p.id, name: p.forName === null ? p.name : `${p.name} · ${p.forName}`, madeAt: p.boughtAt, price: this.product(this.packs.find((x) => x.id === p.id)!.product).price, until: p.withdrawUntil! })),
     ];
   }
+  /** What is booked ahead with something withdrawn from goes, and a late cancel ahead counts for nothing. */
+  private clearAhead(held: string): void {
+    for (const b of this.made)
+      if (b.with === held && (b.state === "booked" || b.state === "late_cancelled") && !this.past(this.session(b.session).startsAt)) {
+        b.state = "cancelled";
+        this.recount(b.session);
+      }
+  }
   async withdraw(what: Withdrawable, _name: string, email: string): Promise<WithdrawReceipt> {
     const me = this.self;
     if (what.kind === "membership") {
       const m = this.mine(what.id);
       m.state = "ended";
       m.endsOn = this.today;
+      this.clearAhead(m.id);
       return { receivedAt: this.moment, what: this.plan(m.plan).name, used: null, of: null, paid: null, refund: null, sentTo: masked(email) };
     }
     const pack = this.packs.find((p) => p.id === what.id && p.holder === me);
     if (pack === undefined) throw new Refused({ why: "ask" });
     const product = this.product(pack.product);
+    this.clearAhead(pack.id);
     const used = this.used(pack);
     const refund = Math.round((product.price * (product.classes - used) * 100) / product.classes) / 100;
     pack.endedAt = this.moment;

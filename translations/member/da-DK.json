@@ -781,8 +781,10 @@
   "back.often": "Det er sendt for mange gange herfra. Prøv igen senere, eller skriv til {email}: en e-mail gælder også.",
   "back.oftenPlain": "Det er sendt for mange gange herfra. Prøv igen senere.",
   "back.other": "Min aftale er her ikke",
-  "back.cancels": "Hold, du har booket med den, og som ikke er begyndt, bliver aflyst for dig. Du betaler kun for dem, du har brugt.",
+  "back.cancels": "Hold, du har booket med den, og som ikke er begyndt, bliver aflyst for dig.",
   "back.busy": "Den bliver brugt lige nu, så fortrydelsen er ikke sket endnu. Tryk igen om et øjeblik.",
   "back.already": "Du har allerede fortrudt denne aftale. Du finder den under Medlemskab.",
-  "back.closed": "Du kan ikke fortryde længere: De 14 dage er gået, eller alle hold er brugt."
+  "back.closed": "Du kan ikke fortryde længere: De 14 dage er gået, eller alle hold er brugt.",
+  "back.paysPack": "Du betaler kun for de hold, du har brugt.",
+  "back.paysDays": "Du betaler højst for dagene til og med i dag."
 }
