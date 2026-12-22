@@ -915,6 +915,19 @@
   padding: 4px 12px 14px;
 }
 
+/* A phone has no room beside a long title: who to ask goes below it. */
+@media (max-width: 600px) {
+  .fs .s-point summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    gap: 6px 10px;
+  }
+  .fs .s-point summary > svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
 .fs .s-point dt {
   color: var(--fg-subtle);
   font-size: 13px;
@@ -965,6 +978,12 @@
   gap: 10px;
   padding: 12px 0;
   background: var(--bg);
+}
+
+@media (max-width: 600px) {
+  .fs .s-savebar > :first-child {
+    flex-basis: 100%;
+  }
 }
 
 @media (max-width: 1023px) {
