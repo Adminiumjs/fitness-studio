@@ -41162,7 +41162,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|Gift card}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -41372,7 +41372,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|Geschenkkarte}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -41582,7 +41582,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|Carte cadeau}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -41792,7 +41792,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|Gavekort}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -42002,7 +42002,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|Dárková karta}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -42212,7 +42212,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|بطاقة هدية}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -42422,7 +42422,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|礼品卡}}",
                   "amount": "{{row.amount.money}}"
                 }
               }
@@ -42632,7 +42632,7 @@
                   "limit": 20
                 },
                 "row": {
-                  "title": "{{row.name}}",
+                  "title": "{{row.name|禮品卡}}",
                   "amount": "{{row.amount.money}}"
                 }
               }

@@ -11,7 +11,7 @@
 export const EN_US = {
   label: {
     who: "For", when: "When", where: "Where", address: "Address", teacher: "With", spot: "Spot", way: "Booked with", free: "Free to cancel until",
-    before: "Before", now: "Now", stops: "The list stops", cls: "Class", toPay: "To pay", total: "Total", vat: "VAT included", paid: "Paid", price: "Price", term: "Total for the minimum term", joining: "Joining fee",
+    before: "Before", now: "Now", stops: "The list stops", cls: "Class", toPay: "To pay", total: "Total", vat: "VAT included", paid: "Paid", gift: "Gift card", price: "Price", term: "Total for the minimum term", joining: "Joining fee",
     paidTo: "Paid up to", from: "From", until: "Until", received: "Received", used: "Classes used", refund: "You get back", by: "At the latest by", debit: "Returned debit",
     bank: "Charged to us by your bank", earlyUse: "Use before the 14 days are over", earlyStart: "Start before the 14 days are over", booked: "Booked",
     payHow: "Please ask the studio how to pay.",

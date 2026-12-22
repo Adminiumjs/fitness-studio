@@ -303,7 +303,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         expect(receipt.text).toMatch(de ? /35,13\s€/ : /€35\.13/);
         expect(receipt.text).toContain(new Intl.DateTimeFormat(lang, { month: "long", timeZone: "Europe/Berlin" }).format());
         // Paid by its link, with a gift card on it: the same facts.
-        await make("order_lines", { order_id: ready["id"], kind: "gift_card", gift_amount: 50, name: de ? "Geschenkkarte" : "Gift card" });
+        await make("order_lines", { order_id: ready["id"], kind: "gift_card", gift_amount: 50 });
         await make("payments", { order_id: ready["id"], amount: 50, method: "card", paid_at: iso(0) });
         await set("orders", ready["id"], { state: "paid" });
         const gift = await sent("receipt", ready, "order_id", memberAt, lang, String(ready["ref"]));

@@ -115,7 +115,8 @@ describe("the receipt of a purchase", () => {
   it("says what was bought, the total, the VAT in it, and how and when it was paid, in every language", () => {
     for (const tag of LOCALES) {
       const said = JSON.stringify(templates.find((t) => t.key === "fitness-receipt")!.locales[tag]!.blocks);
-      for (const fact of ["row.name", "order.total.money", "order.vat.money", "order.vat_rate.percent", "row.method.label", "row.paid_at.date", "order.ref"]) expect(said, `${tag} ${fact}`).toContain(`{{${fact}}}`);
+      expect(said, tag).toMatch(/\{\{row\.name\|[^{}|]+\}\}/);
+      for (const fact of ["order.total.money", "order.vat.money", "order.vat_rate.percent", "row.method.label", "row.paid_at.date", "order.ref"]) expect(said, `${tag} ${fact}`).toContain(`{{${fact}}}`);
     }
   });
   it("is the only one: Adminium sends its own for everything else that is paid, never for an order", () => {

@@ -187,7 +187,8 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
       return [
         heading,
         body(),
-        { block: "email.rows", id: "lines", data: { from: { link: "order", table: "order_lines", via: "order_id", orderBy: "id", limit: 20 }, row: { title: "{{row.name}}", amount: "{{row.amount.money}}" } } },
+        // A pack by its name; a gift card has none.
+        { block: "email.rows", id: "lines", data: { from: { link: "order", table: "order_lines", via: "order_id", orderBy: "id", limit: 20 }, row: { title: `{{row.name|${n.gift}}}`, amount: "{{row.amount.money}}" } } },
         lines("total", [n.total, "{{order.total.money}}"]),
         when("order.vat", lines("vat", [`${n.vat} ({{order.vat_rate.percent}})`, "{{order.vat.money}}"])),
         // How it was paid and when, one row a payment.
