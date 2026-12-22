@@ -37401,7 +37401,7 @@
               "id": "button",
               "data": {
                 "label": "Take the place",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37456,7 +37456,7 @@
               "id": "button",
               "data": {
                 "label": "Platz nehmen",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37511,7 +37511,7 @@
               "id": "button",
               "data": {
                 "label": "Prendre la place",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37566,7 +37566,7 @@
               "id": "button",
               "data": {
                 "label": "Tag pladsen",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37621,7 +37621,7 @@
               "id": "button",
               "data": {
                 "label": "Vzít si místo",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37676,7 +37676,7 @@
               "id": "button",
               "data": {
                 "label": "خذ المكان",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37731,7 +37731,7 @@
               "id": "button",
               "data": {
                 "label": "领取名额",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],
@@ -37786,7 +37786,7 @@
               "id": "button",
               "data": {
                 "label": "領取名額",
-                "url": "{{booking_url}}classes"
+                "url": "{{booking_url}}claim/{{session.id}}"
               }
             }
           ],

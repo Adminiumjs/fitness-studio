@@ -89,7 +89,7 @@ describe("what it says", () => {
     for (const t of templates) for (const b of t.locales["en-US"]!.blocks.filter((x) => x.block === "email.button")) {
       const url = String(b.data["url"]);
       if (url === "{{pay_url}}") continue;
-      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace(/\/(l-)?\{\{(order|request)\.id\}\}$/, "")}`;
+      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace(/\/(l-)?\{\{(order|request|session)\.id\}\}$/, "")}`;
       expect(paths, `${t.key}: ${url}`).toContain(at);
     }
   });

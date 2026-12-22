@@ -172,7 +172,7 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     case "list_booked":
       return [heading, body(), ...bookingFacts, lines("way", [n.way, "{{booking.way.label}}"]), ...freeUntil, mine];
     case "list_offer":
-      return [heading, waitingFacts, body(), button(w.button.claim, page("classes"))];
+      return [heading, waitingFacts, body(), button(w.button.claim, page("claim/{{session.id}}"))];
     case "list_skipped":
       return [heading, waitingFacts, body(), timetable];
     case "list_closed":

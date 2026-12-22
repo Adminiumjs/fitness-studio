@@ -40,6 +40,8 @@ const day = (n: number) => iso(n * 24).slice(0, 10);
 const withoutDoors = (manifest: Row): void => {
   for (const t of (manifest["requiredSchema"] as { tables: Row[] }).tables) delete t["book"];
   for (const e of manifest["publicAccess"] as Row[]) delete e["book"];
+  // A payment the bank takes back is never rehearsed: Adminium writes that row for real money alone.
+  for (const p of (manifest["payments"] as { payables: { payments: Row }[] }).payables) delete p.payments["events"];
   for (const m of manifest["memberships"] as (Row & { plans: Row })[]) { delete m["pauses"]; delete m.plans["memberPause"]; }
 };
 
@@ -268,7 +270,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         const place = await make("waiting_list", { session_id: s["id"], person_id: c.member["id"], booked_by_id: c.member["id"] });
         await sent("list_joined", place, "waiting_id", memberAt, lang);
         await set("waiting_list", place["id"], { state: "offered", offer_until: iso(1) });
-        await sent("list_offer", place, "waiting_id", memberAt, lang);
+        expect((await sent("list_offer", place, "waiting_id", memberAt, lang)).text).toContain(`/claim/${String(place["session_id"])}`);
         await set("waiting_list", place["id"], { state: "waiting" });
         await set("waiting_list", place["id"], { passed_at: iso(0), why: "owes" });
         await sent("list_skipped", place, "waiting_id", memberAt, lang);
@@ -333,9 +335,10 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         await told("member_lapsed");
         await act("rehearse", { step: "pay-outstanding" });
         if (MORE_ROOM) {
-          await act("rehearse", { step: "dispute" });
-          const taken = await until(async () => (await rows("membership_periods")).find((p) => String(p["membership_id"]) === String(m["id"]) && Number(p["came_back"]) === 1), "the payment taken back", 60_000, 1_000);
-          await sent("debit_failed", taken, "period_id", ADMIN.email, lang);
+          const period = await until(async () => (await rows("membership_periods")).find((x) => String(x["membership_id"]) === String(m["id"]) && x["state"] === "paid"), "a paid period", 60_000, 1_000);
+          const paid = await make("payments", { period_id: period["id"], amount: 89, method: "bank", paid_at: iso(0) });
+          await make("money_events", { payment_id: paid["id"], ref: `lost-${lang}`, kind: "dispute_lost", amount: 89, at: iso(0) });
+          await sent("debit_failed", period, "period_id", ADMIN.email, lang);
         }
         // Asked by letter: where to send a document, and never the reason. Nothing goes once it is decided.
         await act("action", { action: "record-cancel", receivedAt: new Date().toISOString(), kind: "extraordinary", reason: "My knee is broken.", endsOn: null, locale: lang });
