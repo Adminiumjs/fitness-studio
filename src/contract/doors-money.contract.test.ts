@@ -188,7 +188,7 @@ describe.skipIf(why !== null)(`what comes back${why === null ? ` (${serverVersio
         const plain = await make("class_types", { name: "Old Kids Dance" });
         expect((await move("class_types", plain["id"], { kind: "kids" })).status).toBe(422);
         // As an update finds one: a children's class of a kind with no ages.
-        const s = await klass({ class_type_id: plain["id"], kind: "kids" });
+        const s = await klass({ class_type_id: plain["id"], kind: "kids", at: now() + 3 * DAY });
         expect([(await row("sessions", s["id"]))["kind"], Number((await row("sessions", s["id"]))["open_online"])]).toEqual(["kids", 0]);
         const [adult, jana] = [await member("Udo Fremd", {}, true), await member("Jana Eltern", {}, true)];
         await jana.port.addChild("Pia Eltern", "2019-05-02");
