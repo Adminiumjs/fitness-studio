@@ -19,14 +19,14 @@ import { PackSheet } from "./prices/PackSheet.tsx";
 import { PlanSheet } from "./prices/PlanSheet.tsx";
 import { PriceChange } from "./prices/PriceChange.tsx";
 
-export interface Shelf { house: House; plans: Row[]; planKinds: Row[]; planPlaces: Row[]; packs: Row[]; packPlaces: Row[]; groups: Row[]; drops: Row[]; changes: PriceAnswers[] }
+export interface Shelf { house: House; plans: Row[]; planKinds: Row[]; planPlaces: Row[]; packs: Row[]; packPlaces: Row[]; groups: Row[]; drops: Row[] }
 const sorted = (rows: Row[], by: string) => [...rows].sort((a, b) => (num(a[by]) ?? 0) - (num(b[by]) ?? 0));
 
 const shelfOf = async (port: StaffPort): Promise<Shelf> => {
-  const [house, plans, planKinds, planPlaces, packs, packPlaces, groups, drops, changes] = await Promise.all([
-    houseOf(port), port.rows("membership_plans"), port.rows("plan_class_types"), port.rows("plan_locations"), port.rows("pack_products"), port.rows("pack_product_locations"), port.rows("class_groups"), port.rows("drop_ins"), port.me().role === "owner" ? port.desk.priceChanges() : [],
+  const [house, plans, planKinds, planPlaces, packs, packPlaces, groups, drops] = await Promise.all([
+    houseOf(port), port.rows("membership_plans"), port.rows("plan_class_types"), port.rows("plan_locations"), port.rows("pack_products"), port.rows("pack_product_locations"), port.rows("class_groups"), port.rows("drop_ins"),
   ]);
-  return { house, plans: sorted(plans, "sort"), planKinds, planPlaces, packs: sorted(packs, "position"), packPlaces, groups: sorted(groups, "position"), drops: sorted(drops, "position"), changes };
+  return { house, plans: sorted(plans, "sort"), planKinds, planPlaces, packs: sorted(packs, "position"), packPlaces, groups: sorted(groups, "position"), drops: sorted(drops, "position") };
 };
 /** Months a pack lasts, where its days come to whole ones. */
 export const monthsOf = (days: number): number | null => { const n = Math.round(days / 30.4375); return n >= 1 && Math.abs(days - n * 30.4375) < 3 ? n : null; };
@@ -39,10 +39,14 @@ export default function Prices({ port, rest }: ScreenProps) {
   const f = useFormat();
   const place = useStaff((s) => s.place);
   const read = useRead(() => shelfOf(port), [port]);
+  // Asked of each membership concerned: it may take a while, and the prices don't wait for it.
+  const asked = useRead(async () => (port.me().role === "owner" ? port.desk.priceChanges() : []), [port]);
+  const changes: PriceAnswers[] = asked.status === "ready" ? asked.value : [];
   const [open, setOpen] = useState<Open>(null);
   const d = read.status === "ready" ? read.value : null;
-  const change = d === null || rest === null ? undefined : d.changes.find((c) => c.plan === rest);
+  const change = rest === null ? undefined : changes.find((c) => c.plan === rest);
   if (d !== null && change !== undefined) return <PriceChange port={port} change={change} plan={d.plans.find((p) => String(p["id"]) === change.plan) ?? null} house={d.house} />;
+  if (rest !== null && asked.status !== "ready") return <Page title={t("staffnav.prices")}><Pending read={asked} /></Page>;
   if (d === null) return <Page title={t("staffnav.prices")}><Pending read={read} /></Page>;
   const edits = port.me().can("membership_plans", "update");
   const at = (rows: Row[], column: string, id: unknown) => rows.filter((r) => String(r[column]) === String(id)).map((r) => String(r["location_id"]));
@@ -91,9 +95,9 @@ export default function Prices({ port, rest }: ScreenProps) {
           <p className="tiny">{t("pack.runs")}</p>
         </Panel>
         <Stack>
-          {d.changes.length > 0 ? (
+          {changes.length > 0 ? (
             <Panel title={t("newprice.title")}>
-              {d.changes.map((c) => { const n = (a: string) => c.answers.filter((x) => x.answer === a).length; return (
+              {changes.map((c) => { const n = (a: string) => c.answers.filter((x) => x.answer === a).length; return (
                 <div key={c.plan} className="row" style={{ alignItems: "flex-start" }}>
                   <Icon name="repeat" size={18} style={{ color: "var(--accent)", marginTop: 2 }} />
                   <span className="grow"><b><bdi>{str(d.plans.find((p) => String(p["id"]) === c.plan)?.["name"])}</bdi></b> <Mono>{`${f.money(c.from)} → ${f.money(c.to)}`}</Mono> {rich("weekly.from", { day: f.day(c.on) })}<span className="tiny" style={{ display: "block" }}>{t("newprice.counts", { yes: n("accepted"), open: n("waiting"), kept: n("kept") })}</span></span>

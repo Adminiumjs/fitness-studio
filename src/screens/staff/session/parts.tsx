@@ -1,6 +1,6 @@
 /** What the class screens share: a class's state in a word, and what a booking was paid with. */
 import { Chip } from "../../../components/ui.tsx";
-import { str, type Row } from "../../../data/rows.ts";
+import { str, yes, type Row } from "../../../data/rows.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -37,6 +37,6 @@ const TONE = { held: "t-warn", booked: "t-info", attended: "t-pos", no_show: "t-
 export function BookingChip({ booking: b }: { booking: Row }) {
   const { t } = useI18n();
   const state = (String(b["state"]) in TONE ? String(b["state"]) : "booked") as keyof typeof TONE;
-  if (b["excused"] === true && (state === "late_cancelled" || state === "no_show")) return <Chip>{t("booking.excused")}</Chip>;
+  if (yes(b["excused"]) && (state === "late_cancelled" || state === "no_show")) return <Chip>{t("booking.excused")}</Chip>;
   return <Chip tone={TONE[state]}>{t(`booking.${state}`)}</Chip>;
 }

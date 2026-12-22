@@ -81,7 +81,7 @@ describe("a member's record", () => {
     await type(field(dialog(), "How you checked that they may"), "Both were at the desk.");
     await press(control(dialog(), "Add the child"));
     expect(textOf(page)).toMatch(/Nico Ruiz.*8 years/);
-    expect((await port.rows("guardian_links", { where: [{ column: "guardian_id", op: "eq", value: "marco" }] }))[0]).toMatchObject({ state: "active", desk_confirmed_by: "Jonas Brandt" });
+    expect((await port.rows("guardian_links", { where: [{ column: "guardian_id", op: "eq", value: "marco" }] }))[0]).toMatchObject({ state: "invited", desk_confirmed_by: "Jonas Brandt" });
   });
   it("books a private, and says who is busy", async () => {
     const { page, port } = await openStaff("member", "mia", { rest: "daniel" });

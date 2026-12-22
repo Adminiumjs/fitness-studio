@@ -18,20 +18,20 @@ export function AddChild({ port, guardian, onClose }: { port: StaffPort; guardia
   const [check, setCheck] = useState("");
   const today = todayOf(port);
   const adult = born !== "" && `${String(Number(born.slice(0, 4)) + 18)}${born.slice(4)}` <= today;
-  const may = port.me().can("guardian_links", "update");
+  const book = firstName(str(guardian["name"]) ?? "");
   const save = () => p.press(async () => {
     const child = await port.create("people", { name: name.trim(), born_on: born, minor: true, made_by: "desk", home_location_id: guardian["home_location_id"] });
     const now = new Date(port.now()).toISOString();
-    const link = await port.create("guardian_links", { guardian_id: guardian["id"], child_id: child["id"], started_by: "desk", desk_confirmed_at: now, desk_confirmed_by: port.me().name, desk_check: check.trim() });
-    if (may) await port.update("guardian_links", String(link["id"]), { state: "active" });
+    // Adminium makes the link active itself, once the guardian proved their mailbox beside the studio's check.
+    await port.create("guardian_links", { guardian_id: guardian["id"], child_id: child["id"], started_by: "desk", desk_confirmed_at: now, desk_confirmed_by: port.me().name, desk_check: check.trim() });
   });
   return (
-    <Ask title={t("kin.add")} yes={t("kin.addDo")} no={t("s.cancel")} busy={p.busy} disabled={name.trim() === "" || born === "" || adult || check.trim() === ""} error={p.error} onNo={onClose} onYes={() => void save().then((ok) => { if (ok) { tell(t(may ? "kin.added" : "kin.addedWaits")); onClose(); } })}>
-      <p className="sub">{t("kin.addSub", { name: firstName(str(guardian["name"]) ?? "") })}</p>
+    <Ask title={t("kin.add")} yes={t("kin.addDo")} no={t("s.cancel")} busy={p.busy} disabled={name.trim() === "" || born === "" || adult || check.trim() === ""} error={p.error} onNo={onClose} onYes={() => void save().then((ok) => { if (ok) { tell(t("kin.added", { name: book })); onClose(); } })}>
+      <p className="sub">{t("kin.addSub", { name: book })}</p>
       <TextField label={t("s.name")} value={name} maxLength={120} autoComplete="off" onChange={(e) => setName(e.target.value)} />
       <TextField label={t("people.born")} type="date" className="m" max={today} error={adult ? t("kin.adult") : undefined} value={born} onChange={(e) => setBorn(e.target.value)} />
       <TextField label={t("kin.how")} hint={t("kin.howHint")} value={check} maxLength={200} onChange={(e) => setCheck(e.target.value)} />
-      {may ? null : <Note tone="t-n" icon="clock">{t("kin.managerConfirms")}</Note>}
+      <Note tone="t-n" icon="clock">{t("kin.waits", { name: book })}</Note>
     </Ask>
   );
 }

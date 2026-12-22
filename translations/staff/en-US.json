@@ -811,9 +811,7 @@
   "kin.add": "Add a child",
   "kin.addSub": "{name} books, pays and signs for the child. The child has no sign-in.",
   "kin.addDo": "Add the child",
-  "kin.added": "The child is added.",
-  "kin.addedWaits": "The child is added. A manager confirms the link.",
-  "kin.managerConfirms": "A manager or the owner confirms it before the child can be booked.",
+  "kin.added": "The child is added. The link waits for {name}.",
   "kin.adult": "Somebody of age has a record of their own.",
   "kin.how": "How you checked that they may",
   "kin.howHint": "For example: both were at the desk, and showed a document.",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "Still to do",
   "firstrun.payLater": "Only needed before something is sold online",
   "payrule.payOf": "Pay: {name}",
-  "s.more": "More"
+  "s.more": "More",
+  "kin.waits": "Your check is kept with it. It holds once {name} has signed in and confirmed the child too: nobody can confirm that for them.",
+  "waits.substitute": "This Adminium lets only the owner change who teaches a class. Ask them to put the substitute in.",
+  "people.cantLook": "This Adminium can't look past your own location yet. Ask the owner, who sees every record."
 }

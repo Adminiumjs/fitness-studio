@@ -811,9 +811,7 @@
   "kin.add": "Ajouter un enfant",
   "kin.addSub": "{name} réserve, paie et signe pour l'enfant, qui n'a pas de connexion.",
   "kin.addDo": "Ajouter l'enfant",
-  "kin.added": "L'enfant est ajouté.",
-  "kin.addedWaits": "L'enfant est ajouté. Un responsable confirme le lien.",
-  "kin.managerConfirms": "Un responsable ou le propriétaire confirme avant toute réservation.",
+  "kin.added": "L'enfant est ajouté. Le lien attend {name}.",
   "kin.adult": "Une personne majeure a sa propre fiche.",
   "kin.how": "Comment vous l'avez vérifié",
   "kin.howHint": "Par exemple : tous deux à l'accueil, avec un document.",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "Reste à faire",
   "firstrun.payLater": "Nécessaire seulement avant de vendre en ligne",
   "payrule.payOf": "Paie : {name}",
-  "s.more": "Plus"
+  "s.more": "Plus",
+  "kin.waits": "Votre vérification est conservée. Le lien vaut dès que {name} s'est connecté et a aussi confirmé l'enfant : personne ne peut le faire à sa place.",
+  "waits.substitute": "Cet Adminium ne laisse que le propriétaire changer le professeur d'un cours. Demandez-lui de saisir le remplaçant.",
+  "people.cantLook": "Cet Adminium ne sait pas encore chercher au-delà de votre site. Demandez au propriétaire, qui voit toutes les fiches."
 }

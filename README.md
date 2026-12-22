@@ -4,8 +4,9 @@ A class studio app for [Adminium](https://adminium.dev): yoga, pilates, barre, d
 one or several locations. A weekly timetable, bookings by membership, pack or drop-in, a waiting list, check-in at the
 door, and pay for instructors, all on your own database.
 
-**In development.** The tables, their rules, the staff roles by location and the sample studio are here. The member and
-staff screens are not, and there is no release yet.
+**In development.** The tables, their rules, the staff roles by location, the sample studio and the screens of both sides
+are here. Some of what the screens do waits for an Adminium release that can run it (`src/manifest/pending.ts`): the pages say
+so instead of pretending. There is no release yet.
 
 ## What is in the repo
 
@@ -25,6 +26,10 @@ npm install
 npm test
 npm run build
 ```
+
+`npm run dev` opens the sample studio. The member side is at `/?as=lena`; the staff side at `/?side=staff&as=katrin` (the
+owner), `jonas` (a manager), `mia` (the front desk), `anna` (an instructor) or `kiosk-o` (the tablet by the door). `&waits` shows
+the pages on an Adminium that has none of the doors yet, and `&now=2026-10-15T17:05` sets the clock.
 
 After a change in `src/manifest/` or `src/data/`, run `npm run manifest:draft` and `npm run sample`; a test fails while
 the written files are behind.

@@ -96,6 +96,10 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     if (!can(table, action)) throw new SaveRefused("FORBIDDEN", { table, action });
     return keep.list(table);
   };
+  /** Adminium's own guard: nobody makes a guardian's link active for them. */
+  const linked = (table: string, after: Row) => {
+    if (table === "guardian_links" && after["state"] === "active" && str(after["guardian_proved_at"]) === null) throw new SaveRefused("FORBIDDEN", { table });
+  };
   /** A column this role may not change is refused, as Adminium refuses it. */
   const writable = (table: string, patch: Row) => {
     const limits = role?.limits?.[table];
@@ -125,6 +129,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     create: async (table, values) => {
       need(table, "create");
       const then = FOLLOWED.includes(table) ? world.follow(table, values, null) : null;
+      linked(table, values);
       const row = keep.create(table, values);
       then?.(row);
       return seen(table, row);
@@ -132,6 +137,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     update: async (table, id, patch) => {
       if (!need(table, "update").some((r) => String(r["id"]) === id && own(table, r))) throw new SaveRefused("NOT_FOUND", { table });
       writable(table, patch);
+      linked(table, { ...keep.find(table, id), ...patch });
       const then = FOLLOWED.includes(table) ? world.follow(table, patch, id) : null;
       const row = keep.update(table, id, table === "sessions" ? { ...patch, ...handsOf(patch, keep.find(table, id)!) } : patch, who.role);
       then?.(row);

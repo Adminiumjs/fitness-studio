@@ -51,11 +51,13 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     role: roleOf((config.access?.roles ?? []).map((r) => r.slug), can("settings", "update")),
   };
 
+  // A key is text everywhere in this app, as it stands in an address and in a list to pick from; Adminium hands it out as a number.
+  const keyed = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "number" && (k === "id" || k.endsWith("_id")) ? String(v) : v]));
   const page = async (table: string, query: RowsQuery): Promise<Row[]> => {
     const out: Row[] = [];
     for (;;) {
       const { data } = await transport.port.list<Row>(table, { limit: PAGE, offset: out.length, order: "id.asc", ...(query.where === undefined || query.where.length === 0 ? {} : { where: { and: query.where } }) });
-      out.push(...data);
+      out.push(...data.map(keyed));
       if (data.length < PAGE) return out;
     }
   };
@@ -175,6 +177,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     proof: waits("proof"),
     find: async (exact) => {
       const [row] = await rows("people", { where: [{ column: "email", op: "eq", value: exact.trim().toLowerCase() }] });
+      // Somebody kept at another location is not "nobody": only the booking door, or the owner, can tell the two apart.
+      if (row === undefined && me.role !== "owner") throw new DoorWaits("book");
       return row === undefined ? null : { id: String(row["id"]), name: str(row["name"]) ?? "", home: str(row["home_location_id"]) };
     },
     letIn: async (booking) => {
@@ -231,9 +235,13 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     decide: async (id, decision) => {
       await send("/api/v1/payments/memberships/request", "POST", decision.accept ? { id, decision: "accept", end: decision.end, refund: null } : { id, decision: "refuse", note: decision.note });
     },
-    // Adminium keeps each offer on its membership: asked one by one, for the plans whose price moved.
+    // Adminium keeps each offer on its membership and answers one at a time: only whoever pays another price than their
+    // plan's is asked about, which is nobody in a studio whose prices stand still.
     priceChanges: async () => {
-      const running = (await rows("memberships", { where: [{ column: "status", op: "in", value: ["active", "ending", "past_due", "paused"] }] })).slice(0, 400);
+      const [plans, members, periods] = await Promise.all([rows("membership_plans"), rows("memberships", { where: [{ column: "status", op: "in", value: ["active", "ending", "past_due", "paused"] }] }), rows("membership_periods", { where: [{ column: "kind", op: "eq", value: "period" }, { column: "ends_on", op: "gte", value: new Date(now()).toISOString().slice(0, 10) }] })]);
+      const price = new Map(plans.map((p) => [String(p["id"]), num(p["price"])]));
+      const pays = new Map(periods.map((p) => [String(p["membership_id"]), num(p["amount"])]));
+      const running = members.filter((m) => { const paid = pays.get(String(m["id"])); return paid !== undefined && paid !== price.get(String(m["plan_id"])); });
       const found = new Map<string, PriceAnswers>();
       for (let i = 0; i < running.length; i += 6) {
         const part = running.slice(i, i + 6);
@@ -278,8 +286,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     currency: () => config.currency ?? "EUR",
     addOns: () => Object.keys(config.addOns ?? {}),
     rows,
-    create: async (table, values) => (await send<{ data: Row }>(await path(table), "POST", { values })).data,
-    update: async (table, id, patch) => (await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch })).data,
+    create: async (table, values) => keyed((await send<{ data: Row }>(await path(table), "POST", { values })).data),
+    update: async (table, id, patch) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch })).data),
     remove: async (table, id) => {
       await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
     },

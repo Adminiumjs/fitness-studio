@@ -27,6 +27,7 @@ export const PENDING: Pending[] = [
   { id: "start-date", what: "A membership that starts on day 15 when nobody asked to start early", untilThen: "A membership starts at once" },
   { id: "guardian-adds-child", what: "A guardian who adds their own child", untilThen: "The desk adds a child and confirms the link" },
   { id: "room", what: "A second resource of a class: a room holds one class at a time", untilThen: "Only the instructor is checked" },
+  { id: "substitute", what: "A class of a location given to another instructor by its manager or front desk: a class is its instructor's row too, and Adminium lets nobody but a full writer put another person in that column", untilThen: "The owner sets a substitute" },
   { id: "hand-ways", what: "Payments recorded by hand held to the ways the studio switched on, everywhere in Adminium", untilThen: "This app's own list has no cash; Adminium's own payment panels still offer it" },
   { id: "special", what: "Health answers and proofs kept out of exports, search, the bin and every list", untilThen: "Neither table is made", tables: ["health_consents", "serious_reason_files"] },
   { id: "proof-door", what: "A word to the app when a cancellation for a serious reason opens and when it is decided", untilThen: "No proof can be asked for" },

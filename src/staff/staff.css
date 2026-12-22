@@ -950,3 +950,12 @@
     padding-inline: 8px;
   }
 }
+
+/* Adminium's own assistant button stands in the page's bottom corner for whoever may use it: what is pressed there moves aside. */
+body:has([data-milo-host]) .fs.staff :is(.sheet-foot, .s-savebar, .s-tabs) {
+  padding-inline-end: 76px;
+}
+
+body:has([data-milo-host]) .fs.staff .s-main {
+  padding-bottom: 84px;
+}

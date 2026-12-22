@@ -1,13 +1,14 @@
 /** Somebody else teaches this one class. Only the teacher changes, and a change of the weekly class leaves it as it is. */
 import { useState } from "react";
 
+import { Sheet } from "../../../components/Sheet.tsx";
 import { Note, Radio } from "../../../components/ui.tsx";
 import { yes } from "../../../data/rows.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { classesOn, firstName, isPast, nameIn, type House, type Klass } from "../../../staff/facts.ts";
 import { dayIn } from "../../../i18n/format.ts";
-import { Ask, Choices, Pending, Switch } from "../../../staff/parts.tsx";
+import { Ask, Choices, Pending, Switch, Waits } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress, useRead } from "../../../staff/read.ts";
 import { tell } from "../../../staff/state.ts";
@@ -27,6 +28,7 @@ export function Substitute({ port, house, klass, onClose }: { port: StaffPort; h
     return { ids, busy };
   }, [port, klass.id]);
   const name = nameIn(house.teachers, who);
+  if (port.me().role !== "owner" && !port.desk.open("substitute")) return <Sheet title={t("sub.title")} onClose={onClose}><Waits door="substitute" /></Sheet>;
   const save = () => p.press(async () => {
     await port.update("sessions", klass.id, { instructor_id: who, usual_instructor_id: who === usual ? null : usual, tell_members: told });
   });

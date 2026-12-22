@@ -25,17 +25,29 @@ describe("the doors that wait", () => {
       ["holidays", () => desk.holidays()], ["sell", () => desk.prepare({ person: "1", pack: "1" })], ["health", () => desk.health("1", "1")], ["proof", () => desk.proof("1")],
     ];
     for (const [door, call] of calls) await expect(call(), door).rejects.toMatchObject({ door });
-    // A pack's locations are typed on Prices: nothing is asked of Adminium there.
-    expect(new Set([...calls.map(([d]) => d), "packPlaces"])).toEqual(new Set(STAFF_DOOR_IDS));
+    // A pack's locations and a substitute are saved on their rows: the page asks whether they are kept, and calls no door.
+    expect(new Set([...calls.map(([d]) => d), "packPlaces", "substitute"])).toEqual(new Set(STAFF_DOOR_IDS));
   });
   it("a shut door of the sample waits as well", async () => {
     await expect(sampleStaff("mia", { without: ["book"] }).desk.sheet(FULL, { person: "lena" })).rejects.toBeInstanceOf(DoorWaits);
+  });
+  it("reads a key as text, as it stands in an address and in the list of locations", async () => {
+    const answer = { data: [{ id: 7, location_id: 2, title: "Mat Pilates", places: 22, slot_id: null }] };
+    const live = liveStaff({ tables: { sessions: "fitness_sessions" }, connectionId: "c", installId: null, csrfToken: "t", now: null, access: null, addOns: {}, user: null } as never, async () => null, (async () => new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } })) as never);
+    expect(await live.rows("sessions")).toEqual([{ id: "7", location_id: "2", title: "Mat Pilates", places: 22, slot_id: null }]);
+  });
+  it("never calls somebody of another location nobody", async () => {
+    const nobody = (async () => new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "content-type": "application/json" } })) as never;
+    const as = (slug: string, tables: Record<string, string[]>) => liveStaff({ tables: { people: "fitness_people", settings: "fitness_settings" }, connectionId: "c", installId: null, csrfToken: "t", now: null, access: { roles: [{ slug }], tables }, addOns: {}, user: null } as never, async () => null, nobody);
+    await expect(as("fitness-desk", {}).desk.find("a@example.com")).rejects.toMatchObject({ door: "book" });
+    expect(await as("admin", { fitness_settings: ["read", "update"] }).desk.find("a@example.com")).toBeNull();
   });
   it.todo("book: the desk's sheet, a place by what somebody holds, a cancel and another spot, on Adminium's own door");
   it.todo("list: whether each person waiting would be booked now");
   it.todo("look-up: a pass read at the desk and on the tablet, never showing the code");
   it.todo("sign: the house rules signed on the tablet, stamped by Adminium");
   it.todo("timetable: `STAFF_DOORS.preview` opened on an Adminium with the word: the preview of a changed weekly class and of a closure");
+  it.todo("substitute: a manager gives a class of their location to somebody else who may teach it");
   it.todo("sell: a purchase prepared at the desk and opened by its link; a pack paid at the desk");
   it.todo("pack-scope: a pack sold for some locations is refused at the others");
   it.todo("special: health answers shared with whoever teaches the class");

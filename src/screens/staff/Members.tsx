@@ -10,7 +10,7 @@ import { Btn, Chip, IconBtn, Mono, Note, TextField } from "../../components/ui.t
 import { str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
-import type { HeldPack } from "../../staff/desk.ts";
+import { DoorWaits, type HeldPack } from "../../staff/desk.ts";
 import { houseOf, lapsedOf, nameIn, todayOf, type House } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { None, Panel, Pending, Person, Problem, Select, Table } from "../../staff/parts.tsx";
@@ -88,7 +88,7 @@ function ListPanel({ port, d, list, place }: { port: StaffPort; d: Book; list: L
   const [query, setQuery] = useState("");
   const [holds, setHolds] = useState("any");
   const [page, setPage] = useState(0);
-  const [far, setFar] = useState<{ name: string; home: string | null } | "none" | null>(null);
+  const [far, setFar] = useState<{ name: string; home: string | null } | "none" | "waits" | null>(null);
   const p = usePress();
   const words = query.trim().toLowerCase();
   const exact = words.includes("@");
@@ -105,8 +105,7 @@ function ListPanel({ port, d, list, place }: { port: StaffPort; d: Book; list: L
     e.preventDefault();
     if (!exact || found.length > 0) return;
     void p.press(async () => {
-      const one = await port.desk.find(words);
-      setFar(one ?? "none");
+      setFar(await port.desk.find(words).then((one) => one ?? ("none" as const), (error: unknown) => { if (error instanceof DoorWaits) return "waits" as const; throw error; }));
     });
   };
   const flags = (w: Who) => {
@@ -133,6 +132,7 @@ function ListPanel({ port, d, list, place }: { port: StaffPort; d: Book; list: L
       </form>
       {exact && found.length === 0 ? (
         far === null ? <div className="row wrap"><p className="sub">{t("people.notHere")}</p><Btn small busy={p.busy} onClick={(e) => search(e as unknown as FormEvent)}>{t("people.searchAll")}</Btn></div>
+          : far === "waits" ? <Note tone="t-n" icon="clock" live>{t("people.cantLook")}</Note>
           : far === "none" ? <Note tone="t-n" live>{t("refusal.nobody")}</Note>
             : <Note live><b><bdi>{far.name}</bdi></b>{far.home === null ? null : <> · {t("find.home", { place: nameIn(d.house.places, far.home) })}</>}<br />{t("people.elsewhere")}</Note>
       ) : null}

@@ -811,9 +811,7 @@
   "kin.add": "Kind hinzufügen",
   "kin.addSub": "{name} bucht, zahlt und unterschreibt für das Kind. Das Kind hat keine Anmeldung.",
   "kin.addDo": "Kind hinzufügen",
-  "kin.added": "Das Kind ist hinzugefügt.",
-  "kin.addedWaits": "Das Kind ist hinzugefügt. Die Leitung bestätigt die Verbindung.",
-  "kin.managerConfirms": "Die Leitung bestätigt, bevor das Kind gebucht werden kann.",
+  "kin.added": "Das Kind ist hinzugefügt. Die Verbindung wartet auf {name}.",
   "kin.adult": "Volljährige haben eine eigene Akte.",
   "kin.how": "Wie du das geprüft hast",
   "kin.howHint": "Zum Beispiel: beide waren am Empfang und zeigten einen Ausweis.",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "Noch offen",
   "firstrun.payLater": "Erst nötig, bevor online verkauft wird",
   "payrule.payOf": "Honorar: {name}",
-  "s.more": "Mehr"
+  "s.more": "Mehr",
+  "kin.waits": "Deine Prüfung wird dazu gespeichert. Sie gilt, sobald {name} sich angemeldet und das Kind ebenfalls bestätigt hat: Das kann niemand anderes tun.",
+  "waits.substitute": "In diesem Adminium kann nur die Inhaberin oder der Inhaber die Kursleitung ändern. Bitte sie oder ihn, die Vertretung einzutragen.",
+  "people.cantLook": "Dieses Adminium kann noch nicht über deinen Standort hinaus suchen. Frag die Inhaberin oder den Inhaber: Dort sind alle Akten sichtbar."
 }

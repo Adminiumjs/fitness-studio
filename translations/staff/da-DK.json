@@ -811,9 +811,7 @@
   "kin.add": "Tilføj et barn",
   "kin.addSub": "{name} booker, betaler og skriver under for barnet. Barnet har intet login.",
   "kin.addDo": "Tilføj barnet",
-  "kin.added": "Barnet er tilføjet.",
-  "kin.addedWaits": "Barnet er tilføjet. En leder bekræfter forbindelsen.",
-  "kin.managerConfirms": "En leder eller ejeren bekræfter, før barnet kan bookes.",
+  "kin.added": "Barnet er tilføjet. Forbindelsen venter på {name}.",
   "kin.adult": "En myndig person har sit eget kort.",
   "kin.how": "Hvordan du har kontrolleret det",
   "kin.howHint": "For eksempel: begge var i skranken og viste et dokument.",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "Mangler",
   "firstrun.payLater": "Kun nødvendig, før noget sælges online",
   "payrule.payOf": "Løn: {name}",
-  "s.more": "Mere"
+  "s.more": "Mere",
+  "kin.waits": "Din kontrol gemmes med den. Den gælder, når {name} har logget ind og også bekræftet barnet: det kan ingen gøre for dem.",
+  "waits.substitute": "Denne Adminium lader kun ejeren ændre, hvem der underviser. Bed ejeren om at sætte vikaren ind.",
+  "people.cantLook": "Denne Adminium kan endnu ikke søge uden for din lokation. Spørg ejeren, som ser alle kort."
 }

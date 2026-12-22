@@ -811,9 +811,7 @@
   "kin.add": "添加孩子",
   "kin.addSub": "{name} 为孩子预订、付款和签署。孩子没有登录。",
   "kin.addDo": "添加",
-  "kin.added": "已添加孩子。",
-  "kin.addedWaits": "已添加孩子，由经理确认关联。",
-  "kin.managerConfirms": "孩子可预订前须由经理或所有者确认。",
+  "kin.added": "已添加孩子，关联等待 {name} 确认。",
   "kin.adult": "成年人应有自己的档案。",
   "kin.how": "核实方式",
   "kin.howHint": "例如：两人到前台并出示证件。",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "未完成",
   "firstrun.payLater": "仅在线销售前需要",
   "payrule.payOf": "薪酬：{name}",
-  "s.more": "更多"
+  "s.more": "更多",
+  "kin.waits": "你的核实会一并保存。待 {name} 登录并确认孩子后生效，他人无法代为确认。",
+  "waits.substitute": "当前 Adminium 仅允许所有者更改授课教练。请由其安排代课。",
+  "people.cantLook": "当前 Adminium 尚不能查找你所在地点以外的人员。请询问可查看所有档案的所有者。"
 }

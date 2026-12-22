@@ -17,6 +17,7 @@
  */
 import { randomBytes } from "node:crypto";
 
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { createPublicClient } from "@adminiumjs/public-client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -25,8 +26,13 @@ import { TooMany } from "../data/port.ts";
 import { rawCalls } from "../data/raw.ts";
 import { sampleRows } from "../data/sample.ts";
 import { linked } from "../data/worked.ts";
+import { dayIn } from "../i18n/format.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { TABLES } from "../manifest/tables.ts";
+import { placesOf } from "../staff/facts.ts";
+import { liveStaff } from "../staff/live.ts";
+import type { StaffPort } from "../staff/port.ts";
+import { figuresOf, recordsOf } from "../staff/reports.ts";
 import { appBundle, boot, Caller, ENGINES, missing, ok, serverVersion, until, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const why = missing();
@@ -231,6 +237,45 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           for (const p of people) expect([p["email"] ?? null, p["born_on"] ?? null]).toEqual([null, null]);
           expect((await callers["instructor"]!.get(`${data(at, "orders")}?limit=1`)).status).toBe(403);
         }, 180_000);
+
+        it("the staff pages read as each role: who they are, where they work, their figures, and nothing past it", async () => {
+          const portOf = async (caller: Caller): Promise<StaffPort> => {
+            const doc = ok(await caller.get<Record<string, unknown>>(`/apps/${KEY}/staff/surface-config.json`));
+            const config = parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!;
+            return liveStaff(config, async () => String(doc["csrfToken"]), caller.fetcher());
+          };
+          const [owner, manager, desk, instructor] = [await portOf(at.owner), await portOf(callers["manager"]!), await portOf(callers["desk"]!), await portOf(callers["instructor"]!)];
+          expect([owner, manager, desk, instructor].map((p) => p.me().role)).toEqual(["owner", "manager", "desk", "instructor"]);
+          expect((await placesOf(owner)).map((p) => p.name)).toEqual(["Ottensen", "Winterhude"]);
+          expect(await placesOf(manager)).toEqual([{ id: String(place["Ottensen"]), name: "Ottensen" }]);
+          expect((await placesOf(desk)).map((p) => p.name)).toEqual(["Winterhude"]);
+          const dayOf = (moment: string) => dayIn(moment, "Europe/Berlin");
+          const figures = async (port: StaffPort, where: string | null) => figuresOf(await recordsOf(port), where, dayOf);
+          const mine = await figures(manager, String(place["Ottensen"]));
+          expect(mine).toEqual(await figures(owner, String(place["Ottensen"])));
+          expect(mine.retention.at(-1)!.active).toBe(56);
+          expect(mine.fill.map((x) => x.share)).toEqual([79, 77, 52, 50, 54]);
+          // Nobody is called unknown by somebody who may not look: Marco is kept at the other location.
+          await expect(desk.desk.find("marco.ruiz@example.com")).rejects.toMatchObject({ door: "book" });
+          expect(await owner.desk.priceChanges()).toEqual([]);
+        }, 240_000);
+
+        it("a manager sets no substitute yet, and an owner does", async () => {
+          const [kind] = (await rowsOf(at, "class_types")).filter((t) => t["name"] === "Reformer Flow");
+          const next = (await rowsOf(at, "sessions")).find((s) => s["class_type_id"] === kind!["id"] && String(s["location_id"]) === String(place["Ottensen"]) && s["state"] === "planned" && String(s["starts_at"]) > iso(24 * 14))!;
+          const others = (await rowsOf(at, "instructors")).filter((i) => i["id"] !== next["instructor_id"]);
+          expect(await change(at, "sessions", next["id"], { instructor_id: others[0]!["id"] }, callers["manager"]!)).toMatchObject({ status: 403, code: "COLUMN_FORBIDDEN" });
+          // Whoever teaches elsewhere at that time is refused: the first one free takes it.
+          const replies: Data[] = [];
+          for (const one of others) {
+            const reply = await change(at, "sessions", next["id"], { instructor_id: one["id"], usual_instructor_id: next["instructor_id"] });
+            if (reply.status === 200) replies.push(reply.body.data);
+            else expect(reply.code).toBe("BOOKING_TAKEN");
+            if (reply.status === 200) break;
+          }
+          expect(replies).toMatchObject([{ substitute: 1 }]);
+          ok(await change(at, "sessions", next["id"], { instructor_id: next["instructor_id"], usual_instructor_id: null }));
+        }, 120_000);
 
         it("a front desk marks nobody of another location, and changes no price", async () => {
           const other = (await rowsOf(at, "bookings")).find((b) => String(b["location_id"]) === String(place["Ottensen"]) && b["state"] === "booked")!;

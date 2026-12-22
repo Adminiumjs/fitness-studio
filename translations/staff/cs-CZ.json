@@ -811,9 +811,7 @@
   "kin.add": "Přidat dítě",
   "kin.addSub": "{name} za dítě rezervuje, platí a podepisuje. Dítě přihlášení nemá.",
   "kin.addDo": "Přidat dítě",
-  "kin.added": "Dítě je přidané.",
-  "kin.addedWaits": "Dítě je přidané. Vazbu potvrdí vedoucí.",
-  "kin.managerConfirms": "Než půjde dítě rezervovat, potvrdí to vedoucí nebo majitel.",
+  "kin.added": "Dítě je přidané. Vazba čeká: {name}.",
   "kin.adult": "Zletilý má vlastní kartu.",
   "kin.how": "Jak jste to ověřili",
   "kin.howHint": "Například: oba byli na recepci a ukázali doklad.",
@@ -1376,5 +1374,8 @@
   "firstrun.open": "Zbývá udělat",
   "firstrun.payLater": "Potřeba až před online prodejem",
   "payrule.payOf": "Odměna: {name}",
-  "s.more": "Více"
+  "s.more": "Více",
+  "kin.waits": "Vaše ověření se uloží s ní. Platí, jakmile se {name} přihlásí a dítě také potvrdí: nikdo to za ně neudělá.",
+  "waits.substitute": "V tomto Adminiu může lektora lekce změnit jen majitel. Požádejte ho o zadání náhrady.",
+  "people.cantLook": "Toto Adminium zatím neumí hledat mimo vaši pobočku. Zeptejte se majitele, ten vidí všechny karty."
 }

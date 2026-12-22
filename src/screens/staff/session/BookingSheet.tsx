@@ -5,7 +5,7 @@ import { Sheet } from "../../../components/Sheet.tsx";
 import { SpotGrid } from "../../../components/SpotGrid.tsx";
 import { Btn, Note } from "../../../components/ui.tsx";
 import type { Spot } from "../../../data/port.ts";
-import { idOf, num } from "../../../data/rows.ts";
+import { idOf, num, yes } from "../../../data/rows.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { firstName, rowsFor, type Klass } from "../../../staff/facts.ts";
@@ -22,7 +22,7 @@ export function BookingSheet({ port, klass, seat, spots, onClose }: { port: Staf
   const first = firstName(seat.name);
   const mine = idOf(seat.row["spot_id"]);
   const [spot, setSpot] = useState<string | null>(mine);
-  const [excused, setExcused] = useState(seat.row["excused"] === true);
+  const [excused, setExcused] = useState(yes(seat.row["excused"]));
   const read = useRead(() => (seat.state === "booked" || seat.state === "held" ? port.desk.sheet(klass.id, { person: seat.person }) : Promise.resolve(null)), [port, seat.id]);
   const booking = read.status === "ready" ? read.value?.booking ?? null : null;
   const fee = num(booking?.loses.fee);
@@ -43,7 +43,7 @@ export function BookingSheet({ port, klass, seat, spots, onClose }: { port: Staf
       {seat.state === "no_show" ? (
         <>
           <Switch on={excused} onChange={setExcused} label={t("excuse.title")} sub={t("excuse.sub")} />
-          <Btn kind="primary" busy={p.busy} disabled={excused === (seat.row["excused"] === true)} onClick={() => void p.press(excuse).then(done(t("excuse.done")))}>{t("s.save")}</Btn>
+          <Btn kind="primary" busy={p.busy} disabled={excused === (yes(seat.row["excused"]))} onClick={() => void p.press(excuse).then(done(t("excuse.done")))}>{t("s.save")}</Btn>
         </>
       ) : (
         <>

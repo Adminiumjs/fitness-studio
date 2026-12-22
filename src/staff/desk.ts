@@ -19,6 +19,8 @@ export const STAFF_DOORS = {
   sign: { waits: "sign" },
   /** What a change of the weekly timetable, or a closure, does to the classes made. */
   preview: { waits: "timetable" },
+  /** A class given to another instructor by its manager or the front desk; the owner needs no door for it. */
+  substitute: { waits: "substitute" },
   /** A purchase prepared at the desk, opened by its link. */
   sell: { waits: "sell" },
   /** A pack held to some locations. */
