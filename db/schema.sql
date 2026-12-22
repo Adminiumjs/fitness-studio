@@ -758,6 +758,7 @@ CREATE TABLE fitness_orders (
   "child_pack" INTEGER,
   "buyer_name" VARCHAR(120),
   "buyer_email" VARCHAR(254),
+  "language" VARCHAR(16),
   "proved" BOOLEAN NOT NULL DEFAULT FALSE,
   "location_id" INTEGER REFERENCES fitness_locations (id),
   "channel" TEXT NOT NULL DEFAULT 'online' CHECK ("channel" IN ('online', 'link', 'desk')),

@@ -16032,6 +16032,28 @@
             }
           },
           {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "language"
+              }
+            }
+          },
+          {
             "ref": "proved",
             "type": "bool",
             "default": false,
@@ -17595,6 +17617,9 @@
               "holder_name": {
                 "parent": "buyer_name"
               },
+              "language": {
+                "parent": "language"
+              },
               "proved": {
                 "parent": "proved"
               },
@@ -17658,6 +17683,9 @@
               },
               "holder_name": {
                 "parent": "buyer_name"
+              },
+              "language": {
+                "parent": "language"
               },
               "proved": {
                 "parent": "proved"

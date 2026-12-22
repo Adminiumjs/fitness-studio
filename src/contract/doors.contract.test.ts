@@ -82,7 +82,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
           return ok(reply, 201).data;
         }
       };
-      const person = async (name: string, more: Row = {}): Promise<Row> => make("people", { name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}.${engine}@fitness-members.dev`, born_on: "1990-05-05", home_location_id: at.ottensen["id"], ...more });
+      const person = async (name: string, more: Row = {}): Promise<Row> => make("people", { name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}.${engine}@fitness-members.dev`, born_on: "1990-05-05", language: "en-US", home_location_id: at.ottensen["id"], ...more });
       /** Five sign-ins a minute from one address: each waits its minute, on the server's clock. */
       const enter = async (who: Row, pays = false): Promise<Member> => {
         await later(now() + 65_000);
@@ -157,7 +157,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const installed = ok(await owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
         expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
         const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-        ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || t.name.startsWith("forms_")).map((t) => [t.name.replace(PREFIX, ""), t.id]));
+        ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(forms|offers)_/.test(t.name)).map((t) => [t.name.replace(PREFIX, ""), t.id]));
         ok(await owner.put("/api/v1/public-api", { enabled: true }));
         ok(await owner.put("/api/v1/settings/email", { publicOrigin: server.base }));
         ok(await owner.put("/api/v1/privacy/notice", { businessName: "Hafenlicht Studio", noticeUrl: "https://hafenlicht.example/privacy" }));
@@ -275,6 +275,8 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
       it("a pack: spent, what is left read by its holder, held to its locations, and from day fifteen without the tick", async () => {
         const tim = await member("Tim Berger", {}, true);
         expect(await buys(tim, at.here)).toMatchObject({ name: "Ottensen Three", left: 3, state: "ready", places: [String(at.ottensen["id"])] });
+        // Sold in the buyer's own language, for what Offers may write to them about it.
+        expect((await rows("offers_vouchers")).at(-1)).toMatchObject({ language: "en-US" });
         await books(tim, await klass());
         await until(async () => (await tim.port.wallet()).packs[0]!.left === 2 || undefined, "a class off the pack", 20_000, 300);
         const there = await klass({ room_id: at.loft["id"] });

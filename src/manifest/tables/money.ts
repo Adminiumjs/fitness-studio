@@ -64,6 +64,8 @@ export const ORDERS: Table = table(
     int("child_pack", "A child's pack to put on it", { ...opt, rules: { formula: { if: [{ isNull: "child_pack_id" }, 0, 1] } } }),
     text("buyer_name", 120, "Buyer", { ...opt, semantic: "name", rules: { copy: { via: "person_id", from: "name", mode: "always" } } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "person_id", from: "email", mode: "always" } } }),
+    // What Offers writes to its holder about the pack goes in the buyer's own language.
+    text("language", 16, "Language", { ...opt, rules: { copy: { via: "person_id", from: "language" } } }),
     bool("proved", "Signed in, or made at the desk", false),
     // The location the sale counts for: the buyer's own online, the desk's at the desk.
     fk("location_id", "locations", "Sold at", true, { rules: { copy: { via: "person_id", from: "home_location_id" } } }),
@@ -133,6 +135,7 @@ const packSale = (id: string, covers: string[], target: string) => ({
     target,
     holder_email: { parent: "buyer_email" },
     holder_name: { parent: "buyer_name" },
+    language: { parent: "language" },
     proved: { parent: "proved" },
     valid_days: "valid_days",
     usable_from: { parent: "usable_from" },
