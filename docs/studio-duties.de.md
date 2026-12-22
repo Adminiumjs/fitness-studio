@@ -3,14 +3,16 @@
 *English: [studio-duties.md](studio-duties.md)*
 
 Fitness Studio nimmt dir viel ab: den Kündigungsbutton, die 14 Tage Widerruf, die Bestätigungen und wer was lesen darf. Manche
-Pflichten bleiben bei dir, weil keine App sie kennen kann. Sie stehen auf dieser Seite. Das ist **keine Rechtsberatung**. Lass
-deine Seiten anwaltlich prüfen und frag deine Steuerberatung zu den Punkten mit *Steuer*, bevor du öffnest.
+Pflichten bleiben bei dir, weil keine App sie kennen kann. Sie stehen auf dieser Seite. Das ist **keine Rechtsberatung**. Wo
+das Recht offen ist oder sich von Land zu Land unterscheidet, haben wir uns entschieden. **Einstellungen › Recht › Punkte zum
+Prüfen** nennt jeden dieser Punkte, mit dem Grund und wen du fragst: anwaltlichen oder steuerlichen Rat in deinem Land. Unsere
+Entscheidungen hat niemand anwaltlich oder steuerlich geprüft.
 
 ## Bevor du öffnest
 
 | Was | Wo |
 |---|---|
-| **Deine Rechtstexte.** Impressum, AGB, Widerrufsbelehrung, Datenschutz, Barrierefreiheit. Die App bringt keine eigenen mit. Unter Einstellungen › Recht gibt es Entwürfe für Deutschland, das Vereinigte Königreich und die USA. Anwaltlich geprüft sind sie nicht. | Adminium › Rechtstexte |
+| **Deine Rechtstexte.** Impressum, AGB, Widerrufsbelehrung, Datenschutz, Barrierefreiheit. Die App bringt keine eigenen mit. Unter Einstellungen › Recht gibt es Entwürfe für Deutschland, das Vereinigte Königreich und die USA. Anwaltlich geprüft sind sie nicht, und sie ersetzen keinen Rat. | Adminium › Rechtstexte |
 | **Deine Hausordnung.** Mitglieder unterschreiben sie mit ihrem Namen. Lass niemanden bestätigen, dass er oder sie gesund ist, und schließ deine Haftung für Verletzungen nicht aus. | Einstellungen › Hausordnung |
 | **Wer du bist.** Name, rechtlicher Name, Adresse, E-Mail. Seiten, E-Mails und Belege zeigen sie. | Einstellungen › Das Studio |
 | **Nach welchem Recht deine Seiten gehen** und ab welchem Alter Jugendliche ein eigenes Konto haben dürfen. | Einstellungen › Recht |
@@ -41,11 +43,13 @@ Sie ist aus, bis du sie einschaltest. Du kannst sie auch aus lassen.
 
 - Die erste Mindestlaufzeit darf höchstens 24 Monate sein, die Kündigungsfrist danach höchstens ein Monat. Mehr lässt die App nicht zu.
 - Lass Kurskarten lange genug gelten. Unter 12 Monaten ist riskant; die App warnt dich.
-- Eine Geschenkkarte sollte drei Jahre gelten, gerechnet bis zum Jahresende, außer deine Anwältin oder dein Anwalt sagt etwas anderes.
+- Eine Geschenkkarte sollte drei Jahre gelten, gerechnet bis zum Jahresende. Kürzer ist in Deutschland riskant.
 - Ein neuer Preis gilt nur für Mitglieder, die zustimmen. Wer nicht antwortet, behält den alten.
 - Kündigen geht auch per E-Mail, per Brief oder am Empfang. Trag es mit dem Tag ein, an dem es ankam.
 - Kündigt jemand aus wichtigem Grund, antworte bald. Frag nie nach einer Diagnose. Der Nachweis wird gelöscht, sobald du entschieden hast.
-- Eine Einzelstunde an einem festen Termin hat keinen Widerrufsbutton. Frag, ob das für dich stimmt.
+- Eine Einzelstunde an einem festen Termin kann nicht widerrufen werden, und die Seite sagt das vor dem Bezahlen. Kostenlos
+  absagen geht bis zu deiner Frist trotzdem.
+- Schick einen Kauflink nur an jemanden, der darum gebeten hat.
 
 ## Gesundheit und Kinder
 

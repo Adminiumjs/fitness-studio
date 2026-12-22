@@ -59,6 +59,12 @@ guardians about their children's classes. Reminders can be turned off. Texts go 
 your own Twilio or Telnyx account. Every template can be changed in Adminium › Email templates. What is sent, to whom and
 when is written down in `src/manifest/outbox.ts`; the words are in `src/manifest/mail-words/`.
 
+## Your own words
+
+Every word of the pages can be changed in Adminium › Translations, in each of the eight languages. A page shows it at the next reload, and an
+update of the app keeps it. A few words are fixed there: the buttons whose text the law gives, and the sentences a receipt or a
+consent repeats as they were shown.
+
 ## Looks
 
 Three looks come with it, Tempo, Soft and Poster, with your own colour and logo. A studio can also wear a skin package of its
@@ -84,6 +90,7 @@ pages on an Adminium that has none of the open doors yet.
 | `npm run build:surface` | Build the two sides Adminium serves, to `dist-surface/`. |
 | `npm run build:demo` | Build the sample for the demo card on adminium.dev, to `dist/`, and check its size. |
 | `npm run manifest` | Write `manifest.json` from `src/manifest/`. |
+| `npm run words` | File each word in the part of the side that says it, and write `translations/index.json`. |
 | `npm run sample` | Write the sample to `seeds/` and `db/`. |
 | `npm test` | Run the tests. Those that need a built Adminium are skipped without one. |
 | `npm run contract` | Install the app on a built Adminium and drive it as each role. |
@@ -110,7 +117,7 @@ ADMINIUM_REPO=/path/to/adminium TEST_POSTGRES_URL=postgres://… TEST_MYSQL_URL=
 | `src/data/`, `src/staff/` | How each side reads and writes: live, or the sample in the page. |
 | `src/skin/`, `skins/`, `skin-contracts/` | A studio's own skin: what it may draw, an example, and every released contract. |
 | `src/legal/` | Drafts of the legal texts, and the points to check (`points.json`). No lawyer or tax adviser has read them. |
-| `translations/` | Every word, in eight languages. A test checks that none is missing. |
+| `translations/` | Every word, in eight languages, in the shape Adminium reads: `customer`, `staff`, `shared` and `manifest`. `src/demo/words/` holds the demo's own. |
 | `seeds/`, `db/` | The sample, and the same tables and rows as PostgreSQL files. |
 | `src/contract/`, `e2e/visual/` | The app on a real Adminium, and in a real browser. |
 | `docs/` | What stays the studio's own duty. |

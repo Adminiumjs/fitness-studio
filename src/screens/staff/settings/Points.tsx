@@ -18,7 +18,7 @@ const LOCKED: readonly string[] = FOLDER.locked;
 
 /** Where a setting is changed: a part of this page, or another page. */
 const PART: Record<string, string> = { "settings.fee_amount": "fee", "settings.fee_on": "fee", "settings.strikes_block_days": "marks", "settings.hand_till": "hand", "settings.vat_rate": "studio" };
-const PAGE: Record<string, StaffView> = { membership_plans: "pricelist", pay_rules: "instructors" };
+const PAGE: Record<string, StaffView> = { membership_plans: "pricelist", instructors: "instructors" };
 /** What a press on "Go to the setting" does, or null where the app has no such place. */
 export function wayTo(where: string): (() => void) | null {
   const ref = where.replace(/^setting:/, "");

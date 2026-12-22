@@ -166,7 +166,7 @@ const ACCESS_DE = `
 {studio} möchte, dass alle diese Seiten nutzen können. Sie sind nach den Web Content Accessibility Guidelines (WCAG) 2.2, Stufe AA, gestaltet.
 
 ## Worum es geht
-Auf diesen Seiten kannst du den Kursplan ansehen, Kurse buchen und absagen, Kurskarten und Mitgliedschaften kaufen, kündigen und widerrufen. Alles geht mit der Tastatur und mit einem Screenreader, und Texte lassen sich vergrößern.
+Auf diesen Seiten kannst du den Kursplan ansehen, Kurse buchen und absagen, Kurskarten und Mitgliedschaften kaufen, kündigen und widerrufen. Sie sind so gebaut, dass alles mit der Tastatur und mit einem Screenreader geht und Texte sich vergrößern lassen.
 
 ## Was noch nicht barrierefrei ist
 [Was du kennst, und bis wann du es ändern willst]

@@ -1224,7 +1224,7 @@
       "rev": 1,
       "ask": "tax",
       "where": [
-        "setting:pay_rules.self_billing"
+        "setting:instructors.self_billing"
       ],
       "title": {
         "en-US": "Invoices you write for instructors",
@@ -1272,7 +1272,7 @@
       "rev": 1,
       "ask": "tax",
       "where": [
-        "setting:pay_rules.self_billing"
+        "setting:instructors.employed"
       ],
       "title": {
         "en-US": "Employed or self-employed?",
