@@ -93,7 +93,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     const mine = who.locations === "all" ? null : who.locations;
     if (mine === null) return true;
     const at = row["location_id"] ?? row["counts_for"] ?? row["home_location_id"];
-    if (table === "people") return mine.includes(String(at)) || (tables.get("bookings") ?? []).some((b) => b["person_id"] === row["id"] && mine.includes(String(b["location_id"])));
+    if (table === "people") return mine.includes(String(at)) || (tables.get("bookings") ?? []).some((b) => b["person_id"] === row["id"] && mine.includes(String(b["location_id"]))) || (tables.get("waiting_list") ?? []).some((w) => w["person_id"] === row["id"] && mine.includes(String(w["location_id"])));
     return at === undefined || at === null || mine.includes(String(at));
   };
   const seen = (table: string, row: Row): Row => {

@@ -4,7 +4,7 @@
  *   - a location is its staff's (`location_staff`): its manager's and its front desk's;
  *   - what carries a location is whoever's the location is;
  *   - a class is also its instructor's, and so are its bookings;
- *   - a person is a location's when it is their home, or when they booked there; an instructor's when they booked a class
+ *   - a person is a location's when it is their home, or when they booked or wait there; an instructor's when they booked a class
  *     of theirs.
  *
  * Somebody who both runs one location and teaches at another reaches the location and their own classes, no more.
@@ -63,6 +63,8 @@ export const BELONGS: Record<string, unknown[]> = {
     { through: { table: "location_staff", link: "location_id", on: "home_location_id", user: "user_id" } },
     { through: { table: "bookings", link: "person_id", via: "location_id" } },
     { through: { table: "bookings", link: "person_id", via: "session_id" } },
+    // Somebody waiting is called and moved up by the desk: a place on a list with nobody's name on it helps no one.
+    { through: { table: "waiting_list", link: "person_id", via: "location_id" } },
   ],
   notes: viaPerson,
   rule_signatures: viaPerson,

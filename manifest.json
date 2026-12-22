@@ -4941,6 +4941,13 @@
               "link": "person_id",
               "via": "session_id"
             }
+          },
+          {
+            "through": {
+              "table": "waiting_list",
+              "link": "person_id",
+              "via": "location_id"
+            }
           }
         ]
       },
