@@ -1271,6 +1271,7 @@
   "bookset.settle": "Corrections after class (hours)",
   "bookset.settleHint": "Then the count is locked and the pay line written.",
   "bookset.kept": "A change reaches every class to come. Nobody already booked loses time to cancel. A location or a kind of class may have rules of its own.",
+  "bookset.offersMails": "“Running low” and “ends soon” for packs are sent by the Offers add-on. They are off until you switch them on there.",
   "markset.count": "Marks before booking stops",
   "markset.days": "Within (days)",
   "markset.block": "Booking stops for (days)",

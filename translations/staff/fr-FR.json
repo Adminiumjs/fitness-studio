@@ -1271,6 +1271,7 @@
   "bookset.settle": "Corrections après le cours (heures)",
   "bookset.settleHint": "Ensuite le compte est figé et la ligne de paie écrite.",
   "bookset.kept": "Un changement vaut pour tous les cours à venir. Les déjà inscrits ne perdent pas de temps pour annuler. Un site ou un type de cours peut avoir ses règles.",
+  "bookset.offersMails": "« Bientôt épuisé » et « expire bientôt » pour les carnets sont envoyés par le module Offers. Ils restent désactivés jusqu'à ce que vous les y activiez.",
   "markset.count": "Marques avant suspension",
   "markset.days": "En (jours)",
   "markset.block": "Suspension de (jours)",

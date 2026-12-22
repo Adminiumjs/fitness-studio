@@ -651,6 +651,7 @@
   "health.stillRight": "Passer stadig",
   "health.stillRightDone": "Tak. Gemmes højst et år mere.",
   "health.children": "Dine børns helbredssvar findes under Familie.",
+  "health.changed": "Svarene er ændret i mellemtiden. Læs dem igen, og sig så ja.",
   "family.sub": "Børn under {n} har intet login: du booker, betaler og skriver under for dem.",
   "family.none": "Ingen børn endnu",
   "family.confirmTitle": "Er *{name}* dit barn?",

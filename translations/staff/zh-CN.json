@@ -1271,6 +1271,7 @@
   "bookset.settle": "课后可更正（小时）",
   "bookset.settleHint": "之后人数锁定并写入薪酬明细。",
   "bookset.kept": "更改适用于所有即将开始的课程，已预订者的取消时限不会缩短。地点或课程类型可另设规则。",
+  "bookset.offersMails": "次卡的“即将用完”和“即将到期”由 Offers 插件发送。在您于该处启用之前均为关闭。",
   "markset.count": "暂停预订前的记录数",
   "markset.days": "在（天）内",
   "markset.block": "暂停预订（天）",

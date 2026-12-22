@@ -77,6 +77,6 @@ and up to two million euros a year).
 
 - Read the requests, returned debits and fees on **Today**.
 - Take somebody who left off your staff list the same day.
-- Delete your team's notes about people who are no longer members, 30 days after they left at the latest. The app doesn't do it
-  for you yet.
+- Read what you keep about people under **Privacy → Records**. Your team's notes about somebody go by themselves, 30 days after
+  their last membership, pack or class; you may choose another time, a week at least.
 - Check that your e-mail address still works. Members' answers go there.

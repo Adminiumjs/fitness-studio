@@ -651,6 +651,7 @@
   "health.stillRight": "仍然正確",
   "health.stillRightDone": "謝謝。最多再保存一年。",
   "health.children": "您孩子的健康回答在「家庭」中。",
+  "health.changed": "回答在此期間已變更。請重新閱讀後再同意。",
   "family.sub": "{n} 歲以下的孩子沒有登入帳戶：由你為其預訂、付款和簽署。",
   "family.none": "還沒有孩子",
   "family.confirmTitle": "*{name}*是你的孩子嗎？",

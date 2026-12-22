@@ -1271,6 +1271,7 @@
   "bookset.settle": "Korrekturen nach dem Kurs (Stunden)",
   "bookset.settleHint": "Danach ist die Zahl gesperrt und die Honorarzeile geschrieben.",
   "bookset.kept": "Eine Änderung gilt für alle kommenden Kurse. Wer schon gebucht hat, verliert keine Zeit zum Absagen. Standorte und Kursarten können eigene Regeln haben.",
+  "bookset.offersMails": "„Fast aufgebraucht“ und „läuft bald ab“ für Karten verschickt das Add-on Offers. Sie sind aus, bis du sie dort einschaltest.",
   "markset.count": "Vermerke bis zur Sperre",
   "markset.days": "Innerhalb von (Tagen)",
   "markset.block": "Sperre für (Tage)",

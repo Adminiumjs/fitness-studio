@@ -374,12 +374,12 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(await row("fees", refused["id"])).toMatchObject({ state: "paid" });
       }, 700_000);
 
-      it("a flat fee goes when its booking stops charging: the place taken before the link goes out, taken after it, and excused later", async () => {
+      it("a flat fee goes when its booking stops charging: the place taken again, or excused by the desk, also after the link went out", async () => {
         await set("settings", at.settings["id"], { fee_waive_hours: 1 });
         const late = [await member("Ute Eins", {}, true), await member("Ute Zwei", {}, true), await member("Ute Drei", {}, true)] as const;
         for (const m of late) await joined(m);
-        const next = [await member("Vera Eins", {}, true), await member("Vera Zwei", {}, true)] as const;
-        for (const m of next) await buys(m);
+        const next = await member("Vera Eins", {}, true);
+        await buys(next);
         const s = await klass({ at: now() + 8 * HOUR, places: 3 });
         for (const m of late) await books(m, s);
         for (const m of late) {
@@ -389,20 +389,24 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const feeOf = async (m: Member) => (await rows("fees")).find((f) => String(f["payer_id"]) === String(m.row["id"]));
         const states = async () => Promise.all(late.map(async (m) => (await feeOf(m))?.["state"]));
         await until(async () => ((await states()).every((x) => x === "waiting") ? true : undefined), "the three fees", 60_000, 1_000);
-        const isAt = async (want: string[], what: string) => until(async () => ((await states()).sort().join() === want.join() ? true : undefined), what, 400_000, 4_000).catch(async (error: unknown) => {
+        const isAt = async (want: string[], what: string) => until(async () => ((await states()).sort().join() === [...want].sort().join() ? true : undefined), what, 400_000, 4_000).catch(async (error: unknown) => {
           throw new Error(`${String(error)}\n${JSON.stringify([await states(), (await rows("bookings")).filter((b) => b["session_id"] === s["id"]).map((b) => [b["id"], b["state"], b["fills"], b["refilled"], b["charges_fee"]]), (await rows("fees")).map((f) => [f["booking_id"], f["state"], f["still_charged"], f["waive_until"]]), iso(now())])}`);
         });
         // Taken at once: no link ever goes.
-        await books(next[0], s);
+        await books(next, s);
         await isAt(["waived", "waiting", "waiting"], "the fee of a place taken at once");
-        // The links are out, and then a place is taken after all; its fee can't be paid any more either.
-        await later(now() + 65 * 60_000);
+        // An hour after the class the links are out. Nobody books a class that is over, the desk included, and nobody writes by
+        // hand that a place was taken: from here a fee goes only by an excuse.
+        await later(now() + 10 * HOUR);
         await isAt(["unpaid", "unpaid", "waived"], "the links of the other two");
-        await books(next[1], s);
-        await isAt(["unpaid", "waived", "waived"], "the fee of a place taken later");
+        const out = (await Promise.all(late.map(feeOf))).find((f) => f!["state"] === "unpaid")!;
+        expect((await owner.patch(`${url("bookings")}/${String(out["booking_id"])}`, { values: { refilled: true } })).status).toBe(403);
+        expect(await refusedWith(staff.desk.port.desk.book({ session: String(s["id"]), person: String(next.row["id"]), way: "pack" }))).toBe("started");
+        await staff.desk.port.update("bookings", String(out["booking_id"]), { excused: true });
+        await isAt(["unpaid", "waived", "waived"], "the first fee excused after its link went out");
         const open = (await Promise.all(late.map(feeOf))).find((f) => f!["state"] === "unpaid")!;
         await staff.desk.port.update("bookings", String(open["booking_id"]), { excused: true });
-        await isAt(["waived", "waived", "waived"], "the fee excused");
+        await isAt(["waived", "waived", "waived"], "the last fee excused");
         expect((await rows("strikes")).filter((x) => late.some((m) => String(x["person_id"]) === String(m.row["id"]))).map((x) => Number(x["counts"]))).toEqual([0, 0, 0]);
         // None of the three was asked for money again after its fee went.
         const letters = (await rows("outbox")).filter((o) => o["kind"] === "fee" && late.some((m) => String(o["person_id"]) === String(m.row["id"])));

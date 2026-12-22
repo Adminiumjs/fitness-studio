@@ -647,6 +647,8 @@ export interface HealthView {
   /** Null: nothing is asked now; what was said before may still be read and taken back. */
   form: { language: string; intro: string | null; questions: HealthQuestion[]; consent: string; version: number } | null;
   given: {
+    /** The mark of these answers, sent back with a yes to them. */
+    seen: string;
     /** Waits for the second yes: nobody on the staff reads it until then. */
     waiting: boolean;
     /** The yes that is waited for is this reader's. */
@@ -707,6 +709,9 @@ export class Refused extends Error {
 }
 
 /** The free time to cancel ended while the sheet was open: what it costs now. */
+/** What somebody said yes to was changed since it was shown. */
+export class Changed extends Error {}
+
 export class Late extends Error {
   readonly answer: CancelAnswer;
   constructor(answer: CancelAnswer) {
@@ -802,7 +807,8 @@ export interface MemberPort {
   /** Kept only with the yes to `version`'s words. `waiting`: a second person has to agree first. */
   saveHealth(values: HealthValues, version: number, language: string, forId: string | null): Promise<"kept" | "waiting">;
   /** The second yes, or "still right" for another year. */
-  agreeHealth(what: "agree" | "confirm", version: number, forId: string | null): Promise<void>;
+  /** `seen`: the mark of the answers as they were shown. Refused as `changed` when they were given again since. */
+  agreeHealth(what: "agree" | "confirm", version: number, seen: string, forId: string | null): Promise<void>;
   dropHealth(forId: string | null): Promise<void>;
   /** One's own data as a file. A `SignInError` "step-up" asks for a fresh sign-in first, as does `erase`. */
   download(): Promise<{ blob: Blob; filename: string }>;

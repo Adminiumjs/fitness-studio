@@ -926,7 +926,7 @@ export class SampleWorld implements MemberPort {
     const said = this.healthSaid.get(this.forWhom(forId));
     return {
       form: { ...HEALTH_FORM, consent: `I explicitly agree that ${this.studioRow.name} may use my answers about my health so the instructor can adapt exercises for me.` },
-      given: said === undefined ? null : { waiting: false, yours: false, lines: linesOf(HEALTH_FORM.questions, said.values), values: said.values, confirmedOn: said.on, keptUntil: addMonths(said.on, 12) }, stop: null, both: false,
+      given: said === undefined ? null : { seen: said.on, waiting: false, yours: false, lines: linesOf(HEALTH_FORM.questions, said.values), values: said.values, confirmedOn: said.on, keptUntil: addMonths(said.on, 12) }, stop: null, both: false,
     };
   }
   async saveHealth(values: HealthValues, _version: number, _language: string, forId: string | null): Promise<"kept"> {
@@ -934,7 +934,7 @@ export class SampleWorld implements MemberPort {
     this.healthSaid.set(this.forWhom(forId), { values, on: this.today });
     return "kept";
   }
-  async agreeHealth(_what: "agree" | "confirm", _version: number, forId: string | null): Promise<void> {
+  async agreeHealth(_what: "agree" | "confirm", _version: number, _seen: string, forId: string | null): Promise<void> {
     const said = this.healthSaid.get(this.forWhom(forId));
     if (said !== undefined) said.on = this.today;
   }

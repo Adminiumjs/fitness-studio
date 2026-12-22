@@ -5,7 +5,7 @@
 import { useState, type FormEvent } from "react";
 
 import { linesOf, shownNow } from "../data/health.ts";
-import type { HealthQuestion, HealthValues, HealthView, MemberPort } from "../data/port.ts";
+import { Changed, type HealthQuestion, type HealthValues, type HealthView, type MemberPort } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useFormat } from "../i18n/useFormat.tsx";
 import { say } from "../state/app.ts";
@@ -42,7 +42,7 @@ export function HealthCard({ port, view, forId, name, onChange }: { port: Member
   const run = (work: () => Promise<string>) => {
     setBusy(true);
     setProblem(null);
-    work().then((done) => { setOpen(false); setAgreed(false); onChange(); say(done); }, () => { setProblem(t("common.notSaved")); onChange(); }).finally(() => setBusy(false));
+    work().then((done) => { setOpen(false); setAgreed(false); onChange(); say(done); }, (error: unknown) => { setProblem(t(error instanceof Changed ? "health.changed" : "common.notSaved")); setAgreed(false); onChange(); }).finally(() => setBusy(false));
   };
   const asked = form === null ? [] : shownNow(form.questions, values);
   const submit = (e: FormEvent) => {
@@ -88,13 +88,13 @@ export function HealthCard({ port, view, forId, name, onChange }: { port: Member
           {given.waiting && given.yours && form !== null ? (
             <>
               {box}
-              <div><Btn small kind="primary" busy={busy} onClick={() => (agreed ? run(async () => { await port.agreeHealth("agree", form.version, forId); return t("health.saved"); }) : setProblem(t("health.agreeFirst")))}>{t("health.agree")}</Btn></div>
+              <div><Btn small kind="primary" busy={busy} onClick={() => (agreed ? run(async () => { await port.agreeHealth("agree", form.version, given.seen, forId); return t("health.saved"); }) : setProblem(t("health.agreeFirst")))}>{t("health.agree")}</Btn></div>
             </>
           ) : null}
           {alert}
           <div className="row wrap">
             {form !== null && view.stop === null ? <Btn small icon="pencil" onClick={() => { setValues(given.values); setOpen(true); }}>{t("health.update")}</Btn> : null}
-            {form !== null && view.stop === null && !given.waiting ? <Btn small icon="check" busy={busy} onClick={() => run(async () => { await port.agreeHealth("confirm", form.version, forId); return t("health.stillRightDone"); })}>{t("health.stillRight")}</Btn> : null}
+            {form !== null && view.stop === null && !given.waiting ? <Btn small icon="check" busy={busy} onClick={() => run(async () => { await port.agreeHealth("confirm", form.version, given.seen, forId); return t("health.stillRightDone"); })}>{t("health.stillRight")}</Btn> : null}
             <Btn small kind="danger" icon="trash-2" busy={busy} onClick={() => run(async () => { await port.dropHealth(forId); return t("health.dropped"); })}>{t("health.drop")}</Btn>
           </div>
         </>

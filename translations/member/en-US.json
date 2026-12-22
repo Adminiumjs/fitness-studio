@@ -651,6 +651,7 @@
   "health.stillRight": "Still right",
   "health.stillRightDone": "Thank you. Kept for another year at most.",
   "health.children": "Your children’s health answers are under Family.",
+  "health.changed": "The answers were changed since. Please read them again, then say yes.",
   "family.sub": "Children under {n} have no login: you book, pay and sign for them.",
   "family.none": "No children yet",
   "family.confirmTitle": "Is *{name}* your child?",

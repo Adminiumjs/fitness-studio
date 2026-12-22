@@ -1271,6 +1271,7 @@
   "bookset.settle": "Opravy po lekci (hodin)",
   "bookset.settleHint": "Pak se počet uzamkne a zapíše se odměna.",
   "bookset.kept": "Změna platí pro všechny příští lekce. Kdo už má rezervaci, nepřijde o čas na zrušení. Pobočka či druh lekce může mít vlastní pravidla.",
+  "bookset.offersMails": "„Brzy dojde“ a „brzy skončí“ u balíčků posílá doplněk Offers. Jsou vypnuté, dokud je tam nezapnete.",
   "markset.count": "Záznamů do blokace",
   "markset.days": "Za (dní)",
   "markset.block": "Blokace na (dní)",

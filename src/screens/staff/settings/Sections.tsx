@@ -88,6 +88,7 @@ export function BookingPart({ f }: P) {
         <Num f={f} name="settle_hours" label={t("bookset.settle")} hint={t("bookset.settleHint")} />
       </Pair>
       <Check checked={f.on.follow_up_on} onChange={(follow_up_on) => f.flip({ follow_up_on })} label={t("bookset.followUp")} sub={t("bookset.followUpSub")} />
+      <p className="tiny">{t("bookset.offersMails")}</p>
       <Note tone="t-n" icon="info">{t("bookset.kept")}</Note>
     </Panel>
   );

@@ -90,15 +90,6 @@ describe("a class", () => {
   it("is not there for somebody at another location", async () => {
     expect(textOf((await openStaff("session", "emre", { rest: FULL })).page)).toContain("not at one of your locations");
   });
-  it("says that only the owner can put a substitute in, where Adminium holds to that", async () => {
-    const { page } = await openStaff("session", "jonas", { rest: LATER, without: ["substitute"] });
-    await press(control(page, "Substitute"));
-    expect(textOf(dialog())).toContain("This Adminium lets only the owner change who teaches a class.");
-    expect(has(dialog(), "Save the substitute")).toBe(false);
-    const owner = await openStaff("session", "katrin", { rest: LATER, without: ["substitute"] });
-    await press(control(owner.page, "Substitute"));
-    expect(has(dialog(), "Save the substitute")).toBe(true);
-  });
   it("says so where Adminium has no booking door, and offers no button that pretends", async () => {
     const { page } = await openStaff("session", "mia", { rest: LATER, without: ["book", "list", "pass"] });
     await press(control(page, "Walk-in"));

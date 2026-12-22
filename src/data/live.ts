@@ -17,6 +17,7 @@ import {
   firstOf, Late, Refused, SignInError, TooMany, WaitingDoor,
   type BookAnswer, type Booking, type Child, type HealthView, type JoinDates, type JoinTerms, type LinkAsk, type Pass, type FeeView, type House, type LegalKind, type LegalShelf, type Me, type MemberPort, type MembershipState, type MembershipView, type OwedView, type PackView, type Plan, type PriceList, type Receipt,
   type ProofPage, type Service, type Session, type SignInProblem, type Studio, type Waiting, type Wallet, type Withdrawable, type Withdrawn,
+  Changed,
 } from "./port.ts";
 import { dropInsOf, houseOf, idOf, num, packsOf, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
 import { DoorError, type Raw } from "./raw.ts";
@@ -649,9 +650,12 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       }
     },
     saveHealth: async (values, version, language, forId) => (await client.health.answer({ ...(forId === null ? {} : { for: forId }), values, version, language, consent: true }).catch(said)).state,
-    agreeHealth: async (what, version, forId) => {
-      const input = { ...(forId === null ? {} : { for: forId }), version, consent: true };
-      await (what === "agree" ? client.health.agree(input) : client.health.confirm(input)).catch(said);
+    agreeHealth: async (what, version, seen, forId) => {
+      const input = { ...(forId === null ? {} : { for: forId }), version, seen, consent: true };
+      await (what === "agree" ? client.health.agree(input) : client.health.confirm(input)).catch((error: unknown) => {
+        if (reasonOf(error) === "changed") throw new Changed();
+        return said(error);
+      });
     },
     dropHealth: async (forId) => void (await client.health.withdraw(forId === null ? {} : { for: forId }).catch(said)),
     download: async () => {

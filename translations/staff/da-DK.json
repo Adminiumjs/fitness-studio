@@ -1271,6 +1271,7 @@
   "bookset.settle": "Rettelser efter holdet (timer)",
   "bookset.settleHint": "Derefter låses antallet, og lønlinjen skrives.",
   "bookset.kept": "En ændring gælder alle kommende hold. Ingen, der har booket, mister tid til afbud. En lokation eller holdtype kan have egne regler.",
+  "bookset.offersMails": "»Snart brugt op« og »udløber snart« for klippekort sendes af tilføjelsen Offers. De er slået fra, til du slår dem til dér.",
   "markset.count": "Anmærkninger før spærring",
   "markset.days": "Inden for (dage)",
   "markset.block": "Spærret i (dage)",

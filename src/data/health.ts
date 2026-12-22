@@ -56,7 +56,7 @@ export function healthOf(state: PublicHealthState, zone: string): HealthView {
   const day = (at: string | null) => (at === null ? null : dayIn(at, zone));
   return {
     form: form === null ? null : { language: language!, intro: form.intro === undefined ? null : inWords(form.intro, language!), questions: questionsOf(form.questions, language!), consent: inWords(form.consent.words, language!), version: form.consent.version },
-    given: kept === null ? null : { waiting: kept.state === "waiting", yours: kept.yours, lines: linesOf(questionsOf(kept.asked, language ?? kept.language), kept.values), values: kept.values, confirmedOn: day(kept.confirmedAt ?? kept.givenAt), keptUntil: day(kept.confirmBy) },
+    given: kept === null ? null : { seen: kept.seen, waiting: kept.state === "waiting", yours: kept.yours, lines: linesOf(questionsOf(kept.asked, language ?? kept.language), kept.values), values: kept.values, confirmedOn: day(kept.confirmedAt ?? kept.givenAt), keptUntil: day(kept.confirmBy) },
     stop: may.answer ? null : may.why === "age-unknown" ? "born" : may.why === "guardian-only" ? "guardian" : null,
     both: may.both,
   };

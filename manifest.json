@@ -24831,10 +24831,53 @@
         "notes": "person_id"
       },
       "keep": {
-        "n": 2,
-        "unit": "years",
+        "n": 30,
+        "unit": "days",
         "from": [
           "created_at"
+        ],
+        "while": [
+          {
+            "table": "memberships",
+            "person": "person_id",
+            "open": {
+              "column": "status",
+              "in": [
+                "pending",
+                "scheduled",
+                "trial",
+                "active",
+                "past_due",
+                "paused",
+                "ending"
+              ]
+            },
+            "ended": "ended_at"
+          },
+          {
+            "table": "order_lines",
+            "person": "for_person_id",
+            "until": {
+              "via": "order_id",
+              "from": "paid_at",
+              "days": "valid_days"
+            }
+          },
+          {
+            "table": "bookings",
+            "person": "person_id",
+            "until": "starts_at",
+            "open": {
+              "column": "state",
+              "in": [
+                "held",
+                "booked",
+                "attended",
+                "no_show",
+                "late_cancelled"
+              ]
+            }
+          }
         ]
       },
       "then": "delete"
