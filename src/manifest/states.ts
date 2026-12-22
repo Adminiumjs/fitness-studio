@@ -85,14 +85,15 @@ export const STATES: Record<string, Record<string, unknown>> = {
     {
       // Asked for only while the booking still charges it and no reason somebody gave waits for an answer.
       waiting: [{ to: "unpaid", requires: { where: [{ column: "still_charged", eq: 1 }, { column: "reason_open", eq: 0 }] } }, "waived"],
-      unpaid: ["paid", { to: "waived", requires: { noPaymentInFlight: true } }],
+      // Paid is what its payments say, and no word of anybody's.
+      unpaid: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "waived", requires: { noPaymentInFlight: true } }],
       paid: ["refunded"],
       waived: [],
       refunded: [],
     },
     { timed: [{ from: "waiting", to: "unpaid", at: { column: "waive_until" } }], noDelete: { when: ["unpaid", "paid", "waived", "refunded"] } },
   ),
-  owed: states("state", "unpaid", { unpaid: ["paid", { to: "waived", requires: { noPaymentInFlight: true } }], paid: [], waived: [] }, { noDelete: { when: ["unpaid", "paid", "waived"] } }),
+  owed: states("state", "unpaid", { unpaid: [{ to: "paid", requires: { where: [{ column: "due", lte: 0 }] } }, { to: "waived", requires: { noPaymentInFlight: true } }], paid: [], waived: [] }, { noDelete: { when: ["unpaid", "paid", "waived"] } }),
   orders: states(
     "state",
     "open",
@@ -113,7 +114,9 @@ export const STATES: Record<string, Record<string, unknown>> = {
     },
   ),
   withdrawals: states("state", "received", { received: ["refunded", "refused"], refunded: [], refused: [] }),
-  guardian_links: states("state", "invited", { invited: ["active", "ended"], active: ["ended"], ended: [] }),
+  // A child their guardian adds is linked at once. Nobody else can make an active link: it needs the guardian's proof, which
+  // no role writes.
+  guardian_links: states("state", "invited", { invited: ["active", "ended"], active: ["ended"], ended: [] }, { starts: ["active"] }),
   // One published version at a time is the screen's to keep; a published text is never changed.
   house_rules: states("state", "draft", { draft: ["current"], current: ["replaced"], replaced: [] }, { lock: { when: ["current", "replaced"], except: [] }, noDelete: { when: ["current", "replaced"] } }),
 };

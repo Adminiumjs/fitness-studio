@@ -88,6 +88,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     throw error;
   };
   const named = (who: Who): Record<string, string> => ("person" in who ? { person: who.person } : { email: who.exact.trim() });
+  /** Somebody named by their exact address is booked by it too: the key of a person kept at another location is refused. */
+  const byAddress = new Map<string, string>();
   const readSheet = async (session: string, who: Who, payer?: string): Promise<DeskSheet> => {
     const ask = new URLSearchParams({ session, ...named(who), ...(payer === undefined ? {} : { payer }) });
     type Reply = Sheet & { person: string; payers: { id: string; name: string | null }[] };
@@ -99,6 +101,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return refused(error);
     }
     const [[person], [klass], spots] = await Promise.all([rows("people", { where: [{ column: "id", op: "eq", value: sheet.person }] }), rows("sessions", { where: [{ column: "id", op: "eq", value: session }] }), sheet.spots === null ? [] : rows("spots")]);
+    if ("exact" in who) byAddress.set(sheet.person, who.exact.trim());
     const gone = new Set([...(sheet.spots?.taken ?? []), ...(sheet.spots?.out ?? []).map((o) => o.id)]);
     return {
       person: { id: sheet.person, name: str(person?.["name"]) ?? sheet.payers.find((p) => p.id === sheet.person)?.name ?? "", home: str(person?.["home_location_id"]) },
@@ -189,7 +192,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     } catch (error) {
       // Switched off in the settings, or this tablet's sign-in was taken back.
       const status = (error as { status?: number }).status ?? 0;
-      if (status === 401 || status === 403 || status === 404) return off;
+      if (status === 401 || status === 403 || status === 404 || (error as { code?: string }).code === "PUBLIC_KEY_OFF") return off;
       throw error;
     }
   };
@@ -203,9 +206,9 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const outside = ask.pays !== undefined && ask.pays.by !== "link" ? ask.pays : null;
       interface Reply { data: { booking: Row; used: { name: string | null }; warnings: string[] } }
       const { data } = await send<Reply>(`${await path("bookings")}/book`, "POST", {
-        session: ask.session, person: ask.person, key: crypto.randomUUID(), ...(ask.payer === undefined ? {} : { payer: ask.payer }), ...(ask.way === undefined ? {} : { way: ask.way }), ...(ask.id == null ? {} : { id: ask.id }), ...(ask.spot == null ? {} : { spot: ask.spot }), ...(ask.pays?.by === "link" ? { payByLink: true } : {}),
+        session: ask.session, ...(byAddress.has(ask.person) ? { email: byAddress.get(ask.person) } : { person: ask.person }), key: crypto.randomUUID(), ...(ask.payer === undefined ? {} : { payer: ask.payer }), ...(ask.way === undefined ? {} : { way: ask.way }), ...(ask.id == null ? {} : { id: ask.id }), ...(ask.spot == null ? {} : { spot: ask.spot }), ...(ask.pays?.by === "link" ? { payByLink: true } : {}),
       }).catch(refused);
-      if (outside !== null) await send(await path("payments"), "POST", { values: { booking_id: data.booking["id"], location_id: data.booking["location_id"], amount: num(data.booking["total"]), method: outside.by, till_receipt: outside.by === "till" ? outside.receipt : null, paid_at: new Date(now()).toISOString() } });
+      if (outside !== null) await send(await path("payments"), "POST", { values: { booking_id: data.booking["id"], amount: num(data.booking["total"]), method: outside.by === "terminal" ? "card" : outside.by, till_receipt: outside.by === "till" ? outside.receipt : null, paid_at: new Date(now()).toISOString() } });
       return { booking: String(data.booking["id"]), used: data.used.name, held: data.booking["state"] === "held", signed: !data.warnings.includes("rules") };
     }),
     giveUp: gate("book", async ({ session, person, excused }) => {
@@ -234,14 +237,14 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const [settings] = await rows("settings");
       const country = str(settings?.["country"]) ?? "";
       const days = tables["holiday-calendars/holidays"] === undefined ? [] : await rows("holiday-calendars/holidays", { where: [{ column: "country", op: "eq", value: country }] });
-      return { calendar: country, days: days.map((d) => ({ id: String(d["id"]), day: String(d["date"]).slice(0, 10), name: str(d["name"]) ?? "" })).sort((a, b) => a.day.localeCompare(b.day)) };
+      return { calendar: country, days: days.map((d) => ({ id: String(d["id"]), day: String(d["day"]).slice(0, 10), name: str(d["name"]) ?? "" })).sort((a, b) => a.day.localeCompare(b.day)) };
     }),
-    prepare: gate("sell", async ({ person, pack }) => {
+    prepare: gate("sell", async ({ person, pack, place }) => {
       const [who] = await rows("people", { where: [{ column: "id", op: "eq", value: person }] });
       const email = str(who?.["email"]);
       if (email === null) throw new DeskRefused("nobody");
       // It waits a week for its buyer, who sees every fact and makes every tick themself.
-      await send(await path("orders"), "POST", { values: { person_id: person, channel: "link", proved: true, pay_until: new Date(now() + 7 * 86_400_000).toISOString() }, children: { order_lines: [{ values: { kind: "pack", pack_product_id: pack } }] } });
+      await send(await path("orders"), "POST", { values: { person_id: person, ...(place == null ? {} : { location_id: place }), channel: "link", proved: true, pay_until: new Date(now() + 7 * 86_400_000).toISOString() }, children: { order_lines: [{ values: { kind: "pack", pack_product_id: pack } }] } });
       return { sentTo: email };
     }),
     // Reached by whoever teaches the person's next class alone, from the day before; each opening is written down by Adminium.
@@ -327,15 +330,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       }
       return out;
     },
-    waitingRequests: async () => {
-      try {
-        const { data } = await transport.get<{ data: { tables: { settings: { appKey: string }; counts: { requests?: number } }[] } }>("/api/v1/payments/memberships");
-        return data.tables.filter((t) => t.settings.appKey === APP_KEY).reduce((n, t) => n + (t.counts.requests ?? 0), 0);
-      } catch (error) {
-        if ((error as { status?: number }).status === 403) return null;
-        throw error;
-      }
-    },
+    // That one waits, and nothing of it: the app's own row says no more. What somebody wrote is the owner's to read.
+    waitingRequests: async () => (can("serious_requests", "read") ? (await rows("serious_requests", { where: [{ column: "state", op: "eq", value: "open" }] })).length : null),
     decide: async (id, decision) => {
       await send("/api/v1/payments/memberships/request", "POST", decision.accept ? { id, decision: "accept", end: decision.end, refund: null } : { id, decision: "refuse", note: decision.note });
     },

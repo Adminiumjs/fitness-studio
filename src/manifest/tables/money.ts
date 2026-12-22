@@ -59,6 +59,9 @@ export const ORDERS: Table = table(
     fk("bought_by_id", "people", "Bought as a guardian by", true),
     fk("person_id", "people", "Bought by", false, { rules: { copy: { via: "bought_by_id", from: "id" } } }),
     fk("for_person_id", "people", "For", true, { rules: { copy: { via: "person_id", from: "id" } } }),
+    // The pack a guardian asks for on the page, for a child: Adminium puts its line on the order (`issues.ts`).
+    fk("child_pack_id", "pack_products", "Pack for a child", true, { rules: { linkable: { where: [{ column: "active", eq: true }] } } }),
+    int("child_pack", "A child's pack to put on it", { ...opt, rules: { formula: { if: [{ isNull: "child_pack_id" }, 0, 1] } } }),
     text("buyer_name", 120, "Buyer", { ...opt, semantic: "name", rules: { copy: { via: "person_id", from: "name", mode: "always" } } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "person_id", from: "email", mode: "always" } } }),
     bool("proved", "Signed in, or made at the desk", false),
@@ -242,13 +245,15 @@ export const PAYMENTS_TABLE: Table = table(
     fk("fee_id", "fees", "Flat fee", true),
     fk("pause_id", "pauses", "Pause", true),
     fk("owed_id", "owed", "Owed", true),
-    // Where it counts: where the thing it pays was sold.
-    fk("location_id", "locations", "Counts for", true),
+    // Where it counts: where the thing it pays was sold, read off that row. The key of the location: what is
+    // worked out from several rows is a number to Adminium, and not a link.
+    ...([["order", "Order's location"], ["booking", "Booking's location"], ["period", "Membership's location"], ["fee", "Flat fee's location"], ["pause", "Pause's location"], ["owed", "Owed location"]] as const).map(([of, label]) => int(`${of}_location`, label, { ...opt, rules: { personal: false, copy: { via: `${of}_id`, from: "location_id", mode: "always" } } })),
+    int("counts_for", "Counts for", { ...opt, rules: { personal: false, formula: ["booking_location", "order_location", "period_location", "fee_location", "pause_location"].reduceRight<unknown>((then, of) => ({ coalesce: [of, then] }), "owed_location") } }),
     money("amount", "Amount"),
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } }),
     decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { personal: false, default: { from: setting("vat_rate") } } }),
     money("vat", "VAT in it", { ...opt, rules: { personal: false, formula: { round: [{ div: [{ mul: ["amount", zero("vat_rate")] }, { add: [100, zero("vat_rate")] }] }, 2] } } }),
-    choice("method", "Paid by", { online: "Online", bank: "Bank transfer", till: "The studio's own till", terminal: "Card terminal" }),
+    choice("method", "Paid by", { online: "Online", bank: "Bank transfer", till: "The studio's own till", card: "Card terminal" }),
     // The number on the till's own receipt.
     text("till_receipt", 40, "Till receipt number", { ...opt, rules: { personal: false, requiredWhen: { column: "method", in: ["till"] } } }),
     at("paid_at", "Paid"),
@@ -282,7 +287,7 @@ export const MONEY_EVENTS: Table = table(
     at("at", "When the money moved"),
     text("currency", 3, "Currency", opt),
     choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
-    fk("location_id", "locations", "Counts for", true, { rules: { copy: { via: "payment_id", from: "location_id" } } }),
+    int("counts_for", "Counts for", { ...opt, rules: { copy: { via: "payment_id", from: "counts_for" } } }),
   ],
   { keep: KEPT_FOR_TAX },
 );

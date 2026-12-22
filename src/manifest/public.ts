@@ -14,7 +14,7 @@ const mine = { claimedBy: { table: "people", column: "person_id" }, level: "veri
 const active = [{ column: "active", op: "eq", value: true }];
 
 const SESSION_SEEN = ["id", "class_type_id", "title", "level", "location_id", "room_id", "instructor_id", "usual_instructor_id", "substitute", "starts_at", "ends_at", "places", "online_places", "booked", "booked_online", "offered", "free", "age_from", "age_to", "waiting", "opens_at", "members_open_at", "cancel_until", "list_cutoff_at", "list_on", "state"];
-const SESSION_ASKED = ["location_id", "class_type_id", "instructor_id", "starts_at"];
+const SESSION_ASKED = ["id", "location_id", "class_type_id", "instructor_id", "starts_at"];
 
 /** The buyer's own words: which terms they were shown and agreed to, and the two ticks about using a pack at once. */
 const ORDER_SAID = ["legal_version", "early_use", "knows_used_up"];
@@ -68,7 +68,7 @@ export const PUBLIC_ACCESS = [
     name: "children",
     methods: ["GET"],
     select: SESSION_SEEN,
-    filters: [{ column: "kind", op: "eq", value: "kids" }, { column: "state", op: "in", value: ["planned", "taught", "cancelled"] }],
+    filters: [{ column: "kind", op: "eq", value: "kids" }, { column: "state", op: "in", value: ["planned", "taught", "cancelled"] }, { column: "starts_at", op: "from-today" }],
     level: "verified",
     family: true,
   },
@@ -140,14 +140,13 @@ export const PUBLIC_ACCESS = [
   // A pack, bought for oneself or for a child one follows: an order with its one line, then paid on Adminium's own page. An
   // intro offer is sold at the desk until Adminium can tell a first purchase (`pending.ts`).
   { table: "orders", name: "buy", methods: ["POST"], ...ORDER, ...mine, children: { order_lines: { via: "order_id", ...PACK_LINE, min: 1, max: 1 } } },
-  // For a child: the order names the child, and Adminium stamps the guardian through a link that is active now; then its line
-  // is put on the guardian's own open order.
-  { table: "orders", name: "buy_for", methods: ["POST"], ...ORDER, claimedBy: { table: "people", column: "for_person_id" }, level: "verified", guardian: { writes: ["POST"], stamp: "bought_by_id", only: true } },
-  { table: "order_lines", name: "buy_line", methods: ["POST"], ...PACK_LINE, writable: ["order_id", ...PACK_LINE.writable], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
+  // For a child: the order names the child and the pack, and Adminium stamps the guardian through a link that is active now,
+  // and puts the pack's line on it.
+  { table: "orders", name: "buy_for", methods: ["POST"], ...ORDER, writable: [...ORDER.writable, "child_pack_id"], requires: ["child_pack_id"], agrees: [{ column: "child_pack_id", path: ["intro"], eq: { value: false } }], claimedBy: { table: "people", column: "for_person_id" }, level: "verified", guardian: { writes: ["POST"], stamp: "bought_by_id", only: true } },
   // One the desk prepared: the ticks and the yes are the buyer's own, and stand once it is paid (`states.ts`).
   { table: "orders", name: "prepared", methods: ["PATCH"], select: ["id", "state"], writable: ORDER_SAID, ...mine },
   { table: "orders", methods: ["GET"], select: ["id", "ref", "state", "channel", "created_at", "pay_until", "total", "vat", "currency", "paid_at", "early_use", "no_right", "refund", "usable_from", "starts_at_once"], ...mine },
-  { table: "order_lines", methods: ["GET"], select: ["id", "order_id", "kind", "name", "classes", "valid_days", "for_person_id", "only_at", "amount"], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
+  { table: "order_lines", methods: ["GET"], select: ["id", "order_id", "kind", "pack_product_id", "name", "classes", "valid_days", "for_person_id", "only_at", "amount"], visibleWith: { table: "orders", via: "order_id" }, level: "verified" },
   { table: "fees", methods: ["GET"], select: ["id", "ref", "title", "class_at", "amount", "due", "state", "due_on", "waive_until", "asked_at"], claimedBy: { table: "people", column: "payer_id" }, level: "verified" },
   { table: "withdrawals", methods: ["GET"], select: ["id", "order_id", "received_at", "refund_by", "classes_used", "classes_sold", "kept", "refund", "refunded_at", "state"], ...mine },
   { table: "owed", methods: ["GET"], select: ["id", "ref", "had", "bank_charge", "amount", "due", "state", "created_at"], ...mine },

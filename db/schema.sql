@@ -744,6 +744,8 @@ CREATE TABLE fitness_orders (
   "bought_by_id" INTEGER REFERENCES fitness_people (id),
   "person_id" INTEGER NOT NULL REFERENCES fitness_people (id),
   "for_person_id" INTEGER REFERENCES fitness_people (id),
+  "child_pack_id" INTEGER REFERENCES fitness_pack_products (id),
+  "child_pack" INTEGER,
   "buyer_name" VARCHAR(120),
   "buyer_email" VARCHAR(254),
   "proved" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -828,12 +830,18 @@ CREATE TABLE fitness_payments (
   "fee_id" INTEGER REFERENCES fitness_fees (id),
   "pause_id" INTEGER REFERENCES fitness_pauses (id),
   "owed_id" INTEGER REFERENCES fitness_owed (id),
-  "location_id" INTEGER REFERENCES fitness_locations (id),
+  "order_location" INTEGER,
+  "booking_location" INTEGER,
+  "period_location" INTEGER,
+  "fee_location" INTEGER,
+  "pause_location" INTEGER,
+  "owed_location" INTEGER,
+  "counts_for" INTEGER,
   "amount" NUMERIC(12, 2) NOT NULL,
   "currency" VARCHAR(3),
   "vat_rate" NUMERIC(18, 2),
   "vat" NUMERIC(12, 2),
-  "method" TEXT NOT NULL CHECK ("method" IN ('online', 'bank', 'till', 'terminal')),
+  "method" TEXT NOT NULL CHECK ("method" IN ('online', 'bank', 'till', 'card')),
   "till_receipt" VARCHAR(40),
   "paid_at" TIMESTAMPTZ NOT NULL,
   "fee" NUMERIC(12, 2),
@@ -856,7 +864,7 @@ CREATE TABLE fitness_money_events (
   "at" TIMESTAMPTZ NOT NULL,
   "currency" VARCHAR(3),
   "source" TEXT CHECK ("source" IN ('staff', 'member', 'app', 'auto', 'provider', 'dispute')),
-  "location_id" INTEGER REFERENCES fitness_locations (id)
+  "counts_for" INTEGER
 );
 
 CREATE TABLE fitness_withdrawals (
@@ -1051,6 +1059,7 @@ CREATE INDEX idx_pack_products_group_id ON fitness_pack_products ("group_id");
 CREATE INDEX idx_orders_bought_by_id ON fitness_orders ("bought_by_id");
 CREATE INDEX idx_orders_person_id ON fitness_orders ("person_id");
 CREATE INDEX idx_orders_for_person_id ON fitness_orders ("for_person_id");
+CREATE INDEX idx_orders_child_pack_id ON fitness_orders ("child_pack_id");
 CREATE INDEX idx_orders_location_id ON fitness_orders ("location_id");
 CREATE INDEX idx_order_lines_order_id ON fitness_order_lines ("order_id");
 CREATE INDEX idx_order_lines_pack_product_id ON fitness_order_lines ("pack_product_id");
@@ -1067,9 +1076,7 @@ CREATE INDEX idx_payments_period_id ON fitness_payments ("period_id");
 CREATE INDEX idx_payments_fee_id ON fitness_payments ("fee_id");
 CREATE INDEX idx_payments_pause_id ON fitness_payments ("pause_id");
 CREATE INDEX idx_payments_owed_id ON fitness_payments ("owed_id");
-CREATE INDEX idx_payments_location_id ON fitness_payments ("location_id");
 CREATE INDEX idx_money_events_payment_id ON fitness_money_events ("payment_id");
-CREATE INDEX idx_money_events_location_id ON fitness_money_events ("location_id");
 CREATE INDEX idx_withdrawals_order_id ON fitness_withdrawals ("order_id");
 CREATE INDEX idx_withdrawals_person_id ON fitness_withdrawals ("person_id");
 CREATE INDEX idx_withdrawal_notices_order_id ON fitness_withdrawal_notices ("order_id");

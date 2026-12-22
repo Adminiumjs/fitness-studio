@@ -700,8 +700,8 @@ export class WaitingDoor extends Error {
 /** Adminium said no between the answer and the press; the screen asks again and draws the new answer. */
 export class Refused extends Error {
   readonly refusal: Refusal;
-  constructor(refusal: Refusal) {
-    super(refusal.why);
+  constructor(refusal: Refusal, cause?: unknown) {
+    super(refusal.why, cause === undefined ? undefined : { cause });
     this.refusal = refusal;
   }
 }

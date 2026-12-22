@@ -24,10 +24,10 @@ import { DoorError, type Raw } from "./raw.ts";
 /** At most this many pages of one list: a studio's classes for a few weeks, never a city's. */
 const MOST_PAGES = 20;
 /** Adminium names a table's entry for the key `<app>_<table>`, with what tells two entries of one table apart after it. */
-export function refOf(refs: Readonly<Record<string, PublicRefConfig>>, table: string, action: "read" | "create" | "update", shows?: string): string {
+export function refOf(refs: Readonly<Record<string, PublicRefConfig>>, table: string, action: "read" | "create" | "update", shows?: string, takes?: string): string {
   if (refs[table] !== undefined) return table;
   const pattern = new RegExp(`(?:^|_)${table}(?:_(?:claimed|verified|unlocked))?(?:_\\d+)?$`);
-  const fits = Object.entries(refs).filter(([ref, r]) => pattern.test(ref) && r.actions.includes(action) && (shows === undefined || r.expose.includes(shows)));
+  const fits = Object.entries(refs).filter(([ref, r]) => pattern.test(ref) && r.actions.includes(action) && (shows === undefined || r.expose.includes(shows)) && (takes === undefined || r.writable.includes(takes)));
   // `pack_products` ends as `products` would: the shortest name is the table's own, and the first of several entries.
   return fits.sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]))[0]?.[0] ?? table;
 }
@@ -49,19 +49,21 @@ const LEGAL: Record<LegalKind, string> = { notice: "legal_notice", privacy: "pri
 const WITHDRAW_DAYS = 14;
 /** Without the wish to start at once: the day of the contract is not counted, and the fourteenth runs to its end. */
 const START_DAYS = 15;
+/** Which legal texts were agreed to, where the studio published none: the contract's own words on the page. */
+const NO_TEXTS = "0";
 /** Offers' own entry for what a holder has left: named in no list of the key's, and asked for by its full name. */
 const PACKS_HELD = "offers_vouchers_verified";
 const reasonOf = (error: unknown): string | null => (error instanceof PublicApiError || error instanceof DoorError ? String((error instanceof DoorError ? error.details : error.params)["reason"] ?? "") || null : null);
 /** A no of a family's or a buyer's door, told apart from a line that broke. */
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError && error.code === "PUBLIC_CODE_STEP_UP") throw new SignInError("step-up");
-  if (error instanceof PublicApiError && !error.isTransient && error.status >= 400 && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" });
+  if (error instanceof PublicApiError && !error.isTransient && error.status >= 400 && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" }, error);
   throw error;
 };
 
 export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string; offsetMs: number; currency: string | null; plans?: PublicMembershipPlan[] }): MemberPort {
   let refs: Promise<Readonly<Record<string, PublicRefConfig>>> | null = null;
-  const ref = async (table: string, action: "read" | "create" | "update" = "read", shows?: string) => refOf(await (refs ??= client.config().then((c) => c.refs)), table, action, shows);
+  const ref = async (table: string, action: "read" | "create" | "update" = "read", shows?: string, takes?: string) => refOf(await (refs ??= client.config().then((c) => c.refs)), table, action, shows, takes);
   const all = async (table: string, where?: Parameters<PublicClient["list"]>[1], from?: string): Promise<Row[]> => {
     const name = from ?? (await ref(table));
     const out: Row[] = [];
@@ -85,13 +87,11 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const wait = (door: DoorId): never => {
     throw new WaitingDoor(door);
   };
-  /** Children's classes with their times: answered to somebody a link joins to somebody, and to nobody else. */
-  const kids = async (where?: Parameters<PublicClient["list"]>[1]): Promise<Row[]> => {
+  /** Children's classes to come, with their times: answered to somebody a link joins to somebody, and to nobody else. */
+  const kids = async (): Promise<Row[]> => {
     if (!(await signedIn())) return [];
-    const open = await ref("sessions");
-    const found = Object.keys(await refs!).find((name) => name !== open && /(^|_)sessions_verified(_\d+)?$/.test(name));
-    if (found === undefined) return [];
-    return all("sessions", where, found).catch((error: unknown) => {
+    // Told to nobody in the page's list of entries, so it is known by its name.
+    return all("sessions", undefined, `${await ref("sessions")}_verified`).catch((error: unknown) => {
       if (error instanceof PublicApiError && error.status === 403) return [];
       throw error;
     });
@@ -114,8 +114,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const classes = async (ids: readonly string[]): Promise<void> => {
     const missing = [...new Set(ids)].filter((id) => !seen.has(id));
     if (missing.length === 0) return;
-    const asked = { where: { column: "id", op: "in" as const, value: missing } };
-    for (const r of (await Promise.all([all("sessions", asked), kids(asked)].map((list) => list.catch(() => [] as Row[])))).flat()) {
+    const open = await all("sessions", { where: { column: "id", op: "in", value: missing } });
+    for (const r of open.length === missing.length ? open : [...open, ...(await kids())]) {
       const s = sessionOf(r);
       seen.set(s.id, s);
     }
@@ -286,17 +286,17 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const { data } = await client.createTree<Row>(await ref("orders", "create"), { values: { ...said_, client_key: key }, children: { order_lines: [{ values: { pack_product_id: pack } }] } }).catch(said);
       return payFor(String(data["id"]));
     }
-    // For a child, the order names the child and Adminium stamps the guardian; its line is put on it next.
-    const at = Object.entries(await (refs ??= client.config().then((c) => c.refs))).filter(([name, r]) => /(^|_)orders_verified(_\d+)?$/.test(name) && r.actions.includes("create")).map(([name]) => name).sort((a, b) => a.length - b.length || a.localeCompare(b))[1];
-    if (at === undefined) throw new Refused({ why: "ask" });
-    const { data } = await raw.send<{ data: Row }>("POST", `/public/records/${at}`, { body: { values: { ...said_, client_key: key } }, forId }).catch((error: unknown) => {
-      if (error instanceof DoorError && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" });
+    // For a child, the order names the child and the pack; Adminium stamps the guardian and puts the line on it.
+    const { data } = await raw.send<{ data: Row }>("POST", `/public/records/${await ref("orders", "create", undefined, "child_pack_id")}`, { body: { values: { ...said_, client_key: key, child_pack_id: pack } }, forId }).catch((error: unknown) => {
+      if (error instanceof DoorError && error.status < 500) throw new Refused(reasonOf(error) === "age-unknown" ? { why: "born" } : { why: "ask" }, error);
       throw error;
     });
-    await client.create<Row>(await ref("order_lines", "create"), { order_id: data["id"], pack_product_id: pack }).catch((error: unknown) => {
-      // The same line again: it is there.
-      if (!(error instanceof PublicApiError && error.status === 409)) said(error);
-    });
+    // Its price is on it a moment later.
+    for (let n = 0; n < 40; n += 1) {
+      const order = (await all("orders")).find((o) => String(o["id"]) === String(data["id"]));
+      if ((num(order?.["total"]) ?? 0) > 0) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
     return payFor(String(data["id"]));
   };
 
@@ -308,8 +308,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     house: async () => (await facts()).house,
     sessions: async (from, to) => {
       // A day more on each side: the filter is on instants, the week on the studio's days.
-      const asked: Parameters<PublicClient["list"]>[1] = { where: { and: [{ column: "starts_at", op: "gte", value: `${addDays(from, -1)}T00:00:00Z` }, { column: "starts_at", op: "lt", value: `${addDays(to, 2)}T00:00:00Z` }] } };
-      const rows = (await Promise.all([all("sessions", asked), kids(asked)])).flat();
+      const [open, children] = await Promise.all([all("sessions", { where: { and: [{ column: "starts_at", op: "gte", value: `${addDays(from, -1)}T00:00:00Z` }, { column: "starts_at", op: "lte", value: `${addDays(to, 1)}T23:59:59Z` }] } }), kids()]);
+      const rows = [...open, ...children];
       const list = rows.map(sessionOf).filter((s) => { const d = dayIn(s.startsAt, clock.zone); return d >= from && d <= to; });
       for (const s of list) seen.set(s.id, s);
       return list.sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.roomId.localeCompare(b.roomId));
@@ -546,7 +546,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       }
       if ("pack" in what) return buyPack(what.pack, terms.forId, consent.early);
       const [version, { ways }] = await Promise.all([legalVersion(), client.memberships.available()]);
-      const made = await client.memberships.start({ plan: what.plan, way: ways.provider ? "provider" : "link", ...(terms.forId === null ? {} : { for: terms.forId }), ...(version === null ? {} : { legal: { version, earlyStart: consent.early } }) }).catch(said);
+      const made = await client.memberships.start({ plan: what.plan, way: ways.provider ? "provider" : "link", ...(terms.forId === null ? {} : { for: terms.forId }), legal: { version: version ?? NO_TEXTS, earlyStart: consent.early } }).catch(said);
       if (made.url !== null) return { kind: "pay", url: made.url };
       return { kind: "done", startsOn: made.startsAt == null ? today() : dayIn(made.startsAt, clock.zone) };
     },

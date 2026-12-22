@@ -63,7 +63,7 @@ const SPECS: PageSpec[] = [
   page("marks", "Marks", "members", "flag", 6, "strikes", [ref("person_id"), ref("booking_id"), sel("kind"), when("waived_at")]),
   page("memberships", "Memberships", "money", "badge-check", 1, "memberships", [ref("person_id"), ref("payer_id"), ref("plan_id"), sel("status"), day("paid_through"), wide("staff_note")]),
   page("orders", "Orders", "money", "shopping-bag", 2, "orders", [ref("person_id"), ref("location_id"), sel("channel"), sel("state")]),
-  page("payments", "Payments", "money", "credit-card", 3, "payments", [cash("amount"), sel("method"), f("till_receipt"), when("paid_at"), ref("order_id"), ref("booking_id"), ref("location_id")]),
+  page("payments", "Payments", "money", "credit-card", 3, "payments", [cash("amount"), sel("method"), f("till_receipt"), when("paid_at"), ref("order_id"), ref("booking_id"), f("counts_for")]),
   page("fees", "Flat fees", "money", "receipt", 4, "fees", [ref("booking_id"), ref("payer_id"), cash("amount"), sel("state")]),
   page("owed", "Owed", "money", "undo-2", 5, "owed", [ref("person_id"), ref("period_id"), ref("order_id"), cash("had"), cash("bank_charge"), sel("state")]),
   page("withdrawals", "Withdrawals", "money", "rotate-ccw", 6, "withdrawals", [ref("order_id"), when("received_at"), when("refund_by"), cash("kept"), cash("refund"), sel("state")]),

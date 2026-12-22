@@ -41,7 +41,7 @@ describe("what a page may do", () => {
 
 describe("money", () => {
   it("has no cash, anywhere", () => {
-    expect(table("payments").columns.find((c) => c.ref === "method")!.enum).toEqual(["online", "bank", "till", "terminal"]);
+    expect(table("payments").columns.find((c) => c.ref === "method")!.enum).toEqual(["online", "bank", "till", "card"]);
   });
   it("keeps a cancelled class cancelled, and a settled one settled", () => {
     expect(table("sessions").states!.moves).toMatchObject({ cancelled: [], settled: [] });
@@ -59,6 +59,13 @@ describe("room to grow", () => {
   it("stays well inside Adminium's limits: 128 public entries, 64 kinds of e-mail", () => {
     expect(manifest.publicAccess.length).toBeLessThanOrEqual(64);
     expect(Object.keys(MAIL_KINDS).length).toBeLessThanOrEqual(56);
+  });
+  it("asks each page's form only for columns its table has", () => {
+    interface Page { ref: string; bindings?: { rows?: string }; config?: { form?: { sections: { fields: { column?: string }[] }[] } } }
+    for (const page of (manifest as unknown as { pages: Page[] }).pages) {
+      const columns = new Set(table(page.bindings?.rows ?? "settings").columns.map((c) => c.ref));
+      for (const field of (page.config?.form?.sections ?? []).flatMap((section) => section.fields)) if (field.column !== undefined) expect(columns, page.ref).toContain(field.column);
+    }
   });
   it("names no plan, ticket or colleague in a public file", () => {
     const text = readFileSync(join(import.meta.dirname, "..", "..", "manifest.json"), "utf8");

@@ -55,7 +55,7 @@ export const GUARDIAN_LINKS: Table = table(
     text("guardian_name", 120, "Guardian's name", { ...opt, semantic: "name", rules: { copy: { via: "guardian_id", from: "name", mode: "always", follow: true } } }),
     choice("state", "Status", { invited: "Invited", active: "Active", ended: "Ended" }, { default: "invited", tones: { invited: "info", active: "pos", ended: "neutral" } }),
     choice("started_by", "Asked by", { guardian: "The guardian", child: "The teenager", desk: "The studio" }),
-    at("guardian_proved_at", "Guardian proved their mailbox", opt),
+    at("guardian_proved_at", "Guardian proved their mailbox", { ...opt, rules: { requiredWhen: { column: "state", in: ["active"] } } }),
     at("child_accepted_at", "Teenager accepted", opt),
     at("desk_confirmed_at", "Studio confirmed", opt),
     // Adminium's own proof, for a child their guardian added.

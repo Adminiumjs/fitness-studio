@@ -117,7 +117,8 @@ export const MEMBERSHIPS: Table = table(
     at("ended_at", "Ended", { ...opt, rules: stampNow("status", ["ended", "lapsed"]) }),
     // ── the studio's own ──
     // Where it was sold, and how: a sale made at the desk carries no online withdrawal.
-    fk("location_id", "locations", "Sold at", true),
+    // Bought on the page: their home location, as it is then.
+    fk("location_id", "locations", "Sold at", true, { rules: { copy: { via: "person_id", from: "home_location_id" } } }),
     choice("channel", "Joined", { online: "Online", link: "By a purchase link from the desk", desk: "At the desk" }, { default: "online" }),
     // The language its e-mails are written in. A child is given their guardian's when they are added.
     text("language", 16, "Language", { ...opt, rules: { copy: { via: "person_id", from: "language", mode: "always", follow: true } } }),

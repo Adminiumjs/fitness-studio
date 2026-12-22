@@ -14,6 +14,7 @@ import { DESK, MANAGER } from "./role-keys.ts";
 /** Its location's staff, read straight from the listing by the location the row carries. */
 const viaLocation = [{ through: { table: "location_staff", link: "location_id", on: "location_id", user: "user_id" } }];
 const viaPerson = [{ via: "person_id" }];
+const viaCounted = [{ through: { table: "location_staff", link: "location_id", on: "counts_for", user: "user_id" } }];
 
 /** Rows that carry a location of their own. */
 export const LOCATION_ROWS = [
@@ -55,8 +56,8 @@ export const BELONGS: Record<string, unknown[]> = {
   waiting_list: [...viaLocation, { via: "session_id" }],
   // A payment counts for a location, and is also whoever's the thing it pays is: what is still to pay on a booking is
   // worked out from every payment of it.
-  payments: [...viaLocation, { via: "order_id" }, { via: "booking_id" }, { via: "fee_id" }, { via: "pause_id" }, { via: "owed_id" }],
-  money_events: viaLocation,
+  payments: [...viaCounted, { via: "order_id" }, { via: "booking_id" }, { via: "fee_id" }, { via: "pause_id" }, { via: "owed_id" }],
+  money_events: viaCounted,
   people: [
     { through: { table: "location_staff", link: "location_id", on: "home_location_id", user: "user_id" } },
     { through: { table: "bookings", link: "person_id", via: "location_id" } },

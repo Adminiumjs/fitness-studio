@@ -72,11 +72,11 @@ export async function recordsOf(port: StaffPort): Promise<Records> {
   return {
     house, from, today, slots, memberships, lapsed: lapsedOf(port, visits, people),
     classes: sessions.map(klassOf),
-    paid: payments.filter((p) => !yes(p["voided"])).map((p) => ({ product: productOf(p), place: String(p["location_id"]), at: String(p["paid_at"]), amount: num(p["amount"]) ?? 0 })),
+    paid: payments.filter((p) => !yes(p["voided"])).map((p) => ({ product: productOf(p), place: String(p["counts_for"]), at: String(p["paid_at"]), amount: num(p["amount"]) ?? 0 })),
     moved: events.filter((e) => e["kind"] !== "dispute_lost" || !opened.has(String(e["payment_id"]))).map((e) => {
       const p = byId.get(String(e["payment_id"]));
       const back = e["kind"] === "refund_undone" || e["kind"] === "dispute_won";
-      return { place: String(e["location_id"] ?? p?.["location_id"]), at: String(e["at"]), amount: (back ? 1 : -1) * (num(e["amount"]) ?? 0), dispute: String(e["kind"]).startsWith("dispute"), product: p === undefined ? "membership" : productOf(p) };
+      return { place: String(e["counts_for"] ?? p?.["counts_for"]), at: String(e["at"]), amount: (back ? 1 : -1) * (num(e["amount"]) ?? 0), dispute: String(e["kind"]).startsWith("dispute"), product: p === undefined ? "membership" : productOf(p) };
     }),
     packs: orders.filter((o) => ["paid", "withdrawn", "refunded"].includes(String(o["state"]))).map((o) => ({ person: String(o["person_id"]), place: String(o["location_id"]), at: String(o["paid_at"] ?? o["created_at"]), intro: intro.has(String(lineOf.get(String(o["id"]))?.["pack_product_id"])) })),
     joined: memberships.filter((m) => m["status"] !== "pending").map((m) => ({ person: String(m["person_id"]), at: String(m["joined_at"]) })),

@@ -238,7 +238,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     // A private is booked at once with something to pay; a walk-in's place is theirs once the link is paid.
     const held = link && s["kind"] !== "private";
     const made = place({ session: ask.session, person: ask.person, way, payer, spot: ask.spot ?? null, channel: "desk", held });
-    if (way.way === "single" && ask.pays !== undefined && ask.pays.by !== "link") keep.create("payments", { booking_id: made["id"], location_id: s["location_id"], amount: num(made["total"]), method: ask.pays.by, till_receipt: ask.pays.by === "till" ? ask.pays.receipt : null, payment_ref: ask.pays.by === "till" ? null : ask.pays.receipt, paid_at: iso() });
+    if (way.way === "single" && ask.pays !== undefined && ask.pays.by !== "link") keep.create("payments", { booking_id: made["id"], amount: num(made["total"]), method: ask.pays.by === "terminal" ? "card" : ask.pays.by, till_receipt: ask.pays.by === "till" ? ask.pays.receipt : null, payment_ref: ask.pays.by === "till" ? null : ask.pays.receipt, paid_at: iso() });
     // Somebody let in after the start is in: never marked as missed a minute later.
     if (!held && Date.parse(String(s["starts_at"])) <= now()) keep.update("bookings", String(made["id"]), { state: "attended", came_by: "desk" }, "owner");
     const waiting = keep.list("waiting_list").find((w) => w["session_id"] === ask.session && w["person_id"] === ask.person && ["waiting", "offered"].includes(String(w["state"])));

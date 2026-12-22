@@ -82,7 +82,9 @@ const paidThrough = (link: string) => ({
   link,
   amount: "amount",
   paidAt: "paid_at",
-  method: { column: "method", values: { "*": "online", "bank-transfer": "bank", "till-receipt": "till", card: "terminal" } },
+  // A card at the desk is written as `card`, its own word. It is not named here: a payment service calls a card paid online
+  // the same, and that one is "online".
+  method: { column: "method", values: { "*": "online", "bank-transfer": "bank", "till-receipt": "till" } },
   receipt: "till_receipt",
   reference: "payment_ref",
   refunded: "refunded",

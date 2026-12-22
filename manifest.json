@@ -5160,7 +5160,15 @@
               "zh-CN": "监护人已验证邮箱",
               "zh-TW": "監護人已驗證郵箱"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "state",
+                "in": [
+                  "active"
+                ]
+              }
+            }
           },
           {
             "ref": "child_accepted_at",
@@ -5381,7 +5389,10 @@
               "ended"
             ],
             "ended": []
-          }
+          },
+          "starts": [
+            "active"
+          ]
         },
         "belongs": [
           {
@@ -9771,7 +9782,13 @@
               "zh-CN": "售出门店",
               "zh-TW": "售出門市"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "person_id",
+                "from": "home_location_id"
+              }
+            }
           },
           {
             "ref": "channel",
@@ -15177,7 +15194,17 @@
               "waived"
             ],
             "unpaid": [
-              "paid",
+              {
+                "to": "paid",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "due",
+                      "lte": 0
+                    }
+                  ]
+                }
+              },
               {
                 "to": "waived",
                 "requires": {
@@ -15695,6 +15722,58 @@
               "copy": {
                 "via": "person_id",
                 "from": "id"
+              }
+            }
+          },
+          {
+            "ref": "child_pack_id",
+            "type": "fk",
+            "references": "pack_products",
+            "label": {
+              "en-US": "Pack for a child",
+              "de-DE": "Karte für ein Kind",
+              "fr-FR": "Carnet pour un enfant",
+              "da-DK": "Klippekort til et barn",
+              "cs-CZ": "Balíček pro dítě",
+              "ar-EG": "باقة لطفل",
+              "zh-CN": "儿童次卡",
+              "zh-TW": "兒童課卡"
+            },
+            "nullable": true,
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "active",
+                    "eq": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "child_pack",
+            "type": "int",
+            "label": {
+              "en-US": "A child's pack to put on it",
+              "de-DE": "Karte für ein Kind einzutragen",
+              "fr-FR": "Carnet d'un enfant à ajouter",
+              "da-DK": "Et barns klippekort skal på",
+              "cs-CZ": "Balíček dítěte k doplnění",
+              "ar-EG": "باقة طفل تُضاف إليه",
+              "zh-CN": "待加入的儿童次卡",
+              "zh-TW": "待加入的兒童課卡"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "child_pack_id"
+                  },
+                  0,
+                  1
+                ]
               }
             }
           },
@@ -17833,7 +17912,17 @@
           "initial": "unpaid",
           "moves": {
             "unpaid": [
-              "paid",
+              {
+                "to": "paid",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "due",
+                      "lte": 0
+                    }
+                  ]
+                }
+              },
               {
                 "to": "waived",
                 "requires": {
@@ -18044,9 +18133,146 @@
             "nullable": true
           },
           {
-            "ref": "location_id",
-            "type": "fk",
-            "references": "locations",
+            "ref": "order_location",
+            "type": "int",
+            "label": {
+              "en-US": "Order's location",
+              "de-DE": "Standort der Bestellung",
+              "fr-FR": "Site de la commande",
+              "da-DK": "Ordrens afdeling",
+              "cs-CZ": "Pobočka objednávky",
+              "ar-EG": "فرع الطلب",
+              "zh-CN": "订单地点",
+              "zh-TW": "訂單地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "booking_location",
+            "type": "int",
+            "label": {
+              "en-US": "Booking's location",
+              "de-DE": "Standort der Buchung",
+              "fr-FR": "Site de la réservation",
+              "da-DK": "Bookingens afdeling",
+              "cs-CZ": "Pobočka rezervace",
+              "ar-EG": "فرع الحجز",
+              "zh-CN": "预订地点",
+              "zh-TW": "預約地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "booking_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "period_location",
+            "type": "int",
+            "label": {
+              "en-US": "Membership's location",
+              "de-DE": "Standort der Mitgliedschaft",
+              "fr-FR": "Site de l'abonnement",
+              "da-DK": "Medlemskabets afdeling",
+              "cs-CZ": "Pobočka členství",
+              "ar-EG": "فرع العضوية",
+              "zh-CN": "会员资格地点",
+              "zh-TW": "會員資格地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "period_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "fee_location",
+            "type": "int",
+            "label": {
+              "en-US": "Flat fee's location",
+              "de-DE": "Standort der Pauschale",
+              "fr-FR": "Site du forfait",
+              "da-DK": "Gebyrets afdeling",
+              "cs-CZ": "Pobočka poplatku",
+              "ar-EG": "فرع الرسم",
+              "zh-CN": "固定费用地点",
+              "zh-TW": "固定費用地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "fee_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "pause_location",
+            "type": "int",
+            "label": {
+              "en-US": "Pause's location",
+              "de-DE": "Standort der Pause",
+              "fr-FR": "Site de la pause",
+              "da-DK": "Pausens afdeling",
+              "cs-CZ": "Pobočka pozastavení",
+              "ar-EG": "فرع الإيقاف",
+              "zh-CN": "暂停地点",
+              "zh-TW": "暫停地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "pause_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "owed_location",
+            "type": "int",
+            "label": {
+              "en-US": "Owed location",
+              "de-DE": "Standort der Forderung",
+              "fr-FR": "Site de la somme due",
+              "da-DK": "Skyldig afdeling",
+              "cs-CZ": "Pobočka dluhu",
+              "ar-EG": "فرع المبلغ المستحق",
+              "zh-CN": "欠款地点",
+              "zh-TW": "欠款地點"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "owed_id",
+                "from": "location_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "counts_for",
+            "type": "int",
             "label": {
               "en-US": "Counts for",
               "de-DE": "Zählt für",
@@ -18057,7 +18283,36 @@
               "zh-CN": "计入",
               "zh-TW": "計入"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "coalesce": [
+                  "booking_location",
+                  {
+                    "coalesce": [
+                      "order_location",
+                      {
+                        "coalesce": [
+                          "period_location",
+                          {
+                            "coalesce": [
+                              "fee_location",
+                              {
+                                "coalesce": [
+                                  "pause_location",
+                                  "owed_location"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "amount",
@@ -18178,7 +18433,7 @@
               "online",
               "bank",
               "till",
-              "terminal"
+              "card"
             ],
             "label": {
               "en-US": "Paid by",
@@ -18223,7 +18478,7 @@
                     "zh-CN": "工作室收银台",
                     "zh-TW": "工作室收銀台"
                   },
-                  "terminal": {
+                  "card": {
                     "en-US": "Card terminal",
                     "de-DE": "Kartenterminal",
                     "fr-FR": "Terminal de carte",
@@ -18441,7 +18696,7 @@
             "through": {
               "table": "location_staff",
               "link": "location_id",
-              "on": "location_id",
+              "on": "counts_for",
               "user": "user_id"
             }
           },
@@ -18755,9 +19010,8 @@
             }
           },
           {
-            "ref": "location_id",
-            "type": "fk",
-            "references": "locations",
+            "ref": "counts_for",
+            "type": "int",
             "label": {
               "en-US": "Counts for",
               "de-DE": "Zählt für",
@@ -18772,7 +19026,7 @@
             "rules": {
               "copy": {
                 "via": "payment_id",
-                "from": "location_id"
+                "from": "counts_for"
               }
             }
           }
@@ -18785,7 +19039,7 @@
             "through": {
               "table": "location_staff",
               "link": "location_id",
-              "on": "location_id",
+              "on": "counts_for",
               "user": "user_id"
             }
           }
@@ -21885,8 +22139,7 @@
                   "control": "reference"
                 },
                 {
-                  "column": "location_id",
-                  "control": "reference"
+                  "column": "counts_for"
                 }
               ]
             }
@@ -24834,6 +25087,7 @@
         }
       ],
       "filterable": [
+        "id",
         "location_id",
         "class_type_id",
         "instructor_id",
@@ -24888,6 +25142,10 @@
             "taught",
             "cancelled"
           ]
+        },
+        {
+          "column": "starts_at",
+          "op": "from-today"
         }
       ],
       "level": "verified",
@@ -25436,7 +25694,8 @@
         "legal_version",
         "early_use",
         "knows_used_up",
-        "client_key"
+        "client_key",
+        "child_pack_id"
       ],
       "clientKey": "client_key",
       "defaults": {
@@ -25451,6 +25710,20 @@
         "n": 5
       },
       "requirePayments": "on",
+      "requires": [
+        "child_pack_id"
+      ],
+      "agrees": [
+        {
+          "column": "child_pack_id",
+          "path": [
+            "intro"
+          ],
+          "eq": {
+            "value": false
+          }
+        }
+      ],
       "claimedBy": {
         "table": "people",
         "column": "for_person_id"
@@ -25463,45 +25736,6 @@
         "stamp": "bought_by_id",
         "only": true
       }
-    },
-    {
-      "table": "order_lines",
-      "name": "buy_line",
-      "methods": [
-        "POST"
-      ],
-      "select": [
-        "id",
-        "name",
-        "classes",
-        "amount"
-      ],
-      "writable": [
-        "order_id",
-        "pack_product_id"
-      ],
-      "requires": [
-        "pack_product_id"
-      ],
-      "defaults": {
-        "kind": "pack"
-      },
-      "agrees": [
-        {
-          "column": "pack_product_id",
-          "path": [
-            "intro"
-          ],
-          "eq": {
-            "value": false
-          }
-        }
-      ],
-      "visibleWith": {
-        "table": "orders",
-        "via": "order_id"
-      },
-      "level": "verified"
     },
     {
       "table": "orders",
@@ -25561,6 +25795,7 @@
         "id",
         "order_id",
         "kind",
+        "pack_product_id",
         "name",
         "classes",
         "valid_days",
@@ -25869,8 +26104,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -25936,8 +26170,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -26028,8 +26261,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -26113,8 +26345,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -26185,8 +26416,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -26252,8 +26482,7 @@
             "values": {
               "*": "online",
               "bank-transfer": "bank",
-              "till-receipt": "till",
-              "card": "terminal"
+              "till-receipt": "till"
             }
           },
           "receipt": "till_receipt",
@@ -26496,6 +26725,31 @@
           ]
         }
       ]
+    },
+    {
+      "key": "pack-for-a-child",
+      "when": {
+        "table": "orders",
+        "column": "child_pack",
+        "to": [
+          1
+        ]
+      },
+      "where": [
+        {
+          "column": "state",
+          "in": [
+            "open"
+          ]
+        }
+      ],
+      "make": "order_lines",
+      "link": "order_id",
+      "values": {
+        "pack_product_id": {
+          "from": "child_pack_id"
+        }
+      }
     }
   ],
   "legal": {

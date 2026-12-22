@@ -9,18 +9,19 @@ import { firstName } from "../../../staff/facts.ts";
 import { Ask, Choices, Pending, Waits } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress, useRead } from "../../../staff/read.ts";
-import { tell } from "../../../staff/state.ts";
+import { tell, useStaff } from "../../../staff/state.ts";
 import { Sheet } from "../../../components/Sheet.tsx";
 
 export function PurchaseLink({ port, person, onClose }: { port: StaffPort; person: { id: string; name: string; email: string | null }; onClose: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const p = usePress();
+  const place = useStaff((s) => s.place);
   const [pack, setPack] = useState<string | null>(null);
   const read = useRead(async () => (await port.rows("pack_products")).filter((x) => yes(x["active"])).sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)), [port]);
   if (!port.desk.open("sell")) return <Sheet title={t("buylink.title")} onClose={onClose}><Waits door="sell" /></Sheet>;
   return (
-    <Ask title={t("buylink.title")} yes={t("buylink.send", { name: firstName(person.name) })} no={t("s.cancel")} busy={p.busy} disabled={pack === null || person.email === null} error={p.error} onNo={onClose} onYes={() => void p.press(async () => { await port.desk.prepare({ person: person.id, pack: pack! }); }).then((ok) => { if (ok) { tell(t("buylink.sent", { name: firstName(person.name) })); onClose(); } })}>
+    <Ask title={t("buylink.title")} yes={t("buylink.send", { name: firstName(person.name) })} no={t("s.cancel")} busy={p.busy} disabled={pack === null || person.email === null} error={p.error} onNo={onClose} onYes={() => void p.press(async () => { await port.desk.prepare({ person: person.id, pack: pack!, place }); }).then((ok) => { if (ok) { tell(t("buylink.sent", { name: firstName(person.name) })); onClose(); } })}>
       <p className="sub">{t("buylink.sub")}</p>
       <Pending read={read} />
       {read.status === "ready" ? <Choices legend={t("buylink.what")}>{read.value.map((x) => <Radio key={String(x["id"])} name="pack" checked={pack === String(x["id"])} onChange={() => setPack(String(x["id"]))} label={<bdi>{str(x["name"])}</bdi>} sub={<>{rich("buylink.facts", { amount: f.money(num(x["price"]) ?? 0), n: num(x["classes"]) ?? 0 })}{yes(x["intro"]) ? <> · {t("buylink.intro")}</> : null}</>} />)}</Choices> : null}

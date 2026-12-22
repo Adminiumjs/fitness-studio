@@ -215,7 +215,7 @@ export interface DeskDoors {
   previewSlot(values: Row, id: string | null): Promise<Preview>;
   previewClosure(values: Row, id: string | null): Promise<Preview>;
   holidays(): Promise<{ calendar: string; days: { id: string | null; day: string; name: string }[] }>;
-  prepare(ask: { person: string; pack: string }): Promise<{ sentTo: string }>;
+  prepare(ask: { person: string; pack: string; place?: string | null }): Promise<{ sentTo: string }>;
   packs(people: readonly string[]): Promise<HeldPack[]>;
   /** The last class each person came to; a person who never came is not in it. */
   lastVisits(): Promise<Map<string, string>>;

@@ -135,7 +135,7 @@ describe("the rows keep the studio's rules", () => {
 
   it("every payment by hand is a bank transfer, a terminal's, or the till's with its number", () => {
     const byHand = all("payments").filter((p) => p["method"] !== "online");
-    expect(byHand.map((p) => [p["method"], p["till_receipt"] ?? null]).sort()).toEqual([["bank", null], ["terminal", null], ["till", "0417"]]);
+    expect(byHand.map((p) => [p["method"], p["till_receipt"] ?? null]).sort()).toEqual([["bank", null], ["card", null], ["till", "0417"]]);
   });
 
   it("pays an instructor by their rule: base and heads, a step of a table, or nothing for payroll and for no rule", () => {

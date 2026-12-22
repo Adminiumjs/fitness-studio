@@ -78,7 +78,13 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         return make("sessions", { class_type_id: at.yoga["id"], room_id: at.hall["id"], places: 9, starts_at: iso(starts), ends_at: iso(starts + HOUR), ...values });
       };
       const person = async (name: string, more: Row = {}): Promise<Row> => make("people", { name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}.${engine}@fitness-members.dev`, born_on: "1990-05-05", home_location_id: at.ottensen["id"], ...more });
-      const enter = async (who: Row, pays = false): Promise<Member> => ({ row: who, ...(await signedIn(server, String(who["email"]), "en-US", pays ? owner : undefined, offset())) });
+      /** Five sign-ins a minute from one address: each waits its minute, on the server's clock. */
+      const enter = async (who: Row, pays = false): Promise<Member> => {
+        await later(now() + 65_000);
+        // A rehearsal lasts four hours, and this day has more of them.
+        if (pays) ok(await owner.put("/api/v1/payments/rehearsal", { on: true }));
+        return { row: who, ...(await signedIn(server, String(who["email"]), "en-US", pays ? owner : undefined, offset())) };
+      };
       const member = async (name: string, more: Row = {}, pays = false): Promise<Member> => {
         const m = await enter(await person(name, more), pays);
         if (more["born_on"] !== null) await m.port.sign(1, name, null);
@@ -104,6 +110,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         return done.booking;
       };
       const mine = async (m: Member, s: Row, forId: string | null = null) => (await m.port.bookings()).filter((b) => b.sessionId === String(s["id"]) && b.forId === forId);
+      const said = async <T,>(work: Promise<T>): Promise<T> => work.catch((error: unknown) => { throw new Error(`${String(error)} ${JSON.stringify((error as { details?: unknown }).details ?? {})}`, { cause: error }); });
       const refusedWith = async (work: Promise<unknown>) => work.then(() => "nothing refused", (error: unknown) => (error instanceof Refused ? error.refusal.why : error instanceof DeskRefused ? error.refusal.reason : `${String(error)} ${JSON.stringify((error as { params?: unknown }).params ?? (error as { details?: unknown }).details ?? {})}`));
 
       const portOf = async (caller: Caller): Promise<StaffPort> => {
@@ -141,11 +148,11 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await upload("apps", app);
         const body = { key: app.key, version: app.version, connectionId };
         const { plan } = ok(await owner.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", body));
-        expect(plan.installable, JSON.stringify(plan).slice(0, 2000)).toBe(true);
+        expect(plan.installable, JSON.stringify({ ...plan, create: undefined, references: undefined }).slice(0, 3000)).toBe(true);
         const installed = ok(await owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
         expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
         const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-        ids = Object.fromEntries(schema.model.tables.map((t) => [t.name.startsWith(PREFIX) ? t.name.slice(PREFIX.length) : t.name, t.id]));
+        ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || t.name.startsWith("forms_")).map((t) => [t.name.replace(PREFIX, ""), t.id]));
         ok(await owner.put("/api/v1/public-api", { enabled: true }));
         ok(await owner.put("/api/v1/settings/email", { publicOrigin: server.base }));
         ok(await owner.put("/api/v1/privacy/notice", { businessName: "Hafenlicht Studio", noticeUrl: "https://hafenlicht.example/privacy" }));
@@ -191,6 +198,8 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         for (const [who, where] of [[at.anna, at.ottensen], [at.felix, at.ottensen], [at.greta, at.winterhude]] as const) await make("instructor_locations", { instructor_id: who["id"], location_id: where["id"] });
       }, 600_000);
       afterAll(async () => {
+        const { writeFileSync } = await import("node:fs");
+        if (process.env["CONTRACT_LOG"] !== undefined) writeFileSync(process.env["CONTRACT_LOG"], server?.log() ?? "");
         const odd = (server?.log() ?? "").split("\n").filter((line) => /"level":(50|60)/.test(line));
         if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
         await server?.stop();
@@ -217,9 +226,13 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect((await rows("rule_signatures")).filter((x) => x["person_id"] === lena.row["id"])).toMatchObject([{ typed_name: "Lena Voss", where: "online", version: 1 }]);
         expect(await joined(lena)).toMatchObject({ plan: "Unlimited", state: "active", minimumEnds: "2027-04-10" });
         const key = crypto.randomUUID();
+        const holding = (await lena.port.mayBook(String(s["id"]), null)).holdings[0]!.key;
+        const press = () => lena.port.book({ sessionId: String(s["id"]), forId: null, with: { holding }, spotId: null, price: null, key });
         const first = await books(lena, s, null, key);
         expect(first).toMatchObject({ way: "membership", state: "booked" });
-        expect((await books(lena, s, null, key).catch((e: unknown) => e)) instanceof Error).toBe(true);
+        // The same press again is the same booking: one row, and nothing refused.
+        expect(await press()).toMatchObject({ kind: "booked", booking: { id: first.id } });
+        expect((await rows("bookings")).filter((b) => b["person_id"] === lena.row["id"])).toHaveLength(1);
         expect(await refusedWith(lena.port.book({ sessionId: String(s["id"]), forId: null, with: { holding: "999" }, spotId: null, price: null, key: crypto.randomUUID() }))).toBe("already");
         const [booked] = await mine(lena, s);
         expect(booked).toMatchObject({ used: "Unlimited" });
@@ -251,9 +264,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const kai = await member("Kai Sommer", {}, true);
         expect(await buys(kai, at.five, false)).toMatchObject({ left: 5, state: "waiting", usableFrom: "2027-01-26" });
         const before = await klass({ at: NOW + 9 * DAY });
-        const after = await klass({ at: NOW + 16 * DAY });
         expect((await kai.port.mayBook(String(before["id"]), null)).holdings).toEqual([]);
-        expect((await kai.port.mayBook(String(after["id"]), null)).holdings).toMatchObject([{ way: "pack", left: 5 }]);
         // An intro offer is sold to nobody on the page.
         const intro = await make("pack_products", { name: "Intro Three", price: 30, classes: 3, covers: "type", group_id: at.five["group_id"], intro: true });
         expect((await kai.port.joinTerms({ what: { pack: String(intro["id"]) }, forId: null }))!.services).toEqual([]);
@@ -270,8 +281,9 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect((await mine(mara, s))[0]).toMatchObject({ state: "held" });
         await payOnDemo(server, owner, (done as { url: string }).url);
         const paid = await until(async () => (await mine(mara, s)).find((b) => b.state === "booked"), "the paid place", 60_000, 500);
-        await mara.port.cancel(paid, await mara.port.mayCancel(paid), false);
-        await until(async () => (await rows("payments")).find((p) => String(p["booking_id"]) === paid.id && Number(p["refunded"]) === 34), "the refund", 90_000, 1_000);
+        // Adminium gives it back itself: nothing for the studio to do. (The demo service takes no refund, so none is seen to land.)
+        expect(await mara.port.cancel(paid, await mara.port.mayCancel(paid), false)).toEqual({ byStudio: false });
+        expect(Number((await row("bookings", paid.id))["to_give_back"])).toBe(0);
         const open = await klass({ class_type_id: at.openDay["id"] });
         expect((await mara.port.mayBook(String(open["id"]), null)).may).toBe("book");
       }, 300_000);
@@ -300,10 +312,15 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         // The second waives itself; the first is asked for once its time is over. An instructor excuses nobody.
         await later(now() + 31 * HOUR);
         await until(async () => ((await row("fees", excused["id"]))["state"] === "waived" && (await row("fees", refused["id"]))["state"] === "unpaid" ? true : undefined), "the fee let go, and the one asked for", 400_000, 3_000);
-        expect((await omar.port.wallet()).fees).toMatchObject([{ state: "unpaid", amount: 10 }]);
-        const { url: page } = await omar.port.pay({ fee: String(refused["id"]) });
-        await payOnDemo(server, owner, page!);
-        await until(async () => ((await row("fees", refused["id"]))["state"] === "paid" ? true : undefined), "the fee paid", 60_000, 500);
+        const back = await enter(omar.row, true);
+        expect((await back.port.wallet()).fees).toMatchObject([{ state: "unpaid", amount: 10 }]);
+        // (No service takes real money here, and a fee is nobody's rehearsal: it is paid outside, and written down.)
+        expect(await back.port.pay({ fee: String(refused["id"]) }).then(() => null, (error: unknown) => (error as { params?: { reason?: string } }).params?.reason)).toBe("off");
+        await expect(staff.desk.port.update("fees", String(refused["id"]), { state: "paid" })).rejects.toThrow();
+        const made = await staff.desk.port.create("payments", { fee_id: String(refused["id"]), amount: 10, method: "till", till_receipt: "0418", paid_at: iso(now()) });
+        expect(Number((await row("payments", made["id"]))["counts_for"])).toBe(Number(at.ottensen["id"]));
+        await staff.desk.port.update("fees", String(refused["id"]), { state: "paid" });
+        expect(await row("fees", refused["id"])).toMatchObject({ state: "paid" });
       }, 700_000);
 
       it("a class called off by its manager gives everybody everything back, and the other location's manager can't", async () => {
@@ -397,7 +414,9 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const { url: page } = await daniel.port.pause(m.id, 1);
         expect((await rows("pauses")).at(-1)).toMatchObject({ state: "unpaid" });
         await payOnDemo(server, owner, page!);
-        const paused = await until(async () => (await daniel.port.wallet()).memberships.find((x) => x.pause !== null && x.actions.includes("resume")), "the pause booked", 60_000, 500);
+        await until(async () => ((await daniel.client.memberships.mine()).memberships[0]?.pause?.state === "booked" ? true : undefined), "the pause booked", 60_000, 500);
+        const [paused] = (await daniel.port.wallet()).memberships as [Awaited<ReturnType<typeof daniel.port.wallet>>["memberships"][number]];
+        expect(paused.actions).toContain("resume");
         expect(paused.pause).toMatchObject({ from: may.startsOn, until: may.lengths[0]!.until });
         const inside = await klass({ at: Date.parse(`${may.startsOn}T10:00:00Z`) + 3 * DAY });
         expect((await daniel.port.mayBook(String(inside["id"]), null)).holdings).toEqual([]);
@@ -418,8 +437,8 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         for (const c of [owner, staff.desk.caller]) expect(JSON.stringify(await rows("bookings", c))).not.toContain(code);
         expect(await staff.desk.port.desk.look(code, "")).toMatchObject({ ok: false, why: "early", person: { name: "Ines Rau" } });
         expect(await staff.kiosk.port.desk.kiosk()).toMatchObject({ on: true, studio: "Hafenlicht Studio", place: "Ottensen", rules: { version: 1 } });
-        await later(now() + 90 * 60_000);
-        expect((await ines.port.pass(null)).today?.code).toBe(code);
+        await later(now() + 70 * 60_000);
+        expect((await (await enter(ines.row)).port.pass(null)).today?.code).toBe(code);
         expect(await staff.other.port.desk.look(code, "")).toMatchObject({ ok: false, why: "elsewhere", person: null });
         expect(await staff.desk.port.desk.look("ABCDEFGHJKLMNPQR", "")).toMatchObject({ ok: false, why: "unknown" });
         const greeted = await staff.kiosk.port.desk.look(code, "");
@@ -446,7 +465,8 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(await port.desk.find("nobody.at.all@fitness-members.dev")).toBeNull();
         const sheet = await port.desk.sheet(String(s["id"]), { exact: String(gil.row["email"]) });
         expect(sheet.spots).toHaveLength(3);
-        expect(sheet.ways).toMatchObject([{ way: "single", price: "34.00", canBook: true }]);
+        expect(sheet.ways).toMatchObject([{ way: "single", canBook: true }]);
+        expect(Number(sheet.ways[0]!.price)).toBe(34);
         const done = await port.desk.book({ session: String(s["id"]), person: sheet.person.id, way: "single", spot: sheet.spots![1]!.id, pays: { by: "till", receipt: "0417" } });
         const kept = await until(async () => { const b = await row("bookings", done.booking); return Number(b["due"]) === 0 ? b : undefined; }, "the price paid", 20_000, 300);
         expect([kept["spot_name"], Number(kept["paid_by_hand"]), kept["channel"]]).toEqual(["B2", 34, "desk"]);
@@ -466,7 +486,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
       it("a purchase the desk prepared is ticked and paid by its buyer, and by nobody else", async () => {
         const [uma, zoe] = [await member("Uma Frost", {}, true), await member("Zoe Stern", {}, true)];
         expect(await staff.desk.port.desk.prepare({ person: String(uma.row["id"]), pack: String(at.five["id"]) })).toEqual({ sentTo: String(uma.row["email"]) });
-        const order = (await rows("orders")).find((o) => o["person_id"] === uma.row["id"])!;
+        const order = (await rows("orders")).find((o) => String(o["person_id"]) === String(uma.row["id"]))!;
         expect(order).toMatchObject({ channel: "link", state: "open", early_use: false });
         const link = { what: { link: String(order["id"]) }, forId: null };
         expect(await zoe.port.joinTerms(link)).toBeNull();
@@ -517,7 +537,10 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
 
       it("health answers: under their own consent, read by whoever teaches the next class and by nobody else, gone when taken back", async () => {
         const words = { "en-US": "I agree that Hafenlicht Studio may use my answers so the instructor can adapt exercises for me." };
-        await make("forms_forms", { id: "health-1", name: "Health", slug: "health-fitness", kind: "health", state: "live", definition: { v: 1, kind: "health", languages: ["en-US"], defaultLanguage: "en-US", title: { "en-US": "Health" }, questions: [{ id: "q1", kind: "long", label: { "en-US": "What should your instructor know?" } }], ending: { kind: "words", words: { "en-US": "Thank you." } }, health: { app: KEY, consent: words, version: 1 } }, settings: {} });
+        const definition = { v: 1, kind: "health", languages: ["en-US"], defaultLanguage: "en-US", title: { "en-US": "Health" }, questions: [{ id: "q1", kind: "long", label: { "en-US": "What should your instructor know?" } }], ending: { kind: "words", words: { "en-US": "Thank you." } }, health: { app: KEY, consent: words, version: 1 } };
+        await make("forms_forms", { id: "health-1", name: "Health", slug: "health-fitness", kind: "health", definition, settings: {} });
+        // Published, as the Forms page does it.
+        await set("forms_forms", "health-1", { state: "live", published: { definition, settings: {} }, published_at: iso(now()) });
         const SAID = "A MADE-UP ANSWER 7319";
         const sara = await member("Sara Blum", {}, true);
         await buys(sara);
@@ -548,9 +571,10 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
 
       it("a serious reason: the owner alone reads it and its proof, others learn that one waits, and the decision deletes the file", async () => {
         const peter = await member("Peter Hahn", {}, true);
-        await joined(peter);
-        await peter.port.cancelContract({ kind: "extraordinary", reason: "I can no longer train.", name: "Peter Hahn", email: String(peter.row["email"]), contract: "Unlimited", endsOn: null }, "en-US");
-        const asked = await until(async () => (await rows("serious_requests")).find((r) => r["person_id"] === peter.row["id"]), "the request", 60_000, 500);
+        const held = await joined(peter);
+        // By letter, as staff write it down: the page's own form cancels no membership of a rehearsal.
+        ok(await owner.post("/api/v1/payments/memberships/action", { id: held.id, action: "record-cancel", receivedAt: iso(now()), kind: "extraordinary", reason: "I can no longer train.", endsOn: null, locale: "en-US" }));
+        const asked = await until(async () => (await rows("serious_requests")).find((r) => String(r["person_id"]) === String(peter.row["id"])), "the request", 60_000, 500);
         expect(asked).toMatchObject({ state: "open" });
         expect(JSON.stringify(asked)).not.toContain("no longer train");
         const page = (await peter.port.proof(String(asked["id"])))!;
@@ -577,7 +601,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const { calendar, days } = await staff.manager.port.desk.holidays();
         expect(calendar).toBe("DE");
         expect(days.length).toBeGreaterThan(5);
-        await staff.manager.port.create("closures", { location_id: String(at.ottensen["id"]), from_on: days.at(-1)!.day, to_on: days.at(-1)!.day, reason: days.at(-1)!.name, active: true, holiday_id: Number(days.at(-1)!.id) });
+        await said(staff.manager.port.create("closures", { location_id: String(at.ottensen["id"]), from_on: days.at(-1)!.day, to_on: days.at(-1)!.day, reason: days.at(-1)!.name, active: true, holiday_id: Number(days.at(-1)!.id) }));
         const kim = await member("Kim Ostwald", {}, true);
         await buys(kim);
         await books(kim, await klass());

@@ -218,9 +218,9 @@ function build(): Rows {
   }
 
   // ── money: each event of the studio's books, as the period, order, booking or fee it paid ──
-  const method = (m: (typeof MONEY)[number]) => (m.provider !== undefined ? "online" : /bank/.test(m.way!) ? "bank" : /terminal/.test(m.way!) ? "terminal" : "till");
+  const method = (m: (typeof MONEY)[number]) => (m.provider !== undefined ? "online" : /bank/.test(m.way!) ? "bank" : /terminal/.test(m.way!) ? "card" : "till");
   const payment = (m: (typeof MONEY)[number], pays: Record<string, Cell>, more: Record<string, Cell | undefined> = {}, label = `payment:${m.id}`) =>
-    add("payments", { created_at: m.at, ...pays, location_id: place(m.location), amount: euros(m.gross), currency: "EUR", vat_rate: studio.vat, method: method(m), till_receipt: m.receipt, paid_at: m.at, fee: m.fee === undefined ? undefined : euros(m.fee), provider: m.provider?.toLowerCase(), recorded_by: staffName(m.by), ...more }, label);
+    add("payments", { created_at: m.at, ...pays, amount: euros(m.gross), currency: "EUR", vat_rate: studio.vat, method: method(m), till_receipt: m.receipt, paid_at: m.at, fee: m.fee === undefined ? undefined : euros(m.fee), provider: m.provider?.toLowerCase(), recorded_by: staffName(m.by), ...more }, label);
   const vouchers = list("vouchers");
   const bookings = list("bookings");
   const pending: (() => void)[] = [];
