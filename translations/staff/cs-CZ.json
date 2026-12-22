@@ -703,6 +703,7 @@
   "rec.came": "přišel: {n}",
   "rec.noBookings": "Zatím žádné rezervace.",
   "rec.showAll": "Zobrazit všech {n}",
+  "rec.atDesk": "na recepci",
   "mship.title": "Členství",
   "mship.none": "Žádné.",
   "mship.for": "pro {name}",

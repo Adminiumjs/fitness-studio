@@ -703,6 +703,7 @@
   "rec.came": "حضر: {n}",
   "rec.noBookings": "لا حجوزات بعد.",
   "rec.showAll": "اعرض الكل ({n})",
+  "rec.atDesk": "عند الاستقبال",
   "mship.title": "العضويات",
   "mship.none": "لا شيء.",
   "mship.for": "لـ {name}",

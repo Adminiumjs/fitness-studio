@@ -703,6 +703,7 @@
   "rec.came": "mødt: {n}",
   "rec.noBookings": "Ingen bookinger endnu.",
   "rec.showAll": "Vis alle {n}",
+  "rec.atDesk": "i receptionen",
   "mship.title": "Medlemskaber",
   "mship.none": "Ingen.",
   "mship.for": "til {name}",

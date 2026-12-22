@@ -9,7 +9,7 @@ export const FR_FR: MailWords = {
     payHow: "Demandez au studio comment payer.",
   },
   button: {
-    classes: "Voir mes cours", timetable: "Voir le planning", prices: "Voir les prix", membership: "Ouvrir mon abonnement", account: "Ouvrir mon compte", pay: "Payer", claim: "Prendre la place",
+    classes: "Voir mes cours", timetable: "Voir le planning", prices: "Voir les prix", membership: "Ouvrir mon abonnement", account: "Ouvrir mon compte", pay: "Payer", claim: "Prendre la place", buy: "Voir et acheter",
     staff: "Ouvrir le studio",
   },
   why: {
@@ -35,6 +35,7 @@ export const FR_FR: MailWords = {
     blocked: { s: "Réservations suspendues jusqu’au {UD}", p: "Ensuite, vous pourrez réserver à nouveau.", h: "Vous pourrez réserver à partir du {UD}", b: "Il y a eu {SC} annulations tardives ou cours manqués en {SD} jours. Jusqu’au {UD}, aucun nouveau cours ne peut être réservé. Les cours déjà réservés le restent." },
     fee: { s: "Forfait de {A} : {T}, {D}", p: "À quoi il correspond et comment payer.", h: "Un forfait pour {T}", b: "La réservation de ce cours a été annulée tard ou manquée.", less: "Vous pouvez nous montrer que nous n’avons rien perdu, ou beaucoup moins. Répondez simplement à cet e-mail.", own: "Nous ne prélevons jamais cette somme de nous-mêmes." },
     fee_waived: { s: "Pas de forfait pour {T}, {D}", p: "Vous n’avez rien à payer.", h: "Il n’y a pas de forfait", b: "Nous ne facturons pas de forfait pour ce cours. Vous n’avez rien à payer." },
+    purchase_link: { s: "Votre achat chez {STUDIO} est prêt", p: "Regardez, cochez ce qui convient et payez sur votre téléphone.", h: "Prêt à être acheté", b: "Le studio a préparé ceci pour vous : {A}. Ouvrez-le, lisez les informations, cochez ce qui convient et payez sur place. C’est ouvert jusqu’au {UD}. Si vous n’en voulez pas, vous n’avez rien à faire." },
     receipt: { s: "Votre achat chez {STUDIO}", p: "Cet e-mail confirme votre contrat. Conservez-le.", h: "Merci pour votre achat", b: "Cet e-mail confirme votre contrat. Conservez-le." },
     first_visit: { s: "Comment s’est passé votre cours ?", p: "Nous espérons qu’il vous a plu.", h: "Comment s’est passé votre cours, {FIRST} ?", b: "Nous espérons qu’il vous a plu. Si vous souhaitez venir plus souvent, regardez nos cartes et nos abonnements." },
     withdrawal: { s: "Nous avons reçu votre rétractation", p: "Cet e-mail est votre accusé de réception.", h: "Nous avons reçu votre rétractation", b: "Cet e-mail est votre accusé de réception. Conservez-le. Vous serez remboursé par votre moyen de paiement." },

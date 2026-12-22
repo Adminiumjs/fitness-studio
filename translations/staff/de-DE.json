@@ -703,6 +703,7 @@
   "rec.came": "da: {n}",
   "rec.noBookings": "Noch keine Buchungen.",
   "rec.showAll": "Alle {n} zeigen",
+  "rec.atDesk": "am Empfang",
   "mship.title": "Mitgliedschaften",
   "mship.none": "Keine.",
   "mship.for": "für {name}",

@@ -58,6 +58,7 @@ const MARKS: Record<OwnKind, Marks> = {
   blocked: { "{WHO}": "{{about.name}}", "{UD}": "{{about.blocked_until.day_month}}" },
   fee: ofFee,
   fee_waived: ofFee,
+  purchase_link: { "{A}": "{{order.total.money}}", "{UD}": "{{order.pay_until.day_month}}" },
   receipt: {},
   owed: { "{A}": "{{owed.due.money}}" },
   withdrawal: {},
@@ -188,6 +189,8 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
         button(w.button.membership, page("membership")),
         ...contract(tag, { terms: "order.legal.terms", withdrawalInfo: "order.legal.withdrawal_info", distance: "order.mail_distance", early: "order.mail_early", acceptedAt: "order.terms_accepted_at", earlyLabel: n.earlyUse, earlyWords: "early.askPack", received: n.received }),
       ];
+    case "purchase_link":
+      return [heading, body(), button(w.button.buy, page("join/l-{{order.id}}"))];
     case "owed":
       return [heading, lines("owed", [n.debit, "{{owed.had.money}}"], [n.bank, "{{owed.bank_charge.money}}"], [n.toPay, "{A}"]), body(), ...pay];
     case "withdrawal":

@@ -20077,6 +20077,7 @@
               "blocked",
               "fee",
               "fee_waived",
+              "purchase_link",
               "receipt",
               "owed",
               "withdrawal",
@@ -20277,6 +20278,16 @@
                     "ar-EG": "تُنوزل عن الرسم الثابت",
                     "zh-CN": "固定费用已免除",
                     "zh-TW": "固定費用已免除"
+                  },
+                  "purchase_link": {
+                    "en-US": "Purchase prepared at the desk",
+                    "de-DE": "Kauf am Empfang vorbereitet",
+                    "fr-FR": "Achat préparé à l'accueil",
+                    "da-DK": "Køb gjort klar i receptionen",
+                    "cs-CZ": "Nákup připravený na recepci",
+                    "ar-EG": "شراء مُجهَّز عند الاستقبال",
+                    "zh-CN": "前台准备的购买",
+                    "zh-TW": "櫃檯準備的購買"
                   },
                   "receipt": {
                     "en-US": "Purchase",
@@ -27156,6 +27167,7 @@
       "blocked": "fitness-blocked",
       "fee": "fitness-fee",
       "fee_waived": "fitness-fee-waived",
+      "purchase_link": "fitness-purchase-link",
       "receipt": "fitness-receipt",
       "owed": "fitness-owed",
       "withdrawal": "fitness-withdrawal",
@@ -27207,6 +27219,7 @@
       "blocked": "service",
       "fee": "service",
       "fee_waived": "service",
+      "purchase_link": "service",
       "receipt": "service",
       "owed": "service",
       "withdrawal": "service",
@@ -28340,6 +28353,34 @@
           "column": "state",
           "to": "waived"
         }
+      },
+      {
+        "kind": "purchase_link",
+        "link": "order_id",
+        "onCreate": {
+          "table": "orders",
+          "where": {
+            "column": "channel",
+            "eq": "link"
+          }
+        },
+        "holdSeconds": 5,
+        "dropWhen": [
+          {
+            "column": "state",
+            "in": [
+              "paid"
+            ],
+            "reason": "paid"
+          },
+          {
+            "column": "state",
+            "in": [
+              "lapsed"
+            ],
+            "reason": "no-longer-needed"
+          }
+        ]
       },
       {
         "kind": "receipt",
@@ -39845,6 +39886,276 @@
                 "paras": [
                   "我們不會為這節課收取固定費用。你無需付款。"
                 ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此郵件，是因為你在{{appName}}有帳戶。"
+        }
+      }
+    },
+    {
+      "key": "fitness-purchase-link",
+      "name": {
+        "en-US": "Purchase prepared at the desk",
+        "de-DE": "Kauf am Empfang vorbereitet",
+        "fr-FR": "Achat préparé à l'accueil",
+        "da-DK": "Køb gjort klar i receptionen",
+        "cs-CZ": "Nákup připravený na recepci",
+        "ar-EG": "شراء مُجهَّز عند الاستقبال",
+        "zh-CN": "前台准备的购买",
+        "zh-TW": "櫃檯準備的購買"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#1f4e79",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your purchase at {{appName}} is ready",
+          "preheader": "Look at it, tick what applies, and pay on your phone.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ready for you to buy"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "The studio put this together for you: {{order.total.money}}. Open it, read the facts, tick what applies and pay there. It is open until {{order.pay_until.day_month}}. If you don’t want it, there is nothing to do."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Look at it and buy",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Dein Kauf bei {{appName}} liegt bereit",
+          "preheader": "Ansehen, ankreuzen und auf dem Handy bezahlen.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Bereit zum Kaufen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Das Studio hat das für dich zusammengestellt: {{order.total.money}}. Öffne es, lies die Angaben, kreuz an, was zutrifft, und zahl dort. Es ist bis {{order.pay_until.day_month}} offen. Wenn du es nicht möchtest, musst du nichts tun."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Ansehen und kaufen",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast."
+        },
+        "fr-FR": {
+          "subject": "Votre achat chez {{appName}} est prêt",
+          "preheader": "Regardez, cochez ce qui convient et payez sur votre téléphone.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Prêt à être acheté"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Le studio a préparé ceci pour vous : {{order.total.money}}. Ouvrez-le, lisez les informations, cochez ce qui convient et payez sur place. C’est ouvert jusqu’au {{order.pay_until.day_month}}. Si vous n’en voulez pas, vous n’avez rien à faire."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Voir et acheter",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nVous recevez cet e-mail parce que vous avez un compte chez {{appName}}."
+        },
+        "da-DK": {
+          "subject": "Dit køb hos {{appName}} er klar",
+          "preheader": "Se på det, sæt kryds, og betal på din telefon.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Klar til at købe"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Studiet har gjort dette klar til dig: {{order.total.money}}. Åbn det, læs oplysningerne, sæt kryds ved det, der passer, og betal dér. Det er åbent til {{order.pay_until.day_month}}. Hvis du ikke vil have det, skal du ikke gøre noget."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Se det og køb",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu får denne e-mail, fordi du har en konto hos {{appName}}."
+        },
+        "cs-CZ": {
+          "subject": "Váš nákup ve studiu {{appName}} je připraven",
+          "preheader": "Prohlédněte si ho, zaškrtněte, co platí, a zaplaťte v telefonu.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Připraveno ke koupi"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Studio vám připravilo: {{order.total.money}}. Otevřete to, přečtěte si údaje, zaškrtněte, co platí, a zaplaťte tam. Otevřené je to do {{order.pay_until.day_month}}. Pokud to nechcete, nemusíte dělat nic."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Prohlédnout a koupit",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet ve studiu {{appName}}."
+        },
+        "ar-EG": {
+          "subject": "مشترياتك في {{appName}} جاهزة",
+          "preheader": "اطّلع عليها وحدّد ما ينطبق وادفع من هاتفك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "جاهزة للشراء"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "جهّز لك الاستوديو هذا: {{order.total.money}}. افتحه واقرأ التفاصيل وحدّد ما ينطبق ثم ادفع هناك. يبقى متاحًا حتى {{order.pay_until.day_month}}. إن كنت لا تريده فلا حاجة إلى فعل شيء."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "الاطلاع والشراء",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا لدى {{appName}}."
+        },
+        "zh-CN": {
+          "subject": "你在{{appName}}的购买已准备好",
+          "preheader": "查看、勾选适用项，并在手机上付款。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "可以购买了"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "工作室已为你准备好：{{order.total.money}}。打开它，阅读说明，勾选适用项并在那里付款。有效期至 {{order.pay_until.day_month}}。如果不需要，无需操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看并购买",
+                "url": "{{booking_url}}join/l-{{order.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\n你收到此邮件，是因为你在{{appName}}有账户。"
+        },
+        "zh-TW": {
+          "subject": "你在{{appName}}的購買已準備好",
+          "preheader": "查看、勾選適用項，並在手機上付款。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "可以購買了"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "工作室已為你準備好：{{order.total.money}}。打開它，閱讀說明，勾選適用項並在那裡付款。有效期至 {{order.pay_until.day_month}}。如果不需要，無需操作。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "查看並購買",
+                "url": "{{booking_url}}join/l-{{order.id}}"
               }
             }
           ],

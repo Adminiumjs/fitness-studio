@@ -9,7 +9,7 @@ export const DE_DE: MailWords = {
     payHow: "Bitte frag das Studio, wie du zahlen kannst.",
   },
   button: {
-    classes: "Meine Kurse ansehen", timetable: "Zum Kursplan", prices: "Preise ansehen", membership: "Meine Mitgliedschaft öffnen", account: "Mein Konto öffnen", pay: "Jetzt zahlen", claim: "Platz nehmen",
+    classes: "Meine Kurse ansehen", timetable: "Zum Kursplan", prices: "Preise ansehen", membership: "Meine Mitgliedschaft öffnen", account: "Mein Konto öffnen", pay: "Jetzt zahlen", claim: "Platz nehmen", buy: "Ansehen und kaufen",
     staff: "Studio öffnen",
   },
   why: {
@@ -35,6 +35,7 @@ export const DE_DE: MailWords = {
     blocked: { s: "Buchen ist bis {UD} gesperrt", p: "Danach kannst du wieder buchen.", h: "Ab {UD} kannst du wieder buchen", b: "Es gab {SC} späte Absagen oder verpasste Kurse innerhalb von {SD} Tagen. Bis {UD} können keine neuen Kurse gebucht werden. Bereits gebuchte Kurse bleiben gebucht." },
     fee: { s: "Pauschale von {A}: {T}, {D}", p: "Wofür sie ist und wie du zahlst.", h: "Eine Pauschale für {T}", b: "Die Buchung für diesen Kurs wurde spät abgesagt oder verpasst.", less: "Du darfst nachweisen, dass uns kein oder ein wesentlich geringerer Schaden entstanden ist. Antworte einfach auf diese E-Mail.", own: "Wir buchen das Geld nie von selbst ab." },
     fee_waived: { s: "Keine Pauschale für {T}, {D}", p: "Du musst nichts bezahlen.", h: "Es fällt keine Pauschale an", b: "Für diesen Kurs berechnen wir keine Pauschale. Du musst nichts bezahlen." },
+    purchase_link: { s: "Dein Kauf bei {STUDIO} liegt bereit", p: "Ansehen, ankreuzen und auf dem Handy bezahlen.", h: "Bereit zum Kaufen", b: "Das Studio hat das für dich zusammengestellt: {A}. Öffne es, lies die Angaben, kreuz an, was zutrifft, und zahl dort. Es ist bis {UD} offen. Wenn du es nicht möchtest, musst du nichts tun." },
     receipt: { s: "Dein Einkauf bei {STUDIO}", p: "Diese E-Mail bestätigt deinen Vertrag. Bitte bewahre sie auf.", h: "Danke für deinen Einkauf", b: "Diese E-Mail bestätigt deinen Vertrag. Bitte bewahre sie auf." },
     first_visit: { s: "Wie war dein Kurs?", p: "Wir hoffen, es hat dir gefallen.", h: "Wie war dein Kurs, {FIRST}?", b: "Wir hoffen, es hat dir gefallen. Wenn du öfter kommen möchtest, sieh dir unsere Kurskarten und Mitgliedschaften an." },
     withdrawal: { s: "Dein Widerruf ist eingegangen", p: "Diese E-Mail ist deine Eingangsbestätigung.", h: "Dein Widerruf ist eingegangen", b: "Diese E-Mail ist deine Eingangsbestätigung. Bitte bewahre sie auf. Das Geld kommt auf dem Weg zurück, auf dem du bezahlt hast." },

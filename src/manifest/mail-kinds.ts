@@ -22,6 +22,7 @@ export const MAIL_KINDS = {
   // money
   fee: "Flat fee",
   fee_waived: "Flat fee waived",
+  purchase_link: "Purchase prepared at the desk",
   receipt: "Purchase",
   owed: "Payment came back",
   withdrawal: "Withdrawal received",

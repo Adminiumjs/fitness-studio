@@ -9,7 +9,7 @@ export const CS_CZ: MailWords = {
     payHow: "Zeptejte se studia, jak zaplatit.",
   },
   button: {
-    classes: "Zobrazit moje lekce", timetable: "Zobrazit rozvrh", prices: "Zobrazit ceny", membership: "Otevřít mé členství", account: "Otevřít můj účet", pay: "Zaplatit", claim: "Vzít si místo",
+    classes: "Zobrazit moje lekce", timetable: "Zobrazit rozvrh", prices: "Zobrazit ceny", membership: "Otevřít mé členství", account: "Otevřít můj účet", pay: "Zaplatit", claim: "Vzít si místo", buy: "Prohlédnout a koupit",
     staff: "Otevřít studio",
   },
   why: {
@@ -35,6 +35,7 @@ export const CS_CZ: MailWords = {
     blocked: { s: "Rezervace jsou zastavené do {UD}", p: "Pak můžete znovu rezervovat.", h: "Znovu můžete rezervovat od {UD}", b: "Během {SD} dnů bylo {SC} pozdních zrušení nebo zmeškaných lekcí. Do {UD} nelze rezervovat nové lekce. Už rezervované lekce zůstávají." },
     fee: { s: "Paušál {A}: {T}, {D}", p: "Za co je a jak zaplatit.", h: "Paušál za lekci {T}", b: "Rezervace této lekce byla zrušena pozdě nebo nevyužita.", less: "Můžete nám doložit, že nám nevznikla žádná nebo jen mnohem menší škoda. Stačí odpovědět na tento e-mail.", own: "Peníze si nikdy nestrháváme sami." },
     fee_waived: { s: "Bez paušálu: {T}, {D}", p: "Nemusíte nic platit.", h: "Žádný paušál", b: "Za tuto lekci paušál neúčtujeme. Nemusíte nic platit." },
+    purchase_link: { s: "Váš nákup ve studiu {STUDIO} je připraven", p: "Prohlédněte si ho, zaškrtněte, co platí, a zaplaťte v telefonu.", h: "Připraveno ke koupi", b: "Studio vám připravilo: {A}. Otevřete to, přečtěte si údaje, zaškrtněte, co platí, a zaplaťte tam. Otevřené je to do {UD}. Pokud to nechcete, nemusíte dělat nic." },
     receipt: { s: "Váš nákup ve studiu {STUDIO}", p: "Tento e-mail potvrzuje vaši smlouvu. Uschovejte si ho.", h: "Děkujeme za nákup", b: "Tento e-mail potvrzuje vaši smlouvu. Uschovejte si ho." },
     first_visit: { s: "Jaká byla vaše lekce?", p: "Doufáme, že se vám líbila.", h: "Jaká byla vaše lekce, {FIRST}?", b: "Doufáme, že se vám líbila. Chcete-li chodit častěji, podívejte se na naše permanentky a členství." },
     withdrawal: { s: "Vaše odstoupení jsme přijali", p: "Tento e-mail je vaše potvrzení.", h: "Vaše odstoupení jsme přijali", b: "Tento e-mail je vaše potvrzení. Uschovejte si ho. Peníze se vrátí stejnou cestou, jakou jste platili." },

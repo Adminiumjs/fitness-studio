@@ -703,6 +703,7 @@
   "rec.came": "came: {n}",
   "rec.noBookings": "No bookings yet.",
   "rec.showAll": "Show all {n}",
+  "rec.atDesk": "at the desk",
   "mship.title": "Memberships",
   "mship.none": "None.",
   "mship.for": "for {name}",

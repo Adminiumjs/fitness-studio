@@ -703,6 +703,7 @@
   "rec.came": "présent : {n}",
   "rec.noBookings": "Aucune réservation.",
   "rec.showAll": "Afficher les {n}",
+  "rec.atDesk": "à l'accueil",
   "mship.title": "Abonnements",
   "mship.none": "Aucun.",
   "mship.for": "pour {name}",

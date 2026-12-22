@@ -67,6 +67,8 @@ export const PRODUCERS: Producer[] = [
   // Asked for once the time in which the studio may drop it has passed, and never when it was dropped or paid by then.
   { kind: "fee", link: "fee_id", onChange: { table: "fees", column: "state", to: "unpaid" }, holdSeconds: 60, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["waived", "refunded"], reason: "void" }] },
   { kind: "fee_waived", link: "fee_id", onChange: { table: "fees", column: "state", to: "waived" } },
+  // Put together at the desk: its buyer opens it signed in as themself, ticks and pays.
+  { kind: "purchase_link", link: "order_id", onCreate: { table: "orders", where: { column: "channel", eq: "link" } }, holdSeconds: 5, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["lapsed"], reason: "no-longer-needed" }] },
   { kind: "receipt", link: "order_id", onChange: { table: "orders", column: "state", to: "paid" } },
   { kind: "owed", link: "owed_id", onCreate: { table: "owed", where: { column: "state", eq: "unpaid" } }, holdSeconds: 60, dropWhen: [{ column: "state", in: ["paid"], reason: "paid" }, { column: "state", in: ["waived"], reason: "void" }] },
   { kind: "withdrawal", link: "withdrawal_id", onCreate: { table: "withdrawals" } },

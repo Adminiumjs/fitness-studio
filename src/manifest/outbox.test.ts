@@ -26,8 +26,8 @@ describe("what is sent", () => {
     const kinds = [...Object.keys(MAIL_KINDS), ...Object.keys(TEXT_KINDS)];
     expect(new Set(PRODUCERS.map((p) => p.kind))).toEqual(new Set(kinds));
     expect([...templates.map((t) => t.key), ...textTemplates().map((t) => t.key)].sort()).toEqual(Object.values(OUTBOX_WORD.kinds).sort());
-    // Two more fit. Of what waits, four are listed: two would have to share a producer, or Adminium allow more.
-    expect(PRODUCERS.length).toBeLessThanOrEqual(62);
+    // One more fits. Three are waiting: two would have to share a producer, or Adminium allow more.
+    expect(PRODUCERS.length).toBeLessThanOrEqual(63);
   });
   it("names no kind that waits, and each that waits says for what", () => {
     for (const w of MAIL_WAITS) {
@@ -88,7 +88,7 @@ describe("what it says", () => {
     for (const t of templates) for (const b of t.locales["en-US"]!.blocks.filter((x) => x.block === "email.button")) {
       const url = String(b.data["url"]);
       if (url === "{{pay_url}}") continue;
-      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "")}`;
+      const at = url.startsWith("{{staff_url}}") ? `staff:${url.slice(13)}` : url === "{{manage_url}}" ? "customer:account" : `customer:${url.replace("{{booking_url}}", "").replace(/\/l-\{\{order\.id\}\}$/, "")}`;
       expect(paths, `${t.key}: ${url}`).toContain(at);
     }
   });

@@ -132,7 +132,7 @@ export default function Member({ port, rest }: ScreenProps) {
               { head: t("rec.signed"), cell: (p) => {
                 const s = d.rules.signatures.filter((x) => String(x["person_id"]) === p).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0))[0];
                 if (s === undefined) return <Chip tone="t-warn">{t("rec.unsigned")}</Chip>;
-                return <>{num(s["version"]) === d.rules.version ? <Done>{`v${String(d.rules.version)}`}</Done> : <Chip tone="t-warn">{t("signed.notSigned", { n: d.rules.version })}</Chip>}<span className="tiny" style={{ display: "block" }}>{t(s["where"] === "kiosk" ? "rec.onTablet" : "rec.online")} <Mono>{f.when(String(s["signed_at"]))}</Mono></span></>;
+                return <>{num(s["version"]) === d.rules.version ? <Done>{`v${String(d.rules.version)}`}</Done> : <Chip tone="t-warn">{t("signed.notSigned", { n: d.rules.version })}</Chip>}<span className="tiny" style={{ display: "block" }}>{t(s["where"] === "kiosk" ? "rec.onTablet" : s["where"] === "online" ? "rec.online" : "rec.atDesk")} <Mono>{f.when(String(s["signed_at"]))}</Mono></span></>;
               } },
               { head: t("rec.typed"), cell: (p) => { const s = d.rules.signatures.filter((x) => String(x["person_id"]) === p).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0))[0]; return s === undefined ? <None /> : <><bdi>{str(s["typed_name"])}</bdi>{idOf(s["given_by_id"]) === null ? null : <span className="tiny" style={{ display: "block" }}>{t("rec.asGuardian")}</span>}</>; } },
             ]} />

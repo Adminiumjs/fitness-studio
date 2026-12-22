@@ -703,6 +703,7 @@
   "rec.came": "到场：{n}",
   "rec.noBookings": "还没有预订。",
   "rec.showAll": "显示全部 {n}",
+  "rec.atDesk": "在前台",
   "mship.title": "会员资格",
   "mship.none": "无。",
   "mship.for": "给 {name}",

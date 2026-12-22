@@ -293,6 +293,8 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         await make("order_lines", { order_id: order["id"], kind: "pack", pack_product_id: base.pack!["id"] });
         await make("payments", { order_id: order["id"], amount: 220, method: "bank", paid_at: iso(0) });
         await set("orders", order["id"], { state: "paid" });
+        const ready = await make("orders", { person_id: c.member["id"], channel: "link", proved: true, pay_until: iso(24 * 7) });
+        await sent("purchase_link", ready, "order_id", memberAt, lang);
         const receipt = await sent("receipt", order, "order_id", memberAt, lang);
         for (const words of de ? ["Widerrufsrecht", "Muster-Widerrufsformular"] : ["Ten Classes"]) expect(receipt.text).toContain(words);
         const back = await make("withdrawals", { order_id: order["id"], refund: 128, name: "Svenja Paulsen", email: memberAt, language: lang });

@@ -9,7 +9,7 @@ export const DA_DK: MailWords = {
     payHow: "Spørg studiet, hvordan du betaler.",
   },
   button: {
-    classes: "Se mine hold", timetable: "Se skemaet", prices: "Se priserne", membership: "Åbn mit medlemskab", account: "Åbn min konto", pay: "Betal nu", claim: "Tag pladsen",
+    classes: "Se mine hold", timetable: "Se skemaet", prices: "Se priserne", membership: "Åbn mit medlemskab", account: "Åbn min konto", pay: "Betal nu", claim: "Tag pladsen", buy: "Se det og køb",
     staff: "Åbn studiet",
   },
   why: {
@@ -35,6 +35,7 @@ export const DA_DK: MailWords = {
     blocked: { s: "Booking er lukket indtil {UD}", p: "Derefter kan du booke igen.", h: "Du kan booke igen fra {UD}", b: "Der var {SC} sene afbud eller udeblivelser inden for {SD} dage. Indtil {UD} kan der ikke bookes nye hold. Hold, der allerede er booket, forbliver booket." },
     fee: { s: "Fast gebyr på {A}: {T}, {D}", p: "Hvad det er for, og hvordan du betaler.", h: "Et fast gebyr for {T}", b: "Bookingen til holdet blev afmeldt sent eller ikke brugt.", less: "Du må vise, at vi intet eller langt mindre har tabt. Svar bare på denne e-mail.", own: "Vi trækker aldrig selv pengene." },
     fee_waived: { s: "Intet gebyr for {T}, {D}", p: "Du skal ikke betale noget.", h: "Der er intet gebyr", b: "Vi opkræver ikke et fast gebyr for holdet. Du skal ikke betale noget." },
+    purchase_link: { s: "Dit køb hos {STUDIO} er klar", p: "Se på det, sæt kryds, og betal på din telefon.", h: "Klar til at købe", b: "Studiet har gjort dette klar til dig: {A}. Åbn det, læs oplysningerne, sæt kryds ved det, der passer, og betal dér. Det er åbent til {UD}. Hvis du ikke vil have det, skal du ikke gøre noget." },
     receipt: { s: "Dit køb hos {STUDIO}", p: "Denne e-mail bekræfter din aftale. Gem den.", h: "Tak for dit køb", b: "Denne e-mail bekræfter din aftale. Gem den." },
     first_visit: { s: "Hvordan var dit hold?", p: "Vi håber, du kunne lide det.", h: "Hvordan var dit hold, {FIRST}?", b: "Vi håber, du kunne lide det. Vil du komme oftere, så se vores klippekort og medlemskaber." },
     withdrawal: { s: "Vi har modtaget din fortrydelse", p: "Denne e-mail er din kvittering.", h: "Vi har modtaget din fortrydelse", b: "Denne e-mail er din kvittering. Gem den. Du får pengene tilbage samme vej, som du betalte." },

@@ -703,6 +703,7 @@
   "rec.came": "到場：{n}",
   "rec.noBookings": "還沒有預訂。",
   "rec.showAll": "顯示全部 {n}",
+  "rec.atDesk": "在櫃檯",
   "mship.title": "會員資格",
   "mship.none": "無。",
   "mship.for": "給 {name}",
