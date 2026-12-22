@@ -419,6 +419,7 @@
   "week.ahead": "Made {n} weeks ahead",
   "week.madeTo": "made up to {day}",
   "week.opensWeekly": "Booking opens {day} {time} for the next week; members {n} hours earlier",
+  "week.opensWeeklyAll": "Booking opens {day} {time} for the next week",
   "week.opensRolling": "Booking opens {n} days before each class",
   "week.noRooms": "No rooms yet",
   "week.noRoomsSub": "Add a room under Locations, rooms and classes first.",

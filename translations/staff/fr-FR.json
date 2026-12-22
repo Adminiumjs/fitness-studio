@@ -419,6 +419,7 @@
   "week.ahead": "Créés {n} semaines à l'avance",
   "week.madeTo": "créés jusqu'au {day}",
   "week.opensWeekly": "Réservations de la semaine suivante dès {day} {time} ; membres {n} heures plus tôt",
+  "week.opensWeeklyAll": "Réservations de la semaine suivante dès {day} {time}",
   "week.opensRolling": "Réservations {n} jours avant chaque cours",
   "week.noRooms": "Pas encore de salle",
   "week.noRoomsSub": "Ajoutez d'abord une salle sous Sites, salles et cours.",

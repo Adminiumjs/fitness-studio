@@ -419,6 +419,7 @@
   "week.ahead": "تُنشأ قبل {n} أسابيع",
   "week.madeTo": "أُنشئت حتى {day}",
   "week.opensWeekly": "يفتح حجز الأسبوع التالي {day} {time}؛ والأعضاء قبل {n} ساعة",
+  "week.opensWeeklyAll": "يفتح حجز الأسبوع التالي {day} {time}",
   "week.opensRolling": "يفتح الحجز قبل كل حصة بـ {n} يومًا",
   "week.noRooms": "لا قاعات بعد",
   "week.noRoomsSub": "أضف قاعة أولًا ضمن المواقع والقاعات والحصص.",

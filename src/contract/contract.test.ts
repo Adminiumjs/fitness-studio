@@ -30,7 +30,8 @@ import { linked } from "../data/worked.ts";
 import { dayIn } from "../i18n/format.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { TABLES } from "../manifest/tables.ts";
-import { placesOf } from "../staff/facts.ts";
+import { saveSettings, settingsThere } from "../screens/staff/Settings.tsx";
+import { BEFORE_SETTINGS, placesOf } from "../staff/facts.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
 import { figuresOf, recordsOf } from "../staff/reports.ts";
@@ -447,6 +448,16 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const after = await counts();
         for (const ref of ["people", "orders", "memberships", "payments"]) expect(after[ref]!, ref).toBeLessThanOrEqual(before[ref]! / 4);
       }, 700_000);
+
+      it("a studio with no settings yet opens its settings, and its name is saved", async () => {
+        for (const row of await rowsOf(at, "settings")) ok(await at.owner.send("DELETE", `${data(at, "settings")}/${String(row["id"])}`));
+        const doc = ok(await at.owner.get<Record<string, unknown>>(`/apps/${KEY}/staff/surface-config.json`));
+        const port = liveStaff(parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!, async () => String(doc["csrfToken"]), at.owner.fetcher());
+        const house = await settingsThere(port);
+        await saveSettings(port, house, { studio_name: "New Studio" });
+        const [row, ...more] = await rowsOf(at, "settings");
+        expect([row!["studio_name"], Number(row!["settle_hours"]), more.length]).toEqual(["New Studio", BEFORE_SETTINGS["settle_hours"], 0]);
+      }, 120_000);
     });
   });
 });

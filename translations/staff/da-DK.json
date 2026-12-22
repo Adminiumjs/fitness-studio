@@ -419,6 +419,7 @@
   "week.ahead": "Oprettes {n} uger frem",
   "week.madeTo": "oprettet til {day}",
   "week.opensWeekly": "Booking for næste uge åbner {day} {time}; medlemmer {n} timer før",
+  "week.opensWeeklyAll": "Booking for næste uge åbner {day} {time}",
   "week.opensRolling": "Booking åbner {n} dage før hvert hold",
   "week.noRooms": "Ingen lokaler endnu",
   "week.noRoomsSub": "Tilføj først et lokale under Lokationer, lokaler og hold.",

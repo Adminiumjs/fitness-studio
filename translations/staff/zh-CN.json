@@ -419,6 +419,7 @@
   "week.ahead": "提前 {n} 周生成",
   "week.madeTo": "已生成至 {day}",
   "week.opensWeekly": "下周预订于 {day} {time} 开放；会员提前 {n} 小时",
+  "week.opensWeeklyAll": "下周预订于 {day} {time} 开放",
   "week.opensRolling": "每节课前 {n} 天开放预订",
   "week.noRooms": "还没有教室",
   "week.noRoomsSub": "请先在“地点、教室和课程”中添加教室。",

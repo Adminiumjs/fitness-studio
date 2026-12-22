@@ -62,7 +62,7 @@ export default function Timetable({ port }: ScreenProps) {
         <>
           <div className="row wrap" style={{ gap: 8 }}>
             <Chip tone="t-info" icon="calendar-range" wrap>{rich("week.ahead", { n: setting(d.house, "weeks_ahead") })}{d.until === null ? null : <> · {rich("week.madeTo", { day: f.day(d.until) })}</>}</Chip>
-            <Chip tone="t-info" icon="calendar-clock" wrap>{s["opening"] === "weekly" ? rich("week.opensWeekly", { day: <span>{dayName(locale, String(s["release_day"]))}</span>, time: str(s["release_time"]) ?? "00:00", n: setting(d.house, "members_earlier_hours") }) : rich("week.opensRolling", { n: setting(d.house, "open_days") })}</Chip>
+            <Chip tone="t-info" icon="calendar-clock" wrap>{s["opening"] === "weekly" ? rich(setting(d.house, "members_earlier_hours") > 0 ? "week.opensWeekly" : "week.opensWeeklyAll", { day: <span>{dayName(locale, String(s["release_day"]))}</span>, time: str(s["release_time"]) ?? "00:00", n: setting(d.house, "members_earlier_hours") }) : rich("week.opensRolling", { n: setting(d.house, "open_days") })}</Chip>
           </div>
           {!port.desk.open("preview") ? <Waits door="preview" /> : null}
           {rooms.length === 0 ? <Panel title={t("week.noRooms")}><p className="sub">{t("week.noRoomsSub")}</p></Panel> : null}

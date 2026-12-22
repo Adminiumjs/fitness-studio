@@ -419,6 +419,7 @@
   "week.ahead": "{n} Wochen im Voraus angelegt",
   "week.madeTo": "angelegt bis {day}",
   "week.opensWeekly": "Buchung für die nächste Woche ab {day} {time}; Mitglieder {n} Stunden früher",
+  "week.opensWeeklyAll": "Buchung für die nächste Woche ab {day} {time}",
   "week.opensRolling": "Buchung ab {n} Tagen vor jedem Kurs",
   "week.noRooms": "Noch keine Räume",
   "week.noRoomsSub": "Lege zuerst unter Standorte, Räume und Kurse einen Raum an.",

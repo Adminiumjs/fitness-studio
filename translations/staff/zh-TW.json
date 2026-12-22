@@ -419,6 +419,7 @@
   "week.ahead": "提前 {n} 週產生",
   "week.madeTo": "已產生至 {day}",
   "week.opensWeekly": "下週預訂於 {day} {time} 開放；會員提前 {n} 小時",
+  "week.opensWeeklyAll": "下週預訂於 {day} {time} 開放",
   "week.opensRolling": "每堂課前 {n} 天開放預訂",
   "week.noRooms": "還沒有教室",
   "week.noRoomsSub": "請先在「地點、教室和課程」中新增教室。",

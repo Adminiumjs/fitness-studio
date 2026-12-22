@@ -419,6 +419,7 @@
   "week.ahead": "Tvoří se {n} týdnů dopředu",
   "week.madeTo": "hotové do {day}",
   "week.opensWeekly": "Rezervace na další týden od: {day} {time}; členové o {n} hodin dřív",
+  "week.opensWeeklyAll": "Rezervace na další týden od: {day} {time}",
   "week.opensRolling": "Rezervace {n} dní před každou lekcí",
   "week.noRooms": "Zatím žádné sály",
   "week.noRoomsSub": "Nejdřív přidejte sál v části Pobočky, sály a lekce.",

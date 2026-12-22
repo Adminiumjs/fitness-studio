@@ -139,6 +139,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     },
     create: async (table, values) => {
       need(table, "create");
+      if (Object.keys(values).length === 0) throw new SaveRefused("VALIDATION_FAILED", { table });
       const then = FOLLOWED.includes(table) ? world.follow(table, values, null) : null;
       linked(table, values);
       const row = keep.create(table, values);
