@@ -1214,6 +1214,7 @@
   "lawset.ageHint": "Younger children have none: a guardian books, pays and signs.",
   "lawset.ukSwitch": "Adminium has a switch of its own for UK memberships, under Payments. Set both alike, or members read one thing and are held to another.",
   "lawset.lawyer": "This is not legal advice. Let a lawyer read your pages before you open.",
+  "lawset.duties": "What stays your own duty",
   "lawset.drafts": "Drafts to start from",
   "lawset.draftsSub": "No lawyer has read them yet. Copy one into Adminium under Legal texts, change it to what your studio really does, and let a lawyer read it before you publish.",
   "lawset.draftIn": "Written in {language}. Fill in everything in square brackets.",

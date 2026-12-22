@@ -1214,6 +1214,7 @@
   "lawset.ageHint": "Yngre børn har intet: en værge booker, betaler og skriver under.",
   "lawset.ukSwitch": "Adminium har sin egen kontakt til britiske medlemskaber under Betalinger. Sæt begge ens, ellers læser medlemmer ét, og noget andet gælder.",
   "lawset.lawyer": "Dette er ikke juridisk rådgivning. Lad en advokat læse siderne, før I åbner.",
+  "lawset.duties": "Det, du selv har ansvaret for",
   "lawset.drafts": "Udkast at begynde med",
   "lawset.draftsSub": "Ingen advokat har læst dem endnu. Kopiér et ind i Adminium under Juridiske tekster, ret det til det, dit studie faktisk gør, og lad en advokat læse det, før du udgiver det.",
   "lawset.draftIn": "Skrevet på {language}. Udfyld alt i kantede parenteser.",

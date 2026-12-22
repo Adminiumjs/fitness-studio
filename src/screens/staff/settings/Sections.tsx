@@ -42,9 +42,11 @@ export function StudioPart({ f, first = false }: P & { first?: boolean }) {
   );
 }
 
+/** What no app can do for a studio, in the app's own repository. */
+const DUTIES = "https://github.com/Adminiumjs/fitness-studio/blob/main/docs/studio-duties";
 const PROFILES = ["de", "uk", "us", "other"] as const;
 export function LawPart({ f, settings }: P & { settings?: Row }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <Panel title={t("lawset.title")} id="set-law">
       <Choices legend={t("lawset.where")}>
@@ -52,7 +54,10 @@ export function LawPart({ f, settings }: P & { settings?: Row }) {
       </Choices>
       <Pair><Num f={f} name="consent_age" label={t("lawset.age")} hint={t("lawset.ageHint")} /></Pair>
       {f.text.legal_profile === "uk" ? <Note tone="t-warn" icon="triangle-alert">{t("lawset.ukSwitch")}</Note> : null}
-      <p className="tiny">{t("lawset.lawyer")}</p>
+      <p className="tiny">
+        {t("lawset.lawyer")}{" "}
+        <a href={`${DUTIES}${locale.startsWith("de") ? ".de" : ""}.md`} target="_blank" rel="noopener noreferrer">{t("lawset.duties")}</a>
+      </p>
       {settings === undefined ? null : <Drafts profile={f.text.legal_profile} settings={settings} />}
     </Panel>
   );

@@ -12,9 +12,11 @@ export default function Help({ studio }: MemberScreenProps) {
   const list = [
     { q: t("help.list"), a: rich("help.listA") },
     { q: t("help.free"), a: rich("help.freeA", { hours: String(studio.cancelHours) }) },
+    { q: t("help.marks"), a: rich("help.marksA", { count: String(studio.strikes.count), days: String(studio.strikes.days), block: String(studio.strikes.blockDays) }) },
     ...(studio.fee === null ? [] : [{ q: t("help.fee"), a: rich("help.feeA", { amount: f.money(studio.fee) }) }]),
     { q: t("help.child"), a: rich("help.childA", { age: String(studio.consentAge) }) },
     { q: t("help.leave"), a: rich("help.leaveA", { link: <Go key="l" href={hrefOf("cancel")} onGo={() => go("cancel")}>{t("legal.cancel")}</Go> }) },
+    { q: t("help.mails"), a: t("help.mailsA") },
   ];
   return (
     <div className="narrow col">

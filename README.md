@@ -1,45 +1,115 @@
 # Fitness Studio
 
-A class studio app for [Adminium](https://adminium.dev): yoga, pilates, barre, dance, martial arts and boutique gyms, with
-one or several locations. A weekly timetable, bookings by membership, pack or drop-in, a waiting list, check-in at the
-door, and pay for instructors, all on your own database.
+A class studio on your own database, installed into [Adminium](https://adminium.dev): yoga, pilates, reformer, barre, dance,
+martial arts and boutique gyms, with one or several locations. One studio, one app: the timetable members book from, and the
+screens the team works in.
 
-**In development.** The tables, their rules, the staff roles by location, the sample studio and the screens of both sides
-are here. Some of what the screens do waits for an Adminium release that can run it (`src/manifest/pending.ts`): the pages say
-so instead of pretending. There is no release yet.
+> **In development.** There is no release yet. Some of what the screens do waits for an Adminium release that can run it. Those
+> pages say so instead of pretending; the list, with what happens until then, is `src/manifest/pending.ts`.
 
-## What is in the repo
+The sample is **Hafenlicht Studio**, a made-up studio in Hamburg with two locations.
 
-| Path | What |
-|---|---|
-| `manifest.json` | What Adminium installs. Written from `src/manifest/` by `npm run manifest`; never edited by hand. |
-| `src/manifest/` | The tables and their rules, the roles, the dashboard pages. |
-| `src/manifest/pending.ts` | What waits for an Adminium release that can run it, and why. |
-| `seeds/fitness-studio.sample.json` | The sample: Hafenlicht Studio, a made-up studio in Hamburg with two locations. |
-| `db/` | The same tables and rows as PostgreSQL files, written by `npm run sample`. |
-| `src/contract/` | The app installed on a built Adminium, on SQLite, PostgreSQL and MySQL. |
+## What it does
+
+- **For members** (the studio's own pages): the timetable by location, booking by membership, class pack, intro offer or
+  single price, picking a spot on the reformer, a waiting list that books by itself, a pass with a QR code, their membership
+  and packs, pausing, cancelling and withdrawing online, their data and their account. Eight languages, light and dark.
+- **For parents and guardians**: children in the same account, booked, paid and signed for by them. A child has no sign-in; a
+  teenager can have one that books and never buys.
+- **For the team**: today at a glance, the roster and check-in, walk-ins, substitutes, the weekly timetable per room, members
+  and their notes, prices, instructors and what each class pays them, reports, settings and a guided set-up. A check-in tablet
+  for the door.
+
+Every person reads only what is theirs: a manager and the front desk their location, an instructor their own classes, a
+guardian their own children. Adminium holds the rules when a row is saved. A page can't get round them.
+
+## What it needs
+
+- Adminium **0.4.5** or later, on SQLite, PostgreSQL or MySQL.
+- E-mail set up in Adminium, for sign-in codes, bookings and receipts.
+- Nothing else. The add-ons below are offered at install:
+
+| Add-on | What it adds | Without it |
+|---|---|---|
+| **Offers & gift cards** | Class packs, intro offers, gift cards. | Memberships and single classes only. |
+| **Earnings** | Statements for freelance instructors, one line a class. | What a class pays is worked out and shown; paying is up to you. |
+| **Invoices** | Invoices and credit notes. | Adminium's own receipts. |
+| **Stripe**, **PayPal** | Paying online: cards, direct debit, PayPal. | The desk records transfers and receipts of your own till. |
+
+The app records no cash. A till is a till's work: type the number of its receipt.
+
+## Your own duties
+
+The app brings the cancel button, the 14 days to withdraw, the receipts and drafts of the legal texts. The texts themselves,
+the amount of a flat fee, the till and more stay yours: [what stays the studio's own duty](docs/studio-duties.md)
+([deutsch](docs/studio-duties.de.md)). Nothing here is legal advice.
+
+## E-mails and texts
+
+The studio writes to members about their classes, their membership and their money, in the language they read in, and to
+guardians about their children's classes. Reminders can be turned off. Texts go only to people who ticked the box, through
+your own Twilio or Telnyx account. Every template can be changed in Adminium › Email templates. What is sent, to whom and
+when is written down in `src/manifest/outbox.ts`; the words are in `src/manifest/mail-words/`.
+
+## Looks
+
+Three looks come with it, Tempo, Soft and Poster, with your own colour and logo. A studio can also wear a skin package of its
+own: `public/skin-contract.json` says what it may draw, and `skins/harbour` is a small example. Adminium's guide:
+[your own skin](https://adminium.dev/guides/shop-skins/).
 
 ## Work on it
 
 ```bash
 npm install
-npm test
-npm run build
+npm run dev
 ```
 
-`npm run dev` opens the sample studio. The member side is at `/?as=lena`; the staff side at `/?side=staff&as=katrin` (the
-owner), `jonas` (a manager), `mia` (the front desk), `anna` (an instructor) or `kiosk-o` (the tablet by the door). `&waits` shows
-the pages on an Adminium that has none of the doors yet, and `&now=2026-10-15T17:05` sets the clock.
+Open the address Vite prints. It runs the sample studio in the page and keeps nothing. The member side is at `/?as=lena`. The
+staff side is at `/?side=staff&as=katrin` (the owner), `jonas` (a manager), `mia` (the front desk), `anna` (an instructor) or
+`kiosk-o` (the tablet by the door). `&now=2026-10-15T17:05` sets the clock, `&look=soft` the look, and `&waits` shows the staff
+pages on an Adminium that has none of the open doors yet.
 
-After a change in `src/manifest/` or `src/data/`, run `npm run manifest` and `npm run sample`; a test fails while
-the written files are behind.
+| Script | What it does |
+|---|---|
+| `npm run dev` | The sample studio, for working on a screen. |
+| `npm run build` | Write `manifest.json`, check the types, build the sample to `dist/`. |
+| `npm run build:surface` | Build the two sides Adminium serves, to `dist-surface/`. |
+| `npm run manifest` | Write `manifest.json` from `src/manifest/`. |
+| `npm run sample` | Write the sample to `seeds/` and `db/`. |
+| `npm test` | Run the tests. Those that need a built Adminium are skipped without one. |
+| `npm run contract` | Install the app on a built Adminium and drive it as each role. |
+| `npm run visual` | Photograph the pages, compare them, and check them with axe. |
 
-The contract needs an Adminium checkout with its server and dashboard built:
+A test fails while a written file is behind its source.
+
+The contract needs an Adminium checkout with its server and dashboard built. SQLite always runs; PostgreSQL and MySQL run when
+their addresses are set:
 
 ```bash
-ADMINIUM_REPO=/path/to/adminium npm run contract
+ADMINIUM_REPO=/path/to/adminium TEST_POSTGRES_URL=postgres://… TEST_MYSQL_URL=mysql://… npm run contract
 ```
+
+`MAIL_OUT=/some/folder` also writes every e-mail it sent there, in English and German, to be read.
+
+## What is where
+
+| Path | What |
+|---|---|
+| `manifest.json` | What Adminium installs. Written, never edited by hand. |
+| `src/manifest/` | The tables and their rules, roles, pages, public doors, e-mails and texts. |
+| `src/screens/` | The member's pages and the team's. |
+| `src/data/`, `src/staff/` | How each side reads and writes: live, or the sample in the page. |
+| `src/skin/`, `skins/`, `skin-contracts/` | A studio's own skin: what it may draw, an example, and every released contract. |
+| `src/legal/` | Drafts of the legal texts. No lawyer has read them. |
+| `translations/` | Every word, in eight languages. A test checks that none is missing. |
+| `seeds/`, `db/` | The sample, and the same tables and rows as PostgreSQL files. |
+| `src/contract/`, `e2e/visual/` | The app on a real Adminium, and in a real browser. |
+| `docs/` | What stays the studio's own duty. |
 
 ## Licence
 
-MIT
+[MIT](LICENSE) © 2026 Mohamed Sofi.
+
+## Building on this app with a coding agent
+
+The Adminium skills teach Claude Code, Codex and other agents to build and change an app: `npx skills add Adminiumjs/skills`.
