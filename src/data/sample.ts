@@ -194,6 +194,7 @@ function build(): Built {
     const settled = s["state"] === "settled";
     const ends = `${String(s["date"])} ${String(s["end"])}`;
     const settles = plusHours(ends, studio.payoutSettleHours);
+    // The end of free cancelling counts on the wall clock: the drawn weeks hold a clock change, the ones the sample is added in may not.
     // A class runs, is taught, and is settled once corrections end.
     const moves = s["state"] !== "cancelled" && settles >= TODAY && s["date"] <= "2026-10-22";
     // One of that morning is still to be marked as taught when the studio is drawn, and is marked soon after.
@@ -202,7 +203,7 @@ function build(): Built {
       created_at: `${addDays(s["date"], -28)} 03:00`, slot_id: s["slot"] !== undefined && slotIds.has(s["slot"]) ? link(`slot:${s["slot"]}`) : undefined, slot_on: s["slot"] === undefined ? undefined : s["date"],
       class_type_id: link(`type:${s["classType"]}`), age_from: agesOf.get(String(s["classType"]))?.[0], age_to: agesOf.get(String(s["classType"]))?.[1], room_id: link(`room:${s["room"]}`), instructor_id: link(`instructor:${s["instructor"]}`), usual_instructor_id: s["originalInstructor"] === undefined ? undefined : link(`instructor:${s["originalInstructor"]}`),
       starts_at: `${s["date"]} ${s["start"]}`, ends_at: `${s["date"]} ${s["end"]}`, places: s["places"], online_places: s["onlineCap"] ?? 0, opens_at: s["opensAt"], members_open_at: s["membersOpenAt"],
-      cancel_until: s["cancelUntil"], list_cutoff_at: s["listCutoff"], list_on: s["listCutoff"] !== undefined, fee_applies: 1, fee_amount: fee,
+      cancel_until: s["cancelUntil"] && plusHours(`${String(s["date"])} ${String(s["start"])}`, -studio.cancelCutoffHours), list_cutoff_at: s["listCutoff"], list_on: s["listCutoff"] !== undefined, fee_applies: 1, fee_amount: fee,
       time_by_hand: changed.includes("time"), room_by_hand: changed.includes("room"), places_by_hand: changed.includes("places"), change_note: s["changedWhy"],
       state: moves ? "taught" : s["state"], taught_at: moves ? marked : settled ? ends : undefined, settles_at: settles,
       cancelled_at: s["cancelledAt"], cancelled_by: staffName(s["cancelledBy"]), currency: "EUR",
