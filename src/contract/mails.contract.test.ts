@@ -31,6 +31,17 @@ type Lang = (typeof LANGS)[number];
 const iso = (hours: number) => new Date(Math.floor(Date.now() / 60_000) * 60_000 + hours * 3_600_000).toISOString();
 const day = (n: number) => iso(n * 24).slice(0, 10);
 
+/**
+ * The rows are laid here by hand, one state after the other, so that every mail can be read once. Adminium lets nobody do
+ * that where a door keeps a table (a place, a waiting list, a pause): those words are taken out for this file alone.
+ * `doors.contract.test.ts` walks the doors themselves.
+ */
+const withoutDoors = (manifest: Row): void => {
+  for (const t of (manifest["requiredSchema"] as { tables: Row[] }).tables) delete t["book"];
+  for (const e of manifest["publicAccess"] as Row[]) delete e["book"];
+  for (const m of manifest["memberships"] as (Row & { plans: Row })[]) { delete m["pauses"]; delete m.plans["memberPause"]; }
+};
+
 describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available]) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
@@ -95,7 +106,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
       const isOf = (kind: string, m: Mail, lang: Lang, mark: string | null) => (mark !== null ? m.subject.includes(mark) : subjects[kind]![lang]!.test(m.subject.replace(/^\W*TEST\W*/, "")));
 
       beforeAll(async () => {
-        const app = appBundle();
+        const app = appBundle({ edit: withoutDoors });
         const manifest = JSON.parse((await import("node:fs")).readFileSync(join(import.meta.dirname, "..", "..", "manifest.json"), "utf8")) as { outbox: { kinds: Record<string, string> }; emailTemplates: { key: string; locales: Record<string, { subject: string }> }[] };
         const quoted = (s: string) => s.split(/\{\{[^}]+\}\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\S]*");
         subjects = Object.fromEntries(Object.entries(manifest.outbox.kinds).flatMap(([kind, key]) => {
@@ -164,7 +175,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         void [de, memberAt, guardianAt];
         const member = await make("people", { name: "Svenja Paulsen", email: memberAt, language: lang });
         const guardian = await make("people", { name: "Nora Kühn", email: guardianAt, language: lang });
-        const child = await make("people", { name: "Paula Kühn", minor: true, born_on: "2016-04-02", language: lang });
+        const child = await make("people", { name: "Paula Kühn", born_on: "2016-04-02", language: lang });
         const link = await make("guardian_links", { guardian_id: guardian["id"], child_id: child["id"], state: "invited", started_by: "desk", desk_confirmed_at: iso(0), desk_check: "Knows the family" });
         Object.assign(c, { member, guardian, child, link });
         expect((await sent("guardian_confirm", link, "link_id", guardianAt, lang)).text).toContain("Paula Kühn");
@@ -255,7 +266,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         await set("waiting_list", place["id"], { state: "offered", offer_until: iso(1) });
         await sent("list_offer", place, "waiting_id", memberAt, lang);
         await set("waiting_list", place["id"], { state: "waiting" });
-        await set("waiting_list", place["id"], { state: "skipped" });
+        await set("waiting_list", place["id"], { passed_at: iso(0), why: "owes" });
         await sent("list_skipped", place, "waiting_id", memberAt, lang);
         const kid = await make("waiting_list", { session_id: s["id"], person_id: c.child["id"], booked_by_id: c.guardian["id"] });
         await sent("list_joined", kid, "waiting_id", guardianAt, lang);
@@ -365,9 +376,12 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         void [de, memberAt, guardianAt];
         const grown = await make("people", { name: "Tom Kühn", email: mailbox("tom", lang), language: lang });
         const link = await make("guardian_links", { guardian_id: c.guardian["id"], child_id: grown["id"], state: "invited", started_by: "guardian" });
+        await set("guardian_links", link["id"], { of_age_asked_at: iso(0) });
+        await sent("of_age_asked", link, "link_id", mailbox("tom", lang), lang);
         await set("guardian_links", link["id"], { state: "ended", ended_by: "age" });
         await sent("came_of_age", link, "link_id", guardianAt, lang);
         await sent("came_of_age", link, "link_id", mailbox("tom", lang), lang);
+        for (const to of [guardianAt, mailbox("tom", lang)]) await sent("link_asked", link, "link_id", to, lang);
       }, 300_000);
 
       it("an instructor with no pay rule: the studio is told once", async () => {
