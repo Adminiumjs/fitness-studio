@@ -29,7 +29,7 @@ describe("who may book, and with what", () => {
   it("each refusal in its own words", async () => {
     const refusal = async (who: string, session: string, forId: string | null = null) => (await as(who).mayBook(session, forId)).refusal;
     expect(await refusal("yusuf", "s1015-1900-alster")).toMatchObject({ why: "blocked" });
-    expect(await refusal("hannah", "s1015-1900-alster")).toMatchObject({ why: "scheduled", startsOn: "2026-10-27" });
+    expect(await refusal("hannah", "s1015-1900-alster")).toMatchObject({ why: "scheduled", startsOn: "2026-10-28" });
     expect(await refusal("daniel", "s1015-1800-ref")).toEqual({ why: "full" });
     expect(await refusal("lena", "s1019-1800-ref")).toMatchObject({ why: "not-open" });
     expect(await refusal("anke-hartmann", "s1017-1000-alster", "finn-hartmann")).toMatchObject({ why: "age", from: 6, to: 9, age: 10 });
@@ -105,7 +105,7 @@ describe("money, as Adminium would answer it", () => {
     expect(lotta.packs).toMatchObject([{ name: "Five Classes", from: "Jana", left: 3, withdrawUntil: null }]);
   });
   it("no health answer is in the sample", async () => {
-    expect((await as("lena").account()).health).toEqual({ given: null });
+    expect((await as("lena").account()).health).toMatchObject({ given: null });
   });
 });
 

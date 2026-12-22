@@ -217,7 +217,7 @@ export function sampleDesk(keep: Keeper, now: () => number, options: SampleDeskO
     const pack = ask.way.way === "pack";
     const price = num(s["drop_in_price"]) ?? 0;
     const made = keep.create("bookings", {
-      session_id: ask.session, person_id: ask.person, booked_by_id: ask.payer, way: ask.way.way, membership_id: ask.way.way === "membership" ? ask.way.id : null, spot_id: spot?.["id"] ?? null,
+      session_id: ask.session, person_id: ask.person, booked_by_id: ask.payer, payer_id: ask.payer, way: ask.way.way, membership_id: ask.way.way === "membership" ? ask.way.id : null, spot_id: spot?.["id"] ?? null,
       state: ask.held === true ? "held" : "booked", channel: ask.channel, proved: true, promoted: ask.promoted ?? false,
       ...(ask.promoted === true ? { promoted_free_until: new Date(Date.parse(String(s["starts_at"])) - setting("promoted_free_minutes") * 60_000).toISOString() } : {}),
       ...(pack ? { line_discount: price, discount: price } : {}),

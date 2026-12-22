@@ -70,7 +70,7 @@ describe("standing in the way", () => {
   it("is said once, at the top, with when it ends or what to do", async () => {
     expect(textOf((await openMember("timetable", { as: "yusuf" })).page)).toContain("Booking blocked until Mon 19 Oct");
     expect(textOf((await openMember("timetable", { as: "ingrid" })).page)).toContain("Paused until Mon 30 Nov");
-    expect(textOf((await openMember("timetable", { as: "hannah" })).page)).toContain("Starts on Tue 27 Oct");
+    expect(textOf((await openMember("timetable", { as: "hannah" })).page)).toContain("Starts on Wed 28 Oct");
     expect(textOf((await openMember("timetable", { as: "moritz-engel" })).page)).toContain("Pay €92.00 to book again");
   });
   it("the studio can't be reached: said in place of the screen, with a way to try again", async () => {

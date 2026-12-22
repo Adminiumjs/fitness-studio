@@ -7,12 +7,14 @@
  */
 const FEE = { when: { table: "bookings", column: "charges_fee", to: [1] }, make: "fees", link: "booking_id", values: { payer_id: { from: "payer_id" }, amount: { from: "class_fee_amount" } } };
 
-export const ISSUES = [
+interface Issue { key: string; when: { table: string; column: string; to: number[] }; where: { column: string; in: (number | string)[] }[]; make: string; link: string; values: Record<string, { from: string }> }
+export const ISSUES: Issue[] = [
   {
     key: "mark",
     when: { table: "bookings", column: "marks", to: [1] },
     make: "strikes",
     link: "booking_id",
+    where: [{ column: "way", in: ["membership"] }],
     values: { person_id: { from: "person_id" }, kind: { from: "state" } },
   },
   { key: "fee", ...FEE, where: [{ column: "pays_themself", in: [1] }] },

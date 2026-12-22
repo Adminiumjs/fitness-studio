@@ -62,7 +62,7 @@ describe("the contract", () => {
     expect(textOf(main(page))).toContain("You joined Unlimited 12");
     expect(textOf(main(page))).toContain("It starts on Fri 30 Oct.");
     expect((await world.wallet()).memberships).toMatchObject([{ state: "scheduled", startsOn: "2026-10-30" }]);
-    expect((await world.account()).health).toEqual({ given: null });
+    expect((await world.account()).health).toMatchObject({ given: null });
   });
   it("nothing is sent while the house rules are unsigned", async () => {
     const { page, world } = await openMember("join", { as: "tim", rest: "p-unlimited-12" });

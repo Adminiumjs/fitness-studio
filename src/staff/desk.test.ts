@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_ZONE } from "../data/sample.ts";
 import { instantIn } from "../i18n/format.ts";
 import { PENDING } from "../manifest/pending.ts";
-import { DeskRefused, DoorWaits, STAFF_DOOR_IDS, STAFF_DOORS, type StaffDoorId } from "./desk.ts";
+import { DeskRefused, DoorWaits, isOpen, STAFF_DOOR_IDS, STAFF_DOORS, type StaffDoorId } from "./desk.ts";
 import { liveStaff } from "./live.ts";
 import { sampleStaff } from "./sample.ts";
 
@@ -12,47 +12,41 @@ const FULL = "s1015-1800-ref";
 const LATER = "s1015-1900-ref";
 const clock = (moment: string) => Date.parse(instantIn(moment.slice(0, 10), moment.slice(11), SAMPLE_ZONE));
 
+const config = (more: Record<string, unknown> = {}) => ({ tables: {}, connectionId: "c", installId: null, csrfToken: "t", now: null, access: null, addOns: {}, publicKeys: {}, user: null, ...more }) as never;
+const says = (answer: unknown, asked: string[] = []) => (async (url: string) => { asked.push(String(url)); return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } }); }) as never;
+
 describe("the doors that wait", () => {
   it("each names its reason", () => {
-    for (const id of STAFF_DOOR_IDS) expect(PENDING.some((p) => p.id === (STAFF_DOORS[id] as { waits?: string }).waits), id).toBe(true);
+    for (const id of STAFF_DOOR_IDS) if (!isOpen(id)) expect(PENDING.map((p) => p.id), id).toContain((STAFF_DOORS[id] as { waits?: string }).waits);
   });
   it("a live page says a door waits, and does nothing", async () => {
-    const live = liveStaff({ tables: {}, connectionId: "c", installId: null, csrfToken: "t", now: null, access: null, addOns: {}, user: null } as never, async () => null, (() => { throw new Error("nothing is asked"); }) as never);
-    const { desk } = live;
-    const calls: [StaffDoorId, () => Promise<unknown>][] = [
-      ["book", () => desk.sheet("1", { person: "1" })], ["book", () => desk.book({ session: "1", person: "1" })], ["book", () => desk.giveUp({ session: "1", person: "1" })], ["book", () => desk.moveSpot({ session: "1", person: "1", spot: "1" })],
-      ["list", () => desk.verdicts("1")], ["pass", () => desk.look("x", "1")], ["pass", () => desk.kiosk()], ["sign", () => desk.signRules("1", "x")], ["preview", () => desk.previewSlot({}, null)], ["preview", () => desk.previewClosure({}, null)],
-      ["holidays", () => desk.holidays()], ["sell", () => desk.prepare({ person: "1", pack: "1" })], ["health", () => desk.health("1", "1")], ["proof", () => desk.proof("1")],
-    ];
-    for (const [door, call] of calls) await expect(call(), door).rejects.toMatchObject({ door });
-    // A pack's locations and a substitute are saved on their rows: the page asks whether they are kept, and calls no door.
-    expect(new Set([...calls.map(([d]) => d), "packPlaces", "substitute"])).toEqual(new Set(STAFF_DOOR_IDS));
+    const { desk } = liveStaff(config(), async () => null, (() => { throw new Error("nothing is asked"); }) as never);
+    const calls: Partial<Record<StaffDoorId, () => Promise<unknown>>> = { list: () => desk.verdicts("1") };
+    for (const door of STAFF_DOOR_IDS) if (!isOpen(door)) await expect(calls[door]!(), door).rejects.toMatchObject({ door });
   });
   it("a shut door of the sample waits as well", async () => {
     await expect(sampleStaff("mia", { without: ["book"] }).desk.sheet(FULL, { person: "lena" })).rejects.toBeInstanceOf(DoorWaits);
   });
+  it.todo("list: whether each person waiting would be booked now");
+});
+
+describe("a live page", () => {
   it("reads a key as text, as it stands in an address and in the list of locations", async () => {
-    const answer = { data: [{ id: 7, location_id: 2, title: "Mat Pilates", places: 22, slot_id: null }] };
-    const live = liveStaff({ tables: { sessions: "fitness_sessions" }, connectionId: "c", installId: null, csrfToken: "t", now: null, access: null, addOns: {}, user: null } as never, async () => null, (async () => new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } })) as never);
+    const live = liveStaff(config({ tables: { sessions: "fitness_sessions" } }), async () => null, says({ data: [{ id: 7, location_id: 2, title: "Mat Pilates", places: 22, slot_id: null }] }));
     expect(await live.rows("sessions")).toEqual([{ id: "7", location_id: "2", title: "Mat Pilates", places: 22, slot_id: null }]);
   });
-  it("never calls somebody of another location nobody", async () => {
-    const nobody = (async () => new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "content-type": "application/json" } })) as never;
-    const as = (slug: string, tables: Record<string, string[]>) => liveStaff({ tables: { people: "fitness_people", settings: "fitness_settings" }, connectionId: "c", installId: null, csrfToken: "t", now: null, access: { roles: [{ slug }], tables }, addOns: {}, user: null } as never, async () => null, nobody);
+  it("never calls somebody of another location nobody, where there is no class to ask the booking door beside", async () => {
+    const as = (slug: string, tables: Record<string, string[]>) => liveStaff(config({ tables: { people: "fitness_people", settings: "fitness_settings", sessions: "fitness_sessions" }, access: { roles: [{ slug }], tables } }), async () => null, says({ data: [] }));
     await expect(as("fitness-desk", {}).desk.find("a@example.com")).rejects.toMatchObject({ door: "book" });
     expect(await as("admin", { fitness_settings: ["read", "update"] }).desk.find("a@example.com")).toBeNull();
   });
-  it.todo("book: the desk's sheet, a place by what somebody holds, a cancel and another spot, on Adminium's own door");
-  it.todo("list: whether each person waiting would be booked now");
-  it.todo("look-up: a pass read at the desk and on the tablet, never showing the code");
-  it.todo("sign: the house rules signed on the tablet, stamped by Adminium");
-  it.todo("timetable: `STAFF_DOORS.preview` opened on an Adminium with the word: the preview of a changed weekly class and of a closure");
-  it.todo("substitute: a manager gives a class of their location to somebody else who may teach it");
-  it.todo("sell: a purchase prepared at the desk and opened by its link; a pack paid at the desk");
-  it.todo("pack-scope: a pack sold for some locations is refused at the others");
-  it.todo("special: health answers shared with whoever teaches the class");
-  it.todo("proof-door: the proof of a serious reason, deleted at the decision");
-  it.todo("holidays: public holidays copied into closures");
+  it("a tablet with no key of its own is switched off, and lets nobody in", async () => {
+    const asked: string[] = [];
+    const { desk } = liveStaff(config({ access: { roles: [{ slug: "fitness-kiosk" }], tables: {} } }), async () => null, says({}, asked));
+    expect(await desk.kiosk()).toMatchObject({ on: false });
+    expect(await desk.look("ABCD", "")).toEqual({ ok: false, why: "none", person: null });
+    expect(asked).toEqual([]);
+  });
 });
 
 describe("the desk of the sample studio", () => {

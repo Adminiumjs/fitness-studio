@@ -138,6 +138,8 @@ export class Keeper {
           const typed = before === null && copy.mode !== "always" && (row[c.ref] ?? null) !== null;
           if (!typed) set(c.ref, this.find(this.refOf(table, copy.via), row[copy.via])?.[copy.from] ?? null);
         }
+        const by = rules["linkBy"] as { table: string; on: { column: string; equals: string }[] } | undefined;
+        if (by !== undefined) set(c.ref, this.list(by.table).find((other) => by.on.every((o) => (row[o.equals] ?? null) !== null && String(other[o.column]) === String(row[o.equals])))?.["id"] ?? null);
         const sum = rules["rollup"] as Rollup | undefined;
         if (sum !== undefined) {
           const mine = this.list(sum.from).filter((r) => String(r[sum.via]) === String(row["id"]) && (sum.where === undefined || r[sum.where.column] === sum.where.eq));
@@ -177,6 +179,8 @@ export class Keeper {
     for (const rule of ISSUES) {
       if (rule.when.table !== table || !rule.when.to.includes(Number(row[rule.when.column])) || rule.when.to.includes(Number(before?.[rule.when.column]))) continue;
       if (this.list(rule.make).some((r) => String(r[rule.link]) === String(row["id"]))) continue;
+      const at = (path: string): unknown => { const [own, far] = path.split(".") as [string, string?]; return far === undefined ? row[own] : this.find(this.refOf(table, own), row[own])?.[far]; };
+      if (!rule.where.every((w) => (w.in as unknown[]).includes(at(w.column)))) continue;
       this.create(rule.make, { [rule.link]: row["id"], ...Object.fromEntries(Object.entries(rule.values).map(([k, v]) => [k, row[(v as { from: string }).from]])) });
     }
   }

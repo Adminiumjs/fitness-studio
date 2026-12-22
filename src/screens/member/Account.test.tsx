@@ -47,12 +47,12 @@ describe("the account", () => {
     await type(box, "An example answer");
     await press(control(page, "Save"));
     expect(textOf(main(page).querySelector('[role="alert"]'))).toContain("only keep it with your consent");
-    expect((await world.account()).health).toEqual({ given: null });
+    expect((await world.account()).health).toMatchObject({ given: null });
     await press(field(page, /^I explicitly agree/));
     await press(control(page, "Save"));
-    expect(textOf(main(page))).toContain("An example answerConsent, version 1 · confirmed Thu 15 Oct");
+    expect(textOf(main(page))).toContain("An example answerConfirmed Thu 15 Oct. Deleted on Fri 15 Oct 2027 at the latest");
     await press(control(page, "Withdraw consent and delete them"));
-    expect((await world.account()).health).toEqual({ given: null });
+    expect((await world.account()).health).toMatchObject({ given: null });
     expect(textOf(main(page))).not.toContain("An example answer");
   });
   it("without the door there is no health card at all", async () => {

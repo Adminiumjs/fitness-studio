@@ -44,7 +44,7 @@ describe("letting people in at the desk", () => {
     await type(field(dialog(), "Type your full name to sign"), "Marlene Otto");
     await press(control(dialog(), "Sign and check in"));
     expect(textOf(page)).toContain("Marlene Otto · Reformer Flow 18:00 · R1 · checked in");
-    expect((await port.rows("rule_signatures", { where: [{ column: "person_id", op: "eq", value: "marlene-otto" }] })).some((r) => r["where"] === "kiosk")).toBe(true);
+    expect((await port.rows("rule_signatures", { where: [{ column: "person_id", op: "eq", value: "marlene-otto" }] })).some((r) => r["where"] === "desk")).toBe(true);
   });
   it("finds today's bookings by name, and lets in from there too where no pass can be read", async () => {
     const { page } = await openStaff("checkin", "mia", { now: AT, without: ["pass"] });

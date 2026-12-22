@@ -18,7 +18,7 @@ describe("the member list", () => {
   it("has the lists of whom to look after", async () => {
     expect(textOf((await openStaff("members", "katrin", { rest: "lapsed" })).page)).toContain("Paulina Wendt");
     expect(textOf((await openStaff("members", "mia", { rest: "blocked" })).page)).toContain("Blocked until Mon 19 Oct");
-    expect(textOf((await openStaff("members", "mia", { rest: "scheduled" })).page)).toMatch(/Hannah Graf.*Starts Tue 27 Oct/);
+    expect(textOf((await openStaff("members", "mia", { rest: "scheduled" })).page)).toMatch(/Hannah Graf.*Starts Wed 28 Oct/);
     expect(textOf((await openStaff("members", "emre", { rest: "owes" })).page)).toContain("Moritz Engel");
   });
   it("looks through the whole studio for an exact address only", async () => {

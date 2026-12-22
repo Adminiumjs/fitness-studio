@@ -4,7 +4,7 @@
  * rows of their own locations, an instructor those of their own classes. Adminium does the judging on a live install.
  */
 import { ROLES } from "../manifest/roles.ts";
-import { str, type Row } from "../data/rows.ts";
+import { num, str, type Row } from "../data/rows.ts";
 import { wireRows } from "../data/sample-rows.ts";
 import { SAMPLE_MOMENT, SAMPLE_ZONE } from "../data/sample.ts";
 import { EXTRA } from "../data/sample-extra.ts";
@@ -141,6 +141,10 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
       const then = FOLLOWED.includes(table) ? world.follow(table, patch, id) : null;
       const row = keep.update(table, id, table === "sessions" ? { ...patch, ...handsOf(patch, keep.find(table, id)!) } : patch, who.role);
       then?.(row);
+      // A class called off closes its bookings, whatever became of each.
+      if (table === "sessions" && patch["state"] === "cancelled") for (const b of keep.list("bookings").filter((x) => x["session_id"] === id && num(x["stands"]) === 1)) keep.update("bookings", String(b["id"]), { state: "class_cancelled" }, "owner");
+      // A fee whose booking no longer charges it is waived by Adminium.
+      if (table === "bookings") for (const fee of keep.list("fees").filter((x) => String(x["booking_id"]) === id && num(x["still_charged"]) === 0 && ["waiting", "unpaid"].includes(String(x["state"])))) keep.update("fees", String(fee["id"]), { state: "waived" }, "owner");
       if (table === "strikes") world.marked(row["person_id"]);
       return seen(table, row);
     },

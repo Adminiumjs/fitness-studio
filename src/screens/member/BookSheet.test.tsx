@@ -111,7 +111,7 @@ describe("a refusal", () => {
   });
   it("a membership that starts later: when, and one class to buy until then", async () => {
     const { sheet } = await sheetFor("hannah", "s1015-1900-alster");
-    expect(textOf(sheet)).toContain("Starts on Tue 27 Oct");
+    expect(textOf(sheet)).toContain("Starts on Wed 28 Oct");
     expect(foot()).toBe("Pay and book");
   });
   it("a teenager with nothing left is sent to whoever pays, and sees no price", async () => {

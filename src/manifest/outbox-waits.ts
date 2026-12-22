@@ -10,8 +10,8 @@ export interface MailWaits {
   producers: number;
 }
 export const MAIL_WAITS: MailWaits[] = [
-  { kind: "proof_link", pending: "proof-door", needs: "The row Adminium makes when a cancellation for a serious reason opens, to hang the mail on", producers: 1 },
-  { kind: "teen_invited", pending: "guardian-adds-child", needs: "A guardian's invitation of a teenager to a sign-in of their own, as a row", producers: 1 },
+  { kind: "proof_link", pending: null, needs: "The row Adminium makes when a cancellation for a serious reason opens, to hang the mail on", producers: 1 },
+  { kind: "teen_invited", pending: null, needs: "A guardian's invitation of a teenager to a sign-in of their own, as a row", producers: 1 },
   { kind: "mandate_active", pending: null, needs: "A mandate set up, replaced or refused, told to the app: the payment service's own events reach no table", producers: 1 },
   { kind: "debit_failed", pending: null, needs: "A direct debit that failed late or was charged back, as a change of the payment's row", producers: 1 },
   { kind: "pack_low", pending: null, needs: "What is left on a pack: Offers keeps it, and an app's outbox reads the app's own tables alone", producers: 1 },
