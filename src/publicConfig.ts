@@ -6,12 +6,13 @@ import { resolveCustomerConfig, type CustomerConfig } from "@adminiumjs/public-c
 
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
 
-/** The config, `"closed"` while the studio has switched its pages off, or null when there is none to find. */
-export function memberConfig(): Promise<CustomerConfig | "closed" | null> {
+/** The config, with its whole document handed on; `"closed"` while the studio has switched its pages off, or null when there is none to find. */
+export function memberConfig(onDocument?: (doc: unknown) => void): Promise<CustomerConfig | "closed" | null> {
   return resolveCustomerConfig({
     baked: { baseUrl: import.meta.env.VITE_ADMINIUM_API_BASE_URL, publishableKey: import.meta.env.VITE_ADMINIUM_PUBLISHABLE_KEY },
     hosted: HOSTED && SURFACE_SIDE === "customer",
     base: import.meta.env.BASE_URL,
     pathname: location.pathname,
+    ...(onDocument === undefined ? {} : { onDocument }),
   });
 }

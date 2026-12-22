@@ -15,7 +15,7 @@ describe("the words", () => {
   for (const tag of LANGUAGES)
     it(`${tag}: every key, in the English's order, with its holes and its bold marks`, () => {
       for (const [part, en] of Object.entries(PARTS["en-US"]!)) {
-        const words = PARTS[tag]![part as "member"];
+        const words = PARTS[tag]![part as "customer"];
         expect(Object.keys(words), part).toEqual(Object.keys(en));
         const off = Object.entries(en).filter(([k, v]) => holes(words[k]!) !== holes(v) || words[k]!.trim() === "" || (words[k]!.match(/\*/g)?.length ?? 0) !== (v.match(/\*/g)?.length ?? 0));
         expect(off.map(([k]) => k), part).toEqual([]);

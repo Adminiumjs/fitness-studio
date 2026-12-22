@@ -19,6 +19,7 @@
     "contract": "ADMINIUM_REQUIRE_CONTRACT=1 vitest run src/contract",
     "manifest": "vite-node scripts/write-manifest.ts",
     "manifest:draft": "vite-node scripts/write-manifest.ts --draft",
+    "words": "adminium-app words",
     "sample": "vite-node db/write-sample.ts"
   },
   "dependencies": {

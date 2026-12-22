@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { bundle, fetchablePorts, type Bundle as Packed, type ContractEngine } from "@adminiumjs/app-kit/testing";
@@ -83,7 +83,7 @@ export function addOnBundle(key: string): Bundle {
 }
 
 /**
- * This repo's app: its manifest, its sample and a stand-in page for each side; `version` packs it as a later one, and
+ * This repo's app: its manifest, its words, its sample and a stand-in page for each side; `version` packs it as a later one, and
  * `edit` changes the manifest first (a forged entry the install must refuse).
  */
 export function appBundle(options: { version?: string; edit?: (manifest: Record<string, unknown>) => void } = {}): Bundle {
@@ -100,6 +100,10 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     // Adminium reads which skins fit from the file beside the page.
     "customer/skin-contract.json": readFileSync(join(REPO, "public", "skin-contract.json")),
   };
+  // The words, as `adminium-app publish` packs them: what an owner can change in Adminium's Translations.
+  for (const path of readdirSync(join(REPO, "translations"), { recursive: true, encoding: "utf8" })) {
+    if (path.endsWith(".json")) files[`translations/${path.split(sep).join("/")}`] = readFileSync(join(REPO, "translations", path));
+  }
   if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
   return { ...bundle(files), key: manifest.key, version };
 }

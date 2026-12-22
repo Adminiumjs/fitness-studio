@@ -10,8 +10,8 @@
       "rev": 1,
       "ask": "lawyer",
       "where": [
-        "words:customer:rules.read",
-        "words:customer:rules.care",
+        "words:shared:rules.read",
+        "words:shared:rules.care",
         "email:fitness-house-rules"
       ],
       "title": {
@@ -600,9 +600,6 @@
       "rev": 1,
       "ask": "lawyer",
       "countries": ["DE"],
-      "where": [
-        "words:customer:leave.title"
-      ],
       "title": {
         "en-US": "Leaving without a sign-in",
         "de-DE": "Kündigen ohne Anmeldung",

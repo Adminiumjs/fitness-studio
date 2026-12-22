@@ -73,7 +73,7 @@ describe("settings", () => {
     for (const words of ["Ask a lawyer", "What the app does", "Why it may be different for you", "Our choice"]) expect(textOf(legal)).toContain(words);
     expect([...legal.querySelectorAll("a")].map((a) => a.getAttribute("href")!.split("?")[0])).toEqual(["/studio/legal", "https://github.com/Adminiumjs/fitness-studio/issues/new"]);
     expect(legal.outerHTML).not.toContain("Hafenlicht");
-    expect(textOf(point("Starting before the 14 days are over"))).toContain("These words are part of the app.");
+    expect(textOf(point("Starting before the 14 days are over"))).toContain("These words are fixed in the app");
     expect(textOf(point("A purchase prepared at the desk"))).toContain("Open the e-mails in Adminium");
     const fee = point("The flat fee for a late cancel");
     await press(control(fee as HTMLElement, "Go to the setting"));

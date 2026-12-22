@@ -15,6 +15,7 @@ import "./styles/looks.css";
 import type { MemberPort } from "./data/port.ts";
 import { LanguageRoot } from "./i18n/index.tsx";
 import { browserLanguages, keptLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
+import { setServedWords } from "./i18n/served.ts";
 import { showStartupFailure } from "./startupFailure.ts";
 import { CONNECTED, DEMO, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { APP_KEY, SURFACE_NAV, SURFACE_PARAMS, type StaffView } from "./surface-nav.ts";
@@ -33,7 +34,7 @@ const dark = () => typeof matchMedia === "function" && matchMedia("(prefers-colo
 /** Adminium's address and key, asked at this page's own mount; null after saying why there is none. */
 async function livePort(): Promise<MemberPort | null> {
   const { memberConfig } = await import("./publicConfig.ts");
-  const config = await memberConfig();
+  const config = await memberConfig((doc) => setServedWords(doc, "customer"));
   if (config === null || config === "closed") {
     showStartupFailure(mount, config === null ? "startup.noConfig" : "startup.closed");
     return null;
@@ -99,7 +100,7 @@ async function bootStaff(): Promise<void> {
     await setLanguage(pickLanguage(keptLanguage(), ...browserLanguages()));
   } else {
     const [{ loadStaffConfig }, { liveStaff }] = await Promise.all([import("@adminiumjs/app-kit/staff"), import("./staff/live.ts")]);
-    const load = () => loadStaffConfig({ hosted: HOSTED, base: import.meta.env.BASE_URL, pathname: location.pathname });
+    const load = () => loadStaffConfig({ hosted: HOSTED, base: import.meta.env.BASE_URL, pathname: location.pathname, onDocument: (doc) => setServedWords(doc, "staff") });
     const config = await load();
     if (config === null) {
       showStartupFailure(mount, "startup.noConfig");

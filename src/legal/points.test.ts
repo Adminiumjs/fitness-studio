@@ -31,7 +31,7 @@ describe("the points to check", () => {
     }
   });
   it("are about a text, an e-mail or a setting there is", () => {
-    const m = buildManifest() as unknown as { requiredTables: { ref: string; columns: { ref: string }[] }[]; emailTemplates: { key: string }[]; legal: { kinds: string[] } };
+    const m = buildManifest() as unknown as { requiredSchema: { tables: { ref: string; columns: { ref: string }[] }[] }; emailTemplates: { key: string }[]; legal: { kinds: string[] } };
     for (const p of POINTS) for (const where of p.where ?? []) {
       const [kind, ...rest] = where.split(":");
       const name = rest.join(":");
@@ -39,11 +39,11 @@ describe("the points to check", () => {
       else if (kind === "email") expect(m.emailTemplates.map((t) => t.key), where).toContain(name);
       else if (kind === "setting") {
         const [table, column] = name.split(".");
-        expect(m.requiredTables.find((t) => t.ref === table)?.columns.map((c) => c.ref), where).toContain(column);
+        expect(m.requiredSchema.tables.find((t) => t.ref === table)?.columns.map((c) => c.ref), where).toContain(column);
       } else {
         const [part, key] = [rest[0]!, rest.slice(1).join(":")];
         expect(kind, where).toBe("words");
-        expect(PARTS["en-US"]![part === "customer" ? "member" : (part as "staff" | "shared")], where).toHaveProperty([key]);
+        expect(PARTS["en-US"]![part as "customer"], where).toHaveProperty([key]);
       }
     }
   });

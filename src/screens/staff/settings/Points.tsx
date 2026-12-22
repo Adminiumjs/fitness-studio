@@ -10,8 +10,11 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { matchLanguage } from "../../../i18n/locale.ts";
 import { countryOf, issueFor, pointsFor, type Point } from "../../../legal/points.ts";
 import { goStaff } from "../../../staff/state.ts";
-import type { StaffView } from "../../../surface-nav.ts";
+import { APP_KEY, type StaffView } from "../../../surface-nav.ts";
+import FOLDER from "../../../../translations/index.json" with { type: "json" };
 import { jumpTo } from "./jump.ts";
+
+const LOCKED: readonly string[] = FOLDER.locked;
 
 /** Where a setting is changed: a part of this page, or another page. */
 const PART: Record<string, string> = { "settings.fee_amount": "fee", "settings.fee_on": "fee", "settings.strikes_block_days": "marks", "settings.hand_till": "hand", "settings.vat_rate": "studio" };
@@ -51,6 +54,9 @@ function One({ point: p }: { point: Point }) {
   const language = matchLanguage(locale) ?? "en-US";
   const where = p.where ?? [];
   const about = (kind: string) => where.some((w) => w.startsWith(kind));
+  const keys = where.filter((w) => w.startsWith("words:")).map((w) => w.split(":").slice(2).join(":"));
+  // Words the law gives, or that a record repeats, are changed for everybody or not at all.
+  const word = keys.find((key) => !LOCKED.includes(key));
   const setting = where.find((w) => w.startsWith("setting:"));
   const way = setting === undefined ? null : wayTo(setting);
   return (
@@ -66,9 +72,10 @@ function One({ point: p }: { point: Point }) {
           <dt>{t("points.why")}</dt><dd>{p.why[language]}</dd>
           <dt>{t("points.choice")}</dt><dd>{p.choice[language]}</dd>
         </dl>
-        {about("words:") ? <p className="tiny">{t("points.fixed")}</p> : null}
+        {keys.length > 0 && word === undefined ? <p className="tiny">{t("points.fixed")}</p> : null}
         <div className="row wrap">
           {about("legal:") ? <Out to="/studio/legal">{t("points.toLegal")}</Out> : null}
+          {word === undefined ? null : <Out to={`/studio/translations/${encodeURIComponent(`app:${APP_KEY}`)}/${language}?q=${encodeURIComponent(word)}`}>{t("points.toWords")}</Out>}
           {about("email:") ? <Out to="/email-templates">{t("points.toEmail")}</Out> : null}
           {way === null ? null : <Btn small icon="settings" onClick={way}>{t("points.toSetting")}</Btn>}
           <a className="btn btn-sm" href={issueFor(p, language, { mine: t("points.mine"), note: t("points.issueNote") })} target="_blank" rel="noopener noreferrer"><Icon name="external-link" size={16} />{t("points.suggest")}</a>

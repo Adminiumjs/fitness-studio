@@ -9,7 +9,8 @@
  *   4. strangers read no staff table, and may send a withdrawal;
  *   5. each role reaches its own location or its own classes, and no pay;
  *   6. the rules that hold already: places, spots, one booking a person, the cut-off, marks and fees, one instructor;
- *   7. the update with nothing changed, and the sample removed.
+ *   7. the words an owner changes in Translations, on the pages at once and after an update;
+ *   8. the update with nothing changed, and the sample removed.
  *
  * It runs where an Adminium checkout with its built server and dashboard is (`ADMINIUM_REPO`), and says why it skipped when
  * it is not; `ADMINIUM_REQUIRE_CONTRACT=1` makes that a failure. PostgreSQL and MySQL run with `TEST_POSTGRES_URL` and
@@ -19,7 +20,7 @@ import { randomBytes } from "node:crypto";
 
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { createPublicClient } from "@adminiumjs/public-client";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { liveSource } from "../data/live.ts";
 import { TooMany } from "../data/port.ts";
@@ -28,6 +29,8 @@ import { buildSample, sampleRows } from "../data/sample.ts";
 import { drawnMoment } from "../data/sample-sql.ts";
 import { linked } from "../data/worked.ts";
 import { dayIn } from "../i18n/format.ts";
+import type { Language } from "../i18n/locale.ts";
+import { MESSAGES } from "../i18n/messages.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { TABLES } from "../manifest/tables.ts";
 import { saveSettings, settingsThere } from "../screens/staff/Settings.tsx";
@@ -431,6 +434,40 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         expect((await fetch(`${at.server.base}${worn!.base}manifest.json`)).status).toBe(404);
       }, 180_000);
 
+      /** The words of a page somebody opens now, as the page reads them: the config its server gives the side, then the words. */
+      const pageOf = async (side: "customer" | "staff", language: Language): Promise<(key: string) => string> => {
+        const caller = side === "staff" ? at.owner : new Caller(at.server.base);
+        const doc = ok(await caller.get<Data>(`/apps/${KEY}/${side}/surface-config.json`));
+        vi.resetModules();
+        vi.stubGlobal("fetch", caller.fetcher());
+        try {
+          const [served, { loadWords }, { translator }] = await Promise.all([import("../i18n/served.ts"), import("../i18n/load.ts"), import("../i18n/index.tsx")]);
+          served.setServedWords(doc, side);
+          await loadWords(language);
+          return translator(language) as (key: string) => string;
+        } finally {
+          vi.unstubAllGlobals();
+        }
+      };
+      /** What the owner below made of three words, and what each side's page shows of them. */
+      const showsTheirs = async () => {
+        const [member, staff, english] = [await pageOf("customer", "de-DE"), await pageOf("staff", "de-DE"), await pageOf("customer", "en-US")];
+        expect([member("legal.band"), staff("points.title"), member("rules.read"), staff("rules.read")]).toEqual(["Kleingedrucktes", "Bitte prüfen lassen", "Ich halte mich an Fassung {n}.", "Ich halte mich an Fassung {n}."]);
+        expect([member("rules.care"), staff("points.does"), english("rules.read")]).toEqual([MESSAGES["de-DE"]!["rules.care"], MESSAGES["de-DE"]!["points.does"], MESSAGES["en-US"]!["rules.read"]]);
+      };
+
+      it("shows the words the owner changed in Translations, on the side each belongs to", async () => {
+        const words = `/api/v1/i18n/packages/${encodeURIComponent(`app:${KEY}`)}/words`;
+        const write = (part: string, key: string, value: string) => at.owner.put(words, { locale: "de-DE", part, key, value });
+        expect((await pageOf("customer", "de-DE"))("rules.read")).toBe(MESSAGES["de-DE"]!["rules.read"]);
+        ok(await write("customer", "legal.band", "Kleingedrucktes"));
+        ok(await write("staff", "points.title", "Bitte prüfen lassen"));
+        ok(await write("shared", "rules.read", "Ich halte mich an Fassung {n}."));
+        await showsTheirs();
+        // The words of the law's buttons are nobody's to change.
+        expect(await write("customer", "leave.do", "Weg damit")).toMatchObject({ status: 422, code: "ERR_I18N_LOCKED" });
+      }, 60_000);
+
       it("updates to the next version with nothing changed: every row as it was", async () => {
         const now = await counts();
         const next = appBundle({ version: NEXT });
@@ -439,6 +476,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         expect(updated.status, JSON.stringify(updated.body).slice(0, 800)).toBe(200);
         expect([updated.body.from, updated.body.to]).toEqual([VERSION, NEXT]);
         expect(await counts()).toEqual(now);
+        // The owner's words are theirs over an update too.
+        await showsTheirs();
       }, 300_000);
 
       it("removes the sample: only what was made since is left", async () => {

@@ -1,0 +1,40 @@
+{
+  "format": "adminium-translations/1",
+  "english": "en-US",
+  "languages": [
+    "en-US",
+    "de-DE",
+    "fr-FR",
+    "da-DK",
+    "cs-CZ",
+    "ar-EG",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "partial": [],
+  "parts": [
+    "staff",
+    "customer",
+    "shared",
+    "manifest"
+  ],
+  "plural": "pipe",
+  "locked": [
+    "join.do",
+    "join.doBuy",
+    "book.singleDo",
+    "claim.takePay",
+    "legal.cancel",
+    "leave.title",
+    "leave.do",
+    "withdraw.title",
+    "back.do",
+    "early.ask",
+    "early.askPack",
+    "account.texts",
+    "health.consent",
+    "health.consentChild"
+  ],
+  "sensitive": [],
+  "accessibleNames": []
+}
