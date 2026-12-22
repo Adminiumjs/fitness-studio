@@ -18,6 +18,13 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         await port.sign(1, "Neu Hier", null);
         expect(await port.me()).toMatchObject({ name: "Neu Hier" });
         expect((await rows("people")).filter((p) => p["email"] === email)).toMatchObject([{ made_by: "self", state: "active", language: "de-DE" }]);
+        // At home nowhere, no desk finds them; kept once, by themselves, the desk there does and the other location's does not.
+        const found = async (who: "desk" | "other") => (await staff[who].port.rows("people")).some((p) => p["email"] === email);
+        expect(await found("desk")).toBe(false);
+        await port.keepHome(String(at.ottensen["id"]));
+        await port.keepHome(String(at.winterhude["id"]));
+        expect((await port.me())!.homeLocationId).toBe(String(at.ottensen["id"]));
+        expect([await found("desk"), await found("other")]).toEqual([true, false]);
         // Twice is one person; and a page is told nothing of an address that has one.
         await later(now() + 65_000);
         const page = await (await import("../testing/member.ts")).memberPage(server, undefined, offset());
@@ -113,7 +120,7 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
       }, 240_000);
 
       it("a full class: the first whose holding pays is booked as a place frees, and the desk sees who is next and by what", async () => {
-        const [ana, ben, cem, dora] = [await member("Ana Voll", {}, true), await member("Ben Voll", {}, true), await member("Cem Wartet", {}, true), await member("Dora Wartet", {}, true)] as [Member, Member, Member, Member];
+        const [ana, ben, cem, dora] = [await member("Ana Voll", {}, true), await member("Ben Voll", {}, true), await member("Cem Wartet", {}, true), await member("Dora Wartet", { home_location_id: at.winterhude["id"] }, true)] as [Member, Member, Member, Member];
         for (const m of [ana, ben]) await joined(m);
         await buys(cem);
         const s = await klass({ places: 2 });
@@ -128,6 +135,8 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         const verdicts = await staff.desk.port.desk.verdicts(id);
         expect(line.map((w) => verdicts.get(String(w["id"]))?.then)).toEqual(["booked", "offered"]);
         await expect(staff.other.port.desk.verdicts(id)).rejects.toThrow();
+        // At home elsewhere, and named to the desk she waits at.
+        expect((await staff.desk.port.rows("people")).map((p) => p["name"])).toContain("Dora Wartet");
         expect((await owner.post(url("waiting_list"), { values: { session_id: s["id"], person_id: ana.row["id"] } })).status).toBe(403);
         const [first] = await mine(ana, s);
         await ana.port.cancel(first!, await ana.port.mayCancel(first!), false);

@@ -5,6 +5,7 @@ import type { StillPaying } from "../data/paying.ts";
 import { type Session } from "../data/port.ts";
 import { dayIn } from "../i18n/format.ts";
 import { KEY } from "../manifest/build.ts";
+import { signInTablet } from "../screens/staff/settings/SignIns.tsx";
 import { ENGINES, serverVersion, ok, until } from "../testing/contract-harness.ts";
 import { mailsTo, payOnDemo, signedIn } from "../testing/member.ts";
 import { ADMIN, DAY, HOUR, PORT_BASE, studioOn, why, ZONE, type Member, type Row } from "../testing/studio.ts";
@@ -236,6 +237,30 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         expect((await staff.anna.port.rows("sessions")).some((x) => x["id"] === id)).toBe(false);
       }, 120_000);
 
+      it("the owner reads who signs in, by name, and gives a tablet and an instructor theirs; nobody else reads it", async () => {
+        const boss = await portOf(owner);
+        const list = (await boss.desk.signIns())!;
+        expect(list.find((x) => x.id === staff.desk.id)).toMatchObject({ roles: ["desk"], ready: true, sample: false });
+        expect(list.find((x) => x.id === staff.kiosk.id)).toMatchObject({ roles: ["kiosk"], ready: true });
+        for (const who of ["manager", "desk", "anna", "kiosk"] as const) {
+          expect(await staff[who].port.desk.signIns(), who).toBeNull();
+          expect((await staff[who].caller.get("/api/v1/users?limit=100")).status, who).toBe(403);
+        }
+        // Invited and never signed in: named, and not ready; Adminium refuses them where the page would not offer them.
+        const roles = ok(await owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+        const { user } = ok(await owner.post<{ user: { id: string } }>("/api/v1/users", { email: `late.${engine}@fitness-staff.dev`, name: "Lars Later", roleIds: [roles.find((r) => r.name === "Front desk")!.id] }), 201);
+        expect((await boss.desk.signIns())!.find((x) => x.id === user.id)).toMatchObject({ name: "Lars Later", ready: false });
+        await expect(boss.create("location_staff", { location_id: at.ottensen["id"], user_id: user.id, as: "desk" })).rejects.toThrow();
+        const door = await boss.create("devices", { name: "Side door", location_id: String(at.winterhude["id"]) });
+        await signInTablet(boss, String(door["id"]), String(at.winterhude["id"]), staff.kiosk.id);
+        expect(String((await row("devices", door["id"]))["user_id"])).toBe(staff.kiosk.id);
+        const listed = (await rows("location_staff")).filter((x) => String(x["user_id"]) === staff.kiosk.id && String(x["location_id"]) === String(at.winterhude["id"]));
+        expect(listed).toMatchObject([{ as: "kiosk" }]);
+        await boss.remove("location_staff", String(listed[0]!["id"]));
+        await boss.remove("devices", String(door["id"]));
+        await boss.update("instructors", String(at.greta["id"]), { user_id: staff.felix.id }).then(() => { throw new Error("one sign-in for two instructors"); }, () => undefined);
+      }, 120_000);
+
       it("health answers: under their own consent, read by whoever teaches the next class and by nobody else, gone when taken back", async () => {
         const words = { "en-US": "I agree that Hafenlicht Studio may use my answers so the instructor can adapt exercises for me." };
         const definition = { v: 1, kind: "health", languages: ["en-US"], defaultLanguage: "en-US", title: { "en-US": "Health" }, questions: [{ id: "q1", kind: "long", label: { "en-US": "What should your instructor know?" } }], ending: { kind: "words", words: { "en-US": "Thank you." } }, health: { app: KEY, consent: words, version: 1 } };
@@ -254,6 +279,10 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         const id = String(sara.row["id"]);
         expect(await staff.anna.port.desk.shares(String(s["id"]))).toEqual([id]);
         expect((await staff.anna.port.desk.health(id, String(s["id"]))).lines).toEqual([{ question: "What should your instructor know?", answer: SAID }]);
+        // The owner too, as members are told, from the class and from the person's own page.
+        const boss = await portOf(owner);
+        expect(await boss.desk.shares(null)).toEqual([id]);
+        expect((await boss.desk.health(id, null)).lines).toEqual([{ question: "What should your instructor know?", answer: SAID }]);
         const answer = (await rows("health_consents"))[0]!["answer_id"];
         for (const who of ["felix", "manager", "desk", "other"] as const) {
           expect([who, (await staff[who].port.desk.shares(String(s["id"])).catch(() => []))]).toEqual([who, []]);
