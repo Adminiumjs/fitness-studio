@@ -220,8 +220,9 @@ export interface DeskDoors {
   packs(people: readonly string[]): Promise<HeldPack[]>;
   /** The last class each person came to; a person who never came is not in it. */
   lastVisits(): Promise<Map<string, string>>;
-  health(person: string, session: string): Promise<{ lines: { question: string; answer: string }[]; confirmedOn: string; givenBy: string | null }>;
-  shares(session: string): Promise<string[]>;
+  health(person: string, session: string | null): Promise<{ lines: { question: string; answer: string }[]; confirmedOn: string; givenBy: string | null }>;
+  /** Whose health answers the caller may open now: an instructor those of their next classes, the owner everybody's, no one else any. */
+  shares(session: string | null): Promise<string[]>;
   panel(membership: string): Promise<MemberPanel | null>;
   act(id: string, input: MemberActionInput): Promise<void>;
   requests(): Promise<SeriousRequest[]>;

@@ -24,6 +24,7 @@ import { MembershipSheet, type Doing } from "./members/MembershipSheet.tsx";
 import { PrivateSheet } from "./members/PrivateSheet.tsx";
 import { PurchaseLink } from "./members/PurchaseLink.tsx";
 import { WaiveFee, type FeeView } from "./members/WaiveFee.tsx";
+import { HealthNote } from "./session/HealthNote.tsx";
 import { BookingChip, plansOf, useUsed } from "./session/parts.tsx";
 
 export interface Rec {
@@ -48,6 +49,8 @@ export interface Rec {
   owed: Row[];
   rules: { version: number; signatures: Row[] };
   notes: Row[];
+  /** Who of these people wrote health answers the reader may open. */
+  shares: string[];
   last: string | null;
 }
 
@@ -58,10 +61,10 @@ async function recordOf(port: StaffPort, id: string, dayOf: (m: string) => strin
   const kids = await rowsFor(port, "people", "id", mine.map((l) => String(l["child_id"])));
   const all = [id, ...kids.map((k) => String(k["id"]))];
   const plan = new Map(planRows.map((p) => [String(p["id"]), p]));
-  const [asMember, asPayer, bookings, strikes, fees, owed, [current], signatures, notes, packs, spots, returned] = await Promise.all([
+  const [asMember, asPayer, bookings, strikes, fees, owed, [current], signatures, notes, packs, spots, returned, shares] = await Promise.all([
     port.rows("memberships", { where: [{ column: "person_id", op: "eq", value: id }] }), port.rows("memberships", { where: [{ column: "payer_id", op: "eq", value: id }] }), rowsFor(port, "bookings", "person_id", all), port.rows("strikes", { where: [{ column: "person_id", op: "eq", value: id }] }),
     port.rows("fees", { where: [{ column: "payer_id", op: "eq", value: id }] }), port.rows("owed", { where: [{ column: "person_id", op: "eq", value: id }, { column: "state", op: "eq", value: "unpaid" }] }), port.rows("house_rules", { where: [{ column: "state", op: "eq", value: "current" }] }),
-    rowsFor(port, "rule_signatures", "person_id", all), port.rows("notes", { where: [{ column: "person_id", op: "eq", value: id }] }), port.desk.packs([id]), port.rows("spots"), port.rows("orders", { where: [{ column: "person_id", op: "eq", value: id }, { column: "state", op: "eq", value: "returned" }] }),
+    rowsFor(port, "rule_signatures", "person_id", all), port.rows("notes", { where: [{ column: "person_id", op: "eq", value: id }] }), port.desk.packs([id]), port.rows("spots"), port.rows("orders", { where: [{ column: "person_id", op: "eq", value: id }, { column: "state", op: "eq", value: "returned" }] }), port.desk.shares(null).catch((): string[] => []),
   ]);
   const memberships = [...asMember, ...asPayer.filter((m) => !asMember.some((x) => x["id"] === m["id"]))].map((m) => membershipOf(m, plan, dayOf)).sort((a, b) => Number(isRunning(b)) - Number(isRunning(a)) || b.joinedAt.localeCompare(a.joinedAt));
   const [panels, pauses, lines, others] = await Promise.all([
@@ -72,11 +75,12 @@ async function recordOf(port: StaffPort, id: string, dayOf: (m: string) => strin
     house, person, name: str(person["name"]) ?? "", family: mine.flatMap((link) => { const child = kids.find((k) => String(k["id"]) === String(link["child_id"])); return child === undefined ? [] : [{ link, child }]; }), guardians: links.filter((l) => String(l["child_id"]) === id && l["state"] !== "ended"),
     names: new Map([person, ...kids, ...others].map((p) => [String(p["id"]), str(p["name"]) ?? ""])), memberships, panels: new Map(panels), pauses, packs, cameBack: lines.filter((l) => l["kind"] === "pack").map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "" })), bookings: bookings.sort((a, b) => String(b["starts_at"]).localeCompare(String(a["starts_at"]))), plans: await plansOf(port, bookings), spots: new Map(spots.map((s) => [String(s["id"]), str(s["name"]) ?? ""])),
     strikes: strikes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))), fees: fees.filter((x) => x["state"] !== "waiting" || num(x["still_charged"]) !== 0).sort((a, b) => String(b["class_at"]).localeCompare(String(a["class_at"]))), owed, rules: { version: num(current?.["version"]) ?? 0, signatures }, notes: notes.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"]))),
+    shares: all.filter((x) => shares.includes(x)),
     last: bookings.filter((b) => b["state"] === "attended" && String(b["person_id"]) === id).map((b) => String(b["starts_at"])).sort().at(-1) ?? (await port.desk.lastVisits()).get(id) ?? null,
   };
 }
 
-type Open = "details" | "child" | "private" | "link" | "lift" | { fee: FeeView } | { membership: Membership; doing: Doing } | null;
+type Open = { health: string } | "details" | "child" | "private" | "link" | "lift" | { fee: FeeView } | { membership: Membership; doing: Doing } | null;
 
 export default function Member({ port, rest }: ScreenProps) {
   const { t, rich } = useI18n();
@@ -139,10 +143,17 @@ export default function Member({ port, rest }: ScreenProps) {
               { head: t("rec.typed"), cell: (p) => { const s = d.rules.signatures.filter((x) => String(x["person_id"]) === p).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0))[0]; return s === undefined ? <None /> : <><bdi>{str(s["typed_name"])}</bdi>{idOf(s["given_by_id"]) === null ? null : <span className="tiny" style={{ display: "block" }}>{t("rec.asGuardian")}</span>}</>; } },
             ]} />
           </Panel>
+          {d.shares.length === 0 ? null : (
+            <Panel title={t("shared.title")}>
+              {d.shares.map((x) => <div key={x} className="row"><bdi className="grow">{d.names.get(x)}</bdi><Btn small icon="file-text" aria-label={t("shared.openWho", { name: d.names.get(x) ?? "" })} onClick={() => setOpen({ health: x })}>{t("shared.open")}</Btn></div>)}
+              <p className="tiny">{t("shared.logged")}</p>
+            </Panel>
+          )}
           {d.family.length === 0 ? <Family d={d} port={port} onAdd={() => setOpen("child")} /> : null}
           <Notes d={d} port={port} />
         </Stack>
       </Cols>
+      {open !== null && typeof open === "object" && "health" in open ? <HealthNote port={port} session={null} person={{ id: open.health, name: d.names.get(open.health) ?? "" }} onClose={close} /> : null}
       {open === "details" ? <AddPersonSheet port={port} person={person} onClose={close} /> : null}
       {open === "child" ? <AddChild port={port} guardian={person} onClose={close} /> : null}
       {open === "private" ? <PrivateSheet port={port} house={house} person={{ id, name: d.name }} onClose={close} /> : null}

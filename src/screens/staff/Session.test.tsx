@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { clean, control, dialog, field, has, press, textOf, type } from "../../testing/render.tsx";
+import { clean, control, dialog, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
+import { goStaff } from "../../staff/state.ts";
 import { openStaff } from "../../testing/staff.tsx";
 
 afterEach(clean);
@@ -19,6 +21,23 @@ describe("a class", () => {
     expect(textOf(page)).toMatch(/Tim Berger.*Holds nothing that pays for this class: passed over, and told/);
     expect((control(page, "Walk-in: full") as HTMLButtonElement).disabled).toBe(true);
     expect((control(page, "Check in: Svenja Paulsen") as HTMLButtonElement).disabled).toBe(true);
+  });
+  it("opens health answers for the owner too, and shows the desk none", async () => {
+    const SAID = { lines: [{ question: "What should your instructor know?", answer: "A sprained ankle." }], confirmedOn: "2026-10-12T08:00:00Z", givenBy: null };
+    const { page, port } = await openStaff("today", "katrin");
+    port.desk.shares = async () => ["svenja-paulsen"];
+    port.desk.health = async () => SAID;
+    await act(async () => goStaff("session", FULL));
+    await settle();
+    await press(control(page, "Health notes of Svenja Paulsen"));
+    expect(textOf(dialog())).toContain("A sprained ankle.");
+    expect(textOf(dialog())).toContain("Svenja shares this with you and with whoever teaches their next class.");
+    await act(async () => goStaff("member", "svenja-paulsen"));
+    await settle();
+    await press(control(page, "Health notes of Svenja Paulsen"));
+    expect(textOf(dialog())).toContain("A sprained ankle.");
+    expect(textOf((await openStaff("session", "mia", { rest: FULL })).page)).not.toContain("Health");
+    expect(textOf((await openStaff("member", "mia", { rest: "svenja-paulsen" })).page)).not.toContain("Health");
   });
   it("lets people in from an hour before, once", async () => {
     const { page } = await openStaff("session", "mia", { rest: FULL, now: "2026-10-15T17:05" });

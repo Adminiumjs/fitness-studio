@@ -58,7 +58,7 @@ async function roomOf(port: StaffPort, id: string): Promise<Room | null> {
   const [plans, rules, verdicts, shares] = await Promise.all([
     plansOf(port, bookings), unsignedOf(port, seats.map((s) => s.person)),
     waiting.length === 0 || !port.desk.open("list") || instructor ? null : port.desk.verdicts(id),
-    instructor ? port.desk.shares(id).catch(() => []) : [],
+    port.desk.shares(id).catch(() => []),
   ]);
   const off = blocks.filter((b) => day >= String(b["from_on"]).slice(0, 10) && (b["until_on"] == null || day <= String(b["until_on"]).slice(0, 10)));
   const back = (spot: string) => { const b = off.find((x) => String(x["spot_id"]) === spot); return b === undefined ? undefined : b["until_on"] == null ? null : addDays(String(b["until_on"]).slice(0, 10), 1); };
@@ -143,7 +143,7 @@ export default function Session({ port, rest }: ScreenProps) {
       {open === "cancel" ? <CancelClass port={port} house={house} classes={[c]} onClose={close} /> : null}
       {open === "count" ? <HeadCount port={port} klass={c} onClose={close} /> : null}
       {open !== null && typeof open === "object" && "seat" in open ? <BookingSheet port={port} klass={c} seat={open.seat} spots={d.spots} onClose={close} /> : null}
-      {open !== null && typeof open === "object" && "health" in open ? <HealthNote port={port} klass={c} seat={open.health} onClose={close} /> : null}
+      {open !== null && typeof open === "object" && "health" in open ? <HealthNote port={port} session={c.id} person={{ id: open.health.person, name: open.health.name }} onClose={close} /> : null}
     </Page>
   );
 }
@@ -188,8 +188,9 @@ function Roster({ d, port, opens, missed, onSeat, onHealth }: { d: Room; port: S
           columns={[
             ...(d.spots === null ? [] : [{ head: t("s.spot"), figure: true, cell: (s: Seat) => s.spot ?? <None /> }]),
             { head: t("s.name"), main: true, cell: (s: Seat) => <Person id={s.person} name={s.name} plain={instructor} sub={instructor ? null : s.row["channel"] === "desk" ? t("roster.byDesk", { name: firstName(str(s.row["made_by"]) ?? "") }) : yes(s.row["promoted"]) ? t("roster.promoted") : null} /> },
+            ...(d.seats.some((s) => d.shares.includes(s.person)) ? [{ head: t("shared.title"), cell: (s: Seat) => (d.shares.includes(s.person) ? <Btn small icon="file-text" aria-label={t("shared.openWho", { name: s.name })} onClick={() => onHealth(s)}>{t("shared.title")}</Btn> : null) }] : []),
             ...(instructor
-              ? [...(d.shares.length > 0 ? [{ head: t("shared.title"), cell: (s: Seat) => (d.shares.includes(s.person) ? <Btn small icon="file-text" onClick={() => onHealth(s)}>{t("shared.title")}</Btn> : null) }] : [])]
+              ? []
               : [{ head: t("roster.uses"), cell: (s: Seat) => <bdi>{used(s.row)}</bdi> }, ...(d.rules === null ? [] : [{ head: t("signed.title"), cell: (s: Seat) => (d.rules!.missing.has(s.person) ? <Chip tone="t-warn" icon="scroll-text">{t("signed.notSigned", { n: d.rules!.version })}</Chip> : <Done>{`v${String(d.rules!.version)}`}</Done>) }])]),
             { head: t("s.checkedIn"), cell },
             ...(live ? [{ head: "", cell: buttons }] : []),
