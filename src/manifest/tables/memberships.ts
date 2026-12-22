@@ -152,7 +152,7 @@ export const MEMBERSHIP_PERIODS: Table = table(
     ...(MORE_ROOM
       ? [
           text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
-          int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "payments", via: "period_id", sum: "returned" } } }),
+          int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "money_events", via: "period_id", count: true, where: { column: "kind", eq: "dispute_lost" } } } }),
           int("came_back", "The payment was taken back", { ...opt, rules: { formula: { if: [{ gt: ["returned", 0] }, 1, 0] }, announce: true } }),
         ]
       : []),

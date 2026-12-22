@@ -9,6 +9,7 @@
  *
  * Somebody who both runs one location and teaches at another reaches the location and their own classes, no more.
  */
+import { MORE_ROOM } from "./outbox-room.ts";
 import { DESK, MANAGER } from "./role-keys.ts";
 
 /** Its location's staff, read straight from the listing by the location the row carries. */
@@ -57,7 +58,8 @@ export const BELONGS: Record<string, unknown[]> = {
   // A payment counts for a location, and is also whoever's the thing it pays is: what is still to pay on a booking is
   // worked out from every payment of it.
   payments: [...viaCounted, { via: "order_id" }, { via: "booking_id" }, { via: "fee_id" }, { via: "pause_id" }, { via: "owed_id" }],
-  money_events: viaCounted,
+  // Counted on a membership's payment, so whoever has that has these.
+  money_events: [...viaCounted, ...(MORE_ROOM ? [{ via: "period_id" }] : [])],
   people: [
     { through: { table: "location_staff", link: "location_id", on: "home_location_id", user: "user_id" } },
     { through: { table: "bookings", link: "person_id", via: "location_id" } },

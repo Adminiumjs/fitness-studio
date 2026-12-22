@@ -269,8 +269,6 @@ export const PAYMENTS_TABLE: Table = table(
     text("provider", 40, "Provider", opt),
     text("recorded_by", 120, "Recorded by", { ...opt, rules: stampWho }),
     bool("voided", "Voided", false),
-    // How often the bank took it back, for the mail about it.
-    ...(MORE_ROOM ? [int("returned", "Taken back by the bank", { default: 0, rules: { rollup: { from: "money_events", via: "payment_id", count: true, where: { column: "kind", eq: "dispute_lost" } } } })] : []),
     // What the studio itself took, so what it gives back itself.
     money("by_hand", "Taken by hand", { default: 0, rules: { formula: { if: [{ or: [eq("voided", true), eq("method", "online")] }, 0, "amount"] } } }),
   ],
@@ -295,6 +293,7 @@ export const MONEY_EVENTS: Table = table(
     text("currency", 3, "Currency", opt),
     choice("source", "By", { staff: "Staff", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
     int("counts_for", "Counts for", { ...opt, rules: { copy: { via: "payment_id", from: "counts_for" } } }),
+    ...(MORE_ROOM ? [fk("period_id", "membership_periods", "Membership payment", true, { rules: { copy: { via: "payment_id", from: "period_id" } } })] : []),
   ],
   { keep: KEPT_FOR_TAX },
 );
