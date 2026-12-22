@@ -62,7 +62,7 @@ export interface SampleOptions {
   without?: readonly StaffDoorId[];
   secondFactorNeeded?: boolean;
   /** Every read fails, as when Adminium can't be reached. */
-  offline?: boolean | "busy";
+  offline?: boolean | "busy" | "refused";
   /** Changes to the rows before anybody reads them. */
   prepare?: (tables: Map<string, Row[]>) => void;
 }
@@ -102,6 +102,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
   };
   const need = (table: string, action: TableAction): Row[] => {
     if (options.offline === "busy") throw Object.assign(new Error("Too many requests"), { status: 429 });
+    if (options.offline === "refused") throw Object.assign(new Error("You do not have access to this table."), { status: 403, code: "TABLE_FORBIDDEN" });
     if (options.offline === true) throw new TypeError("Failed to fetch");
     if (!can(table, action)) throw new SaveRefused("FORBIDDEN", { table, action });
     return keep.list(table);

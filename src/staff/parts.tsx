@@ -9,7 +9,7 @@ import { useI18n } from "../i18n/index.tsx";
 import type { StaffView } from "../surface-nav.ts";
 import type { StaffDoorId } from "./desk.ts";
 import { sayError, type Read } from "./read.ts";
-import { goStaff } from "./state.ts";
+import { goStaff, useStaff } from "./state.ts";
 
 /** A card with its heading and what sits at the heading's end. */
 export function Panel({ title, right, children, className, id }: { title?: ReactNode; right?: ReactNode; children?: ReactNode; className?: string; id?: string }) {
@@ -285,9 +285,14 @@ export function Waits({ door }: { door: StaffDoorId }) {
 /** What a read leaves on the page while there is nothing to draw: loading, a door that waits, or a studio out of reach. */
 export function Pending({ read }: { read: Read<unknown> }) {
   const { t } = useI18n();
+  const port = useStaff((s) => s.port);
   if (read.status === "loading") return <Busy />;
   if (read.status === "waiting") return <Waits door={read.door} />;
   if (read.status !== "error") return null;
+  // Adminium gives a role nothing before its second factor is there: that is what to say, not that the role may not.
+  if (port?.me().secondFactorNeeded === true && (read.error as { status?: unknown } | null)?.status === 403) {
+    return <State tone="t-info" icon="shield-check" title={t("err.factor")} action={<Btn small icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn>} />;
+  }
   return (
     <State tone="t-warn" icon={isBusy(read.error) ? "hourglass" : "wifi-off"} title={sayError(t, read.error)} action={<Btn small icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn>}>
       {t("err.nothingMadeUp")}

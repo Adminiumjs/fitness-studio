@@ -48,6 +48,12 @@ describe("Today", () => {
     const { page } = await openStaff("today", "mia", { offline: "busy" });
     expect(textOf(page)).toContain("Too much was asked at once. Wait a minute, then try again.");
   });
+  it("before the second factor is there, says that and not that the role may not", async () => {
+    const { page } = await openStaff("today", "anna", { offline: "refused", secondFactorNeeded: true });
+    expect(textOf(page)).toContain("This opens once your second factor is set up.");
+    expect(textOf(page)).not.toContain("Your role may not do this.");
+    expect(textOf((await openStaff("today", "anna", { offline: "refused" })).page)).toContain("Your role may not do this.");
+  });
   it("gives an instructor their own classes at both locations, and marks one as taught", async () => {
     const { page, port } = await openStaff("today", "anna");
     expect(textOf(page)).toContain("Winterhude");
