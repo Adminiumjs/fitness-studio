@@ -458,6 +458,9 @@ CREATE TABLE fitness_sessions (
   "pay_missing" INTEGER NOT NULL DEFAULT 0,
   "pay" NUMERIC(12, 2),
   "pays_line" INTEGER NOT NULL DEFAULT 0,
+  "pay_late_code" VARCHAR(40),
+  "pays_late" INTEGER NOT NULL DEFAULT 0,
+  "pay_elsewhere" BOOLEAN NOT NULL DEFAULT FALSE,
   "currency" VARCHAR(3),
   UNIQUE ("slot_id", "slot_on")
 );

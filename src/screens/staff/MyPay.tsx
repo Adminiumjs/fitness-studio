@@ -7,7 +7,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { classesFrom, houseOf, klassOf, nameIn, setting, todayOf } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Link, None, Panel, Pending, Stack, Table } from "../../staff/parts.tsx";
-import { classesOf, hasEarnings, linesSince, payoutsOf, statementsOf } from "../../staff/pay.ts";
+import { classesOf, hasEarnings, linesSince, payoutsOf, statementsOf, type PayLine } from "../../staff/pay.ts";
 import { useRead } from "../../staff/read.ts";
 import { PaidOn } from "./Instructors.tsx";
 import { RuleWords } from "./pay/RuleWords.tsx";
@@ -24,6 +24,7 @@ export default function MyPay({ port }: ScreenProps) {
   }, [port, month, today]);
   const d = read.status === "ready" ? read.value : null;
   if (d === null) return <Page title={t("staffnav.mypay")}><Pending read={read} /></Page>;
+  const whenOf = (l: PayLine) => { const row = l.session === null ? undefined : d.classes.get(l.session); return row === undefined ? f.day(l.on) : f.when(klassOf(row).startsAt); };
   if (!hasEarnings(port)) return <Page title={t("staffnav.mypay")}><Note tone="t-n">{t("mypay.off")}</Note></Page>;
   return (
     <Page title={t("staffnav.mypay")}>
@@ -31,7 +32,7 @@ export default function MyPay({ port }: ScreenProps) {
         <Panel title={t("lines.month")} right={<Chip tone="t-acc"><Mono>{f.money(d.lines.reduce((n, l) => n + l.amount, 0))}</Mono></Chip>}>
           {d.lines.length === 0 ? <p className="sub">{t("lines.none")}</p> : (
             <Table label={t("lines.month")} rows={d.lines} rowKey={(l) => l.id} columns={[
-              { head: t("s.class"), main: true, cell: (l) => <><bdi>{l.title}</bdi> <Mono>{f.when(l.on)}</Mono>{l.kind === "correction" ? <span className="tiny" style={{ display: "block" }}>{t("lines.fix")}{l.why === null ? null : <>: <bdi>{l.why}</bdi></>}</span> : null}</> },
+              { head: t("s.class"), main: true, cell: (l) => <>{l.title === "" ? null : <><bdi>{l.title}</bdi> </>}<Mono>{whenOf(l)}</Mono>{l.kind === "correction" ? <span className="tiny" style={{ display: "block" }}>{t("lines.fix")}{l.why === null ? null : <>: <bdi>{l.why}</bdi></>}</span> : null}</> },
               { head: t("s.location"), cell: (l) => { const row = l.session === null ? undefined : d.classes.get(l.session); return row === undefined ? <None /> : nameIn(d.house.places, klassOf(row).placeId); } },
               { head: t("lines.people"), figure: true, cell: (l) => { const row = l.session === null ? undefined : d.classes.get(l.session); return row === undefined ? <None /> : klassOf(row).heads; } },
               { head: t("lines.pay"), figure: true, cell: (l) => f.money(l.amount) },

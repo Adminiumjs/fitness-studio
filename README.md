@@ -33,7 +33,7 @@ guardian their own children. Adminium holds the rules when a row is saved. A pag
 | Add-on | What it adds | Without it |
 |---|---|---|
 | **Offers & gift cards** | Class packs, intro offers, gift cards. | Memberships and single classes only. |
-| **Earnings** | Statements for freelance instructors, one line a class. | What a class pays is worked out and shown; paying is up to you. |
+| **Earnings** | Statements for freelance instructors, one line a class. Add each of them there as a payee with a code, and choose it under Instructors › Pay. | What a class pays is worked out and shown; paying is up to you. |
 | **Forms** | Optional health questions, read by you and by whoever teaches a member's next class. | Nobody is asked about their health. |
 | **Holiday calendars** | Public holidays to copy into closed days. | Closed days are typed in. |
 | **Invoices** | Invoices and credit notes. | Adminium's own receipts. |

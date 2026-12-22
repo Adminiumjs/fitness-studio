@@ -2,7 +2,7 @@
  * How one instructor is paid for a class, tried out before it is saved, and whom Earnings pays. A rule several people share
  * is never changed for all of them from one person's page: a change makes this person a rule of their own.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Sheet } from "../../../components/Sheet.tsx";
 import { Btn, Check, IconBtn, Note, Radio, TextField } from "../../../components/ui.tsx";
@@ -11,7 +11,7 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { firstName, setting } from "../../../staff/facts.ts";
 import { Choices, Pair, Problem, Select, Switch } from "../../../staff/parts.tsx";
-import { payFor } from "../../../staff/pay.ts";
+import { payFor, writeGap } from "../../../staff/pay.ts";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress } from "../../../staff/read.ts";
 import { tell } from "../../../staff/state.ts";
@@ -50,6 +50,7 @@ export function PaySheet({ port, d, teacher, onClose }: { port: StaffPort; d: Te
   const pays = way === null || !good || tried === null ? null : payFor({ ...figures, basis: way === "scale" ? "scale" : "base", scale_id: "x" }, table.map((s) => ({ scale_id: "x", from_heads: s.from, amount: s.amount })), tried);
   const waiting = d.missing.filter((c) => c.teacherId === id);
   const payee = d.payees.find((x) => x.code === code.trim());
+  const wrote = useRef(0);
 
   /** The rule this person is paid by from now on: the one there is where the figures are the same, else a changed or a new one. */
   const ruleFor = async (): Promise<string | null> => {
@@ -71,7 +72,10 @@ export function PaySheet({ port, d, teacher, onClose }: { port: StaffPort; d: Te
   const save = () => p.press(async () => {
     const own = await ruleFor();
     await port.update("instructors", id, { pay_rule_id: own, payee_code: code.trim() || null, ...(payee === undefined ? (code.trim() === "" ? { payee_id: null } : {}) : { payee_id: payee.id }), ...flags });
-  }).then((ok) => { if (ok) { tell(t("s.saved")); onClose(); } });
+    // Named now: their classes that settled before anybody could be paid for them are written at once.
+    const gap = d.gaps.find((g) => g.teacher["id"] === teacher["id"]);
+    wrote.current = payee === undefined || flags.employed || gap === undefined ? 0 : await writeGap(port, { ...gap, linked: true }, payee);
+  }).then((ok) => { if (ok) { tell(wrote.current > 0 ? t("gaps.wrote", { n: wrote.current }) : t("s.saved")); onClose(); } });
 
   return (
     <Sheet title={<>{t("payrule.one")} · <bdi>{name}</bdi></>} onClose={onClose} foot={<><Btn kind="quiet" onClick={onClose}>{t("s.cancel")}</Btn><Btn kind="primary" busy={p.busy} disabled={!good} onClick={() => void save()}>{t("s.save")}</Btn></>}>

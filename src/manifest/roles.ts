@@ -56,8 +56,14 @@ const allBut = (table: string, hidden: string[]) => {
 };
 
 /** A class's pay: the owner's and its own instructor's. */
-export const PAY_COLUMNS = ["pay_rule_id", "payee_code", "pay_employed", "pay_basis", "pay_base", "pay_per_head", "pay_above", "pay_bonus", "pay_bonus_from", "pay_scale_id", "pay_step_id", "pay_step", "pay", "pays_line"];
+export const PAY_COLUMNS = ["pay_rule_id", "payee_code", "pay_employed", "pay_basis", "pay_base", "pay_per_head", "pay_above", "pay_bonus", "pay_bonus_from", "pay_scale_id", "pay_step_id", "pay_step", "pay", "pays_line", "pay_late_code", "pays_late", "pay_elsewhere"];
 const SESSION_SEEN = { readable: allBut("sessions", PAY_COLUMNS) };
+/** Columns Adminium works out are nobody's to write: a role that updates a table whole writes everything but those. */
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "band", "sequence", "format", "secondFactor"]);
+const workedOut = (c: Column) => Object.keys(c.rules ?? {}).some((rule) => WORKED_OUT.has(rule));
+/** What a person types of a class. A column a role doesn't read isn't its to write either: a class's payee, and whether it was paid. */
+const SESSION_TYPED = columnsOf("sessions").filter((c) => c.role === undefined && !workedOut(c) && SESSION_SEEN.readable.includes(c.ref)).map((c) => c.ref);
+
 const INSTRUCTOR_SEEN = { readable: allBut("instructors", ["payee_id", "payee_code", "pay_rule_id", "employed", "self_billing", "small_trader", "second_factor"]) };
 
 // ── manager ─────────────────────────────────────────────────────────────────
@@ -114,7 +120,7 @@ const INSTRUCTOR_PERMISSIONS = [
 ];
 
 /** What staff at the desk may change of a class: who teaches it and its note. Its time, room and places are the manager's. */
-const DESK_SESSION = { ...SESSION_SEEN, writable: ["instructor_id", "usual_instructor_id", "change_note", "state", "tell_members", "heads_counted"] };
+const DESK_SESSION = { ...SESSION_SEEN, creatable: SESSION_TYPED, writable: ["instructor_id", "usual_instructor_id", "change_note", "state", "tell_members", "heads_counted"] };
 /** A place is booked, given up and moved by Adminium's own door, which `create` opens. By hand: who came, an excuse, and money given back. */
 const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by", "given_back_at"] };
 /** Its own locations and their rooms: a class put into another location's room would be that location's. */
@@ -141,7 +147,7 @@ const WRITTEN = [
       rooms: { rows: { read: own, update: own, delete: own } },
       spots: { rows: { update: own, delete: own } },
       spot_blocks: { rows: { update: own, delete: own } },
-      sessions: { ...SESSION_SEEN },
+      sessions: { ...SESSION_SEEN, creatable: SESSION_TYPED },
       instructors: INSTRUCTOR_SEEN,
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
@@ -201,16 +207,13 @@ const WRITTEN = [
   { key: KIOSK, name: "Check-in tablet", screensOnly: true, permissions: ["app:@:staff"] },
 ];
 
-/** Columns Adminium works out are nobody's to write: a role that updates a table whole writes everything but those. */
-const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "band", "sequence", "format", "secondFactor"]);
-const workedOut = (c: Column) => Object.keys(c.rules ?? {}).some((rule) => WORKED_OUT.has(rule));
-
 export const ROLES = WRITTEN.map((role) => {
   const limits: Record<string, Limit> = { ...((role as { limits?: Record<string, Limit> }).limits ?? {}) };
   for (const t of TABLES) {
     if (ENGINE_ONLY.has(t.ref) || !role.permissions.includes(`table:@${t.ref}:update`) || limits[t.ref]?.["writable"] !== undefined) continue;
     if (!t.columns.some(workedOut)) continue;
-    limits[t.ref] = { ...limits[t.ref], writable: t.columns.filter((c) => c.role === undefined && !workedOut(c)).map((c) => c.ref) };
+    const seen = limits[t.ref]?.["readable"] as string[] | undefined;
+    limits[t.ref] = { ...limits[t.ref], writable: t.columns.filter((c) => c.role === undefined && !workedOut(c) && (seen === undefined || seen.includes(c.ref))).map((c) => c.ref) };
   }
   return { ...role, ...(Object.keys(limits).length === 0 ? {} : { limits }) };
 });

@@ -213,8 +213,12 @@ export const SESSIONS: Table = table(
         },
       },
     }),
-    // A line is written for a class that pays something to somebody with a payee.
-    flag("pays_line", "Writes a pay line", { gt: [zero("pay"), 0] }),
+    // A line is written for a class that pays something to somebody with a payee's code. Without one the class settles all the same.
+    int("pays_line", "Writes a pay line", { default: 0, rules: { formula: { if: [{ isNull: "payee_code" }, 0, { if: [{ gt: [zero("pay"), 0] }, 1, 0] }] } } }),
+    // Settled while Earnings had nobody to credit: the owner names the payee later, and the line is written then.
+    text("pay_late_code", 40, "Payee code for a late pay line", opt),
+    flag("pays_late", "Pay line can still be written", { and: [{ eq: ["state", "settled"] }, { gt: [zero("pay"), 0] }] }),
+    bool("pay_elsewhere", "Paid another way", false),
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } }),
   ],
   {
@@ -231,7 +235,16 @@ export const SESSIONS: Table = table(
         needs: EARNINGS,
         only: { column: "pays_line", eq: 1 },
         post: { on: { to: ["settled"] } },
-        map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "class" }, label: "title", currency: "currency" },
+        map: { code: "payee_code", amount: "pay", on: "starts_at", kind: { value: "share" }, label: "title", currency: "currency" },
+      },
+      // The same line, for a payee who came after the class settled. Earnings takes one line a class: a second is refused.
+      {
+        id: "class-pay-late",
+        into: { addOn: "earnings", ledger: "earnings", action: "credit" },
+        needs: EARNINGS,
+        only: { column: "pays_late", eq: 1 },
+        post: { on: { column: "pay_late_code", set: true } },
+        map: { code: "pay_late_code", amount: "pay", on: "starts_at", kind: { value: "share" }, label: "title", currency: "currency" },
       },
     ],
   },

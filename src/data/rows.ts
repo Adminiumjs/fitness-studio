@@ -150,3 +150,6 @@ export function packsOf(rows: { pack_products: Row[]; class_groups: Row[]; class
 }
 
 export const dropInsOf = (rows: Row[]): DropIn[] => [...rows].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", price: num(r["price"]) ?? 0, deskOnly: yes(r["desk_only"]) }));
+
+/** Where Offers says a pack came from when this studio sold it: another app's sale in the same Offers can bear the same number. */
+export const PACK_SALE = /(^|[:._])fitness[:_]order_lines$/;

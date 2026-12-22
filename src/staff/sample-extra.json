@@ -117,7 +117,7 @@
   }
  ],
  "payouts": {
-  "way": "bank",
+  "way": "bank-transfer",
   "at": "2026-10-05 10:15",
   "by": "Katrin Vogel"
  },

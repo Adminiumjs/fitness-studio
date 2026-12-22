@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { payFor } from "../../staff/pay.ts";
+import { linesSince, payFor } from "../../staff/pay.ts";
+import type { StaffPort } from "../../staff/port.ts";
 import { clean, control, dialog, field, has, press, textOf, type } from "../../testing/render.tsx";
 import { openStaff } from "../../testing/staff.tsx";
 
@@ -62,6 +63,47 @@ describe("instructors and pay", () => {
     const [who] = await port.rows("instructors", { where: [{ column: "name", op: "eq", value: "Ada Example" }] });
     expect(await port.rows("instructor_locations", { where: [{ column: "instructor_id", op: "eq", value: who!["id"] }] })).toHaveLength(1);
     expect(textOf(page)).toContain("Ada Example has no pay rule.");
+  });
+});
+
+describe("somebody missing in Earnings", () => {
+  /** Kenji has left the list of payees, with two classes settled since and nothing written for them. */
+  const lost = (code: string | null) => (tables: Map<string, Record<string, unknown>[]>) => {
+    Object.assign(tables.get("instructors")!.find((i) => i["id"] === "kenji")!, { payee_code: code, payee_id: null });
+    for (const s of tables.get("sessions")!.filter((x) => x["instructor_id"] === "kenji" && x["state"] === "settled").slice(-2)) Object.assign(s, { pay_elsewhere: false, pays_late: 1, pays_line: 0 });
+  };
+  it("is named to the owner with what waits, and paid once a payee is chosen", async () => {
+    const { page, port } = await openStaff("instructors", "katrin", { prepare: lost(null) });
+    for (const words of ["Missing in Earnings", "No payee in Earnings yet", "Settled classes without a pay line: 2 · €70.00"]) expect(textOf(page), words).toContain(words);
+    const before = (await port.rows("earnings/lines")).length;
+    await press(control(page, "Choose the payee of Kenji Watanabe"));
+    await type(field(dialog(), "Payee in Earnings"), "HL-PAY-08");
+    await press(control(dialog(), "Save"));
+    expect((await port.rows("earnings/lines")).length).toBe(before + 2);
+    expect(textOf(page)).not.toContain("Missing in Earnings");
+  });
+  it("says so on the owner's Today, and to nobody else", async () => {
+    expect(textOf((await openStaff("today", "katrin", { prepare: lost(null) })).page)).toMatch(/Missing in Earnings: 1.*Kenji Watanabe.*waiting for a pay line: €70\.00/s);
+    expect(textOf((await openStaff("today", "jonas", { prepare: lost(null) })).page)).not.toContain("Earnings");
+    expect(textOf((await openStaff("instructors", "jonas", { prepare: lost(null) })).page)).not.toContain("Earnings");
+    expect(textOf((await openStaff("today", "katrin")).page)).not.toContain("Missing in Earnings");
+  });
+  it("asks before their classes are put aside as paid another way", async () => {
+    const { page, port } = await openStaff("instructors", "katrin", { prepare: lost(null) });
+    await press(control(page, "Kenji Watanabe: paid another way"));
+    expect(textOf(dialog())).toContain("No pay line is written for them");
+    await press(control(dialog(), "Paid another way"));
+    expect(textOf(page)).toContain("No payee in Earnings yet");
+    expect(textOf(page)).not.toContain("Settled classes without a pay line");
+    expect((await port.rows("sessions", { where: [{ column: "pays_late", op: "eq", value: 1 }, { column: "pay_elsewhere", op: "eq", value: false }] })).filter((s) => s["instructor_id"] === "kenji")).toEqual([]);
+  });
+});
+
+describe("Earnings' lines", () => {
+  it("are read by the words Earnings has for them, and another app's are not the studio's", async () => {
+    const row = (more: object) => ({ id: 1, payee_id: 7, on: "2026-10-14", label: "Yoga", amount: 28, written_at: null, why: null, ...more });
+    const port = { rows: async () => [row({ kind: "share", source_table: "fitness:sessions", source_row: "9" }), row({ id: 2, kind: "correction", source_table: "earnings:corrections", source_row: "9", label: null }), row({ id: 3, kind: "share", source_table: "lp:sessions", source_row: "9" }), row({ id: 4, kind: "payout", source_table: "earnings:payouts", source_row: "1" })] } as unknown as StaffPort;
+    expect((await linesSince(port, "2026-10-01")).map((l) => [l.id, l.kind, l.session, l.title])).toEqual([["1", "class", "9", "Yoga"], ["2", "correction", null, ""]]);
   });
 });
 

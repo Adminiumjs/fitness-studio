@@ -11,6 +11,7 @@ import { isoWeek } from "../../lib/week.ts";
 import { classesOn, houseOf, isPast, klassOf, lacksAges, lapsedOf, nameIn, rowsFor, setting, TAKES, todayOf, unsignedOf, type House, type Klass } from "../../staff/facts.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { Cols, Count, Item, Kpi, Kpis, Link, None, Panel, Pending, Table } from "../../staff/parts.tsx";
+import { dueOf, lastMonth, payGaps, type PayGap } from "../../staff/pay.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { usePress, useRead } from "../../staff/read.ts";
 import { goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -33,6 +34,8 @@ interface Day {
   blocked: { id: string; name: string; until: string }[];
   refused: number;
   noPay: Klass[];
+  /** Who teaches for pay and Earnings lacks, or whose settled classes have no line there. */
+  gaps: PayGap[];
   /** Children's classes nobody can book online until they say their ages: the names, for whoever can put it right. */
   noAges: string[];
   /** Money the studio took itself for a class that gives it back: only the studio can. */
@@ -67,6 +70,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
   const bookings = await rowsFor(port, "bookings", "session_id", coming.map((c) => c.id), [{ column: "state", op: "in", value: TAKES }]);
   const signed = await unsignedOf(port, [...new Set(bookings.map((b) => String(b["person_id"])))]);
   const offered = await rowsFor(port, "sessions", "id", waiting.map((w) => String(w["session_id"])));
+  const gaps = await payGaps(port, lastMonth(port));
   const ahead = port.me().role === "owner" ? await port.rows("sessions", { where: [{ column: "starts_at", op: "gte", value: nowIso }, { column: "pay_missing", op: "eq", value: 1 }] }) : [];
   return {
     house, classes,
@@ -81,6 +85,7 @@ async function dayOf(port: StaffPort, place: string | null): Promise<Day> {
     lapsed: lapsedOf(port, visits, people).filter((p) => place === null || p["home_location_id"] === place).length,
     blocked: people.filter((p) => str(p["blocked_until"]) !== null && !isPast(port, str(p["blocked_until"])) && (place === null || p["home_location_id"] === place)).map((p) => ({ id: String(p["id"]), name: str(p["name"]) ?? "", until: String(p["blocked_until"]) })),
     refused: refusals.filter((r) => here(r)).length,
+    gaps,
     noPay: ahead.map(klassOf).filter((c) => c.state === "planned"),
     noAges: port.me().can("class_types", "update") ? [...house.types.values()].filter(lacksAges).map((k) => str(k["name"]) ?? "") : [],
     back: back.filter((b) => here(b)).map((b) => ({ id: String(b["id"]), person: String(b["payer_id"] ?? b["person_id"]), name: name.get(String(b["payer_id"] ?? b["person_id"])) ?? "", amount: num(b["to_give_back"]) ?? 0 })),
@@ -163,7 +168,8 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
   const press = usePress();
   const owner = port.me().role === "owner";
   const where = place === null ? null : nameIn(d.house.places, place);
-  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0) + (d.noAges.length > 0 ? 1 : 0) + d.back.length + (d.reasons.length > 0 ? 1 : 0);
+  const gapDue = d.gaps.reduce((sum, g) => sum + dueOf(g), 0);
+  const n = d.unsigned.length + d.owed.length + (d.requests ?? 0) + d.notices + d.fees.length + d.offers.length + (d.lapsed > 0 ? 1 : 0) + d.blocked.length + (d.refused > 0 ? 1 : 0) + (d.noPay.length > 0 ? 1 : 0) + (d.gaps.length > 0 ? 1 : 0) + (d.noAges.length > 0 ? 1 : 0) + d.back.length + (d.reasons.length > 0 ? 1 : 0);
   return (
     <Panel title={t("needs.title")} right={<Count n={n} tone={n > 0 ? "t-warn" : "t-n"} />}>
       <ul>
@@ -204,6 +210,7 @@ function NeedsYou({ d, port, place }: { d: Day; port: StaffPort; place: string |
         ))}
         {d.refused > 0 ? <Item icon="calendar-x" tone="var(--warn)" title={t("needs.refused", { n: d.refused })} sub={t("needs.refusedSub")} action={<Btn small onClick={() => goStaff("schedule")}>{t("s.open")}</Btn>} /> : null}
         {d.noPay.length > 0 ? <Item icon="triangle-alert" tone="var(--warn)" title={t("needs.noPay", { n: d.noPay.length })} sub={rich("needs.noPaySub", { name: <bdi>{nameIn(d.house.teachers, d.noPay[0]!.teacherId)}</bdi>, when: f.when(d.noPay[0]!.startsAt) })} action={<Btn small onClick={() => goStaff("instructors")}>{t("s.open")}</Btn>} /> : null}
+        {d.gaps.length > 0 ? <Item icon="triangle-alert" tone="var(--warn)" title={t("needs.noPayee", { n: d.gaps.length })} sub={<><bdi>{d.gaps.map((g) => str(g.teacher["name"]) ?? "").join(", ")}</bdi> · {gapDue > 0 ? rich("needs.noPayeeDue", { amount: f.money(gapDue) }) : t("needs.noPayeeSub")}</>} action={<Btn small onClick={() => goStaff("instructors")}>{t("s.open")}</Btn>} /> : null}
         {d.noAges.length > 0 ? <Item icon="triangle-alert" tone="var(--warn)" title={t("needs.noAges", { n: d.noAges.length })} sub={<><bdi>{d.noAges.join(", ")}</bdi> · {t("needs.noAgesSub")}</>} action={<Btn small onClick={() => goStaff("places", "kinds")}>{t("s.open")}</Btn>} /> : null}
       </ul>
       {waive !== null ? <WaiveFee port={port} fee={waive} onClose={(done) => { setWaive(null); if (done) tell(t("waive.done")); }} /> : null}

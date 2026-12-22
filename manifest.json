@@ -8098,7 +8098,6 @@
           {
             "ref": "pays_line",
             "type": "int",
-            "default": 0,
             "label": {
               "en-US": "Writes a pay line",
               "de-DE": "Schreibt eine Vergütungszeile",
@@ -8109,24 +8108,108 @@
               "zh-CN": "生成薪酬明细",
               "zh-TW": "產生薪酬明細"
             },
+            "default": 0,
             "rules": {
               "formula": {
                 "if": [
                   {
-                    "gt": [
+                    "isNull": "payee_code"
+                  },
+                  0,
+                  {
+                    "if": [
                       {
-                        "coalesce": [
-                          "pay",
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "pay",
+                              0
+                            ]
+                          },
                           0
                         ]
                       },
+                      1,
                       0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "pay_late_code",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Payee code for a late pay line",
+              "de-DE": "Empfängercode für eine spätere Honorarzeile",
+              "fr-FR": "Code du bénéficiaire pour une ligne de paie tardive",
+              "da-DK": "Modtagerkode til en senere lønlinje",
+              "cs-CZ": "Kód příjemce pro pozdější řádek odměny",
+              "ar-EG": "رمز المستفيد لسطر أجر متأخر",
+              "zh-CN": "补写课酬行的收款人代码",
+              "zh-TW": "補寫課酬列的收款人代碼"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "pays_late",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Pay line can still be written",
+              "de-DE": "Honorarzeile kann noch geschrieben werden",
+              "fr-FR": "La ligne de paie peut encore être écrite",
+              "da-DK": "Lønlinjen kan stadig skrives",
+              "cs-CZ": "Řádek odměny lze ještě zapsat",
+              "ar-EG": "ما زال يمكن كتابة سطر الأجر",
+              "zh-CN": "课酬行仍可写入",
+              "zh-TW": "課酬列仍可寫入"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "settled"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              "pay",
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      }
                     ]
                   },
                   1,
                   0
                 ]
               }
+            }
+          },
+          {
+            "ref": "pay_elsewhere",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Paid another way",
+              "de-DE": "Anders bezahlt",
+              "fr-FR": "Payé autrement",
+              "da-DK": "Betalt på anden vis",
+              "cs-CZ": "Zaplaceno jinak",
+              "ar-EG": "دُفع بطريقة أخرى",
+              "zh-CN": "已用其他方式支付",
+              "zh-TW": "已用其他方式支付"
             }
           },
           {
@@ -8440,7 +8523,36 @@
               "amount": "pay",
               "on": "starts_at",
               "kind": {
-                "value": "class"
+                "value": "share"
+              },
+              "label": "title",
+              "currency": "currency"
+            }
+          },
+          {
+            "id": "class-pay-late",
+            "into": {
+              "addOn": "earnings",
+              "ledger": "earnings",
+              "action": "credit"
+            },
+            "needs": "earnings",
+            "only": {
+              "column": "pays_late",
+              "eq": 1
+            },
+            "post": {
+              "on": {
+                "column": "pay_late_code",
+                "set": true
+              }
+            },
+            "map": {
+              "code": "pay_late_code",
+              "amount": "pay",
+              "on": "starts_at",
+              "kind": {
+                "value": "share"
               },
               "label": "title",
               "currency": "currency"
@@ -8498,7 +8610,9 @@
               "cancelled"
             ],
             "except": [
-              "change_note"
+              "change_note",
+              "pay_late_code",
+              "pay_elsewhere"
             ]
           },
           "noDelete": {
@@ -24515,6 +24629,36 @@
             "pay_missing",
             "currency"
           ],
+          "creatable": [
+            "slot_id",
+            "slot_on",
+            "class_type_id",
+            "age_from",
+            "age_to",
+            "room_id",
+            "instructor_id",
+            "usual_instructor_id",
+            "starts_at",
+            "ends_at",
+            "places",
+            "online_places",
+            "opens_at",
+            "members_open_at",
+            "cancel_until",
+            "list_cutoff_at",
+            "list_on",
+            "fee_applies",
+            "fee_amount",
+            "time_by_hand",
+            "room_by_hand",
+            "places_by_hand",
+            "kind_by_hand",
+            "change_note",
+            "state",
+            "tell_members",
+            "heads_counted",
+            "currency"
+          ],
           "rows": {
             "read": {
               "reach": "own"
@@ -25037,6 +25181,36 @@
             "heads_counted",
             "heads",
             "pay_missing",
+            "currency"
+          ],
+          "creatable": [
+            "slot_id",
+            "slot_on",
+            "class_type_id",
+            "age_from",
+            "age_to",
+            "room_id",
+            "instructor_id",
+            "usual_instructor_id",
+            "starts_at",
+            "ends_at",
+            "places",
+            "online_places",
+            "opens_at",
+            "members_open_at",
+            "cancel_until",
+            "list_cutoff_at",
+            "list_on",
+            "fee_applies",
+            "fee_amount",
+            "time_by_hand",
+            "room_by_hand",
+            "places_by_hand",
+            "kind_by_hand",
+            "change_note",
+            "state",
+            "tell_members",
+            "heads_counted",
             "currency"
           ],
           "writable": [

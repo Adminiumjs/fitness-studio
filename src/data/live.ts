@@ -20,7 +20,7 @@ import {
   Changed,
 } from "./port.ts";
 import { payingRefused, PayingUnread, StillPaying, stillPaying } from "./paying.ts";
-import { dropInsOf, houseOf, idOf, num, packsOf, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
+import { dropInsOf, houseOf, idOf, num, packsOf, PACK_SALE, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
 import { DoorError, type Raw } from "./raw.ts";
 
 /** At most this many pages of one list: a studio's classes for a few weeks, never a city's. */
@@ -284,7 +284,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const packsLeft = async (): Promise<Map<string, Row> | null> => {
     try {
       const rows = await all("vouchers", {}, PACKS_HELD);
-      return new Map(rows.filter((r) => /order_lines$/.test(String(r["sale_table"] ?? ""))).map((r) => [String(r["sale_row"]), r]));
+      return new Map(rows.filter((r) => PACK_SALE.test(String(r["sale_table"] ?? ""))).map((r) => [String(r["sale_row"]), r]));
     } catch (error) {
       if (error instanceof PublicApiError && (error.status === 404 || error.code === "PUBLIC_SWITCHED_OFF")) return null;
       throw error;

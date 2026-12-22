@@ -36,7 +36,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
     },
     {
       timed: [{ from: "taught", to: "settled", at: { column: "settles_at" } }],
-      lock: { when: ["settled", "cancelled"], except: ["change_note"] },
+      lock: { when: ["settled", "cancelled"], except: ["change_note", "pay_late_code", "pay_elsewhere"] },
       noDelete: { when: ["taught", "settled", "cancelled"] },
     },
   ),

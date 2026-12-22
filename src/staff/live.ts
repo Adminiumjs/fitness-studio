@@ -5,7 +5,7 @@ import { createPublicClient, type PublicClient } from "@adminiumjs/public-client
 
 import { linesOf, questionsOf } from "../data/health.ts";
 import { refOf } from "../data/live.ts";
-import { num, str, yes } from "../data/rows.ts";
+import { num, PACK_SALE, str, yes } from "../data/rows.ts";
 import type { Sheet } from "../data/answers.ts";
 import { DeskRefused, DoorWaits, isOpen, type DeskDoors, type DeskSheet, type Entry, type Kiosk, type Preview, type Verdict, type Who, type HeldPack, type MemberPanel, type PriceAnswers, type SeriousRequest, type SignIn, type StaffDoorId } from "./desk.ts";
 import type { Row, RowsQuery, StaffMe, StaffPort, StaffRole, TableAction } from "./port.ts";
@@ -332,7 +332,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return lines.flatMap((l): HeldPack[] => {
         const order = paid.get(String(l["order_id"]));
         if (order === undefined) return [];
-        const pack = seen.find((v) => String(v["sale_row"]) === String(l["id"]));
+        const pack = seen.find((v) => PACK_SALE.test(String(v["sale_table"])) && String(v["sale_row"]) === String(l["id"]));
         return [{ id: String(l["id"]), name: str(l["name"]) ?? "", left: pack === undefined ? null : num(pack["uses_left"]), of: num(l["classes"]) ?? 0, until: pack === undefined ? null : (str(pack["expires_on"])?.slice(0, 10) ?? null), holder: String(order["person_id"]), forPerson: str(l["for_person_id"]) }];
       });
     },

@@ -74,6 +74,9 @@ describe("what no role may do", () => {
   it("whoever reaches members or money signs in with a second factor", () => {
     for (const key of ["manager", "desk", "instructor"]) expect(role(key).secondFactor, key).toBe(true);
   });
+  it("what a role does not read, it neither writes nor gives a new row", () => {
+    for (const r of roles) for (const [t, limit] of Object.entries(r.limits ?? {})) if (limit.readable !== undefined) for (const c of [...(limit.writable ?? []), ...((limit as { creatable?: string[] }).creatable ?? [])]) if (!["came_by"].includes(c)) expect(limit.readable, `${r.key} writes ${t}.${c}`).toContain(c);
+  });
   it("what Adminium works out, nobody writes", () => {
     const worked = (table: string, column: string) => Object.keys(TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === column)!.rules ?? {}).some((rule) => ["copy", "formula", "rollup", "stamp", "code"].includes(rule));
     for (const r of roles) for (const [t, limit] of Object.entries(r.limits ?? {})) for (const c of limit.writable ?? []) expect(worked(t, c), `${r.key} writes ${t}.${c}`).toBe(false);

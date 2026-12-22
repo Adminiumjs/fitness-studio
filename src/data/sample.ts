@@ -207,7 +207,9 @@ function build(): Built {
       state: moves ? "taught" : s["state"], taught_at: moves ? marked : settled ? ends : undefined, settles_at: settles,
       cancelled_at: s["cancelledAt"], cancelled_by: staffName(s["cancelledBy"]), currency: "EUR",
       heads_counted: s["heads"],
-    }, `session:${s["id"]}`, moves ? { from: marked, to: settles, before: { state: "planned", taught_at: null, heads_counted: null }, after: { state: "settled" } } : undefined);
+      // History was paid when it was: no line of it is asked for in a studio's own Earnings.
+      pay_elsewhere: settled && !moves,
+    }, `session:${s["id"]}`, moves ? { from: marked, to: settles, before: { state: "planned", taught_at: null, heads_counted: null }, after: { state: "settled", pay_elsewhere: true } } : undefined);
   }
   for (const r of list("refusals")) add("slot_refusals", { created_at: r["at"], slot_id: link(`slot:${r["slot"]}`), slot_on: r["date"], reason: "instructor", detail: r["reason"] });
 

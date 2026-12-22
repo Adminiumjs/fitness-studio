@@ -3,7 +3,7 @@
  * teenager, the front desk, a manager of this location and of the other one, an instructor, and the tablet, each through the
  * app's own two sides.
  *
- * On a Monday morning of the server's own clock. Offers, Forms and the holiday calendars are installed beside the app
+ * On a Monday morning of the server's own clock. Offers, Forms, the holiday calendars and Earnings are installed beside the app
  * (`ADD_ONS_REPO`, one checkout or several, `a:b`); money is Adminium's demo service. Each file has a studio of its own, so
  * the files run beside each other.
  */
@@ -20,7 +20,7 @@ import type { StaffPort } from "../staff/port.ts";
 import { addOnBundle, appBundle, boot, Caller, missing, missingAddOns, ok, until, type Bundle, type Engine, type Server } from "./contract-harness.ts";
 import { joinOnDemo, payOnDemo, signedIn } from "./member.ts";
 
-const ADD_ONS = ["offers", "forms", "holiday-calendars"];
+const ADD_ONS = ["offers", "forms", "holiday-calendars", "earnings"];
 /** Why it can't run here, or null. */
 export const why = missing() ?? missingAddOns(...ADD_ONS);
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
@@ -160,7 +160,7 @@ export function studioOn(engine: Engine, name: string, port: number) {
     const installed = ok(await owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
     expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
     const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-    ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(forms|offers)_/.test(t.name)).map((t) => [t.name.replace(PREFIX, ""), t.id]));
+    ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(forms|offers|earnings)_/.test(t.name)).map((t) => [t.name.replace(PREFIX, ""), t.id]));
     ok(await owner.put("/api/v1/public-api", { enabled: true }));
     ok(await owner.put("/api/v1/settings/email", { publicOrigin: server.base }));
     ok(await owner.put("/api/v1/privacy/notice", { businessName: "Hafenlicht Studio", noticeUrl: "https://hafenlicht.example/privacy" }));
