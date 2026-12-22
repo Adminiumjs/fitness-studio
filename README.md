@@ -24,16 +24,24 @@ guardian their own children. Adminium holds the rules when a row is saved. A pag
 
 - Adminium **0.4.9** or later, on SQLite, PostgreSQL or MySQL.
 - E-mail set up in Adminium, for sign-in codes, bookings and receipts.
+- **Public pages allowed**, so members can open the timetable: set `ADMINIUM_PUBLIC_API_ORIGINS=self` in Adminium's
+  environment and restart it, then switch on the public API on the app's page. Without it the members' pages can't start.
+- **The database's currency set before the sample is added**, under the connection's settings: the made-up memberships are in
+  that currency, and with none set they are left uncounted.
 - Nothing else. The add-ons below are offered at install:
 
 | Add-on | What it adds | Without it |
 |---|---|---|
 | **Offers & gift cards** | Class packs, intro offers, gift cards. | Memberships and single classes only. |
 | **Earnings** | Statements for freelance instructors, one line a class. | What a class pays is worked out and shown; paying is up to you. |
-| **Forms** | Optional health questions, read by whoever teaches a member's next class. | Nobody is asked about their health. |
+| **Forms** | Optional health questions, read by you and by whoever teaches a member's next class. | Nobody is asked about their health. |
 | **Holiday calendars** | Public holidays to copy into closed days. | Closed days are typed in. |
 | **Invoices** | Invoices and credit notes. | Adminium's own receipts. |
 | **Stripe**, **PayPal** | Paying online: cards, direct debit, PayPal. | The desk records transfers and receipts of your own till. |
+
+Your team signs in with Adminium's own accounts. Invite each person under **People** with their role; once they have signed
+in and set up their second factor, say where they work under **Settings › Locations, rooms and classes**, and link an
+instructor's sign-in on their sheet and a tablet's under **Settings › Tablets by the door**.
 
 The app records no cash. A till is a till's work: type the number of its receipt.
 
