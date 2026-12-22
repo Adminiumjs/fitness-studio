@@ -768,6 +768,7 @@
   "born.whyBuy": "我们只在首次购买前询问一次：未满 18 岁须由家长或监护人购买。",
   "born.whyClass": "这节课面向特定年龄段。我们只询问一次。",
   "born.ask": "工作室需要先知道你的出生日期。请告知：{contact}",
+  "born.whyChild": "我们只询问一次：只有成年人才能添加孩子。",
   "state.owesSome": "付清欠款后才能再次预订",
   "cancel.byStudio": "工作室会退还费用给你。",
   "back.whichHint": "名称（如你的课程卡或方案），或收据上的编号。",

@@ -768,6 +768,7 @@
   "born.whyBuy": "Ptáme se jednou, před prvním nákupem: do 18 let za vás nakupuje rodič nebo zákonný zástupce.",
   "born.whyClass": "Lekce je pro určitý věk. Ptáme se jen jednou.",
   "born.ask": "Studio nejdřív potřebuje vaše datum narození. Napište: {contact}",
+  "born.whyChild": "Ptáme se jednou: dítě může přidat jen dospělý.",
   "state.owesSome": "Než znovu rezervujete, je třeba něco doplatit",
   "cancel.byStudio": "Cenu vám vrátí studio.",
   "back.whichHint": "Název, třeba vaší permanentky nebo členství, nebo číslo na dokladu.",

@@ -768,6 +768,7 @@
   "born.whyBuy": "Nous le demandons une fois, avant votre premier achat : avant 18 ans, un parent ou tuteur achète pour vous.",
   "born.whyClass": "Ce cours s'adresse à une tranche d'âge. Nous le demandons une fois.",
   "born.ask": "Le studio a d'abord besoin de votre date de naissance. Indiquez-la à : {contact}",
+  "born.whyChild": "Nous le demandons une fois : seul un adulte peut ajouter un enfant.",
   "state.owesSome": "Il reste un paiement avant de pouvoir réserver",
   "cancel.byStudio": "Le studio vous rembourse.",
   "back.whichHint": "Son nom, par exemple votre carte ou votre abonnement, ou le numéro de votre reçu.",

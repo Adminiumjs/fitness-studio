@@ -26,7 +26,8 @@ export default function SignIn({ port, studio }: MemberScreenProps) {
   const { t, rich, locale } = useI18n();
   const { link, after } = useApp((s) => s);
   const [step, setStep] = useState<Step>(link !== null ? "opening" : "email");
-  const [email, setEmail] = useState("");
+  // Asked for a fresh code while signed in, nobody types their address again.
+  const [email, setEmail] = useState(() => app.get().me?.email ?? "");
   const [code, setCode] = useState("");
   const [keep, setKeep] = useState(false);
   const [old, setOld] = useState<boolean | null>(null);

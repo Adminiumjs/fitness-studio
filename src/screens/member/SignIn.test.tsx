@@ -87,3 +87,8 @@ it("signing out everywhere leaves nothing of theirs on the page", async () => {
   expect(app.get()).toMatchObject({ me: null, mine: { bookings: [], waiting: [] }, view: "timetable" });
   expect(textOf(page)).not.toContain("Lena");
 });
+
+it("signing in again for a fresh code has the address there already", async () => {
+  const { page } = await openMember("signin", { as: "jana" });
+  expect(field(page, "E-mail").value).toMatch(/@/);
+});

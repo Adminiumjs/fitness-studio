@@ -768,6 +768,7 @@
   "born.whyBuy": "We ask once, before your first purchase. If you are under 18, a parent or guardian buys for you.",
   "born.whyClass": "This class is for a certain age group. We only ask once.",
   "born.ask": "The studio needs your date of birth before you can go on. Tell them: {contact}",
+  "born.whyChild": "We ask once: only an adult can add a child.",
   "state.owesSome": "You still have something to pay before you can book again",
   "cancel.byStudio": "The studio will give you your money back.",
   "back.whichHint": "Its name, such as your pack or plan, or the number on your receipt.",

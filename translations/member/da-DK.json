@@ -768,6 +768,7 @@
   "born.whyBuy": "Vi spørger én gang før dit første køb: Er du under 18, køber en forælder eller værge for dig.",
   "born.whyClass": "Holdet er for en aldersgruppe. Vi spørger én gang.",
   "born.ask": "Studiet skal først kende din fødselsdato. Skriv til: {contact}",
+  "born.whyChild": "Vi spørger én gang: Kun en voksen kan tilføje et barn.",
   "state.owesSome": "Der mangler en betaling, før du kan booke igen",
   "cancel.byStudio": "Studiet giver dig pengene tilbage.",
   "back.whichHint": "Navnet på dit klippekort eller medlemskab, eller nummeret på din kvittering.",

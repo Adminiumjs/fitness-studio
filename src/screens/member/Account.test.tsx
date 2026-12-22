@@ -2,7 +2,7 @@
 /** One's own account, the optional health answers, and a guardian's family. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SignInError } from "../../data/port.ts";
+import { Refused, SignInError } from "../../data/port.ts";
 import { app } from "../../state/app.ts";
 import { clean, control, dialog, field, has, openMember, press, textOf, type } from "../../testing/render.tsx";
 
@@ -81,6 +81,24 @@ describe("the account", () => {
 });
 
 describe("the family", () => {
+  it("a guardian whose own date of birth isn't known is asked for it there, and goes on", async () => {
+    let known = false;
+    const { page, world } = await openMember("family", { as: "tim", prepare: (w) => {
+      const [add, keep] = [w.addChild.bind(w), w.saveBorn.bind(w)];
+      w.addChild = async (name, born) => { if (!known) throw new Refused({ why: "born" }); return add(name, born); };
+      w.saveBorn = async (born, forId) => { known = true; return keep(born, forId); };
+    } });
+    await type(field(page, "Child's name"), "Emil Berger");
+    await type(field(page, "Date of birth"), "2015-03-01");
+    await press(control(page, "Add Emil"));
+    const asked = page.querySelector<HTMLElement>("[data-born]")!;
+    expect(textOf(asked)).toContain("We ask once: only an adult can add a child.");
+    await type(field(asked, "Date of birth"), "1988-02-01");
+    await press(control(asked, "Continue"));
+    expect(page.querySelector("[data-born]")).toBeNull();
+    await press(control(page, "Add Emil"));
+    expect((await world.me())!.children.map((c) => c.name)).toContain("Emil Berger");
+  });
   it("Paula is booked by Jana; Lotta has her own login", async () => {
     const { page } = await openMember("family", { as: "jana" });
     const text = textOf(main(page));

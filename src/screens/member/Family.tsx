@@ -5,6 +5,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
+import { BornQuestion } from "../../components/BornQuestion.tsx";
 import { HealthCard } from "../../components/HealthCard.tsx";
 import { LinkAsks } from "../../components/LinkAsks.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
@@ -26,8 +27,14 @@ function Why({ error }: { error: unknown }) {
   return t(error instanceof TooMany ? "family.tooMany" : error instanceof Refused ? "family.refused" : "common.notSaved");
 }
 
+/** Why it didn't work; a guardian's own date of birth, where that is what is missing, is asked right here. */
+function Trouble({ port, error, onKept }: { port: MemberPort; error: unknown; onKept: () => void }) {
+  if (error instanceof Refused && error.refusal.why === "born") return <BornQuestion port={port} forId={null} name={null} why="child" onKept={onKept} />;
+  return <Note tone="t-warn" icon="circle-alert" alert><Why error={error} /></Note>;
+}
+
 /** One form that sends one thing: the check, the wait and the refusal are the same for all three here. */
-function useSend(then: () => void) {
+function useSend(port: MemberPort, then: () => void) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ReactNode>(null);
   const send = (check: () => string | null, work: () => Promise<void>) => (e: FormEvent) => {
@@ -36,16 +43,16 @@ function useSend(then: () => void) {
     setProblem(wrong);
     if (wrong !== null) return;
     setBusy(true);
-    work().then(refreshMine).then(then, (error: unknown) => setProblem(<Why error={error} />)).finally(() => setBusy(false));
+    work().then(refreshMine).then(then, (error: unknown) => setProblem(<Trouble port={port} error={error} onKept={() => setProblem(null)} />)).finally(() => setBusy(false));
   };
-  return { busy, send, alert: problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null };
+  return { busy, send, alert: typeof problem === "string" ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : problem };
 }
 
 function AddChild({ port, today, consentAge }: { port: MemberPort; today: string; consentAge: number }) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [born, setBorn] = useState("");
-  const { busy, send, alert } = useSend(() => { say(t("family.added", { name: name.trim() })); setName(""); setBorn(""); });
+  const { busy, send, alert } = useSend(port, () => { say(t("family.added", { name: name.trim() })); setName(""); setBorn(""); });
   const check = () => (name.trim().split(/\s+/).length < 2 ? t("family.errName") : !/^\d{4}-\d{2}-\d{2}$/.test(born) || born > today ? t("family.errBorn") : null);
   return (
     <Card>
@@ -75,7 +82,7 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
       await refreshMine();
       say(t("family.confirmed", { name }));
     } catch (error) {
-      setProblem(<Why error={error} />);
+      setProblem(<Trouble port={port} error={error} onKept={() => setProblem(null)} />);
       setBusy(false);
     }
   };
@@ -83,7 +90,7 @@ function Confirm({ port, ask, contact }: { port: MemberPort; ask: ToConfirm; con
     <Card>
       <h2 className="h3">{rich("family.confirmTitle", { name: <bdi key="n">{ask.name}</bdi> })}</h2>
       <p className="sub">{t("family.confirmSub", { name })}</p>
-      {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
+      {problem}
       <Btn kind="primary" icon="check" style={{ alignSelf: "flex-start" }} busy={busy} onClick={() => void yes()}>{t("family.confirm", { name })}</Btn>
       <p className="tiny">{rich("family.confirmNot", { contact: <bdi key="c">{contact}</bdi> })}</p>
     </Card>
@@ -95,7 +102,7 @@ function OtherGuardian({ port, kids }: { port: MemberPort; kids: Child[] }) {
   const [email, setEmail] = useState("");
   const [child, setChild] = useState(kids[0]!.id);
   const [sent, setSent] = useState(false);
-  const { busy, send, alert } = useSend(() => setSent(true));
+  const { busy, send, alert } = useSend(port, () => setSent(true));
   return (
     <Card>
       <h2 className="h3">{t("family.other")}</h2>
@@ -116,7 +123,7 @@ function OwnLogin({ port, child, onClose }: { port: MemberPort; child: Child; on
   const { t, rich } = useI18n();
   const name = firstOf(child.name);
   const [email, setEmail] = useState("");
-  const { busy, send, alert } = useSend(() => { say(t("family.sent")); onClose(); });
+  const { busy, send, alert } = useSend(port, () => { say(t("family.sent")); onClose(); });
   return (
     <Sheet title={t("family.giveLogin", { name })} onClose={onClose}>
       <form className="col" noValidate onSubmit={send(() => (EMAIL.test(email.trim()) ? null : t("signin.errEmail")), () => port.inviteTeen(child.id, email))}>
