@@ -182,7 +182,7 @@ const WRITTEN = [
     limits: atOwn(INSTRUCTOR_PERMISSIONS, INSTRUCTOR_OWN, {
       instructors: INSTRUCTOR_SEEN,
       sessions: { writable: ["state", "heads_counted"], writableValues: { state: ["taught", "planned"] } },
-      bookings: { readable: ["id", "session_id", "person_id", "way", "spot_id", "state", "starts_at", "title", "location_id", "promoted", "excused", "holds_place", "came_at"], writable: ["state", "came_by"], writableValues: { state: ["attended", "no_show"], came_by: ["instructor"] } },
+      bookings: { readable: ["id", "session_id", "person_id", "way", "spot_id", "state", "starts_at", "title", "location_id", "promoted", "excused", "holds_place", "came_at"], writable: ["state", "came_by"], writableValues: { state: ["attended", "no_show"], came_by: ["instructor"] }, writableFrom: { state: ["booked", "attended", "no_show"] } },
       people: { readable: ["id", "name", "short_name", "photo", "phone", "state"] },
       health_consents: { rows: { read: own } },
       waiting_list: { readable: ["id", "session_id", "person_id", "state", "joined_at", "priority"] },

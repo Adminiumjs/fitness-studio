@@ -673,12 +673,19 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
           await expect(staff[who].port.desk.health(id, String(s["id"])), who).rejects.toThrow();
           expect([403, 404], who).toContain((await staff[who].caller.get(`${url("forms_health_answers")}/${String(answer)}`)).status);
         }
+        // Let in, and during the class: still there, and one marked as missed by mistake too.
+        await later(Date.parse(String(s["starts_at"])) - 20 * 60_000);
+        const his = await staff.desk.port.desk.look(String(sara.row["email"]), "");
+        await staff.desk.port.desk.letIn((his as { booking: string }).booking);
+        expect((await staff.anna.port.desk.health(id, String(s["id"]))).lines).toHaveLength(1);
+        expect(await staff.anna.port.desk.shares(String(s["id"]))).toEqual([id]);
         // It goes with the class: the stand-in reads it, and whoever they stand in for no longer does.
         await staff.manager.port.update("sessions", String(s["id"]), { instructor_id: String(at.felix["id"]), usual_instructor_id: String(at.anna["id"]) });
         expect((await staff.felix.port.desk.health(id, String(s["id"]))).lines[0]!.answer).toBe(SAID);
         await expect(staff.anna.port.desk.health(id, String(s["id"]))).rejects.toThrow();
-        await sara.port.dropHealth(null);
-        expect((await sara.port.health(null))!.given).toBeNull();
+        const back = await enter(sara.row);
+        await back.port.dropHealth(null);
+        expect((await back.port.health(null))!.given).toBeNull();
         expect(await rows("health_consents")).toEqual([]);
         await expect(staff.felix.port.desk.health(id, String(s["id"]))).rejects.toThrow();
       }, 300_000);

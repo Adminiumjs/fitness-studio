@@ -21312,7 +21312,9 @@
               "while": {
                 "column": "state",
                 "in": [
-                  "booked"
+                  "booked",
+                  "attended",
+                  "no_show"
                 ]
               }
             }
@@ -24754,6 +24756,13 @@
             ],
             "came_by": [
               "instructor"
+            ]
+          },
+          "writableFrom": {
+            "state": [
+              "booked",
+              "attended",
+              "no_show"
             ]
           },
           "rows": {

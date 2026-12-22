@@ -74,8 +74,9 @@ export const BELONGS: Record<string, unknown[]> = {
   instructors: [{ column: "user_id" }, { through: { table: "instructor_locations", link: "instructor_id", via: "location_id" } }],
   // Whoever teaches a person's booked class, from the day before it to its end: by the class's instructor alone, never by
   // running the location. A stand-in reaches them as soon as the class is theirs.
+  // Also once somebody is let in, or marked as missed: the class is when the instructor needs it.
   health_consents: [
-    { through: { table: "bookings", link: "person_id", on: "person_id", user: "instructor_id", person: "user_id", near: { column: "starts_at", daysBefore: 1, daysAfter: 0 }, while: { column: "state", in: ["booked"] } } },
+    { through: { table: "bookings", link: "person_id", on: "person_id", user: "instructor_id", person: "user_id", near: { column: "starts_at", daysBefore: 1, daysAfter: 0 }, while: { column: "state", in: ["booked", "attended", "no_show"] } } },
   ],
   // The rule whoever signs in is paid by.
   pay_rules: [{ through: { table: "instructors", link: "pay_rule_id", user: "user_id" } }],
