@@ -170,7 +170,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const mail = await until(async () => (await rowsOf(at, "outbox")).find((m) => m["notice_id"] === kept[0]!["id"]), "the receipt", 30_000, 500);
         expect(mail).toMatchObject({ kind: "withdrawal_notice", to_address: notice.email });
         const letter = await until(async () => ((await (await fetch(`${at.server.sink}/messages`)).json()) as Record<string, unknown>[]).map((m) => JSON.stringify(m)).find((m) => m.includes(notice.email)), "the receipt in the mailbox", 60_000, 500);
-        for (const words of [`Ihr Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
+        for (const words of [`Dein Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
         expect(letter).not.toContain("{{");
         // Too often from one address: said so, and nothing more is kept.
         await port.withdrawNotice(notice, "de-DE", crypto.randomUUID());
