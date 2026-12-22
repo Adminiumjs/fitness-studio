@@ -334,7 +334,13 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
 
     me,
-    sendCode: async (email, lang) => void (await client.requestLink({ email: email.trim(), lang }).catch(signInError)),
+    sendCode: async (email, lang) => {
+      // Somebody new gets their person first; nobody is told which addresses had one. Asked too often, the code is asked for all the same.
+      await client.create(await ref("sign_ups", "create"), { email: email.trim(), language: lang }).catch((error: unknown) => {
+        if (error instanceof PublicApiError && error.code === "PUBLIC_NETWORK_UNAVAILABLE") signInError(error);
+      });
+      await client.requestLink({ email: email.trim(), lang }).catch(signInError);
+    },
     checkCode: async (email, code, keep) => {
       const r = await client.verifyLinkCode({ email: email.trim(), code: code.replace(/\s/g, ""), ...(keep ? { remember: true } : {}) }).catch(signInError);
       return r.ok ? { ok: true } : { ok: false, triesLeft: r.triesLeft };
@@ -371,6 +377,11 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (rule === undefined || num(rule["version"]) !== version) throw new Refused({ why: "ask" });
       try {
         const { data } = await raw.send<{ data: Row }>("POST", `/public/records/${await ref("rule_signatures", "create")}`, { body: { values: { rules_id: rule["id"], typed_name: name.trim() } }, forId });
+        // Somebody new has told nobody their name until they sign.
+        if (forId === null) {
+          const [mine] = await all("people");
+          if (mine !== undefined && (str(mine["name"]) ?? "") === "") await client.update(await ref("people", "update"), String(mine["id"]), { name: name.trim() }).catch(() => undefined);
+        }
         return str(data["signed_at"]) ?? new Date(now()).toISOString();
       } catch (error) {
         const { signedAt } = await rulesFor(forId);

@@ -208,6 +208,22 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await server?.stop();
       });
 
+      it("somebody new signs in with an address nobody had, and has a name once they sign the house rules", async () => {
+        const email = `neu.hier.${engine}@fitness-members.dev`;
+        const { port } = await signedIn(server, email, "de-DE", undefined, offset());
+        expect(await port.me()).toMatchObject({ email, name: "" });
+        await port.sign(1, "Neu Hier", null);
+        expect(await port.me()).toMatchObject({ name: "Neu Hier" });
+        expect((await rows("people")).filter((p) => p["email"] === email)).toMatchObject([{ made_by: "self", state: "active", language: "de-DE" }]);
+        // Twice is one person; and a page is told nothing of an address that has one.
+        await later(now() + 65_000);
+        const page = await (await import("../testing/member.ts")).memberPage(server, undefined, offset());
+        expect(await page.port.sendCode(email, "de-DE")).toBeUndefined();
+        expect((await rows("people")).filter((p) => p["email"] === email)).toHaveLength(1);
+        const answer = await page.client.create<Row>(Object.keys((await page.client.config()).refs).find((r) => /sign_ups/.test(r))!, { email });
+        expect(Object.keys(answer.data as Row)).toEqual(["id"]);
+      }, 120_000);
+
       it("a date of birth is asked once, before the first thing that costs money, and signs nobody up without it", async () => {
         const nora = await member("Nora Neu", { born_on: null }, true);
         const terms = (await nora.port.joinTerms({ what: { plan: String(at.unlimited["id"]) }, forId: null }))!;

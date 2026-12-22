@@ -35,6 +35,7 @@ DROP TABLE IF EXISTS fitness_timetable_slots CASCADE;
 DROP TABLE IF EXISTS fitness_notes CASCADE;
 DROP TABLE IF EXISTS fitness_rule_signatures CASCADE;
 DROP TABLE IF EXISTS fitness_guardian_links CASCADE;
+DROP TABLE IF EXISTS fitness_sign_ups CASCADE;
 DROP TABLE IF EXISTS fitness_people CASCADE;
 DROP TABLE IF EXISTS fitness_house_rules CASCADE;
 DROP TABLE IF EXISTS fitness_pay_steps CASCADE;
@@ -306,6 +307,14 @@ CREATE TABLE fitness_people (
   "reminders" BOOLEAN NOT NULL DEFAULT TRUE,
   "texts_ok" BOOLEAN NOT NULL DEFAULT FALSE,
   "short_name" VARCHAR(80)
+);
+
+CREATE TABLE fitness_sign_ups (
+  id SERIAL PRIMARY KEY,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "email" VARCHAR(254) NOT NULL,
+  "language" VARCHAR(16),
+  "person_id" INTEGER REFERENCES fitness_people (id)
 );
 
 CREATE TABLE fitness_guardian_links (
@@ -989,6 +998,7 @@ CREATE INDEX idx_class_type_instructors_class_type_id ON fitness_class_type_inst
 CREATE INDEX idx_class_type_instructors_instructor_id ON fitness_class_type_instructors ("instructor_id");
 CREATE INDEX idx_pay_steps_scale_id ON fitness_pay_steps ("scale_id");
 CREATE INDEX idx_people_home_location_id ON fitness_people ("home_location_id");
+CREATE INDEX idx_sign_ups_person_id ON fitness_sign_ups ("person_id");
 CREATE INDEX idx_guardian_links_guardian_id ON fitness_guardian_links ("guardian_id");
 CREATE INDEX idx_guardian_links_child_id ON fitness_guardian_links ("child_id");
 CREATE INDEX idx_rule_signatures_person_id ON fitness_rule_signatures ("person_id");

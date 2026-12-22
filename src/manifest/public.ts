@@ -88,6 +88,19 @@ export const PUBLIC_ACCESS = [
   withdrawEntry({ table: "withdrawal_notices" }),
 
   // ── signing in, and one's own rows ──
+  // Somebody new has a person before the code goes out. The answer is the same for an address that has one.
+  {
+    table: "sign_ups",
+    methods: ["POST"],
+    select: ["id"],
+    writable: ["email", "language"],
+    requires: ["email"],
+    claimedBy: { table: "people", column: "person_id", optional: true },
+    level: "verified",
+    identity: { table: "people", email: "email", link: "person_id", fill: { language: "language" } },
+    humanCheck: true,
+    anonymous: { perValue: { columns: ["email"], n: 5 }, perIpHour: 20, perKeyHour: 300 },
+  },
   {
     table: "people",
     methods: ["GET"],

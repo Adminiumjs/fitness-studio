@@ -4933,6 +4933,106 @@
         ]
       },
       {
+        "ref": "sign_ups",
+        "label": {
+          "en-US": "Sign-in asked for",
+          "de-DE": "Anmeldung angefragt",
+          "fr-FR": "Connexion demandée",
+          "da-DK": "Login ønsket",
+          "cs-CZ": "Žádost o přihlášení",
+          "ar-EG": "طلب تسجيل دخول",
+          "zh-CN": "登录请求",
+          "zh-TW": "登入請求"
+        },
+        "labelPlural": {
+          "en-US": "Sign-ins asked for",
+          "de-DE": "Angefragte Anmeldungen",
+          "fr-FR": "Connexions demandées",
+          "da-DK": "Ønskede logins",
+          "cs-CZ": "Žádosti o přihlášení",
+          "ar-EG": "طلبات تسجيل الدخول",
+          "zh-CN": "登录请求",
+          "zh-TW": "登入請求"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Erstellt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail",
+              "de-DE": "E-Mail",
+              "fr-FR": "E-mail",
+              "da-DK": "E-mail",
+              "cs-CZ": "E-mail",
+              "ar-EG": "البريد الإلكتروني",
+              "zh-CN": "电子邮箱",
+              "zh-TW": "電子郵件"
+            },
+            "semantic": "email",
+            "rules": {
+              "normalize": "email",
+              "validation": {
+                "format": "email"
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "nullable": true
+          }
+        ]
+      },
+      {
         "ref": "guardian_links",
         "label": {
           "en-US": "Guardian link",
@@ -24799,6 +24899,12 @@
           "via": "person_id"
         },
         {
+          "table": "sign_ups",
+          "column": "email",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
           "table": "withdrawal_notices",
           "column": "name",
           "holds": "name"
@@ -24878,6 +24984,33 @@
               ]
             }
           }
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "sign-ins",
+      "label": {
+        "en-US": "Sign-ins asked for",
+        "de-DE": "Angefragte Anmeldungen",
+        "fr-FR": "Connexions demandées",
+        "da-DK": "Ønskede logins",
+        "cs-CZ": "Žádosti o přihlášení",
+        "ar-EG": "طلبات تسجيل الدخول",
+        "zh-CN": "登录请求",
+        "zh-TW": "登入請求"
+      },
+      "tables": [
+        "sign_ups"
+      ],
+      "person": {
+        "sign_ups": "person_id"
+      },
+      "keep": {
+        "n": 30,
+        "unit": "days",
+        "from": [
+          "created_at"
         ]
       },
       "then": "delete"
@@ -25484,6 +25617,47 @@
         ]
       },
       "clientKey": "client_key"
+    },
+    {
+      "table": "sign_ups",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "email",
+        "language"
+      ],
+      "requires": [
+        "email"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id",
+        "optional": true
+      },
+      "level": "verified",
+      "identity": {
+        "table": "people",
+        "email": "email",
+        "link": "person_id",
+        "fill": {
+          "language": "language"
+        }
+      },
+      "humanCheck": true,
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 5
+        },
+        "perIpHour": 20,
+        "perKeyHour": 300
+      }
     },
     {
       "table": "people",

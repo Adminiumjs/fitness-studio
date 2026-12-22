@@ -38,6 +38,18 @@ export const PEOPLE_TABLE: Table = table(
 );
 
 /**
+ * An address somebody typed to sign in with. Adminium finds its person, or makes one, and tells nobody which it was; the
+ * code goes to the address either way. Kept for a month.
+ */
+export const SIGN_UPS: Table = table("sign_ups", "Sign-in asked for", "Sign-ins asked for", [
+  id,
+  createdAt,
+  text("email", 254, "E-mail", { semantic: "email", rules: { normalize: "email", validation: { format: "email" } } }),
+  text("language", 16, "Language", opt),
+  fk("person_id", "people", "Person", true),
+]);
+
+/**
  * A guardian's link to a child or a teenager: invited, active, ended. Active only with two proofs: the guardian proved
  * their mailbox, and the person accepted or the studio checked outside the app; or, for a child a guardian added here
  * themself, by that alone. When the child comes of age they are asked, and without their yes the link ends.
@@ -106,4 +118,4 @@ export const NOTES: Table = table(
   ],
 );
 
-export const PEOPLE_TABLES: Table[] = [PEOPLE_TABLE, GUARDIAN_LINKS, RULE_SIGNATURES, NOTES];
+export const PEOPLE_TABLES: Table[] = [PEOPLE_TABLE, SIGN_UPS, GUARDIAN_LINKS, RULE_SIGNATURES, NOTES];

@@ -13,6 +13,7 @@ export const PEOPLE = [
     copies: [
       { table: "rule_signatures", column: "typed_name", holds: "name", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
+      { table: "sign_ups", column: "email", holds: "email", via: "person_id" },
       // Found by the address they hold: a withdrawal sent with no sign-in names nobody's account.
       ...withdrawalPeopleCopies("withdrawal_notices"),
     ],
