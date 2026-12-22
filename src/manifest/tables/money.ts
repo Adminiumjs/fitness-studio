@@ -174,7 +174,7 @@ export const ORDER_LINES: Table = table(
     text("to_name", 120, "To", { ...opt, semantic: "name" }),
     text("to_email", 254, "To (e-mail)", { ...opt, semantic: "email", rules: { validation: { format: "email" } } }),
     // As much as Offers takes for the card.
-    text("message", 200, "Message", { ...opt, rules: { personal: true } }),
+    text("message", 200, "Message", { ...opt, rules: { personal: true, validation: { maxLength: 200 } } }),
     money("amount", "Amount", { default: 0, rules: { formula: { coalesce: ["pack_price", zero("gift_amount")] } } }),
   ],
   {
