@@ -162,7 +162,7 @@
   "book.single": "Enkelt gang · kun dette hold",
   "book.singleSub": "Betales på betalingstjenestens side. Det gælder med det samme, så er du booket.",
   "book.singleDo": "Book med betalingspligt",
-  "book.fullOf": "Fuldt · {places} pladser",
+  "book.fullOf": "Fuldt · pladser: {places}",
   "book.joinPlace": "Skriv dig på ventelisten. Du bliver nummer {place}",
   "book.join": "Skriv mig på ventelisten",
   "list.usesPack": "Bliver en plads ledig før {when}, booker vi dig med 1 af dine {name} og giver besked. Derefter lukker listen.",

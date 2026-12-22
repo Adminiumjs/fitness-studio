@@ -134,7 +134,8 @@ export function answerOf(sheet: Sheet, around: Around, forId: string | null, dro
   // The house rules come first and by themselves: what stands behind them is asked again once they are signed.
   const stop = sheet.refusal?.reason === "rules" ? null : sheet.refusal;
   const single = sheet.ways.find((w) => w.way === "single" && w.canBook);
-  const askBorn = holdings.length === 0 && stop === null && sheet.buys === "ask-born" && sheet.ways.some((w) => w.way === "single" && w.reason === "age-unknown");
+  // Asked on a full class too: a place that frees is offered to buy only to somebody whose age is known.
+  const askBorn = holdings.length === 0 && (stop === null || stop.reason === "full") && sheet.buys === "ask-born" && sheet.ways.some((w) => w.way === "single" && w.reason === "age-unknown");
   const bookable = stop === null && (!sheet.rules.signed || holdings.length > 0 || single !== undefined || askBorn || sheet.ways.some((w) => w.way === "free" && w.canBook));
   // Something of theirs that doesn't pay for this class, and why: said beside what can be bought.
   const stopped = holdings.length > 0 ? undefined : sheet.ways.find((w) => !w.canBook && w.reason !== undefined && ["starts", "week", "month"].includes(w.reason));

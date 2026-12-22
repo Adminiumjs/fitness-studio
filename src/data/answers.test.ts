@@ -54,6 +54,10 @@ describe("the sheet", () => {
     const full: Sheet = { ...sheet, state: "full", refusal: { reason: "full", params: {} }, ways: [], list: { on: true, until: "2026-10-16T20:00:00Z", waiting: 0, me: null, uses: null } };
     expect(answerOf(full, around, null, null)).toMatchObject({ may: "wait", refusal: { why: "full" }, list: { waiting: 0, position: 1, cutoffAt: "2026-10-16T20:00:00Z" } });
     expect(answerOf({ ...full, list: null }, around, null, null)).toMatchObject({ may: "no", refusal: { why: "full" } });
+    // Offered to buy only once their age is known, so it is asked before they wait.
+    const unknown = { ...single, canBook: false, reason: "age-unknown" };
+    expect(answerOf({ ...full, ways: [unknown], buys: "ask-born" }, around, null, "d1")).toMatchObject({ may: "wait", askBorn: true });
+    expect(answerOf({ ...full, ways: [sheet.ways[1]!, unknown], buys: "ask-born" }, around, null, "d1")).toMatchObject({ may: "wait", askBorn: false });
   });
   it("house rules not signed come first, with the text to sign", () => {
     expect(answerOf({ ...sheet, rules: { signed: false }, refusal: { reason: "rules", params: {} }, ways: [] }, around, null, "d1")).toMatchObject({ may: "book", refusal: null, rules: { version: 4 } });

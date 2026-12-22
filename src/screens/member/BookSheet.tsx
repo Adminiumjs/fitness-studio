@@ -260,9 +260,10 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
         <Chip tone="t-warn" icon="users-round">{rich("book.fullOf", { places: session.places })}</Chip>
         {answer.list !== null ? <p>{rich("book.joinPlace", { place: <b key="p">{ordinal(locale, answer.list.position)}</b> })}</p> : null}
         <ListWords answer={answer} />
+        {answer.askBorn ? <BornQuestion port={port} forId={forId} name={null} why="buy" onKept={asked.reload} /> : null}
         {alert}
       </>,
-      <Btn kind="primary" wide icon="users-round" busy={busy !== null} onClick={() => void send("wait", async () => { setDone({ waiting: await port.joinList(sessionId, forId, key) }); await refreshMine(); })}>
+      answer.askBorn ? undefined : <Btn kind="primary" wide icon="users-round" busy={busy !== null} onClick={() => void send("wait", async () => { setDone({ waiting: await port.joinList(sessionId, forId, key) }); await refreshMine(); })}>
         {t("book.join")}
       </Btn>,
     );

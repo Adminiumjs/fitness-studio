@@ -162,7 +162,7 @@
   "book.single": "À l'unité · ce cours uniquement",
   "book.singleSub": "Paiement sur la page du service de paiement. Il est immédiat, puis vous êtes inscrit.",
   "book.singleDo": "Réserver avec obligation de paiement",
-  "book.fullOf": "Complet · {places} places",
+  "book.fullOf": "Complet · places : {places}",
   "book.joinPlace": "Inscrivez-vous sur la liste d'attente. Vous seriez {place}.",
   "book.join": "Rejoindre la liste d'attente",
   "list.usesPack": "Si une place se libère avant {when}, nous vous inscrivons avec 1 de vos {name} et vous prévenons. Ensuite la liste ferme.",

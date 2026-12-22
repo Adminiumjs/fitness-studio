@@ -162,7 +162,7 @@
   "book.single": "Drop-in · this class only",
   "book.singleSub": "You pay on the payment service’s page, and you’re booked right away.",
   "book.singleDo": "Pay and book",
-  "book.fullOf": "Full · {places} places",
+  "book.fullOf": "Full · places: {places}",
   "book.joinPlace": "Join the waiting list. You’d be {place} in line.",
   "book.join": "Join the waiting list",
   "list.usesPack": "If a place frees up before {when}, we book you in with 1 of your {name} and let you know. After that the list closes.",

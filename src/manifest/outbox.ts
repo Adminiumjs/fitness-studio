@@ -35,6 +35,7 @@ const toTheClass = (kind: MailKind, event: Event): Producer[] => {
 const bookingTo = (state: string): Event => ({ onChange: { table: "bookings", column: "state", to: state }, repeat: true });
 const NOT_FROM_THE_LIST = { column: "channel", in: ["online", "desk"] };
 const gone = (...states: string[]) => [{ column: "state", in: states, reason: "no-longer-needed" }];
+const NIGHT = { from: { table: "settings", column: "quiet_from" }, to: { table: "settings", column: "quiet_to" } };
 const REMINDER = { before: { table: "bookings", at: "starts_at", lead: { via: "class_type_id", table: "class_types", column: "reminder_hours", fallback: { table: "settings", column: "reminder_hours" }, max: 72 }, where: [{ column: "state", eq: "booked" }, { column: "reminds", eq: 1 }] } };
 const listTo = (state: string): Event => ({ onChange: { table: "waiting_list", column: "state", to: state }, repeat: true });
 const memberTo = (status: string | string[]): Event => ({ onChange: { table: "memberships", column: "status", to: status }, recipient: { column: "email", language: "language" } });
@@ -64,10 +65,11 @@ export const PRODUCERS: Producer[] = [
   ...toTheClass("substitute", { onChange: { table: "sessions", columns: ["instructor_id"], changed: true, where: [{ column: "state", eq: "planned" }, { column: "tell_members", eq: true }, { column: "instructor_id", isNull: false }] }, repeat: true }),
   // ── the waiting list ──
   ...toBoth("list_joined", "waiting_id", { onCreate: { table: "waiting_list", where: { column: "state", eq: "waiting" } } }),
-  ...toBoth("list_booked", "booking_id", { onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] } }),
+  // Booked or passed over at night, they read it in the morning: the list books nobody then who would have no time to say no.
+  ...toBoth("list_booked", "booking_id", { onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] }, quiet: NIGHT }),
   ...toBoth("list_offer", "waiting_id", { ...listTo("offered"), dropWhen: gone("booked", "left", "closed"), holdSeconds: 5 }),
   // Passed over, once: they go on waiting.
-  ...toBoth("list_skipped", "waiting_id", { onChange: { table: "waiting_list", columns: ["passed_at"], changed: true, where: { column: "passed_at", isNull: false } } }),
+  ...toBoth("list_skipped", "waiting_id", { onChange: { table: "waiting_list", columns: ["passed_at"], changed: true, where: { column: "passed_at", isNull: false } }, quiet: NIGHT }),
   ...toBoth("list_closed", "waiting_id", listTo("closed")),
   ...toBoth("blocked", "about_id", { onChange: { table: "people", columns: ["blocked_until"], changed: true, where: { column: "blocked_until", isNull: false } }, repeat: true, holdSeconds: 30, dropWhen: [{ column: "blocked_until", isNull: true, reason: "no-longer-needed" }] }, "id"),
   // ── money ──
@@ -115,7 +117,7 @@ export const PRODUCERS: Producer[] = [
   ...(MORE_ROOM ? WITH_ROOM : []),
   // ── texts, beside the e-mail, to the person's own number ──
   { kind: "reminder_text", link: "booking_id", ...REMINDER, optIn: true },
-  { kind: "list_booked_text", link: "booking_id", onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] } },
+  { kind: "list_booked_text", link: "booking_id", onCreate: { table: "bookings", where: [{ column: "state", eq: "booked" }, { column: "channel", eq: "list" }] }, quiet: NIGHT },
   { kind: "list_offer_text", link: "waiting_id", ...listTo("offered"), holdSeconds: 5, dropWhen: gone("booked", "left", "closed") },
   { kind: "class_cancelled_text", link: "booking_id", ...bookingTo("class_cancelled") },
 ];
@@ -135,6 +137,6 @@ export const OUTBOX_WORD = {
   channels: Object.fromEntries(texts.map((kind) => [kind, "sms"])),
   classes: Object.fromEntries([...mails, ...texts].map((kind) => [kind, kind === "first_visit" ? "marketing" : "service"])),
   // A place to take is gone within minutes, and a class called off may be the next one: these don't wait for the morning.
-  waiting: ["list_booked_text", "list_offer_text", "class_cancelled_text"],
+  waiting: ["list_offer_text", "class_cancelled_text"],
   producers: PRODUCERS,
 };

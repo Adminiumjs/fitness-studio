@@ -35,7 +35,7 @@ export function rawCalls(options: { baseUrl: string; publishableKey: string; cli
           ...(session === null ? {} : { "x-adminium-public-session": session.token }),
           ...(forId == null ? {} : { "x-adminium-public-for": forId }),
           ...(body === undefined ? {} : { "content-type": "application/json" }),
-          ...(options.csrfToken === undefined ? {} : { "x-csrf-token": options.csrfToken }),
+          ...(options.csrfToken === undefined ? {} : { "x-adminium-csrf": options.csrfToken }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });

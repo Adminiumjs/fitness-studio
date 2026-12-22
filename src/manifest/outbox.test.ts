@@ -112,6 +112,14 @@ describe("what it says", () => {
   });
 });
 
+describe("at night", () => {
+  it("whoever the list books or passes over reads it in the morning, and no text goes round that", () => {
+    const night = { from: { table: "settings", column: "quiet_from" }, to: { table: "settings", column: "quiet_to" } };
+    for (const kind of ["list_booked", "list_skipped", "list_booked_text"]) for (const p of of(kind)) expect(p, kind).toMatchObject({ quiet: night });
+    expect(OUTBOX_WORD.waiting).not.toContain("list_booked_text");
+  });
+});
+
 describe("the receipt of a withdrawal sent with no sign-in", () => {
   it("is the legal kit's own entry and producer, over this app's table", () => {
     expect(manifest.publicAccess).toContainEqual(withdrawEntry({ table: "withdrawal_notices" }));

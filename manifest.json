@@ -27453,7 +27453,6 @@
       "class_cancelled_text": "service"
     },
     "waiting": [
-      "list_booked_text",
       "list_offer_text",
       "class_cancelled_text"
     ],
@@ -28222,6 +28221,16 @@
             }
           ]
         },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
+        },
         "each": {
           "from": "person_id",
           "through": [
@@ -28249,6 +28258,16 @@
             }
           ]
         },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
+        },
         "each": {
           "from": "person_id",
           "through": [
@@ -28354,6 +28373,16 @@
             "isNull": false
           }
         },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
+        },
         "each": {
           "from": "person_id",
           "through": [
@@ -28377,6 +28406,16 @@
           "where": {
             "column": "passed_at",
             "isNull": false
+          }
+        },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
           }
         },
         "each": {
@@ -29154,6 +29193,16 @@
               "eq": "list"
             }
           ]
+        },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
         }
       },
       {

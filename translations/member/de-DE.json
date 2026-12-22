@@ -162,7 +162,7 @@
   "book.single": "Einzelstunde · nur dieser Kurs",
   "book.singleSub": "Du zahlst auf der Seite des Zahlungsdienstes. Dein Platz ist dann sofort gebucht.",
   "book.singleDo": "Zahlungspflichtig buchen",
-  "book.fullOf": "Voll · {places} Plätze",
+  "book.fullOf": "Voll · Plätze: {places}",
   "book.joinPlace": "Setz dich auf die Warteliste. Du wärst auf Platz {place}",
   "book.join": "Auf die Warteliste",
   "list.usesPack": "Wird vor {when} ein Platz frei, buchen wir ihn für dich mit 1 Kurs aus {name} und sagen dir Bescheid. Danach schließt die Liste.",

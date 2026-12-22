@@ -338,7 +338,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
           await sent("debit_failed", taken, "period_id", ADMIN.email, lang);
         }
         // Asked by letter: where to send a document, and never the reason. Nothing goes once it is decided.
-        await act("action", { action: "record-cancel", receivedAt: iso(0), kind: "extraordinary", reason: "My knee is broken.", endsOn: null, locale: lang });
+        await act("action", { action: "record-cancel", receivedAt: new Date().toISOString(), kind: "extraordinary", reason: "My knee is broken.", endsOn: null, locale: lang });
         const request = await until(async () => (await rows("serious_requests")).find((r) => String(r["membership_id"]) === String(m["id"])), "the request", 60_000, 500);
         const link = await sent("proof_link", request, "request_id", ADMIN.email, lang);
         expect(link.text).toContain(`proof/${String(request["id"])}`);
