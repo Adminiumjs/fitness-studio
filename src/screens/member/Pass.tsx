@@ -58,7 +58,7 @@ export default function Pass({ port, studio, house }: MemberScreenProps) {
   return (
     <>
       <h1 className="h1">{title}</h1>
-      {read.status === "waiting" ? <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note> : read.status === "error" ? <Offline onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : today === null ? (
+      {read.status === "waiting" ? <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note> : read.status === "error" ? <Offline error={read.error} onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : today === null ? (
         <>
           <Nothing title={t("pass.none")}>{t("pass.noneSub")}</Nothing>
           {next != null ? <p className="tiny">{rich("pass.next", { title: <span key="t">{next.title}</span>, when: f.when(next.validFrom) })}</p> : null}

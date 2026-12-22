@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "Hellere intet end noget gammelt.",
   "err.said": "Adminium siger: {words}",
   "err.other": "Det virkede ikke. Intet blev ændret; prøv igen.",
+  "err.many": "For mange forespørgsler på én gang. Vent et minut, og prøv igen.",
   "waits.title": "Ikke i denne Adminium endnu",
   "waits.book": "Det kræver en nyere Adminium. Indtil da booker du i Adminium under Bookinger.",
   "waits.list": "Ventelisten rykker endnu ikke selv: book den næste, når en plads bliver ledig.",

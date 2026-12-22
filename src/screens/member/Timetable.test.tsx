@@ -80,6 +80,15 @@ describe("standing in the way", () => {
     await press(control(page, "Try again"));
     expect(page.querySelectorAll("article").length).toBeGreaterThan(0);
   });
+  it("a studio that asks for a pause is not one that can't be reached", async () => {
+    const { page, world } = await openMember("timetable", { as: "lena", offline: "busy" });
+    expect(textOf(page)).toContain("Too much was asked at once");
+    expect(textOf(page)).toContain("Wait a minute, then try again.");
+    expect(textOf(page)).not.toContain("Can't reach the studio");
+    world.offline = false;
+    await press(control(page, "Try again"));
+    expect(page.querySelectorAll("article").length).toBeGreaterThan(0);
+  });
   it("while Adminium has no booking door, nothing offers to book and the page says whom to ask", async () => {
     const { page } = await openMember("timetable", { as: "lena", without: ["book", "list"] });
     expect(has(page, /^Book /)).toBe(false);

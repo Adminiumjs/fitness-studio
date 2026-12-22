@@ -2,13 +2,16 @@
  * The app's tables and its sample as PostgreSQL files (`db/schema.sql`, `db/seed.sql`), written from the manifest and the
  * bundle: the same names an Adminium install gives them, and the same rows.
  *
- * The seed is the bundle resolved at the moment the studio is drawn, Thursday 15 October 2026 at 15:40 in Hamburg: each
- * table's rows get ids 1, 2, 3 in bundle order, a `@ref` is the id of the row with that label, a `@day` so many days from
- * that Thursday, and a `@person` the staff member's key, there being no Adminium staff here.
+ * The seed is the bundle resolved at the moment the studio is drawn, Thursday 15 October 2026 at 15:40 in Hamburg, by the
+ * rules Adminium adds it by: a `@day` is so many days from the Sunday nearest to the day it is added on, a row's `@byStay`
+ * says it as it is before, between or after its two moments, or leaves it out, and a row that points at one left out is left
+ * out too. Each table's rows then get ids 1, 2, 3 in bundle order, a `@ref` is the id of the row with that label, and a
+ * `@person` the staff member's key, there being no Adminium staff here.
  *
  * Pure: text in, text out. `db/write-sample.ts` writes the files.
  */
-import { SAMPLE_MOMENT, SAMPLE_ZONE, type SampleBundle } from "./sample.ts";
+import { SAMPLE_MOMENT, SAMPLE_ZONE, sampleRows, type SampleBundle } from "./sample.ts";
+import { linked } from "./worked.ts";
 
 interface Column {
   ref: string;
@@ -121,29 +124,43 @@ export function schemaSql(manifest: ManifestTables): string {
 
 export type ResolvedRow = Record<string, unknown>;
 
-/** The zone's offset from UTC at a moment, in minutes. */
-function offsetMinutes(zone: string, utc: number): number {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
-      .formatToParts(new Date(utc))
-      .map((p) => [p.type, p.value]),
-  );
-  const local = Date.UTC(Number(parts["year"]), Number(parts["month"]) - 1, Number(parts["day"]), Number(parts["hour"]), Number(parts["minute"]));
-  return Math.round((local - utc) / 60_000);
+const wall = new Intl.DateTimeFormat("en-US", { timeZone: SAMPLE_ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+/** Asked for thousands of moments, few of them different: a quarter of an hour has one answer. */
+const offsets = new Map<number, number>();
+/** The studio's offset from UTC at a moment, in minutes. */
+function offsetMinutes(utc: number): number {
+  const quarter = Math.floor(utc / 900_000) * 900_000;
+  let offset = offsets.get(quarter);
+  if (offset === undefined) {
+    const parts = Object.fromEntries(wall.formatToParts(new Date(quarter)).map((p) => [p.type, p.value]));
+    const local = Date.UTC(Number(parts["year"]), Number(parts["month"]) - 1, Number(parts["day"]), Number(parts["hour"]), Number(parts["minute"]));
+    offset = Math.round((local - quarter) / 60_000);
+    offsets.set(quarter, offset);
+  }
+  return offset;
 }
 
 const DAY_MS = 86_400_000;
-const designDay = (): number => {
-  const local = SAMPLE_MOMENT + offsetMinutes(SAMPLE_ZONE, SAMPLE_MOMENT) * 60_000;
-  return Math.floor(local / DAY_MS);
-};
-const dateOf = (days: number) => new Date((designDay() + days) * DAY_MS).toISOString().slice(0, 10);
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+/** The studio's day at a moment, counted from the epoch. */
+const localDay = (now: number): number => Math.floor((now + offsetMinutes(now) * 60_000) / DAY_MS);
+/** The anchor's weekday nearest to that day, at most three days either way. */
+function anchorDay(now: number, anchor: string): number {
+  const today = localDay(now);
+  const shift = WEEKDAYS.indexOf(anchor) - ((((today + 3) % 7) + 7) % 7);
+  return today + (shift > 3 ? shift - 7 : shift < -3 ? shift + 7 : shift);
+}
+const dateOf = (day: number) => new Date(day * DAY_MS).toISOString().slice(0, 10);
 /** A wall time on the studio's clock, as a UTC instant. */
-function wallInstant(days: number, time: string): string {
+function wallInstant(day: number, time: string): number {
   const [h, m] = time.split(":").map(Number) as [number, number];
-  const guess = (designDay() + days) * DAY_MS + (h * 60 + m) * 60_000;
-  const utc = guess - offsetMinutes(SAMPLE_ZONE, guess - offsetMinutes(SAMPLE_ZONE, guess) * 60_000) * 60_000;
-  return new Date(utc).toISOString();
+  const guess = day * DAY_MS + (h * 60 + m) * 60_000;
+  return guess - offsetMinutes(guess - offsetMinutes(guess) * 60_000) * 60_000;
+}
+/** Where a moment falls in the calendar the studio is drawn in: the same weekday and hour, around that Thursday (`sampleRows`). */
+export function drawnMoment(now: number, bundle: SampleBundle): string {
+  const drawn = localDay(now) - anchorDay(now, bundle.weekAnchor) + anchorDay(SAMPLE_MOMENT, bundle.weekAnchor);
+  return `${dateOf(drawn)} ${new Date(now + offsetMinutes(now) * 60_000).toISOString().slice(11, 16)}`;
 }
 
 /** A code Adminium hands a row (`rules.code`): its prefix, then a fixed-width number from the row's id. */
@@ -151,8 +168,21 @@ function codeOf(rule: { prefix?: string; length?: number }, id: number): string 
   return `${rule.prefix ?? ""}${String(id).padStart(rule.length ?? 6, "0")}`;
 }
 
+type Written = Record<string, unknown>;
+/** The row as it is at that moment, still in directives; null where it is left out. */
+function chosen(row: Written, instantOf: (day: Written) => number, now: number): Written | null {
+  const stay = row["@byStay"] as { from: Written; to: Written; before?: Written; during?: Written; after?: Written } | undefined;
+  if (stay === undefined) return row;
+  const { ["@byStay"]: _stay, ...said } = row;
+  const branch = now < instantOf(stay.from) ? stay.before : now < instantOf(stay.to) ? stay.during : stay.after;
+  return branch?.["@skip"] === true ? null : { ...said, ...branch };
+}
+
 /** Every row of the bundle, as the database holds it once the sample is added at that moment. */
-export function resolveSample(bundle: SampleBundle, manifest: ManifestTables): Record<string, ResolvedRow[]> {
+export function resolveSample(bundle: SampleBundle, manifest: ManifestTables, now: number = SAMPLE_MOMENT): Record<string, ResolvedRow[]> {
+  const anchor = anchorDay(now, bundle.weekAnchor);
+  const instantOf = (d: Written) => wallInstant(anchor + Number(d["@day"]), String(d["@time"]));
+  const leftOut = new Set<string>();
   const tables = new Map(manifest.requiredSchema.tables.map((t) => [t.ref, t]));
   const labels = new Map<string, number>();
   const out: Record<string, ResolvedRow[]> = {};
@@ -164,14 +194,21 @@ export function resolveSample(bundle: SampleBundle, manifest: ManifestTables): R
       if (id === undefined) throw new Error(`${where}: no earlier row is labelled "${d["@ref"]}"`);
       return id;
     }
-    if (typeof d["@day"] === "number") return typeof d["@time"] === "string" ? wallInstant(d["@day"], d["@time"]) : dateOf(d["@day"]);
+    if (typeof d["@day"] === "number") return typeof d["@time"] === "string" ? new Date(instantOf(d)).toISOString() : dateOf(anchor + d["@day"]);
+    if (typeof d["@ago"] === "string") return new Date(now - Number(/^PT(\d+)M$/.exec(d["@ago"])![1]) * 60_000).toISOString();
     if (typeof d["@person"] === "string") return d["@person"];
     return v;
   };
   for (const { ref, rows } of bundle.tables) {
     const table = tables.get(ref);
     if (table === undefined) throw new Error(`"${ref}" is not a table of the manifest`);
-    out[ref] = rows.map((row, i) => {
+    const there: Written[] = [];
+    for (const row of rows) {
+      const said = chosen(row, instantOf, now);
+      if (said !== null && !Object.values(said).some((v) => leftOut.has(String((v as Written | null)?.["@ref"])))) there.push(said);
+      else if (typeof row["@label"] === "string") leftOut.add(row["@label"]);
+    }
+    out[ref] = there.map((row, i) => {
       const id = i + 1;
       if (typeof row["@label"] === "string") labels.set(row["@label"], id);
       const resolved: ResolvedRow = {};
@@ -183,7 +220,7 @@ export function resolveSample(bundle: SampleBundle, manifest: ManifestTables): R
         const code = column.rules?.["code"] as { prefix?: string; length?: number } | undefined;
         if (column.ref in row) resolved[column.ref] = value(row[column.ref], `${ref}[${String(i)}].${column.ref}`);
         else if (code !== undefined) resolved[column.ref] = codeOf(code, id);
-        else if (column.default === "now") resolved[column.ref] = new Date(SAMPLE_MOMENT).toISOString();
+        else if (column.default === "now") resolved[column.ref] = new Date(now).toISOString();
         else resolved[column.ref] = column.default ?? null;
       }
       return resolved;
@@ -192,11 +229,29 @@ export function resolveSample(bundle: SampleBundle, manifest: ManifestTables): R
   return out;
 }
 
+/** The columns Adminium works out once every row is in: the totals, and what is reckoned from them. */
+export const isSettled = (column: { rules?: Record<string, unknown> }): boolean => ["rollup", "formula", "band"].some((rule) => column.rules?.[rule] !== undefined);
+/** The rows with those columns as they stand then. */
+function settled(rows: Record<string, ResolvedRow[]>, bundle: SampleBundle, manifest: ManifestTables): Record<string, ResolvedRow[]> {
+  const worked = sampleRows(drawnMoment(SAMPLE_MOMENT, bundle));
+  const ids = new Map([...worked.values()].flatMap((list) => list.map((row, i) => [row["@label"], i + 1] as const)));
+  for (const table of manifest.requiredSchema.tables) {
+    for (const column of table.columns.filter(isSettled)) {
+      rows[table.ref]?.forEach((row, i) => {
+        const cell = worked.get(table.ref)![i]![column.ref] ?? null;
+        const to = linked(cell);
+        row[column.ref] = to === null ? cell : ids.get(to)!;
+      });
+    }
+  }
+  return rows;
+}
+
 // ── seed.sql ────────────────────────────────────────────────────────────────
 
 export function seedSql(bundle: SampleBundle, manifest: ManifestTables): string {
   const tables = new Map(manifest.requiredSchema.tables.map((t) => [t.ref, t]));
-  const rows = resolveSample(bundle, manifest);
+  const rows = settled(resolveSample(bundle, manifest), bundle, manifest);
   const out: string[] = [
     "-- Fitness Studio — the sample, Hafenlicht Studio (a made-up studio).",
     "--",

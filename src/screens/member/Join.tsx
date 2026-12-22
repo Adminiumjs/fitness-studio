@@ -67,7 +67,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
       </div>
     );
   if (me.paidBy !== null) return <Nothing icon="gift" title={t("price.teen", { name: me.paidBy })}>{t("mine.teen", { name: me.paidBy })}</Nothing>;
-  if (prices.status === "error" || terms.status === "error") return <Offline onRetry={() => { prices.reload(); terms.reload(); }} />;
+  if (prices.status === "error" || terms.status === "error") return <Offline error={prices.status === "error" ? prices.error : terms.status === "error" ? terms.error : null} onRetry={() => { prices.reload(); terms.reload(); }} />;
   if (terms.status === "waiting") return <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>;
   if (childrenOnly && me.children.length === 0)
     return (

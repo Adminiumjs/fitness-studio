@@ -457,7 +457,8 @@ export interface PackView {
   /** The order it was bought with, for a withdrawal. */
   orderId: string | null;
   withdrawUntil: Day | null;
-  state: "ready" | "waiting" | "used" | "ended" | "withdrawn";
+  /** Unknown: paid for, and Offers has no count of it, so nothing is promised of it. */
+  state: "ready" | "waiting" | "used" | "ended" | "withdrawn" | "unknown";
   endedAt: Moment | null;
 }
 export interface FeeView {
@@ -623,6 +624,8 @@ export interface NoticeReceipt extends Notice {
 }
 /** Asked too often from one address or one place: nothing was kept. */
 export class TooMany extends Error {}
+/** The studio answered, and asks for a pause: too much was asked from this address in a minute. Not a line that is down. */
+export const isBusy = (error: unknown): boolean => error instanceof TooMany || (typeof error === "object" && error !== null && (error as { status?: unknown }).status === 429);
 /** A withdrawal that wasn't made: `busy`, pressed again it may be; `already`, it was before; `closed`, its time or its classes are over. */
 export class NotWithdrawn extends Error {
   readonly why: "busy" | "already" | "closed";

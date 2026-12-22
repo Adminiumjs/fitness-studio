@@ -24,7 +24,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { liveSource } from "../data/live.ts";
 import { TooMany } from "../data/port.ts";
 import { rawCalls } from "../data/raw.ts";
-import { sampleRows } from "../data/sample.ts";
+import { buildSample, sampleRows } from "../data/sample.ts";
+import { drawnMoment } from "../data/sample-sql.ts";
 import { linked } from "../data/worked.ts";
 import { dayIn } from "../i18n/format.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
@@ -42,6 +43,8 @@ const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const PREFIX = `${KEY}_`;
 type Data = Record<string, unknown>;
+/** Another moment for the server to start at (epoch ms), to add the sample on another day of the week. For the steps up to its rows (`-t`). */
+const STARTS = process.env["CONTRACT_NOW"];
 const NEXT = VERSION.replace(/\d+$/, (n) => String(Number(n) + 1));
 
 interface Install { server: Server; owner: Caller; connectionId: string; tableIds: Record<string, string> }
@@ -63,11 +66,14 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
   ENGINES.forEach(([engine, available]) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
       let at: Install;
+      let booted = 0;
       let before: Record<string, number> = {};
-      const sample = sampleRows();
+      /** The sample as it stands on the day and at the hour it is added. */
+      let sample = sampleRows();
 
       beforeAll(async () => {
-        const server = await boot(engine as Engine, PORT_BASE, `fit_contract_${engine}${SUFFIX}`);
+        const server = await boot(engine as Engine, PORT_BASE, `fit_contract_${engine}${SUFFIX}`, STARTS === undefined ? {} : { CONTRACT_NOW: STARTS });
+        booted = Date.now();
         const owner = new Caller(server.base, { origin: server.base });
         await owner.signIn(ADMIN.email, ADMIN.password);
         const connections = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
@@ -110,6 +116,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
 
       it("adds Hafenlicht Studio: every table holds the bundle's rows", async () => {
         const started = Date.now();
+        sample = sampleRows(drawnMoment(STARTS === undefined ? started : Number(STARTS) + started - booted, buildSample()));
         const { jobId } = ok(await at.owner.post<{ jobId: string }>(`/api/v1/apps/${KEY}/sample-data`));
         const job = await until(async () => {
           // SQLite writes on the server's own thread: while it does, a question may go unanswered and is asked again.

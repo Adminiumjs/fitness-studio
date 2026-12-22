@@ -781,6 +781,8 @@
   "born.ask": "Studio nejdřív potřebuje vaše datum narození. Napište: {contact}",
   "born.whyChild": "Ptáme se jednou: dítě může přidat jen dospělý.",
   "state.owesSome": "Než znovu rezervujete, je třeba něco doplatit",
+  "state.busy": "Příliš mnoho požadavků najednou",
+  "state.busySub": "Nic nebylo rezervováno ani zaplaceno. Počkejte minutu a zkuste to znovu.",
   "cancel.byStudio": "Cenu vám vrátí studio.",
   "back.whichHint": "Název, třeba vaší permanentky nebo členství, nebo číslo na dokladu.",
   "back.errContract": "Uveďte, kterou smlouvu myslíte.",

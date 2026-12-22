@@ -30,7 +30,7 @@ export default function Membership({ port, studio }: MemberScreenProps) {
   const [answered, setAnswered] = useState<{ plan: string; from: number; to: number; on: string; yes: boolean } | null>(null);
   const [all, setAll] = useState(false);
   if (me === null) return <SignInFirst title={t("nav.membership")} view="membership" />;
-  if (read.status === "error") return <><h1 className="h1">{t("nav.membership")}</h1><Offline onRetry={read.reload} /></>;
+  if (read.status === "error") return <><h1 className="h1">{t("nav.membership")}</h1><Offline error={read.error} onRetry={read.reload} /></>;
   if (read.status !== "ready" || read.value === null) return <Loading />;
   const wallet = read.value;
 

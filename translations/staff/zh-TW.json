@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "寧可不顯示，也不顯示過時內容。",
   "err.said": "Adminium 提示：{words}",
   "err.other": "操作未成功，未作任何更改。請重試。",
+  "err.many": "請求過多。請等一分鐘再試。",
   "waits.title": "目前 Adminium 尚未提供",
   "waits.book": "在此預訂需要更新版本的 Adminium。在此之前，請在 Adminium 的預訂頁面操作。",
   "waits.list": "候補名單尚不會自動遞補：有空位時請自行為下一位預訂。",

@@ -10,7 +10,7 @@ import { PublicApiError, type PublicClient, type PublicMembership, type PublicMe
 import { addDays, dayIn, lastDayIn } from "../i18n/format.ts";
 import { yearsOn } from "../lib/age.ts";
 import { addMonths } from "../lib/months.ts";
-import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
+import { answerOf, cancelOf, refusalOf, refusedWith, uncounted, type Around, type Sheet, type SheetBooking, type SheetRefusal } from "./answers.ts";
 import { isLive, type DoorId } from "./doors.ts";
 import { healthOf } from "./health.ts";
 import {
@@ -290,11 +290,28 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       throw error;
     }
   };
+  /** Which of these packs Offers has no count of, by the classes each person booked with a pack. */
+  const notKept = async (packs: { line: Row; boughtAt: string }[], children: string[]): Promise<Set<string>> => {
+    // One that may have run out by its days is no longer named for that.
+    const good = packs.filter(({ line, boughtAt }) => num(line["valid_days"]) === null || addDays(dayIn(boughtAt, clock.zone), num(line["valid_days"])!) >= today());
+    if (good.length === 0) return new Set();
+    const mine = (await me())?.id ?? "";
+    const whose = (line: Row) => idOf(line["for_person_id"]) ?? mine;
+    const spent = new Map<string, number>();
+    for (const who of new Set(good.map(({ line }) => whose(line)))) {
+      if (who !== mine && !children.includes(who)) continue;
+      const theirs = who === mine ? await all("bookings") : await ofChild("bookings", who);
+      spent.set(who, theirs.filter((b) => b["way"] === "pack" && !["cancelled", "class_cancelled", "lapsed"].includes(String(b["state"]))).length);
+    }
+    return uncounted(good.map(({ line, boughtAt }) => ({ id: String(line["id"]), for: whose(line), classes: num(line["classes"]) ?? 0, boughtAt })), spent);
+  };
   const bought = async (): Promise<{ packs: PackView[]; receipts: Receipt[] }> => {
     const [orders, lines, left, family] = await Promise.all([all("orders"), all("order_lines"), packsLeft(), links()]);
     const childName = new Map(family.following.map((l) => [l.person.key, firstOf(l.person.name ?? "")]));
     const paid = orders.filter((o) => o["paid_at"] != null);
     const linesOf = (o: Row) => lines.filter((l) => idOf(l["order_id"]) === String(o["id"]));
+    const unnamed = left === null ? [] : paid.filter((o) => o["state"] === "paid").flatMap((o) => linesOf(o).filter((l) => l["kind"] === "pack" && !left.has(String(l["id"]))).map((line) => ({ line, boughtAt: String(o["paid_at"]) })));
+    const unknown = await notKept(unnamed, family.following.map((l) => l.person.key));
     return {
       packs: paid.flatMap((o) =>
         linesOf(o).filter((l) => l["kind"] === "pack").map((l): PackView => {
@@ -303,12 +320,12 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
           const open = o["state"] === "paid" && !yes(o["no_right"]) && last >= today();
           const of = num(l["classes"]) ?? 0;
           const held = left?.get(String(l["id"]));
-          // Paid, and no longer among the packs that can pay: nothing is left on it, or it was given back.
-          const rest = left === null ? null : held === undefined ? 0 : (num(held["uses_left"]) ?? num(held["uses_total"]) ?? of);
+          // Paid, and no longer among the packs that can pay: nothing is left on it, or it was given back. Or Offers never had it.
+          const rest = left === null || unknown.has(String(l["id"])) ? null : held === undefined ? 0 : (num(held["uses_left"]) ?? num(held["uses_total"]) ?? of);
           const from = str(held?.["usable_from"])?.slice(0, 10) ?? null;
           const until = str(held?.["expires_on"])?.slice(0, 10) ?? null;
           const places = str(held?.["only_at"] ?? l["only_at"]);
-          const state = o["state"] === "withdrawn" ? "withdrawn" : o["state"] !== "paid" || (until !== null && until < today()) ? "ended" : rest === 0 ? "used" : from !== null && from > today() ? "waiting" : "ready";
+          const state = o["state"] === "withdrawn" ? "withdrawn" : o["state"] !== "paid" || (until !== null && until < today()) ? "ended" : unknown.has(String(l["id"])) ? "unknown" : rest === 0 ? "used" : from !== null && from > today() ? "waiting" : "ready";
           return { id: String(l["id"]), name: str(l["name"]) ?? "", forName: childName.get(idOf(l["for_person_id"]) ?? "") ?? null, from: null, classes: of, left: rest, places: places === null ? null : places.split(",").map((x) => x.trim()), usableFrom: state === "waiting" ? from : null, until, boughtAt: at, orderId: String(o["id"]), withdrawUntil: open ? last : null, state, endedAt: null };
         }),
       ),

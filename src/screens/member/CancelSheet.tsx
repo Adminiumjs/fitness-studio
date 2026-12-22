@@ -70,7 +70,7 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
       }
     >
       {session !== null ? <SessionHead session={session} house={house} /> : <b>{booking.title}</b>}
-      {answer === null ? asked.status === "error" ? asked.error instanceof Refused ? <State tone="t-n" icon="clock" title={t("cancel.over")} /> : <Offline onRetry={asked.reload} /> : <Loading /> : (
+      {answer === null ? asked.status === "error" ? asked.error instanceof Refused ? <State tone="t-n" icon="clock" title={t("cancel.over")} /> : <Offline error={asked.error} onRetry={asked.reload} /> : <Loading /> : (
         <>
           <p className="tiny">
             {answer.way === "pack" ? t("cancel.usesPack", { name }) : answer.way === "membership" ? t("mine.included", { name }) : t(answer.way === "free" ? "mine.free" : "mine.single")}

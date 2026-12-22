@@ -28,7 +28,7 @@ export default function Proof({ port, studio, rest }: MemberScreenProps) {
   const write = studio.email === null ? null : <p className="tiny">{rich("proof.write", { email: studio.email })}</p>;
   if (me === null) return <div className="narrow"><SignInFirst title={t("proof.title")} view="proof" rest={rest} /></div>;
   if (read.status === "waiting") return <div className="narrow col"><h1 className="h1">{t("proof.title")}</h1><Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note></div>;
-  if (read.status === "error") return <div className="narrow"><Offline onRetry={read.reload} /></div>;
+  if (read.status === "error") return <div className="narrow"><Offline error={read.error} onRetry={read.reload} /></div>;
   if (read.status !== "ready") return <Loading />;
   const page = newer ?? read.value;
   if (page === null) return <NotFound />;

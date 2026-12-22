@@ -183,3 +183,22 @@ export function refusedWith(error: unknown): SheetRefusal | null {
 }
 
 export const isPast = (moment: Moment | null, now: number): boolean => moment !== null && Date.parse(moment) <= now;
+
+/**
+ * Of packs that were paid for and that Offers no longer names, those it cannot have counted down: fewer classes were booked
+ * with a pack than theirs hold, the oldest used first. A made-up studio's are such, whose purchases are written down as
+ * history. They read as bought, with nothing said of what is left. Whose bookings can't be read is taken at Offers' word.
+ */
+export function uncounted(packs: readonly { id: string; for: string; classes: number; boughtAt: string }[], spent: ReadonlyMap<string, number>): Set<string> {
+  const out = new Set<string>();
+  const rest = new Map(spent);
+  for (const p of [...packs].sort((a, b) => a.boughtAt.localeCompare(b.boughtAt))) {
+    const left = rest.get(p.for) ?? Infinity;
+    if (left >= p.classes) rest.set(p.for, left - p.classes);
+    else {
+      out.add(p.id);
+      rest.set(p.for, 0);
+    }
+  }
+  return out;
+}

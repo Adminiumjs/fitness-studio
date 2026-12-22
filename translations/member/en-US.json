@@ -781,6 +781,8 @@
   "born.ask": "The studio needs your date of birth before you can go on. Tell them: {contact}",
   "born.whyChild": "We ask once: only an adult can add a child.",
   "state.owesSome": "You still have something to pay before you can book again",
+  "state.busy": "Too much was asked at once",
+  "state.busySub": "Nothing was booked or paid. Wait a minute, then try again.",
   "cancel.byStudio": "The studio will give you your money back.",
   "back.whichHint": "Its name, such as your pack or plan, or the number on your receipt.",
   "back.errContract": "Say which contract you mean.",

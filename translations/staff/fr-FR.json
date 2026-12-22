@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "Mieux vaut rien que des données périmées.",
   "err.said": "Adminium répond : {words}",
   "err.other": "Cela n'a pas marché. Rien n'a changé ; réessayez.",
+  "err.many": "Trop de demandes à la fois. Attendez une minute, puis réessayez.",
   "waits.title": "Pas encore dans cet Adminium",
   "waits.book": "Il faut un Adminium plus récent. D'ici là, réservez dans Adminium, sous Réservations.",
   "waits.list": "La liste n'avance pas encore seule : inscrivez vous-même la personne suivante.",

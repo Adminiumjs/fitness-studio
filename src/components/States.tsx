@@ -1,6 +1,7 @@
 /** The honest states, drawn once: what is the matter, until when, and what to do about it. Dates are set as figures. */
 import type { ReactNode } from "react";
 
+import { isBusy } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { IconName } from "./icons.ts";
 import { Btn, Icon, type Tone } from "./ui.tsx";
@@ -18,20 +19,22 @@ export function State({ tone, icon, title, children, action }: { tone: Tone; ico
   );
 }
 
-export const Offline = ({ onRetry }: { onRetry: () => void }) => {
+/** Nothing came back, and why as far as the page knows: the line, or a studio that asks for a minute. */
+export const Offline = ({ onRetry, error }: { onRetry: () => void; error: unknown }) => {
   const { t } = useI18n();
+  const busy = isBusy(error);
   return (
     <State
       tone="t-warn"
-      icon="wifi-off"
-      title={t("state.offline")}
+      icon={busy ? "hourglass" : "wifi-off"}
+      title={t(busy ? "state.busy" : "state.offline")}
       action={
         <Btn small icon="refresh-cw" onClick={onRetry}>
           {t("common.tryAgain")}
         </Btn>
       }
     >
-      {t("state.offlineSub")}
+      {t(busy ? "state.busySub" : "state.offlineSub")}
     </State>
   );
 };

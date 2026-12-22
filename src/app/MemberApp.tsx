@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, type ComponentType, type CSSProperties } fro
 
 import { Shell } from "../components/Shell.tsx";
 import { Loading, Offline } from "../components/States.tsx";
+import { isBusy } from "../data/port.ts";
 import type { House, MemberPort, Studio } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
@@ -63,10 +64,10 @@ export function MemberApp() {
       <FormatProvider zone={studio?.zone ?? "UTC"} currency={studio?.currency ?? "EUR"}>
         <MemberSkin view={view}>
           <Shell>
-            {offline ? (
+            {offline !== null ? (
               <>
-                <h1 className="vh">{t("state.offline")}</h1>
-                <Offline onRetry={() => void refresh()} />
+                <h1 className="vh">{t(isBusy(offline.error) ? "state.busy" : "state.offline")}</h1>
+                <Offline error={offline.error} onRetry={() => void refresh()} />
               </>
             ) : studio === null || house === null ? (
               <Loading />

@@ -27,7 +27,7 @@ export default function Prices({ port, studio, house }: MemberScreenProps) {
         <Nothing icon="gift" title={t("price.teen", { name: me.paidBy })}>{t("mine.teen", { name: me.paidBy })}</Nothing>
       </>
     );
-  if (read.status === "error") return <Offline onRetry={read.reload} />;
+  if (read.status === "error") return <Offline error={read.error} onRetry={read.reload} />;
   if (read.status !== "ready") return <Loading />;
   const prices: PriceList = read.value;
   const intro = prices.packs.filter((p) => p.intro);

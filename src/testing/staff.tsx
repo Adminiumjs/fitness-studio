@@ -15,7 +15,7 @@ export const wall = (moment: string): number => Date.parse(instantIn(moment.slic
 export async function openStaff(view: StaffView, as: string, options: Omit<SampleOptions, "now"> & { now?: string; rest?: string; place?: string | null; locale?: string } = {}): Promise<{ page: HTMLElement; port: StaffPort }> {
   const { now, rest, place, locale, ...more } = options;
   const port = sampleStaff(as, { ...more, ...(now === undefined ? {} : { now: wall(now) }) });
-  const places = more.offline === true || as.startsWith("kiosk") ? [] : await placesOf(port);
+  const places = (more.offline ?? false) !== false || as.startsWith("kiosk") ? [] : await placesOf(port);
   staff.set({ port, view, rest: rest ?? null, studio: "Hafenlicht Studio", places, place: place !== undefined ? place : places.length > 1 ? null : (places[0]?.id ?? null), toast: null, version: staff.get().version + 1 });
   return { page: await draw(<StaffApp />, locale), port };
 }

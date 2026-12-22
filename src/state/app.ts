@@ -33,12 +33,12 @@ export interface AppState {
   /** The token of a sign-in link the page was opened with, taken once. */
   link: string | null;
   theme: "light" | "dark";
-  /** The studio can't be reached: said in place of the screen. */
-  offline: boolean;
+  /** The studio gave no answer: said in place of the screen, by what went wrong. */
+  offline: { error: unknown } | null;
   toast: ReactNode | null;
 }
 
-export const EMPTY: Omit<AppState, "port"> = { view: "timetable", rest: null, after: null, sheet: null, studio: null, house: null, legal: {}, me: null, mine: { bookings: [], waiting: [] }, forId: null, place: null, link: null, theme: "light", offline: false, toast: null };
+export const EMPTY: Omit<AppState, "port"> = { view: "timetable", rest: null, after: null, sheet: null, studio: null, house: null, legal: {}, me: null, mine: { bookings: [], waiting: [] }, forId: null, place: null, link: null, theme: "light", offline: null, toast: null };
 export const app = createStore<AppState>({ port: null, ...EMPTY });
 export const useApp = <T,>(pick: (s: AppState) => T): T => useStore(app, pick);
 
@@ -84,9 +84,9 @@ export async function refresh(): Promise<void> {
     const shown = known(place) ? place : known(me?.homeLocationId ?? null) ? me!.homeLocationId : (house.locations[0]?.id ?? null);
     // Somebody new is at home where their timetable opens; under Account they choose another.
     const home = me !== null && me.homeLocationId === null && shown !== null && (await port.keepHome(shown).then(() => true, () => false)) ? { ...me, homeLocationId: shown } : me;
-    app.set({ studio, house, me: home, legal, mine, place: shown, forId: me?.children.some((c) => c.id === forId) === true ? forId : null, offline: false });
-  } catch {
-    app.set({ offline: true });
+    app.set({ studio, house, me: home, legal, mine, place: shown, forId: me?.children.some((c) => c.id === forId) === true ? forId : null, offline: null });
+  } catch (error) {
+    app.set({ offline: { error } });
   }
 }
 /** One's own rows and standing again, after something changed. */
@@ -96,8 +96,8 @@ export async function refreshMine(): Promise<void> {
   try {
     const me = await port.me();
     app.set({ me, mine: await readMine(port, me) });
-  } catch {
-    app.set({ offline: true });
+  } catch (error) {
+    app.set({ offline: { error } });
   }
 }
 

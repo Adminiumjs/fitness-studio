@@ -45,7 +45,7 @@ export function PauseSheet({ port, studio, membership: m, onClose, onDone }: { p
     }
   };
   const title = t("pause.title", { plan: m.plan });
-  if (a === null) return <Sheet title={title} onClose={onClose}>{read.status === "error" ? <Offline onRetry={read.reload} /> : <Loading />}</Sheet>;
+  if (a === null) return <Sheet title={title} onClose={onClose}>{read.status === "error" ? <Offline error={read.error} onRetry={read.reload} /> : <Loading />}</Sheet>;
   if (a.left === 0) return <Sheet title={title} onClose={onClose}><Nothing icon="circle-pause" title={t("pause.usedUp")}>{t("pause.usedUpSub", { n: a.perYear })}</Nothing></Sheet>;
   return (
     <Sheet

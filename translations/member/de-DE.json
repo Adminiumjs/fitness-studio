@@ -781,6 +781,8 @@
   "born.ask": "Das Studio braucht zuerst dein Geburtsdatum. Teil es mit: {contact}",
   "born.whyChild": "Wir fragen einmal: Nur Erwachsene können ein Kind hinzufügen.",
   "state.owesSome": "Du musst noch etwas bezahlen, bevor du wieder buchen kannst",
+  "state.busy": "Zu viele Anfragen auf einmal",
+  "state.busySub": "Es wurde nichts gebucht oder bezahlt. Warte eine Minute und versuch es dann noch einmal.",
   "cancel.byStudio": "Das Studio gibt dir dein Geld zurück.",
   "back.whichHint": "Der Name, zum Beispiel deiner Kurskarte oder deines Tarifs, oder die Nummer auf deinem Beleg.",
   "back.errContract": "Gib an, welchen Vertrag du meinst.",

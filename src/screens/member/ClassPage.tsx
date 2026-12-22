@@ -76,7 +76,7 @@ export default function ClassPage({ port, studio, house, rest }: MemberScreenPro
         <Card>
           <h2 className="h3">{t("type.next")}</h2>
           {places.length === 1 && house.locations.length > 1 ? <p className="tiny">{t("type.onlyAt", { name: places[0]!.name })}</p> : null}
-          {read.status === "error" ? <Offline onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : all.length === 0 ? <Nothing title={t("type.none")}>{t("type.noneSub")}</Nothing> : (
+          {read.status === "error" ? <Offline error={read.error} onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : all.length === 0 ? <Nothing title={t("type.none")}>{t("type.noneSub")}</Nothing> : (
             <ul>
               {all.slice(0, NEXT).map((s) => (
                 <li key={s.id} className="next-row">

@@ -781,6 +781,8 @@
   "born.ask": "Le studio a d'abord besoin de votre date de naissance. Indiquez-la à : {contact}",
   "born.whyChild": "Nous le demandons une fois : seul un adulte peut ajouter un enfant.",
   "state.owesSome": "Il reste un paiement avant de pouvoir réserver",
+  "state.busy": "Trop de demandes à la fois",
+  "state.busySub": "Rien n'a été réservé ni payé. Attendez une minute, puis réessayez.",
   "cancel.byStudio": "Le studio vous rembourse.",
   "back.whichHint": "Son nom, par exemple votre carte ou votre abonnement, ou le numéro de votre reçu.",
   "back.errContract": "Indiquez de quel contrat il s’agit.",

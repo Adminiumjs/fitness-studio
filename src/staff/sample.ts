@@ -62,7 +62,7 @@ export interface SampleOptions {
   without?: readonly StaffDoorId[];
   secondFactorNeeded?: boolean;
   /** Every read fails, as when Adminium can't be reached. */
-  offline?: boolean;
+  offline?: boolean | "busy";
   /** Changes to the rows before anybody reads them. */
   prepare?: (tables: Map<string, Row[]>) => void;
 }
@@ -101,6 +101,7 @@ export function sampleStaff(as = "katrin", options: SampleOptions = {}): StaffPo
     return readable === undefined ? { ...row } : Object.fromEntries(Object.entries(row).filter(([k]) => k === "id" || readable.includes(k)));
   };
   const need = (table: string, action: TableAction): Row[] => {
+    if (options.offline === "busy") throw Object.assign(new Error("Too many requests"), { status: 429 });
     if (options.offline === true) throw new TypeError("Failed to fetch");
     if (!can(table, action)) throw new SaveRefused("FORBIDDEN", { table, action });
     return keep.list(table);

@@ -781,6 +781,8 @@
   "born.ask": "Studiet skal først kende din fødselsdato. Skriv til: {contact}",
   "born.whyChild": "Vi spørger én gang: Kun en voksen kan tilføje et barn.",
   "state.owesSome": "Der mangler en betaling, før du kan booke igen",
+  "state.busy": "For mange forespørgsler på én gang",
+  "state.busySub": "Intet er booket eller betalt. Vent et minut, og prøv igen.",
   "cancel.byStudio": "Studiet giver dig pengene tilbage.",
   "back.whichHint": "Navnet på dit klippekort eller medlemskab, eller nummeret på din kvittering.",
   "back.errContract": "Skriv, hvilken aftale det gælder.",

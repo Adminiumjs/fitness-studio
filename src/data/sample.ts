@@ -5,8 +5,14 @@
  * `studio.json`, and what Adminium would work out on them is worked out from the manifest's own rules (`worked.ts`).
  * `buildSample()` is pure: the committed bundle is compared with a fresh build byte for byte.
  *
- * TIME. The studio is drawn on Thursday 15 October 2026 at 15:40. Every date is written as days from that Thursday, counted
- * from the bundle's week anchor, so a sample added on any day keeps each date's weekday. Birth dates are written as dates.
+ * TIME. The studio is drawn on Thursday 15 October 2026 at 15:40. Every date is written as days from the Sunday after it, the
+ * bundle's week anchor, so a sample added on any day keeps each date's weekday, and that Thursday is the last one before the
+ * day it is added on, or that day itself. Birth dates are written as dates.
+ *
+ * WHAT HAS NOT HAPPENED YET. From that Thursday on (`sample-week.ts` goes to the Sunday after next) a row says when it came
+ * about and when it was over (`Phase`): a class is planned, taught, then settled; a booking is left out before it was made,
+ * and has come once the class has begun. So on whatever day and at whatever hour the sample is added, nothing in it lies
+ * ahead that says it has been, and the classes since have run.
  *
  * LEFT OUT, because no sample may hold them: the request for a serious reason and its proof, health answers. And the packs
  * themselves: Offers keeps them, so the orders that bought them are here and a booking says it was paid by one.
@@ -16,6 +22,7 @@
 import { TABLES } from "../manifest/tables.ts";
 import { EXTRA } from "./sample-extra.ts";
 import data from "./studio.json" with { type: "json" };
+import { RENEWALS, WEEK_AFTER } from "./sample-week.ts";
 import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
 export const SAMPLE_FORMAT = "adminium.sample/1";
@@ -24,17 +31,23 @@ export const SAMPLE_FILE = "seeds/fitness-studio.sample.json";
 export const SAMPLE_MOMENT = Date.UTC(2026, 9, 15, 13, 40);
 export const SAMPLE_ZONE = "Europe/Berlin";
 const TODAY = "2026-10-15";
+/** The moment the studio is drawn at, on its own clock. */
+const DRAWN_AT = `${TODAY} 15:40`;
+/** The Sunday every date is counted from. */
+const ANCHOR = "2026-10-18";
 const A_YEAR_BACK = "2025-10-20 10:00";
 
 type Value = Cell | Record<string, unknown>;
 export type SampleRow = Record<string, Value>;
 export interface SampleTable { ref: string; rows: SampleRow[] }
-export interface SampleBundle { format: typeof SAMPLE_FORMAT; app: "fitness"; weekAnchor: "thu"; assets: Record<string, never>; tables: SampleTable[] }
+export interface SampleBundle { format: typeof SAMPLE_FORMAT; app: "fitness"; weekAnchor: "sun"; assets: Record<string, never>; tables: SampleTable[] }
 
 /** A row as the file has it: a field that does not hold is left out of it. The tests hold what is built from it. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = Record<string, any>;
-const list = (name: string) => (data as unknown as Record<string, Loose[]>)[name]!;
+const DRAWN = data as unknown as Record<string, Loose[]>;
+const MADE = WEEK_AFTER as unknown as Record<string, Loose[] | undefined>;
+const list = (name: string) => [...DRAWN[name]!, ...(MADE[name] ?? [])];
 
 // ── people who work there ───────────────────────────────────────────────────
 
@@ -57,20 +70,33 @@ const addMonths = (date: string, n: number) => {
   const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
   return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
 };
+const moment = (at: string, minutes: number) => new Date(Date.parse(`${at.replace(" ", "T")}:00Z`) + minutes * 60_000).toISOString().slice(0, 16).replace("T", " ");
 /** Hours on the wall clock, which is what a studio's rule means by "48 hours after". */
 const plusHours = (moment: string, hours: number) => new Date(Date.parse(`${moment.replace(" ", "T")}:00Z`) + hours * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
 const kebab = (text: string) => fold(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const place = (id: string) => link(`location:${id}`);
 const person = (id: string) => link(`person:${id}`);
 
-function build(): Rows {
+type Columns = Record<string, Cell | undefined>;
+/** Two moments of a row, on the studio's clock: what it says before the first and from the second on, where that differs. */
+interface Phase { from: string; to: string; before?: "skip" | Columns; after?: Columns }
+type When = "before" | "during" | "after";
+interface Built { rows: Rows; phases: Map<Row, Phase> }
+const recent = (moment: string | undefined): moment is string => moment !== undefined && moment >= TODAY;
+
+function build(): Built {
   const rows: Rows = new Map();
-  const add = (table: string, row: Record<string, Cell | undefined>, label?: string) => {
+  const phases: Built["phases"] = new Map();
+  const add = (table: string, row: Columns, label?: string, phase?: Phase) => {
     const kept: Row = {};
     if (label !== undefined) kept["@label"] = label;
     for (const [k, v] of Object.entries(row)) if (v !== undefined && v !== null) kept[k] = v;
     if (!rows.has(table)) rows.set(table, []);
     rows.get(table)!.push(kept);
+    // What came about on that Thursday or since is not there before it did.
+    const made = typeof kept["created_at"] === "string" ? kept["created_at"] : undefined;
+    const when = phase ?? (recent(made) ? { from: made, to: made, before: "skip" as const } : undefined);
+    if (when !== undefined) phases.set(kept, when);
   };
   const studio = data.studio;
 
@@ -166,16 +192,22 @@ function build(): Rows {
   for (const s of list("sessions")) {
     const changed = (s["changed"] ?? []) as string[];
     const settled = s["state"] === "settled";
+    const ends = `${String(s["date"])} ${String(s["end"])}`;
+    const settles = plusHours(ends, studio.payoutSettleHours);
+    // A class runs, is taught, and is settled once corrections end.
+    const moves = s["state"] !== "cancelled" && settles >= TODAY && s["date"] <= "2026-10-22";
+    // One of that morning is still to be marked as taught when the studio is drawn, and is marked soon after.
+    const marked = s["state"] === "planned" && ends < DRAWN_AT ? `${TODAY} 16:00` : ends;
     add("sessions", {
       created_at: `${addDays(s["date"], -28)} 03:00`, slot_id: s["slot"] !== undefined && slotIds.has(s["slot"]) ? link(`slot:${s["slot"]}`) : undefined, slot_on: s["slot"] === undefined ? undefined : s["date"],
       class_type_id: link(`type:${s["classType"]}`), age_from: agesOf.get(String(s["classType"]))?.[0], age_to: agesOf.get(String(s["classType"]))?.[1], room_id: link(`room:${s["room"]}`), instructor_id: link(`instructor:${s["instructor"]}`), usual_instructor_id: s["originalInstructor"] === undefined ? undefined : link(`instructor:${s["originalInstructor"]}`),
       starts_at: `${s["date"]} ${s["start"]}`, ends_at: `${s["date"]} ${s["end"]}`, places: s["places"], online_places: s["onlineCap"] ?? 0, opens_at: s["opensAt"], members_open_at: s["membersOpenAt"],
       cancel_until: s["cancelUntil"], list_cutoff_at: s["listCutoff"], list_on: s["listCutoff"] !== undefined, fee_applies: 1, fee_amount: fee,
       time_by_hand: changed.includes("time"), room_by_hand: changed.includes("room"), places_by_hand: changed.includes("places"), change_note: s["changedWhy"],
-      state: s["state"], taught_at: settled || s["state"] === "taught" ? `${s["date"]} ${s["end"]}` : undefined, settles_at: plusHours(`${s["date"]} ${s["end"]}`, studio.payoutSettleHours),
+      state: moves ? "taught" : s["state"], taught_at: moves ? marked : settled ? ends : undefined, settles_at: settles,
       cancelled_at: s["cancelledAt"], cancelled_by: staffName(s["cancelledBy"]), currency: "EUR",
       heads_counted: s["heads"],
-    }, `session:${s["id"]}`);
+    }, `session:${s["id"]}`, moves ? { from: marked, to: settles, before: { state: "planned", taught_at: null, heads_counted: null }, after: { state: "settled" } } : undefined);
   }
   for (const r of list("refusals")) add("slot_refusals", { created_at: r["at"], slot_id: link(`slot:${r["slot"]}`), slot_on: r["date"], reason: "instructor", detail: r["reason"] });
 
@@ -201,20 +233,21 @@ function build(): Rows {
   });
 
   // ── memberships ──
-  const MONEY = data.money as unknown as { id: string; at: string; kind: string; product: string; ref?: string; payer: string; provider?: string; way?: string; location: string; gross: number; fee?: number; joining?: number; receipt?: string; by?: string; returned?: true }[];
+  const MONEY = list("money") as { id: string; at: string; kind: string; product: string; ref?: string; payer: string; provider?: string; way?: string; location: string; gross: number; fee?: number; joining?: number; receipt?: string; by?: string; returned?: true }[];
   const members = list("memberships");
   const memberIds = new Set(members.map((m) => m["id"]));
   for (const m of members) {
     // A sample's dates reach a year back: whoever joined earlier joined then.
     const since = m["since"] < A_YEAR_BACK ? A_YEAR_BACK : m["since"];
     const status = m["state"] === "active" && m["endsOn"] !== undefined ? "ending" : m["state"];
+    const renewal = RENEWALS.get(m["id"]);
     add("memberships", {
       person_id: person(m["member"]), payer_id: m["payer"] === m["member"] ? undefined : person(m["payer"]), email: list("people").find((p) => p["id"] === m["payer"])!["email"], plan_id: link(`plan:${m["plan"]}`),
       status, paid_through: m["paidThrough"] ?? (m["endsOn"] as string | undefined) ?? (status === "past_due" ? "2026-10-01" : undefined), renews_at: status === "active" && m["paidThrough"] !== undefined ? `${addDays(m["paidThrough"], 1)} 04:10` : undefined,
       // Without a start of its own Adminium counts the minimum term from the day the sample was added.
       starts_at: EXTRA.starts[m["id"]] === undefined ? since : `${EXTRA.starts[m["id"]]!} 01:00`, ended_at: status === "ended" ? `${String(m["endsOn"] ?? day(since))} 23:59` : undefined,
       way: "provider", early_start: m["earlyStart"] ?? false, terms_accepted_at: since, joined_at: since, location_id: place(m["location"]), channel: "online",
-    }, `member:${m["id"]}`);
+    }, `member:${m["id"]}`, renewal === undefined ? undefined : { from: renewal.at, to: renewal.at, after: { paid_through: renewal.through, renews_at: `${addDays(renewal.through, 1)} 04:10` } });
     const pause = m["pause"] as { from: string; until: string; askedAt: string; fee: number } | undefined;
     if (pause !== undefined) add("pauses", { created_at: pause.askedAt, membership_id: link(`member:${m["id"]}`), from_on: pause.from, until_on: pause.until, asked_by: "member", fee: euros(pause.fee), state: "running" }, `pause:${m["id"]}`);
   }
@@ -270,25 +303,53 @@ function build(): Rows {
     const inBy = checkIns.get(b["id"]);
     const letIn = STAFF.find((one) => one.id === inBy?.["by"]);
     const held = memberIds.has(b["holdingRef"] ?? "") ? link(`member:${b["holdingRef"]}`) : undefined;
+    const starts = `${String(s["date"])} ${String(s["start"])}`;
+    const came = (minutes: number, by: string | undefined, name: string | undefined, device: string | undefined): Columns => ({ came_by: by, came_at: moment(starts, -minutes), device_id: device === undefined ? undefined : link(`device:${device}`), let_in_by: name });
+    const tablet = list("devices").find((one) => one["location"] === list("rooms").find((r) => r["id"] === s["room"])!["location"])!;
+    const there: Columns = inBy === undefined
+      ? came(4 + (Number(String(b["id"]).slice(1)) % 9), "kiosk", staffName(tablet["user"]) ?? undefined, tablet["id"])
+      : { came_by: letIn?.role, came_at: inBy["at"], device_id: inBy["device"] === undefined ? undefined : link(`device:${String(inBy["device"])}`), let_in_by: letIn?.name };
+    // From that Thursday on: booked until the class begins, and then somebody who came, or was missed.
+    const live = String(s["date"]) >= TODAY && s["date"] <= "2026-10-22" && ["booked", "attended", "no_show"].includes(state);
+    const missed = state === "no_show";
+    const phase: Phase | undefined = live
+      ? { from: b["madeAt"], to: starts, ...(recent(b["madeAt"]) ? { before: "skip" as const } : {}), after: missed ? { state } : { state: "attended", ...there } }
+      : recent(b["cancelledAt"])
+        ? { from: b["cancelledAt"], to: b["cancelledAt"], before: recent(b["madeAt"]) ? "skip" : { state: "booked", ended_at: null } }
+        : undefined;
     add("bookings", {
       created_at: b["madeAt"], session_id: link(`session:${b["session"]}`), person_id: person(b["person"]), booked_by_id: person(PEOPLE_IDS.has(b["madeBy"]) ? b["madeBy"] : b["holder"]), payer_id: person(b["holder"]), way, membership_id: way === "membership" ? held : undefined,
-      spot_id: b["spot"] === undefined ? undefined : link(`spot:${b["spot"]}`), state, channel: b["channel"], made_by: b["channel"] === "desk" ? staffName(b["madeBy"]) : undefined, booked_at: b["madeAt"], ended_at: b["cancelledAt"],
+      spot_id: b["spot"] === undefined ? undefined : link(`spot:${b["spot"]}`), state: live ? "booked" : state, channel: b["channel"], made_by: b["channel"] === "desk" ? staffName(b["madeBy"]) : undefined, booked_at: b["madeAt"], ended_at: b["cancelledAt"],
       promoted: b["promoted"] ?? false, promoted_free_until: b["promoted"] === true ? plusHours(`${s["date"]} ${s["start"]}`, -studio.promotedFreeCancelMinutesBefore / 60) : undefined, refilled: b["refilled"] ?? false, excused: b["excused"] ?? false,
-      came_by: letIn === undefined ? undefined : letIn.role, came_at: inBy?.["at"], device_id: inBy?.["device"] === undefined ? undefined : link(`device:${inBy["device"]}`), let_in_by: letIn?.name,
+      ...(state === "attended" && !live ? there : {}),
       proved: true, line_discount: way === "pack" ? listPrice : undefined, discount: way === "pack" ? listPrice : undefined,
-    }, `booking:${b["id"]}`);
+    }, `booking:${b["id"]}`, phase);
     const paid = MONEY.find((m) => m.id === b["payment"]);
     if (paid !== undefined) pending.push(() => payment(paid, { booking_id: link(`booking:${b["id"]}`) }));
   }
   const LIST_STATES: Record<string, string> = { waiting: "waiting", offered: "offered", lapsed: "waiting", booked: "booked", closed: "closed" };
   // Nobody waits for a class that has been.
   const over = (session: unknown) => list("sessions").some((s) => s["id"] === session && String(s["date"]) < "2026-10-15");
-  for (const w of list("waitingList"))
-    add("waiting_list", { session_id: link(`session:${w["session"]}`), person_id: person(w["person"]), joined_at: w["joinedAt"], state: over(w["session"]) ? (w["state"] === "booked" ? "booked" : "closed") : LIST_STATES[w["state"]], offered_at: w["offeredAt"], offer_until: w["offerUntil"], lapsed_at: w["state"] === "lapsed" ? w["offerUntil"] : undefined, booking_id: w["booking"] === undefined ? undefined : link(`booking:${w["booking"]}`), why: w["why"] });
+  for (const w of list("waitingList")) {
+    const s = sessions.get(w["session"])!;
+    const starts = `${String(s["date"])} ${String(s["start"])}`;
+    const open = !over(w["session"]) && ["waiting", "offered"].includes(w["state"]);
+    // An offer stands until it lapses; a place on the list until the class begins.
+    const phase: Phase | undefined = !open ? undefined
+      : w["state"] === "offered" ? { from: w["offeredAt"], to: w["offerUntil"], before: { state: "waiting", offered_at: null, offer_until: null }, after: { state: "closed", lapsed_at: w["offerUntil"] } }
+      : { from: w["joinedAt"], to: starts, ...(recent(w["joinedAt"]) ? { before: "skip" as const } : {}), after: { state: "closed" } };
+    add("waiting_list", { session_id: link(`session:${w["session"]}`), person_id: person(w["person"]), joined_at: w["joinedAt"], state: over(w["session"]) ? (w["state"] === "booked" ? "booked" : "closed") : LIST_STATES[w["state"]], offered_at: w["offeredAt"], offer_until: w["offerUntil"], lapsed_at: w["state"] === "lapsed" ? w["offerUntil"] : undefined, booking_id: w["booking"] === undefined ? undefined : link(`booking:${w["booking"]}`), why: w["why"] }, undefined, phase);
+  }
   for (const s of list("strikes")) add("strikes", { created_at: s["at"], booking_id: link(`booking:${s["booking"]}`), person_id: person(s["person"]), kind: s["kind"] === "late_cancel" ? "late_cancelled" : "no_show" });
   const FEE_STATES: Record<string, string> = { paid: "paid", unpaid: "unpaid", waived: "waived", in_waive_window: "waiting" };
   for (const f of list("fees")) {
-    add("fees", { created_at: plusHours(f["waiveUntil"], -studio.fee.sendAfterHours), booking_id: link(`booking:${f["booking"]}`), payer_id: person(f["person"]), amount: euros(f["amount"]), waive_until: f["waiveUntil"], words_version: f["wordsVersion"], state: FEE_STATES[f["state"]], asked_at: f["sentAt"], paid_at: f["paidAt"], waived_at: f["waivedAt"], waived_by: staffName(f["waivedBy"]) }, `fee:${f["id"]}`);
+    const asked = String(f["madeAt"] ?? plusHours(f["waiveUntil"], -studio.fee.sendAfterHours));
+    // Once it can't be waived any more it is asked for; the ones of the days since were waived.
+    const phase: Phase | undefined = f["state"] !== "in_waive_window" ? undefined : {
+      from: asked, to: f["waiveUntil"], ...(recent(asked) ? { before: "skip" as const } : {}),
+      after: f["letGoBy"] === undefined ? { state: "unpaid", asked_at: f["waiveUntil"] } : { state: "waived", waived_at: plusHours(f["waiveUntil"], -1), waived_by: staffName(f["letGoBy"]) },
+    };
+    add("fees", { created_at: asked, booking_id: link(`booking:${f["booking"]}`), payer_id: person(f["person"]), amount: euros(f["amount"]), waive_until: f["waiveUntil"], words_version: f["wordsVersion"], state: FEE_STATES[f["state"]], asked_at: f["sentAt"], paid_at: f["paidAt"], waived_at: f["waivedAt"], waived_by: staffName(f["waivedBy"]) }, `fee:${f["id"]}`, phase);
     const paid = MONEY.find((m) => m.id === f["payment"]);
     if (paid !== undefined) pending.push(() => payment(paid, { fee_id: link(`fee:${f["id"]}`) }));
   }
@@ -303,52 +364,114 @@ function build(): Rows {
     const buyer = list("people").find((p) => p["id"] === w["person"])!;
     add("withdrawals", { created_at: w["received"], order_id: link(`order:${w["what"]}`), received_at: w["received"], refund_by: plusHours(w["received"], 336), kept: euros(MONEY.find((m) => m.ref === w["what"] && m.kind === "sale")!.gross - Number(w["refund"])), refund: euros(w["refund"]), name: buyer["name"], email: buyer["email"], language: "en-US", refunded_at: w["refundedAt"], state: "refunded" });
   }
-  return rows;
+  return { rows, phases };
 }
 
-/** The worked-out rows, before they are written as directives: what the tests and the contract read. */
-export function sampleRows(): Rows {
-  const rows = build();
-  workOut(TABLES, rows);
-  return rows;
+const phaseAt = (phase: Phase, moment: string): When => (moment < phase.from ? "before" : moment < phase.to ? "during" : "after");
+/** A row as it is in one of its three phases. */
+function put(row: Row, phase: Phase | undefined, when: When): void {
+  const columns = when === "during" ? undefined : phase?.[when];
+  if (columns === undefined || columns === "skip") return;
+  for (const [k, v] of Object.entries(columns)) {
+    if (v === null || v === undefined) delete row[k];
+    else row[k] = v;
+  }
+}
+
+/** The worked-out rows as they are at a moment of the drawn calendar, before they are written as directives: what the tests and the contract read. */
+export function sampleRows(moment: string = DRAWN_AT): Rows {
+  const { rows, phases } = build();
+  const out: Rows = new Map();
+  const left = new Set<string>();
+  for (const [table, all] of rows) {
+    out.set(table, all.filter((row) => {
+      const phase = phases.get(row);
+      const when = phase === undefined ? "during" : phaseAt(phase, moment);
+      put(row, phase, when);
+      const gone = (when === "before" && phase?.before === "skip") || Object.values(row).some((cell) => left.has(linked(cell) ?? ""));
+      if (gone && row["@label"] !== undefined) left.add(row["@label"]);
+      return !gone;
+    }));
+  }
+  workOut(TABLES, out);
+  return out;
+}
+/** Every row, none left out, each table's in one phase: what each phase of a row says is read from these. */
+function world(rest: When, others: Record<string, When> = {}): Built {
+  const built = build();
+  for (const [table, all] of built.rows) for (const row of all) put(row, built.phases.get(row), others[table] ?? rest);
+  workOut(TABLES, built.rows);
+  return built;
 }
 
 /** Columns whose dates are real ones: a birthday is not "so many days ago". */
 const PLAIN_DATES = new Set(["people.born_on"]);
-const daysFrom = (date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${TODAY}T00:00:00Z`)) / 86_400_000);
+const daysFrom = (date: string) => Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${ANCHOR}T00:00:00Z`)) / 86_400_000);
+const momentOf = (moment: string) => ({ "@day": daysFrom(day(moment)), "@week": true, "@time": moment.slice(11, 16) });
 /** What Adminium hands out itself, whatever the sample says. */
 const HANDED_OUT = ["code", "sequence", "format", "secondFactor"];
 
 export function buildSample(): SampleBundle {
-  const rows = sampleRows();
+  const { rows, phases } = world("during");
+  const [earlier, later] = [world("before").rows, world("after").rows];
+  // A class that is taught has the people who came, one still planned the people who booked; a flat fee follows a class that is over.
+  const planned = world("during", { sessions: "before" }).rows;
+  const over = world("during", { bookings: "after" }).rows;
   const tables: SampleTable[] = [];
-  const order = [...rows.keys()];
-  for (const ref of order) {
+  for (const [ref, all] of rows) {
     const table = TABLES.find((t) => t.ref === ref);
     if (table === undefined) throw new Error(`"${ref}" is not a table of the app`);
     const columns = new Map(table.columns.map((c) => [c.ref, c]));
+    const columnOf = (key: string) => {
+      const column = columns.get(key);
+      if (column === undefined) throw new Error(`${ref} has no column "${key}"`);
+      return column;
+    };
+    const handedOut = (key: string) => HANDED_OUT.some((rule) => columnOf(key).rules?.[rule] !== undefined);
+    const written = (key: string, cell: Cell): Value => {
+      const column = columnOf(key);
+      const to = linked(cell);
+      if (to !== null) return { "@ref": to };
+      if (typeof cell === "string" && cell.startsWith("@") && STAFF_KEYS.has(cell.slice(1))) return { "@person": cell.slice(1) };
+      // A tablet is on: seen some minutes ago, whenever that is.
+      if (ref === "devices" && key === "last_seen_at") return { "@ago": `PT${String((Date.parse(`${DRAWN_AT.replace(" ", "T")}:00Z`) - Date.parse(`${String(cell).replace(" ", "T")}:00Z`)) / 60_000)}M` };
+      if (column.type === "timestamptz") return momentOf(cell as string);
+      if (column.type === "date" && !PLAIN_DATES.has(`${ref}.${key}`)) return { "@day": daysFrom(cell as string), "@week": true };
+      return cell;
+    };
+    /** What a phase says otherwise than the row does: the totals are Adminium's to add up, from the rows that are there. */
+    const branch = (base: Row, other: Row): Record<string, Value> => {
+      const out: Record<string, Value> = {};
+      for (const key of new Set([...Object.keys(base), ...Object.keys(other)])) {
+        if (key === "@label" || handedOut(key) || columnOf(key).rules?.["rollup"] !== undefined) continue;
+        const [was, is] = [base[key] ?? null, other[key] ?? null];
+        if (was !== is) out[key] = is === null ? null : written(key, is);
+      }
+      return out;
+    };
+    const bases = ref === "sessions" || ref === "fees" ? over.get(ref)! : all;
     tables.push({
       ref,
-      rows: rows.get(ref)!.map((row) => {
+      rows: all.map((one, i) => {
+        const row = bases[i]!;
+        const phase = phases.get(one);
         const out: SampleRow = {};
         for (const [key, cell] of Object.entries(row)) {
           if (key === "@label") { out[key] = cell; continue; }
-          const column = columns.get(key);
-          if (column === undefined) throw new Error(`${ref} has no column "${key}"`);
-          if (cell === null || HANDED_OUT.some((rule) => column.rules?.[rule] !== undefined)) continue;
+          const column = columnOf(key);
+          if (cell === null || handedOut(key)) continue;
           // What the column holds by itself is left out, but for a yes or no: Adminium settles a row on what it was given,
           // and a rule that asks whether a box is unticked would find it empty.
           if (cell === column.default && column.type !== "bool" && column.rules?.["formula"] === undefined && column.rules?.["rollup"] === undefined) continue;
-          const to = linked(cell);
-          if (to !== null) out[key] = { "@ref": to };
-          else if (typeof cell === "string" && cell.startsWith("@") && STAFF_KEYS.has(cell.slice(1))) out[key] = { "@person": cell.slice(1) };
-          else if (column.type === "timestamptz") out[key] = { "@day": daysFrom(day(cell as string)), "@week": true, "@time": (cell as string).slice(11, 16) };
-          else if (column.type === "date" && !PLAIN_DATES.has(`${ref}.${key}`)) out[key] = { "@day": daysFrom(cell as string), "@week": true };
-          else out[key] = cell;
+          out[key] = written(key, cell);
         }
+        if (phase === undefined) return out;
+        const before = phase.before === "skip" ? { "@skip": true } : branch(row, (ref === "sessions" ? planned : earlier).get(ref)![i]!);
+        const after = branch(row, later.get(ref)![i]!);
+        out["@byStay"] = { from: momentOf(phase.from), to: momentOf(phase.to), ...(Object.keys(before).length > 0 ? { before } : {}), ...(Object.keys(after).length > 0 ? { after } : {}) };
         return out;
       }),
     });
   }
-  return { format: SAMPLE_FORMAT, app: "fitness", weekAnchor: "thu", assets: {}, tables };
+  return { format: SAMPLE_FORMAT, app: "fitness", weekAnchor: "sun", assets: {}, tables };
 }

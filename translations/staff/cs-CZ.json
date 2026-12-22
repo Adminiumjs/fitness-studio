@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "Raději nic než něco zastaralého.",
   "err.said": "Adminium říká: {words}",
   "err.other": "Nepovedlo se to. Nic se nezměnilo; zkuste to znovu.",
+  "err.many": "Příliš mnoho požadavků najednou. Počkejte minutu a zkuste to znovu.",
   "waits.title": "V tomto Adminiu zatím není",
   "waits.book": "Je potřeba novější Adminium. Do té doby rezervujte v Adminiu v Rezervacích.",
   "waits.list": "Listina se zatím neposouvá sama: až se místo uvolní, zapište dalšího sami.",

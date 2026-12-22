@@ -47,7 +47,7 @@ export default function Claim({ port, studio, house, rest }: MemberScreenProps) 
   );
   if (me === null) return <SignInFirst title={t("claim.title")} view="claim" rest={rest} />;
   if (read.status === "waiting") return page(<Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>);
-  if (read.status === "error") return page(<Offline onRetry={read.reload} />);
+  if (read.status === "error") return page(<Offline error={read.error} onRetry={read.reload} />);
   if (read.status !== "ready") return <Loading />;
   const [offer, session, isIn] = read.value ?? [null, null, false];
   const mine = <Btn onClick={() => go("classes")}>{t("book.toMine")}</Btn>;

@@ -48,7 +48,7 @@ export function FeedSheet({ port, onClose }: { port: MemberPort; onClose: () => 
       }
     >
       <p className="sub">{t("feed.sub")}</p>
-      {link === null ? read.status === "error" ? <Offline onRetry={read.reload} /> : <Loading /> : <TextField label={t("feed.link")} className="m" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} />}
+      {link === null ? read.status === "error" ? <Offline error={read.error} onRetry={read.reload} /> : <Loading /> : <TextField label={t("feed.link")} className="m" dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} />}
       <Note tone="t-warn" icon="triangle-alert">{t("feed.warn")}</Note>
       <p role="status" className="tiny">{said}</p>
     </Sheet>

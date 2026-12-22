@@ -83,16 +83,19 @@ interface Band { table: string; min: string; value: string; scope?: { column: st
 export function workOut(tables: Table[], rows: Rows): void {
   const byLabel = new Map<string, Row>();
   for (const list of rows.values()) for (const row of list) if (row["@label"] !== undefined) byLabel.set(row["@label"], row);
-  const typed = new Set<string>();
+  /** The columns each row says itself. */
+  const typed = new Map<Row, Set<string>>();
   const defaults = (column: Column): Cell | undefined => (column.default === "now" ? undefined : column.default);
   for (const table of tables) {
-    for (const [i, row] of (rows.get(table.ref) ?? []).entries()) {
+    for (const row of rows.get(table.ref) ?? []) {
+      typed.set(row, new Set(Object.keys(row)));
       for (const column of table.columns) {
-        if (row[column.ref] !== undefined) typed.add(`${table.ref}/${String(i)}/${column.ref}`);
-        else if (column.rules?.["formula"] === undefined && column.rules?.["copy"] === undefined && defaults(column) !== undefined) row[column.ref] = defaults(column)!;
+        if (row[column.ref] !== undefined) continue;
+        if (column.rules?.["formula"] === undefined && column.rules?.["copy"] === undefined && defaults(column) !== undefined) row[column.ref] = defaults(column)!;
       }
     }
   }
+  const ruled = new Map(tables.map((t) => [t.ref, t.columns.filter((c) => ["copy", "rollup", "linkBy", "band", "formula"].some((rule) => c.rules?.[rule] !== undefined))]));
   for (let pass = 0; pass < 12; pass += 1) {
     let moved = false;
     const set = (row: Row, column: string, next: Cell) => {
@@ -100,11 +103,27 @@ export function workOut(tables: Table[], rows: Rows): void {
       row[column] = next;
       moved = true;
     };
+    /** The rows of a table by the row they point at, looked up once a pass. */
+    const byParent = new Map<string, Map<string, Row[]>>();
+    const childrenOf = (from: string, via: string, label: string | undefined): Row[] => {
+      if (label === undefined) return [];
+      const key = `${from}/${via}`;
+      let index = byParent.get(key);
+      if (index === undefined) {
+        index = new Map();
+        for (const child of rows.get(from) ?? []) {
+          const to = linked(child[via]);
+          if (to !== null) index.set(to, [...(index.get(to) ?? []), child]);
+        }
+        byParent.set(key, index);
+      }
+      return index.get(label) ?? [];
+    };
     for (const table of tables) {
-      for (const [i, row] of (rows.get(table.ref) ?? []).entries()) {
-        for (const column of table.columns) {
+      for (const row of rows.get(table.ref) ?? []) {
+        for (const column of ruled.get(table.ref)!) {
           const rules = column.rules ?? {};
-          const said = typed.has(`${table.ref}/${String(i)}/${column.ref}`);
+          const said = typed.get(row)!.has(column.ref);
           if (rules["copy"] !== undefined && !said) {
             const { via, from } = rules["copy"] as { via: string; from: string };
             const parent = linked(row[via]);
@@ -116,7 +135,7 @@ export function workOut(tables: Table[], rows: Rows): void {
           }
           if (rules["rollup"] !== undefined) {
             const rule = rules["rollup"] as Rollup;
-            const mine = (rows.get(rule.from) ?? []).filter((child) => linked(child[rule.via]) === row["@label"] && row["@label"] !== undefined && (rule.where === undefined || child[rule.where.column] === rule.where.eq));
+            const mine = childrenOf(rule.from, rule.via, row["@label"]).filter((child) => (rule.where === undefined || child[rule.where.column] === rule.where.eq));
             set(row, column.ref, rule.count === true ? mine.length : cents(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0)));
           }
           if (rules["linkBy"] !== undefined) {

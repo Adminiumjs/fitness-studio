@@ -14,6 +14,13 @@ export interface House {
 const byId = (rows: Row[]): Map<string, Row> => new Map(rows.map((r) => [String(r["id"]), r]));
 const inOrder = (rows: Row[]) => [...rows].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0));
 
+/** What Adminium goes by while a studio has no row of settings yet: each column's own default, as the manifest has it. */
+export const BEFORE_SETTINGS: Row = {
+  look: "tempo", currency: "EUR", vat_rate: 0, legal_profile: "other", consent_age: 16, age_of_majority: 18, opening: "weekly", open_days: 14, release_day: "sun", members_earlier_hours: 0, weeks_ahead: 4,
+  cancel_hours: 12, hold_minutes: 30, pass_minutes: 60, no_show_minutes: 10, reminder_hours: 24, follow_up_on: false, list_cutoff_hours: 2, claim_minutes: 30, promoted_free_minutes: 60, strikes_count: 3,
+  strikes_days: 30, strikes_block_days: 7, fee_on: false, fee_amount: 0, fee_waive_hours: 24, fee_applies: 0, hand_bank: true, hand_till: false, hand_terminal: false, settle_hours: 48, kiosk_on: false,
+  keep_signed_in_days: 30, idle_days: 7,
+};
 const kept = new WeakMap<StaffPort, { version: number; house: Promise<House> }>();
 /** Asked once a page until something is written. */
 export function houseOf(port: StaffPort): Promise<House> {
@@ -21,7 +28,7 @@ export function houseOf(port: StaffPort): Promise<House> {
   const had = kept.get(port);
   if (had?.version === version) return had.house;
   const house = Promise.all([port.rows("settings"), port.rows("locations"), port.rows("rooms"), port.rows("class_types"), port.rows("instructors")]).then(([settings, places, rooms, types, teachers]) => ({
-    settings: settings[0] ?? {}, places: byId(inOrder(places)), rooms: byId(inOrder(rooms)), types: byId(inOrder(types)), teachers: byId(inOrder(teachers)),
+    settings: settings[0] ?? BEFORE_SETTINGS, places: byId(inOrder(places)), rooms: byId(inOrder(rooms)), types: byId(inOrder(types)), teachers: byId(inOrder(teachers)),
   }));
   kept.set(port, { version, house });
   house.catch(() => kept.delete(port));

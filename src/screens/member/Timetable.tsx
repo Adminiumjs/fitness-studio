@@ -142,7 +142,7 @@ export default function Timetable({ port, studio, house }: MemberScreenProps) {
           </Btn>
         ) : null}
       </div>
-      {read.status === "error" ? <Offline onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : (
+      {read.status === "error" ? <Offline error={read.error} onRetry={read.reload} /> : read.status !== "ready" ? <Loading /> : (
         <>
           <section className="day-list col" aria-label={f.day(picked)}>
             <h2 className="h3">

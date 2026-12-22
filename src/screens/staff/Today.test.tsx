@@ -44,6 +44,10 @@ describe("Today", () => {
     expect(textOf(page)).toContain("Can't reach Adminium right now.");
     expect(textOf(page)).not.toContain("Booked");
   });
+  it("asked too much at once, it says to wait", async () => {
+    const { page } = await openStaff("today", "mia", { offline: "busy" });
+    expect(textOf(page)).toContain("Too much was asked at once. Wait a minute, then try again.");
+  });
   it("gives an instructor their own classes at both locations, and marks one as taught", async () => {
     const { page, port } = await openStaff("today", "anna");
     expect(textOf(page)).toContain("Winterhude");

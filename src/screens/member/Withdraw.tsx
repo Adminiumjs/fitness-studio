@@ -56,7 +56,7 @@ export default function Withdraw({ port, studio }: MemberScreenProps) {
         <p className="tiny">{rich("back.copy", { email: <span key="e" dir="ltr">{masked(sent.sentTo)}</span> })}</p>
       </div>
     );
-  if (read.status === "error") return <Offline onRetry={read.reload} />;
+  if (read.status === "error") return <Offline error={read.error} onRetry={read.reload} />;
   if (read.status !== "ready") return <Loading />;
   const chosen = read.value.find((w) => w.id === which) ?? read.value[0];
   if (chosen === undefined)

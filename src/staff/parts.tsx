@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { State } from "../components/States.tsx";
 import { Sheet } from "../components/Sheet.tsx";
 import { Avatar, Btn, Field, Icon, Mono, Note, type FieldProps, type IconName, type Tone } from "../components/ui.tsx";
+import { isBusy } from "../data/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { StaffView } from "../surface-nav.ts";
 import type { StaffDoorId } from "./desk.ts";
@@ -288,7 +289,7 @@ export function Pending({ read }: { read: Read<unknown> }) {
   if (read.status === "waiting") return <Waits door={read.door} />;
   if (read.status !== "error") return null;
   return (
-    <State tone="t-warn" icon="wifi-off" title={sayError(t, read.error)} action={<Btn small icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn>}>
+    <State tone="t-warn" icon={isBusy(read.error) ? "hourglass" : "wifi-off"} title={sayError(t, read.error)} action={<Btn small icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn>}>
       {t("err.nothingMadeUp")}
     </State>
   );

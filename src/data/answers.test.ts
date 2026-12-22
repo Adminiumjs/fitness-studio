@@ -1,7 +1,7 @@
 /** Adminium's booking sheet, read into what the book sheet draws. The shapes are the door's own, as it publishes them. */
 import { describe, expect, it } from "vitest";
 
-import { answerOf, cancelOf, refusalOf, refusedWith, type Around, type Sheet, type SheetBooking } from "./answers.ts";
+import { answerOf, cancelOf, refusalOf, refusedWith, uncounted, type Around, type Sheet, type SheetBooking } from "./answers.ts";
 import type { House, Session } from "./port.ts";
 import { DoorError } from "./raw.ts";
 
@@ -103,5 +103,19 @@ describe("a cancel", () => {
   });
   it("nothing to cancel is no answer", () => {
     expect(cancelOf(sheet, null)).toBeNull();
+  });
+});
+
+describe("packs Offers does not name", () => {
+  const pack = (id: string, classes: number, boughtAt: string, whose = "lena") => ({ id, for: whose, classes, boughtAt });
+  it("are used up where as many classes were booked, the oldest first", () => {
+    const two = [pack("ten", 10, "2026-10-07"), pack("three", 3, "2026-09-11")];
+    expect([...uncounted(two, new Map([["lena", 13]]))]).toEqual([]);
+    expect([...uncounted(two, new Map([["lena", 3]]))]).toEqual(["ten"]);
+    expect([...uncounted(two, new Map([["lena", 1]]))].sort()).toEqual(["ten", "three"]);
+  });
+  it("are each person's own, and somebody whose bookings can't be read has used theirs", () => {
+    expect([...uncounted([pack("a", 5, "2026-10-01"), pack("b", 5, "2026-10-01", "lotta")], new Map([["lena", 5], ["lotta", 0]]))]).toEqual(["b"]);
+    expect([...uncounted([pack("a", 5, "2026-10-01")], new Map())]).toEqual([]);
   });
 });

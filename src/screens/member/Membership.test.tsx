@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 /** What somebody holds and owes, each state in its words, and only the buttons that are theirs. */
-import { afterEach, describe, expect, it } from "vitest";
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../../state/app.ts";
-import { clean, control, dialog, field, has, openMember, press, textOf } from "../../testing/render.tsx";
+import { clean, control, dialog, field, has, openMember, press, settle, textOf } from "../../testing/render.tsx";
 
 afterEach(clean);
 const main = (page: HTMLElement) => page.querySelector<HTMLElement>("main")!;
@@ -110,5 +111,22 @@ describe("the two ways out", () => {
     expect(text).toContain("Refund €198.00 by Tue 27 Oct");
     expect(text).toContain("Refunded Wed 14 Oct, 10:40, the same way you paid.");
     expect(text).toContain("Ended Tue 13 Oct, 18:22 · withdrawn");
+  });
+});
+
+describe("a pack Offers has no count of", () => {
+  it("reads as bought, with nothing said of what is left, and isn't offered for a booking", async () => {
+    const { world } = await open("lena");
+    const wallet = await world.wallet();
+    const pack = wallet.packs[0]!;
+    vi.spyOn(world, "wallet").mockResolvedValue({ ...wallet, packs: [{ ...pack, name: "Autumn Ten", classes: 10, left: null, state: "unknown", forName: null, from: null }] });
+    await act(async () => app.set({ view: "classes" }));
+    await settle();
+    expect(textOf(document.querySelector("main")!)).not.toContain("Autumn Ten");
+    await act(async () => app.set({ view: "membership" }));
+    await settle();
+    const text = textOf(document.querySelector("main")!);
+    expect(text).toContain("Autumn Ten10 classes, bought");
+    expect(text).not.toContain("No packs");
   });
 });

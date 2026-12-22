@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "Lieber nichts als etwas Veraltetes.",
   "err.said": "Adminium sagt: {words}",
   "err.other": "Das hat nicht geklappt. Nichts wurde geändert; versuch es noch einmal.",
+  "err.many": "Zu viele Anfragen auf einmal. Warte eine Minute und versuch es dann noch einmal.",
   "waits.title": "In diesem Adminium noch nicht da",
   "waits.book": "Dafür braucht es ein neueres Adminium. Bis dahin buchst du in Adminium unter Buchungen.",
   "waits.list": "Die Warteliste rückt noch nicht von selbst nach: Buche die nächste Person selbst, wenn ein Platz frei wird.",

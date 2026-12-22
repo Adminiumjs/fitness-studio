@@ -781,6 +781,8 @@
   "born.ask": "工作室需要先知道你的出生日期。請告知：{contact}",
   "born.whyChild": "我們只詢問一次：只有成年人才能新增孩子。",
   "state.owesSome": "付清欠款後才能再次預訂",
+  "state.busy": "請求過多",
+  "state.busySub": "沒有預訂，也沒有付款。請等一分鐘再試。",
   "cancel.byStudio": "工作室會退還費用給你。",
   "back.whichHint": "名稱（如你的課程卡或方案），或收據上的編號。",
   "back.errContract": "請說明是哪份合約。",

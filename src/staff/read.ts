@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { T } from "../i18n/index.tsx";
 import type { MessageKey } from "../i18n/en.ts";
+import { isBusy } from "../data/port.ts";
 import { DeskRefused, DoorWaits, type StaffDoorId } from "./desk.ts";
 import { changed, useStaff } from "./state.ts";
 
@@ -70,6 +71,7 @@ export function sayError(t: T, error: unknown): string {
   if ((e as { details?: { reason?: unknown } } | null)?.details?.reason === "not-there") return t("sub.notThere");
   if (BY_CODE[code] !== undefined) return t(BY_CODE[code]);
   if (e?.status === 403) return t("err.right");
+  if (isBusy(error)) return t("err.many");
   if (error instanceof TypeError || e?.name === "NoAnswerError") return t("err.reach");
   return typeof e?.message === "string" && e.message !== "" && typeof e.status === "number" ? t("err.said", { words: e.message }) : t("err.other");
 }

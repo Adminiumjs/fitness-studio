@@ -328,6 +328,7 @@
   "err.nothingMadeUp": "Nothing is shown rather than something old.",
   "err.said": "Adminium says: {words}",
   "err.other": "That didn't work. Nothing was changed; try again.",
+  "err.many": "Too much was asked at once. Wait a minute, then try again.",
   "waits.title": "Not in this Adminium yet",
   "waits.book": "Booking here needs a newer Adminium. Until then, book somebody under Bookings in Adminium.",
   "waits.list": "The waiting list doesn't move by itself yet: book the next person yourself when a place frees.",

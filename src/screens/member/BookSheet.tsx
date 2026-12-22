@@ -131,7 +131,7 @@ export function BookSheet({ port, studio, house, sessionId, onPrices }: Props) {
       {body}
     </Sheet>
   );
-  if (found.status === "error" || asked.status === "error") return wrap(t("slot.book"), <Offline onRetry={() => { found.reload(); asked.reload(); }} />);
+  if (found.status === "error" || asked.status === "error") return wrap(t("slot.book"), <Offline error={found.status === "error" ? found.error : asked.status === "error" ? asked.error : null} onRetry={() => { found.reload(); asked.reload(); }} />);
   if (asked.status === "waiting") return wrap(t("slot.book"), <Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>);
   if (found.status !== "ready" || asked.status !== "ready") return wrap(t("slot.book"), <Loading />);
   if (session === null) return wrap(t("slot.book"), <State tone="t-n" icon="clock" title={t("refuse.over")}>{t("refuse.overSub")}</State>);

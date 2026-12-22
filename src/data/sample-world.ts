@@ -50,7 +50,8 @@ export interface WorldOptions {
   /** Doors to answer as a live install does while they wait. */
   without?: readonly DoorId[];
   /** Every read fails, as when the studio can't be reached. */
-  offline?: boolean;
+  /** No answer at all, or a studio that asks for a pause. */
+  offline?: boolean | "busy";
   profile?: Studio["profile"];
   /** One of the built-in looks, as the studio's settings would name it. */
   look?: Studio["look"];
@@ -58,7 +59,7 @@ export interface WorldOptions {
 
 export class SampleWorld implements MemberPort {
   readonly source = "sample" as const;
-  offline: boolean;
+  offline: boolean | "busy";
   private clock: number;
   private who: string | null;
   private readonly without: ReadonlySet<DoorId>;
@@ -176,6 +177,7 @@ export class SampleWorld implements MemberPort {
     return Date.parse(moment) <= this.clock;
   }
   private reach(): void {
+    if (this.offline === "busy") throw new TooMany();
     if (this.offline) throw new Error("offline");
   }
   private get self(): string {
