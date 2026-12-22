@@ -201,11 +201,19 @@ export interface Me {
   /** A young person with a sign-in of their own: who pays for them. They never buy. */
   paidBy: string | null;
   children: Child[];
-  /** Guardian links that wait for this person: a child the studio added for them, or a guardian who asks to follow them. */
+  /** Guardian links that wait for this person: a guardian who asks to follow them, or to go on now that they are of age. */
   asks: LinkAsk[];
+  /** Reminders before a class, and texts beside the e-mails. */
+  reminders: boolean;
+  texts: boolean;
+  /** Children the studio added for them, who are theirs once they say so. */
+  toConfirm: ToConfirm[];
   /** Holds a membership that runs: booking opens earlier for them. */
   member: boolean;
 }
+export interface Messages { reminders: boolean; texts: boolean; phone: string | null }
+/** A link the studio made at the desk, waiting for the guardian's own yes. `endsAt`: until when the studio waits for it. */
+export interface ToConfirm { linkId: string; name: string; endsAt: Moment | null }
 export interface Child {
   id: string;
   name: string;
@@ -215,10 +223,9 @@ export interface Child {
   login: { state: "none" } | { state: "invited"; to: string; at: Moment } | { state: "own"; since: Moment; to: string; invitedAt: Moment };
   rulesSignedAt: Moment | null;
 }
+/** A guardian link that waits for a grown person's own yes. */
 export interface LinkAsk {
   id: string;
-  /** `prove`: they are the guardian of a child the studio added. `accept`: somebody asks to follow them, or to go on once they are of age. */
-  say: "prove" | "accept";
   /** Null while Adminium does not say who it is. */
   name: string | null;
   /** Without a yes it ends then. */
@@ -784,6 +791,8 @@ export interface MemberPort {
   // the account
   account(): Promise<AccountView>;
   saveDetails(details: { name: string; phone: string | null; homeLocationId: string | null }): Promise<void>;
+  /** Texts go to this number and nowhere else, so a yes to texts and its number are saved together. */
+  saveMessages(messages: Messages): Promise<void>;
   saveLanguage(language: string): Promise<void>;
   /** The health questions of a child one follows, or one's own. */
   health(forId: string | null): Promise<HealthView | null>;
@@ -797,6 +806,8 @@ export interface MemberPort {
   /** Empty one's own details and end every sign-in. `kept`: packs and gift cards that keep the name until they are used up. */
   erase(): Promise<{ kept: number }>;
   addChild(name: string, born: Day): Promise<void>;
+  /** Yes, I look after this child. A `SignInError` "step-up" asks for a fresh sign-in first: it is the mailbox that is proved. */
+  confirmChild(linkId: string): Promise<void>;
   inviteTeen(childId: string, email: string): Promise<void>;
   /** Ask a second guardian to follow a child. */
   inviteGuardian(childId: string, email: string): Promise<void>;

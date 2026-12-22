@@ -8,7 +8,7 @@ import { l } from "./labels.ts";
 const node = (id: string, kind: string, title: string, more: Record<string, unknown> = {}) => ({ id, kind, title: l(title), ...more });
 const is = (field: string, op: "is" | "is_not", right: string | number) => ({ left: { field }, op, right });
 
-export const AUTOMATIONS = [
+export const FEE_LET_GO = [
   {
     key: "fee-let-go",
     name: l("A booking stops charging its flat fee: the fee is waived"),

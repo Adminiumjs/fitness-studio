@@ -148,7 +148,7 @@ body {
   }
 }
 
-.fs {
+:where(:root:not([data-kit-skin])) .fs {
   --bg: #f5f2ec;
   --surface: #ffffff;
   --surface-2: #faf8f4;
@@ -175,14 +175,13 @@ body {
   --font-heading: "Outfit",system-ui,sans-serif;
   --font-text: "Inter",system-ui,sans-serif;
   --font-mono: "JetBrains Mono",ui-monospace,monospace;
-  --font-arabic: "IBM Plex Sans Arabic","Inter",sans-serif;
   --shadow-color: 23,32,42;
   --shadow: 0 1px 2px rgba(23,32,42,.05),0 10px 26px -16px rgba(23,32,42,.22);
   --shadow-md: 0 2px 6px rgba(23,32,42,.06),0 14px 32px -16px rgba(23,32,42,.26);
   --shadow-lg: 0 18px 48px -12px rgba(23,32,42,.3);
 }
 
-.fs[data-theme="dark"] {
+:where(:root:not([data-kit-skin])) .fs[data-theme="dark"] {
   --bg: #0c1016;
   --surface: #141a22;
   --surface-2: #1a212b;
@@ -207,7 +206,24 @@ body {
   --shadow-lg: 0 18px 48px -12px rgba(0,0,0,.8);
 }
 
+/* The faces of the parts no skin package may dress, by name: the kit sets them there. */
+:root {
+  --app-font-text: "Inter",system-ui,sans-serif;
+  --app-font-heading: "Outfit",system-ui,sans-serif;
+  --app-font-mono: "JetBrains Mono",ui-monospace,monospace;
+  /* What a skin package leaves unsaid stays Tempo's. */
+  --font-display: var(--app-font-heading);
+  --font-heading: var(--app-font-heading);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+}
+
 .fs {
+  --font-arabic: "IBM Plex Sans Arabic","Inter",sans-serif;
   --soft: 12%;
   --surface-header: color-mix(in srgb,var(--surface) 82%,transparent);
   --scrim: rgba(12,16,22,.55);

@@ -11,7 +11,7 @@ import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
 
 import { at, bool, choice, clientKey, copied, createdAt, date, decimal, fk, flag, id, int, longText, money, opt, setting, stampNow, stampWho, table, text, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, type Table } from "../columns.ts";
 import { GIFT_CARDS, PACKS } from "../add-ons.ts";
-import { MAIL_KINDS } from "../mail-kinds.ts";
+import { MAIL_KINDS, TEXT_KINDS } from "../mail-kinds.ts";
 
 const zero = (column: string) => ({ coalesce: [column, 0] });
 const eq = (column: string, value: string | number | boolean) => ({ eq: [column, value] });
@@ -105,6 +105,9 @@ export const ORDERS: Table = table(
       },
     }),
     money("refund", "Given back on withdrawal", { default: 0, rules: { formula: { sub: [zero("total"), zero("kept")] } } }),
+    // What its confirmation says of the contract: filled only where the line is true.
+    int("mail_distance", "E-mail: bought online", { ...opt, rules: { formula: { if: [eq("channel", "desk"), { div: [1, 0] }, 1] } } }),
+    int("mail_early", "E-mail: asked to use it early", { ...opt, rules: { formula: { if: [eq("early_use", true), 1, { div: [1, 0] }] } } }),
   ],
   { keyField: "ref", keep: KEPT_FOR_TAX },
 );
@@ -327,7 +330,7 @@ export const OUTBOX: Table = table(
   "Messages",
   [
     id,
-    choice("kind", "Kind", MAIL_KINDS),
+    choice("kind", "Kind", { ...MAIL_KINDS, ...TEXT_KINDS }),
     fk("person_id", "people", "To", true),
     fk("booking_id", "bookings", "Booking", true),
     fk("waiting_id", "waiting_list", "Waiting list", true),
@@ -341,6 +344,10 @@ export const OUTBOX: Table = table(
     fk("withdrawal_id", "withdrawals", "Withdrawal", true),
     fk("notice_id", "withdrawal_notices", "Withdrawal sent by form", true),
     fk("link_id", "guardian_links", "Guardian link", true),
+    fk("rules_id", "house_rules", "House rules", true),
+    fk("instructor_id", "instructors", "Instructor", true),
+    // Whom it is about, when nothing else says so: the person whose booking is paused, or whose first class it was.
+    fk("about_id", "people", "About", true),
     text("to_address", 254, "Sent to", opt),
     text("language", 16, "Language", opt),
     choice("status", "Status", { queued: "Waiting to go", held: "Held", sent: "Sent", failed: "Couldn't send", skipped: "Not sent" }, {
@@ -354,6 +361,8 @@ export const OUTBOX: Table = table(
     at("due_at", "Due at", opt),
     at("sent_at", "Sent at", opt),
     text("repeat_key", 64, "Repeat key", opt),
+    text("was", 1000, "Before the change", opt),
+    text("text_reason", 40, "Why a text didn't go", opt),
     text("created_by", 120, "Queued by", { ...opt, rules: stampWho }),
     date("for_day", "For the day", opt),
     clientKey,

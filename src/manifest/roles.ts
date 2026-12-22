@@ -73,7 +73,7 @@ const MANAGER_PERMISSIONS = [
   // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
   ...grant("orders", "create"),
   ...["strikes", "fees", "guardian_links", "memberships"].flatMap((t) => grant(t, "update")),
-  ...["order_lines", "payments", "guardian_links"].flatMap((t) => grant(t, "create")),
+  ...["order_lines", "payments", "guardian_links", "rule_signatures"].flatMap((t) => grant(t, "create")),
   ...grant("notes", "create", "update", "delete"),
   "memberships:@:manage",
   ...["people", "orders", "fees", "memberships", "outbox", "guardian_links", "rule_signatures", "notes", "bookings"].map(pii),
@@ -91,7 +91,7 @@ const DESK_PERMISSIONS = [
   // An order prepared at the desk is paid by its payment and given back by its own doors, never by typing on it.
   ...grant("orders", "create"),
   ...["strikes", "fees"].flatMap((t) => grant(t, "update")),
-  ...["order_lines", "payments", "guardian_links", "notes"].flatMap((t) => grant(t, "create")),
+  ...["order_lines", "payments", "guardian_links", "rule_signatures", "notes"].flatMap((t) => grant(t, "create")),
   "memberships:@:manage",
   ...["people", "orders", "fees", "memberships", "guardian_links", "bookings"].map(pii),
   ...pagesFor(DESK_TABLES),
@@ -118,6 +118,8 @@ const EXCUSE = { writable: ["state", "excused", "excuse_refused_at", "came_by"] 
 /** Its own locations and their rooms: a class put into another location's room would be that location's. */
 const OWN_PLACES = { locations: { rows: { read: own } }, rooms: { rows: { read: own } } };
 const WAIVE_MARK = { writable: ["waived_at"] };
+/** House rules somebody signs on the desk's own screen: said to be signed there, never online. */
+const SIGNED_HERE = { creatable: ["person_id", "rules_id", "typed_name", "where"], creatableValues: { where: ["desk"] } };
 /** A closed day of one location: the whole studio is the owner's to close. */
 const ONE_PLACE = { creatable: ["location_id", "from_on", "to_on", "reason", "active", "holiday_id"], writable: ["location_id", "from_on", "to_on", "reason", "active", "holiday_id"] };
 const WAIVE_FEE = { writable: ["state"], writableValues: { state: ["waived"] } };
@@ -139,6 +141,7 @@ const WRITTEN = [
       instructors: INSTRUCTOR_SEEN,
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
+      rule_signatures: SIGNED_HERE,
       fees: WAIVE_FEE,
       memberships: MEMBER_NOTE,
       // What the studio checked, and that it did. The guardian's and the teenager's own proofs are Adminium's.
@@ -161,6 +164,7 @@ const WRITTEN = [
       instructors: INSTRUCTOR_SEEN,
       bookings: EXCUSE,
       strikes: WAIVE_MARK,
+      rule_signatures: SIGNED_HERE,
       fees: WAIVE_FEE,
     }),
   },

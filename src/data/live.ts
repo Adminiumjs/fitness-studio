@@ -136,17 +136,18 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
         return { id: l.person.key, name: l.person.name ?? "", born, age: born === null ? null : yearsOn(born, today()), login: { state: "none" }, rulesSignedAt: null };
       }),
     );
-    // A child the studio added waits for their guardian; a grown child is asked by whoever follows them.
+    // Somebody who follows them asks for their own yes: a new guardian, or one they had, now that they are of age.
     const asks: LinkAsk[] = [
-      ...family.following.filter((l) => !l.reaches && !l.ended && !l.guardianProved && l.invitationEnded !== true).map((l): LinkAsk => ({ id: l.id, say: "prove", name: l.person.name, until: l.invitationEndsAt ?? null })),
-      ...family.followedBy.filter((l) => !l.ended && ((!l.reaches && l.guardianProved && !l.studentAccepted) || l.endsUnlessAgreed !== undefined)).map((l): LinkAsk => ({ id: l.id, say: "accept", name: l.person.name, until: l.endsUnlessAgreed ?? l.invitationEndsAt ?? null })),
+      ...family.followedBy.filter((l) => !l.ended && ((!l.reaches && l.guardianProved && !l.studentAccepted) || l.endsUnlessAgreed !== undefined)).map((l): LinkAsk => ({ id: l.id, name: l.person.name, until: l.endsUnlessAgreed ?? l.invitationEndsAt ?? null })),
     ];
     const guardian = family.followedBy.find((l) => l.reaches);
     const paidBy = guardian === undefined || (await client.family.age().catch(() => ({ age: "unknown" }))).age !== "minor" ? null : firstOf(guardian.person.name ?? "");
     const until = str(row["blocked_until"]);
     return {
       id: String(row["id"]), name: str(row["name"]) ?? "", email: who.email, phone: str(row["phone"]), language: str(row["language"]), homeLocationId: idOf(row["home_location_id"]),
-      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy, children, asks, member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
+      blockedUntil: until !== null && Date.parse(until) > now() ? until : null, paidBy, children, asks, reminders: row["reminders"] !== false && row["reminders"] !== 0, texts: yes(row["texts_ok"]),
+      toConfirm: family.following.filter((l) => l.officeConfirmed && !l.guardianProved && !l.ended && l.invitationEnded !== true).map((l) => ({ linkId: l.id, name: l.person.name ?? "", endsAt: l.invitationEndsAt ?? null })),
+      member: held.memberships.some((m) => ["active", "paused", "cancelling", "scheduled"].includes(m.status)),
     };
   };
 
@@ -617,6 +618,10 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       if (mine === null) throw new SignInError("other");
       await client.update(await ref("people", "update"), mine.id, { name: details.name.trim(), phone: details.phone, home_location_id: details.homeLocationId });
     },
+    saveMessages: async (m) => {
+      const mine = await me();
+      if (mine !== null) await client.update(await ref("people", "update"), mine.id, { reminders: m.reminders, texts_ok: m.texts, phone: m.phone });
+    },
     saveLanguage: async (language) => {
       const mine = await me();
       if (mine !== null) await client.update(await ref("people", "update"), mine.id, { language });
@@ -644,7 +649,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     addChild: async (name, born) => void (await client.family.addChild({ name: name.trim(), born }).catch(said)),
     inviteTeen: async (childId, email) => void (await client.family.inviteLogin(childId, email.trim()).catch(said)),
     inviteGuardian: async (childId, email) => void (await client.family.invite({ as: "guardian", for: childId, email: email.trim() }).catch(said)),
-    answerLink: async (ask, agreed) => void (await (agreed ? (ask.say === "prove" ? client.family.prove(ask.id) : client.family.accept(ask.id)) : client.family.end(ask.id)).catch(said)),
+    answerLink: async (ask, agreed) => void (await (agreed ? client.family.accept(ask.id) : client.family.end(ask.id)).catch(said)),
+    confirmChild: async (linkId) => void (await client.family.prove(linkId).catch(said)),
   };
   return port;
 }

@@ -1,0 +1,68 @@
+# Was Aufgabe des Studios bleibt
+
+*English: [studio-duties.md](studio-duties.md)*
+
+Fitness Studio nimmt dir viel ab: den Kündigungsbutton, die 14 Tage Widerruf, die Bestätigungen und wer was lesen darf. Manche
+Pflichten bleiben bei dir, weil keine App sie kennen kann. Sie stehen auf dieser Seite. Das ist **keine Rechtsberatung**. Lass
+deine Seiten anwaltlich prüfen und frag deine Steuerberatung zu den Punkten mit *Steuer*, bevor du öffnest.
+
+## Bevor du öffnest
+
+| Was | Wo |
+|---|---|
+| **Deine Rechtstexte.** Impressum, AGB, Widerrufsbelehrung, Datenschutz, Barrierefreiheit. Die App bringt keine eigenen mit. Unter Einstellungen › Recht gibt es Entwürfe für Deutschland, das Vereinigte Königreich und die USA. Anwaltlich geprüft sind sie nicht. | Adminium › Rechtstexte |
+| **Deine Hausordnung.** Mitglieder unterschreiben sie mit ihrem Namen. Lass niemanden bestätigen, dass er oder sie gesund ist, und schließ deine Haftung für Verletzungen nicht aus. | Einstellungen › Hausordnung |
+| **Wer du bist.** Name, rechtlicher Name, Adresse, E-Mail. Seiten, E-Mails und Belege zeigen sie. | Einstellungen › Das Studio |
+| **Nach welchem Recht deine Seiten gehen** und ab welchem Alter Jugendliche ein eigenes Konto haben dürfen. | Einstellungen › Recht |
+| **Das Musterstudio entfernen,** bevor jemand bucht. | Einrichtung |
+
+## Die Pauschale bei später Absage
+
+Sie ist aus, bis du sie einschaltest. Du kannst sie auch aus lassen.
+
+- Gib zuerst an, was dich ein leerer Platz üblicherweise kostet und wie du darauf kommst. Höher darf die Pauschale nicht sein.
+- Sie ist keine Strafe. Nenn sie nie so, weder in den AGB noch am Empfang.
+- Niemand schuldet sie, wenn jemand anders den Platz übernommen hat oder wenn vor dem Kurs ein wichtiger Grund genannt wurde.
+- Mitglieder dürfen nachweisen, dass dir kein oder ein viel geringerer Schaden entstanden ist. Das steht in der E-Mail. Lies die Antworten.
+- Nach dem Kurs hast du Zeit, sie zu erlassen (24 Stunden, wenn du nichts änderst). Danach schickt die App einen Zahlungslink. Von selbst bucht sie nie ab.
+
+## Geld
+
+- **Bargeld.** Die App erfasst keins. Nimmst du Bargeld, dann an einer eigenen Kasse, die die Vorschriften erfüllt. Tipp die
+  Nummer ihres Belegs ein. *Steuer:* Frag, ob das für dich reicht (§ 146a AO, KassenSichV).
+- **Mehrwertsteuer.** Ein Satz für das ganze Studio, in den Preisen enthalten. *Steuer:* Frag vor dem Öffnen, ob für manche
+  Kurse ein anderer Satz oder keiner gilt.
+- **Lastschriften.** Dein Zahlungsdienst verwaltet das Mandat und kündigt die Abbuchung an. Eine Lastschrift kann acht Wochen
+  und länger zurückkommen. Trag die Gebühr der Bank vom Kontoauszug ein, nie einen Pauschalbetrag.
+- **Kursleitungen.** Selbstständige bekommen Abrechnungen über das Add-on Earnings, Angestellte ihren Lohn über deine
+  Lohnabrechnung. Ob jemand wirklich selbstständig ist, musst du prüfen.
+
+## Mitgliedschaften und Kurskarten
+
+- Die erste Mindestlaufzeit darf höchstens 24 Monate sein, die Kündigungsfrist danach höchstens ein Monat. Mehr lässt die App nicht zu.
+- Lass Kurskarten lange genug gelten. Unter 12 Monaten ist riskant; die App warnt dich.
+- Eine Geschenkkarte sollte drei Jahre gelten, gerechnet bis zum Jahresende, außer deine Anwältin oder dein Anwalt sagt etwas anderes.
+- Ein neuer Preis gilt nur für Mitglieder, die zustimmen. Wer nicht antwortet, behält den alten.
+- Kündigen geht auch per E-Mail, per Brief oder am Empfang. Trag es mit dem Tag ein, an dem es ankam.
+- Kündigt jemand aus wichtigem Grund, antworte bald. Frag nie nach einer Diagnose. Der Nachweis wird gelöscht, sobald du entschieden hast.
+- Eine Einzelstunde an einem festen Termin hat keinen Widerrufsbutton. Frag, ob das für dich stimmt.
+
+## Gesundheit und Kinder
+
+- Schreib nie etwas über Gesundheit in eine Notiz, einen Kurs oder eine Nachricht. Dafür gibt es eine Stelle, die Mitglieder
+  selbst ausfüllen, wenn sie möchten.
+- Abschluss und Buchung dürfen nicht von diesen Angaben abhängen.
+- Für ein Kind unterschreiben, buchen und zahlen die Sorgeberechtigten. Legst du ein Kind am Empfang an, prüf, wer
+  sorgeberechtigt ist, und notier, wie du es geprüft hast. Die sorgeberechtigte Person bestätigt es einmal in ihrem Konto.
+
+## Barrierefreiheit
+
+Die Seiten sind nach WCAG 2.2, Stufe AA, gebaut. Was du hinzufügst, liegt bei dir: Beschreib deine Bilder und prüf deine
+eigenen Farben. Das Barrierefreiheitsstärkungsgesetz gilt für Unternehmen, die online verkaufen, außer für die kleinsten
+(unter zehn Beschäftigte und höchstens zwei Millionen Euro im Jahr).
+
+## Ab und zu
+
+- Lies Anfragen, zurückgegebene Abbuchungen und Pauschalen unter **Heute**.
+- Nimm jemanden, der geht, noch am selben Tag aus dem Team.
+- Prüf, ob deine E-Mail-Adresse noch funktioniert. Dort kommen die Antworten der Mitglieder an.

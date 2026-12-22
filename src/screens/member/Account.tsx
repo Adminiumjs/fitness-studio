@@ -4,13 +4,13 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { hrefOf } from "../../app/address.ts";
 import { RulesList, RulesWords } from "../../components/HouseRules.tsx";
-import { chooseLanguage } from "../../components/Shell.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, Card, Check, Field, Icon, LineLink, Note, Radio, TextField } from "../../components/ui.tsx";
 import { SignInError, type AccountView, type Me, type MemberPort } from "../../data/port.ts";
 import { LANGUAGES, matchLanguage, NATIVE } from "../../i18n/locale.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { chooseLanguage } from "../../skin/hosts.tsx";
 import { app, go, refreshMine, say, signInThen, signOut, useApp } from "../../state/app.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { save } from "./Membership.tsx";
@@ -40,6 +40,35 @@ function Details({ port, me, places }: { port: MemberPort; me: Me; places: { id:
             {(p) => <select className="in" {...p} value={home} onChange={(e) => setHome(e.target.value)}>{places.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}
           </Field>
         ) : null}
+        {changed ? <Btn kind="primary" type="submit" busy={busy}>{t("common.save")}</Btn> : null}
+      </form>
+    </Card>
+  );
+}
+
+/** Reminders by e-mail, and texts to one's own number: neither is needed to book. */
+function Messages({ port, me }: { port: MemberPort; me: Me }) {
+  const { t } = useI18n();
+  const [reminders, setReminders] = useState(me.reminders);
+  const [texts, setTexts] = useState(me.texts);
+  const [phone, setPhone] = useState(me.phone ?? "");
+  const [busy, setBusy] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  const number = phone.trim() === "" ? null : phone.trim();
+  const changed = reminders !== me.reminders || texts !== me.texts || number !== me.phone;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (texts && !/^\+?[\d\s()/-]{6,}$/.test(number ?? "")) return setEmpty(true);
+    setBusy(true);
+    port.saveMessages({ reminders, texts, phone: number }).then(refreshMine).then(() => say(t("account.saved")), () => say(t("common.notSaved"))).finally(() => setBusy(false));
+  };
+  return (
+    <Card>
+      <h2 className="h3">{t("account.messages")}</h2>
+      <form className="col" noValidate onSubmit={submit}>
+        <Check checked={reminders} onChange={setReminders} label={t("account.reminders")} />
+        <Check checked={texts} onChange={(on) => { setTexts(on); setEmpty(false); }} label={t("account.texts")} />
+        <TextField label={t("account.phone")} type="tel" autoComplete="tel" dir="ltr" value={phone} hint={t("account.phoneHint")} error={empty ? t("account.phoneFirst") : undefined} onChange={(e) => { setPhone(e.target.value); setEmpty(false); }} />
         {changed ? <Btn kind="primary" type="submit" busy={busy}>{t("common.save")}</Btn> : null}
       </form>
     </Card>
@@ -150,6 +179,7 @@ export default function Account({ port, house }: MemberScreenProps) {
       <div className="split" style={{ "--split": "minmax(0, 1fr) minmax(0, 1fr)" } as React.CSSProperties}>
         <div className="col">
           <Details key={me.id} port={port} me={me} places={house.locations} />
+          <Messages key={`messages-${me.id}`} port={port} me={me} />
           <Card>
             <fieldset>
               <legend className="h3" style={{ marginBottom: 10 }}>{t("account.language")}</legend>

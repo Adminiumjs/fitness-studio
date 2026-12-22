@@ -10,7 +10,7 @@ import { DOOR_IDS, type DoorId } from "./doors.ts";
 import {
   firstOf, Late, Refused, SignInError, WaitingDoor,
   type AccountView, type BookAnswer, type BookDone, type BookInput, type Booking, type CancelAnswer, type CancelForm, type CancelReceipt, type Child,
-  type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort,
+  type HealthView, type Holding, type House, type JoinConsent, type JoinDates, type JoinDone, type JoinInput, type JoinTerms, type LateCost, type LegalShelf, type Me, type MemberPort, type Messages,
   type MembershipAction, type MembershipView, type Moment, type Notice, type NoticeReceipt, type Offer, type OfferDone, type PackProduct, type PackView, type Pass, type PassAnswer, type PauseAnswer, type Plan, type PriceList, type ProofPage,
   type Refusal, type RulesText, type Service, type Session, type Spot, type Studio, type Waiting, type Wallet, type Withdrawable, type WithdrawReceipt,
 } from "./port.ts";
@@ -49,6 +49,8 @@ export interface WorldOptions {
   /** Every read fails, as when the studio can't be reached. */
   offline?: boolean;
   profile?: Studio["profile"];
+  /** One of the built-in looks, as the studio's settings would name it. */
+  look?: Studio["look"];
 }
 
 export class SampleWorld implements MemberPort {
@@ -66,6 +68,9 @@ export class SampleWorld implements MemberPort {
   private readonly spotRows: Row[];
   readonly people = new Map<string, Person>();
   private readonly links: { guardian: string; child: string; since: Moment }[];
+  private readonly messages = new Map<string, Messages>();
+  /** Children the desk added, until their guardian says yes. */
+  private readonly asked: { id: string; guardian: string; child: string }[] = [];
   private readonly teens: Record<string, { invitedAt: Moment; since: Moment | null; email: string }> = {};
   readonly signed = new Map<string, Moment>();
   private readonly rulesNow: RulesText;
@@ -93,7 +98,7 @@ export class SampleWorld implements MemberPort {
     this.offline = options.offline ?? false;
     const rows = wireRows();
     const all = (ref: string) => rows.get(ref) ?? [];
-    this.studioRow = { ...studioOf(all("settings")[0]!, SAMPLE_ZONE, "EUR"), ...(options.profile === undefined ? {} : { profile: options.profile }) };
+    this.studioRow = { ...studioOf(all("settings")[0]!, SAMPLE_ZONE, "EUR"), ...(options.profile === undefined ? {} : { profile: options.profile }), ...(options.look === undefined ? {} : { look: options.look }) };
     this.houseFacts = houseOf({ locations: all("locations"), rooms: all("rooms"), spots: all("spots"), class_types: all("class_types"), drop_ins: all("drop_ins"), instructors: all("instructors"), closures: all("closures") });
     this.planList = plansOf({ membership_plans: all("membership_plans"), plan_class_types: all("plan_class_types"), plan_locations: all("plan_locations") });
     this.packList = packsOf({ pack_products: all("pack_products"), pack_product_locations: all("pack_product_locations"), class_groups: all("class_groups"), class_types: all("class_types") });
@@ -380,7 +385,9 @@ export class SampleWorld implements MemberPort {
     const teen = p.id in this.teens && this.teens[p.id]!.since !== null;
     return {
       id: p.id, name: p.name, email: p.email, phone: p.phone, language: p.language, homeLocationId: p.home, blockedUntil: this.blockedUntil(p.id),
-      paidBy: teen ? firstOf(this.name(this.guardianOf(p.id)!)) : null, children: this.childrenOf(p.id).map((c) => this.child(c)), member: this.isMember(p.id),
+      paidBy: teen ? firstOf(this.name(this.guardianOf(p.id)!)) : null, children: this.childrenOf(p.id).map((c) => this.child(c)),
+      toConfirm: this.asked.filter((l) => l.guardian === p.id).map((l) => ({ linkId: l.id, name: this.name(l.child), endsAt: null })),
+      reminders: this.messages.get(p.id)?.reminders ?? true, texts: this.messages.get(p.id)?.texts ?? false, member: this.isMember(p.id),
     };
   }
   private child(id: string): Child {
@@ -923,6 +930,25 @@ export class SampleWorld implements MemberPort {
     const id = this.next("child");
     this.people.set(id, { id, name: name.trim(), email: null, phone: null, born, home: this.people.get(me)!.home, language: "en-US" });
     this.links.push({ guardian: me, child: id, since: this.moment });
+  }
+  async saveMessages(m: Messages): Promise<void> {
+    this.reach();
+    const p = this.people.get(this.self)!;
+    this.people.set(p.id, { ...p, phone: m.phone });
+    this.messages.set(p.id, m);
+  }
+  /** The desk adds a child and names the guardian, who has not answered yet. */
+  deskAddsChild(guardian: string, name: string, born: string): void {
+    const id = this.next("child");
+    this.people.set(id, { id, name, email: null, phone: null, born, home: this.people.get(guardian)!.home, language: "en-US" });
+    this.asked.push({ id: this.next("link"), guardian, child: id });
+  }
+  async confirmChild(linkId: string): Promise<void> {
+    this.reach();
+    const at = this.asked.findIndex((l) => l.id === linkId && l.guardian === this.self);
+    if (at < 0) throw new Refused({ why: "ask" });
+    const [link] = this.asked.splice(at, 1);
+    this.links.push({ guardian: link!.guardian, child: link!.child, since: this.moment });
   }
   async inviteTeen(childId: string, email: string): Promise<void> {
     this.need("family");

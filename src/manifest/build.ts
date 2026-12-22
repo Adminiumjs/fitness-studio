@@ -4,24 +4,30 @@
  */
 import { SAMPLE_FILE, samplePeople } from "../data/sample.ts";
 import { ADD_ONS } from "./add-ons.ts";
-import { AUTOMATIONS } from "./automations.ts";
+import { FEE_LET_GO } from "./automations.ts";
 import { HEALTH } from "./health.ts";
 import { ISSUES } from "./issues.ts";
 import { untranslated } from "./labels.ts";
 import { LOOK_UP, PUBLIC_KEYS } from "./look-up.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
-import { emailTemplates, OUTBOX_WORD } from "./outbox.ts";
+import { AUTOMATIONS, digestTemplate } from "./digest.ts";
+import { emailTemplates } from "./emails.ts";
+import { OUTBOX_WORD } from "./outbox.ts";
 import { PEOPLE } from "./people.ts";
 import { PUBLIC_ACCESS } from "./public.ts";
 import { RECORD_CLASSES } from "./record-classes.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
+import { TEXT_REPLIES, textTemplates } from "./texts.ts";
 
 export const KEY = "fitness";
 export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
 export const MIN_ADMINIUM = "0.4.5";
+
+/** What a studio's own skin package is written for: `public/skin-contract.json`, served beside the member side's page. */
+export const SKIN_CONTRACT = "1.0";
 
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],
@@ -52,7 +58,7 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { timetable: "/", membership: "/membership", classes: "/classes" } },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { timetable: "/", membership: "/membership", classes: "/classes" }, skin: { contract: SKIN_CONTRACT } },
     ],
     navGroups: NAV_GROUPS,
     addOns: ADD_ONS,
@@ -68,10 +74,12 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     issues: ISSUES,
-    automations: AUTOMATIONS,
     legal: LEGAL,
     outbox: OUTBOX_WORD,
-    emailTemplates: emailTemplates(),
+    emailTemplates: [...emailTemplates(), digestTemplate()],
+    textTemplates: textTemplates(),
+    textReplies: TEXT_REPLIES,
+    automations: [...AUTOMATIONS, ...FEE_LET_GO],
     sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
   };
 }
@@ -83,5 +91,5 @@ export function manifestText(): string {
   if (missing.length > 0) throw new Error(`these labels have no translation in translations/manifest, so the manifest would show English in seven languages:\n  ${missing.join("\n  ")}`);
   return text;
 }
-/** The manifest while its words are still English only. */
+/** The manifest while some words are still English only: to try a change, and never checked in. */
 export const draftText = (): string => `${JSON.stringify(buildManifest(), null, 2)}\n`;

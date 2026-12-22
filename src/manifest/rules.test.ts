@@ -18,7 +18,7 @@ describe("what a page may do", () => {
     const writes = manifest.publicAccess.filter((e) => e.methods.some((m) => m !== "GET"));
     expect(writes.map((e) => [e.table, e.methods, [...(e.writable ?? [])].sort()])).toEqual([
       ["withdrawal_notices", ["POST"], ["client_key", "email", "language", "name", "order_ref", "scope", "which"]],
-      ["people", ["PATCH"], ["home_location_id", "language", "name", "phone"]],
+      ["people", ["PATCH"], ["home_location_id", "language", "name", "phone", "reminders", "texts_ok"]],
       ["rule_signatures", ["GET", "POST"], ["rules_id", "typed_name"]],
       ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],
       ["orders", ["POST"], ["client_key", "early_use", "knows_used_up", "legal_version"]],

@@ -15,10 +15,10 @@ export const LOOK_UP = {
   opens: { minutes: 60, setting: setting("pass_minutes") },
   place: { column: "location_id", name: "name" },
   state: { column: "state", good: ["booked"], in: "attended", at: "came_at" },
-  show: ["title", "spot_id", "starts_at", "session_id", "way", "promoted"],
+  show: ["title", "spot_name", "starts_at", "session_id", "promoted"],
   signed: { table: "rule_signatures", person: "person_id", of: "rules_id", where: [{ column: "state", in: ["current"] }] },
   // Typed on a screen anybody walks up to, an address is anybody's: the tablet stands where the desk can see it.
-  screen: { key: KIOSK, show: ["title", "spot_number", "starts_at"], set: { came_by: "kiosk" }, address: true, signs: { name: "typed_name", set: { where: "kiosk" } } },
+  screen: { key: KIOSK, show: ["title", "spot_name", "starts_at"], set: { came_by: "kiosk" }, address: true, signs: { name: "typed_name", set: { where: "kiosk" } } },
 };
 
 /** The tablet's own key: good only while somebody of the tablets' role is signed in on it, and tablets are switched on. */

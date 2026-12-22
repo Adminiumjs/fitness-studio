@@ -119,6 +119,10 @@ export const MEMBERSHIPS: Table = table(
     // Where it was sold, and how: a sale made at the desk carries no online withdrawal.
     fk("location_id", "locations", "Sold at", true),
     choice("channel", "Joined", { online: "Online", link: "By a purchase link from the desk", desk: "At the desk" }, { default: "online" }),
+    // The language its e-mails are written in. A child is given their guardian's when they are added.
+    text("language", 16, "Language", { ...opt, rules: { copy: { via: "person_id", from: "language", mode: "always", follow: true } } }),
+    int("mail_distance", "E-mail: joined online", { ...opt, rules: { formula: { if: [{ eq: ["channel", "desk"] }, { div: [1, 0] }, 1] } } }),
+    int("mail_early", "E-mail: asked to start early", { ...opt, rules: { formula: { if: [{ eq: ["early_start", true] }, 1, { div: [1, 0] }] } } }),
     text("staff_note", 500, "Note for the studio (no health details)", { ...opt, rules: { personal: true } }),
   ],
   { keyField: "email" },
@@ -167,6 +171,7 @@ export const PAUSES: Table = table(
     money("paid", "Paid", { default: 0, rules: { rollup: { from: "payments", via: "pause_id", sum: "amount", where: { column: "voided", eq: false } } } }),
     money("due", "Still to pay", { default: 0, rules: { formula: { max: [0, { sub: [zero("fee"), zero("paid")] }] } } }),
     text("payer_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "membership_id", from: "email", mode: "always" } } }),
+    text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
     choice("state", "Status", { unpaid: "Fee to pay", booked: "Booked", running: "Running", over: "Over", dropped: "Dropped" }, {
       default: "booked",
       tones: { unpaid: "warn", booked: "info", running: "neutral", over: "neutral", dropped: "neutral" },

@@ -1,0 +1,9 @@
+.ft{display:flex;flex-direction:column;gap:6px;align-items:flex-start;color:var(--fg)}
+.k{margin:0;font-size:12px;font-weight:700;color:var(--fg-muted)}
+.lst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;margin:0;padding:0;list-style:none}
+.pl{display:flex;flex-direction:column}
+.nm{font-weight:700}
+.a{color:var(--accent);min-block-size:28px;display:inline-flex;align-items:center}
+@container tempo (max-width: 479px){
+.lst{grid-template-columns:minmax(0,1fr)}
+}

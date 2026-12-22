@@ -24,6 +24,21 @@ describe("the account", () => {
     expect(app.get().me?.name).toBe("Lena Koch-Meyer");
     expect(has(page, "Save")).toBe(false);
   });
+  it("reminders start on and texts off, and a yes to texts needs a number", async () => {
+    const { page } = await openMember("account", { as: "lena" });
+    expect(field(page, "Remind me before a class").checked).toBe(true);
+    const texts = field(page, /^Text me about my classes/);
+    expect(texts.checked).toBe(false);
+    await press(texts);
+    await type(field(page, "Mobile number"), "");
+    await press(control(page, "Save"));
+    expect(textOf(main(page))).toContain("Type your mobile number first.");
+    expect(app.get().me).toMatchObject({ texts: false });
+    await type(field(page, "Mobile number"), "+49 170 0000000");
+    await press(control(page, "Save"));
+    expect(app.get().me).toMatchObject({ reminders: true, texts: true, phone: "+49 170 0000000" });
+    expect(has(page, "Save")).toBe(false);
+  });
   it("health: nothing is asked for, nothing is kept without the tick, and one press takes it all back", async () => {
     const { page, world } = await openMember("account", { as: "lena" });
     expect(textOf(main(page))).toContain("You haven't written anything. That is fine.");
@@ -106,5 +121,25 @@ describe("the family", () => {
     expect(textOf(main(page))).toContain("This is not open online yet.");
     expect(main(page).querySelectorAll("form").length).toBe(0);
     expect(textOf(main(page))).toContain("Paula · 7");
+  });
+});
+
+describe("a child the studio added at the desk", () => {
+  const added = (world: { deskAddsChild(guardian: string, name: string, born: string): void }) => world.deskAddsChild("nora", "Paula Kühn", "2016-04-02");
+  it("is confirmed with one press, and is then booked for like any other", async () => {
+    const { page } = await openMember("family", { as: "nora", prepare: added });
+    expect(textOf(main(page))).toContain("Is Paula Kühn your child?");
+    const before = app.get().me!.children.length;
+    await press(control(page, "Yes, I look after Paula"));
+    expect(app.get().me).toMatchObject({ toConfirm: [] });
+    expect(app.get().me!.children).toHaveLength(before + 1);
+    expect(has(page, "Yes, I look after Paula")).toBe(false);
+  });
+  it("a sign-in that is too old is asked for again, and nothing is confirmed", async () => {
+    const { page, world } = await openMember("family", { as: "nora", prepare: added });
+    vi.spyOn(world, "confirmChild").mockRejectedValue(new SignInError("step-up"));
+    await press(control(page, "Yes, I look after Paula"));
+    expect(textOf(main(page).querySelector('[role="alert"]'))).toContain("Please sign in again first");
+    expect(app.get().me!.toConfirm).toHaveLength(1);
   });
 });

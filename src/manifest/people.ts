@@ -7,6 +7,7 @@ export const PEOPLE = [
     kind: "people",
     email: "email",
     name: "name",
+    phone: "phone",
     firstName: "firstWordOfName",
     language: "language",
     copies: [

@@ -6,6 +6,8 @@ import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { Choices, Pair, Panel, Select, Switch } from "../../../staff/parts.tsx";
+import { Drafts } from "./Drafts.tsx";
+import type { Row } from "../../../data/rows.ts";
 import { amountOf } from "../prices/PlanSheet.tsx";
 import { DAYS, dayName } from "../Timetable.tsx";
 import { CONSENT_AGE, WHOLE, type SettingsForm, type Text, type Whole } from "./form.ts";
@@ -40,9 +42,11 @@ export function StudioPart({ f, first = false }: P & { first?: boolean }) {
   );
 }
 
+/** What no app can do for a studio, in the app's own repository. */
+const DUTIES = "https://github.com/Adminiumjs/fitness-studio/blob/main/docs/studio-duties";
 const PROFILES = ["de", "uk", "us", "other"] as const;
-export function LawPart({ f }: P) {
-  const { t } = useI18n();
+export function LawPart({ f, settings }: P & { settings?: Row }) {
+  const { t, locale } = useI18n();
   return (
     <Panel title={t("lawset.title")} id="set-law">
       <Choices legend={t("lawset.where")}>
@@ -50,7 +54,11 @@ export function LawPart({ f }: P) {
       </Choices>
       <Pair><Num f={f} name="consent_age" label={t("lawset.age")} hint={t("lawset.ageHint")} /></Pair>
       {f.text.legal_profile === "uk" ? <Note tone="t-warn" icon="triangle-alert">{t("lawset.ukSwitch")}</Note> : null}
-      <p className="tiny">{t("lawset.lawyer")}</p>
+      <p className="tiny">
+        {t("lawset.lawyer")}{" "}
+        <a href={`${DUTIES}${locale.startsWith("de") ? ".de" : ""}.md`} target="_blank" rel="noopener noreferrer">{t("lawset.duties")}</a>
+      </p>
+      {settings === undefined ? null : <Drafts profile={f.text.legal_profile} settings={settings} />}
     </Panel>
   );
 }

@@ -61,6 +61,8 @@ export const SETTINGS: Table = table(
     int("pass_minutes", "The pass opens before class (minutes)", { default: 60, rules: { validation: { min: 5, max: 240 } } }),
     int("no_show_minutes", "Missed after the start (minutes)", { default: 10, rules: { validation: { min: 0, max: 60 } } }),
     int("reminder_hours", "Reminder before class (hours)", { default: 24, rules: { validation: { min: 1, max: 72 } } }),
+    // One e-mail a person, after their first class ever: an offer, so it goes only to those who said yes to offers.
+    bool("follow_up_on", "Write after the first visit", false),
     // ── the waiting list ──
     int("list_cutoff_hours", "Waiting list stops (hours before)", { default: 2, rules: { validation: { min: 0, max: 72 } } }),
     int("claim_minutes", "A place to claim is held (minutes)", { default: 30, rules: { validation: { min: 5, max: 720 } } }),
@@ -255,6 +257,8 @@ export const CLASS_TYPES: Table = table(
     int("kept_for_walk_ins", "Places kept for the desk", { default: 0, rules: { validation: { min: 0, max: 100 } } }),
     bool("list_on", "Has a waiting list", true),
     ...ownRules(),
+    // A private may want a day's notice where a lunchtime class wants two hours. Empty: as the studio.
+    int("reminder_hours", "Reminder before class (hours)", { ...opt, rules: { validation: { min: 1, max: 72 } } }),
     int("position", "Position", { default: 0 }),
     bool("active", "Offered", true),
   ],

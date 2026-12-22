@@ -8,6 +8,7 @@ import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
 import { setting } from "./columns.ts";
 import { KIOSK } from "./role-keys.ts";
+import { TEXT_CONSENT } from "./texts.ts";
 
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const active = [{ column: "active", op: "eq", value: true }];
@@ -91,7 +92,7 @@ export const PUBLIC_ACCESS = [
   {
     table: "people",
     methods: ["GET"],
-    select: ["id", "name", "phone", "language", "home_location_id", "blocked_until"],
+    select: ["id", "name", "phone", "language", "home_location_id", "blocked_until", "reminders", "texts_ok"],
     claim: { verify: "email-link", email: "email", remember: { days: 30, idleDays: 7, setting: { days: setting("keep_signed_in_days"), idleDays: setting("idle_days") } } },
     humanCheck: true,
     download: true,
@@ -130,7 +131,7 @@ export const PUBLIC_ACCESS = [
   },
   // A child's name and day of birth, for whoever follows them: they gave the day themselves.
   { table: "people", name: "child", methods: ["GET"], select: ["id", "name", "born_on"], claimedBy: { table: "people", column: "id" }, level: "verified", guardian: true },
-  { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id"], writable: ["name", "phone", "language", "home_location_id"], claimedBy: { table: "people", column: "id" }, level: "verified" },
+  { table: "people", methods: ["PATCH"], select: ["id", "name", "phone", "language", "home_location_id", "reminders", "texts_ok"], writable: ["name", "phone", "language", "home_location_id", "reminders", "texts_ok"], textConsent: TEXT_CONSENT, claimedBy: { table: "people", column: "id" }, level: "verified" },
   // Booked, cancelled and given up through Adminium's own door, for oneself or for a child one follows.
   { table: "bookings", methods: ["GET"], select: ["id", "ref", "session_id", "way", "title", "location_id", "starts_at", "cancel_until", "promoted_free_until", "spot_id", "state", "total", "due", "promoted", "refilled", "excused", "excused_asked_at"], ...mine, guardian: true, book: { guardian: true } },
   { table: "waiting_list", methods: ["GET"], select: ["id", "session_id", "location_id", "state", "joined_at", "offer_until", "why"], ...mine, guardian: true },
@@ -153,5 +154,7 @@ export const PUBLIC_ACCESS = [
   { table: "serious_requests", methods: ["GET"], select: ["id", "membership_id", "state", "created_at"], claimedBy: { table: "people", column: "person_id" }, level: "verified" },
 
   // ── the tablet by the door: its own location, by the key it signs in with ──
+  { table: "settings", key: KIOSK, methods: ["GET"], select: ["studio_name"] },
+  { table: "house_rules", key: KIOSK, methods: ["GET"], select: ["id", "version", "body", "published_at"], filters: [{ column: "state", op: "eq", value: "current" }] },
   { table: "locations", key: KIOSK, methods: ["GET"], select: ["id", "name"], ofStaff: true },
 ];

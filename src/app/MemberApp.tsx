@@ -8,6 +8,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
 import { heldAccent } from "../lib/accent.ts";
 import { NotFound } from "../screens/member/NotFound.tsx";
+import { MemberSkin, SKIN } from "../skin/kit.tsx";
 import { app, refresh, useApp } from "../state/app.ts";
 import type { MemberView } from "../surface-nav.ts";
 
@@ -49,28 +50,35 @@ export function MemberApp() {
   useEffect(() => {
     if (studio !== null && typeof document !== "undefined") document.title = studio.name;
   }, [studio]);
+  // A skin package's colours sit on the page itself, by the theme it says.
+  useEffect(() => {
+    document.documentElement.dataset["theme"] = theme;
+  }, [theme]);
+  const worn = SKIN.useSkin() !== null;
   if (port === null) return null;
-  const accent = theme === "light" ? heldAccent(studio?.accent ?? null) : null;
+  const accent = theme === "light" && !worn ? heldAccent(studio?.accent ?? null) : null;
   const Screen = MEMBER_SCREENS[view];
   return (
-    <div className="fs member" data-side="member" data-theme={theme} {...(studio === null || studio.look === "tempo" ? {} : { "data-skin": studio.look })} dir={dir} lang={locale} style={accent === null ? undefined : ({ "--accent": accent } as CSSProperties)}>
+    <div className="fs member" data-side="member" data-theme={theme} {...(studio === null || worn || studio.look === "tempo" ? {} : { "data-skin": studio.look })} dir={dir} lang={locale} style={accent === null ? undefined : ({ "--accent": accent } as CSSProperties)}>
       <FormatProvider zone={studio?.zone ?? "UTC"} currency={studio?.currency ?? "EUR"}>
-        <Shell>
-          {offline ? (
-            <>
-              <h1 className="vh">{t("state.offline")}</h1>
-              <Offline onRetry={() => void refresh()} />
-            </>
-          ) : studio === null || house === null ? (
-            <Loading />
-          ) : Screen === undefined ? (
-            <NotFound />
-          ) : (
-            <Suspense fallback={<Loading />}>
-              <Screen port={port} studio={studio} house={house} rest={rest} />
-            </Suspense>
-          )}
-        </Shell>
+        <MemberSkin view={view}>
+          <Shell>
+            {offline ? (
+              <>
+                <h1 className="vh">{t("state.offline")}</h1>
+                <Offline onRetry={() => void refresh()} />
+              </>
+            ) : studio === null || house === null ? (
+              <Loading />
+            ) : Screen === undefined ? (
+              <NotFound />
+            ) : (
+              <Suspense fallback={<Loading />}>
+                <Screen port={port} studio={studio} house={house} rest={rest} />
+              </Suspense>
+            )}
+          </Shell>
+        </MemberSkin>
         <div role="status" aria-live="polite">
           {toast !== null ? <div className="toast">{toast}</div> : null}
         </div>

@@ -65,8 +65,8 @@ function Parts({ port, house, devices, rules, waiting }: { port: StaffPort; hous
         <FeePart f={f} waiting={waiting} />
         <ListPart f={f} />
         <Tablets port={port} house={house} devices={devices} on={f.on.kiosk_on} onSwitch={(kiosk_on) => f.flip({ kiosk_on })} />
-        <HouseRules port={port} rules={rules} />
-        <LawPart f={f} />
+        <HouseRules port={port} rules={rules} settings={house.settings} />
+        <LawPart f={f} settings={house.settings} />
         <HandPart f={f} />
         <SignInPart f={f} />
         <LookPart f={f} />

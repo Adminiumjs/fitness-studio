@@ -29,6 +29,9 @@ export const PEOPLE_TABLE: Table = table(
     // No booking until then, after too many late cancels and missed classes.
     at("blocked_until", "Can book again from", opt),
     choice("made_by", "Added by", { self: "Themself", guardian: "A guardian", desk: "The studio" }, { default: "self" }),
+    // Reminders before a class, and texts beside the e-mails. The yes to texts and its words are kept in Adminium's own log.
+    bool("reminders", "Remind before a class", true),
+    bool("texts_ok", "Texts about classes", false),
     text("short_name", 80, "Short name", { ...opt, rules: { formula: { shortName: "name" } } }),
   ],
   { keyField: "name" },
@@ -80,7 +83,9 @@ export const RULE_SIGNATURES: Table = table(
     text("typed_name", 120, "Name as typed", { ...opt, semantic: "name" }),
     // For a child: the guardian who signed.
     fk("given_by_id", "people", "Signed by the guardian", true),
-    choice("where", "Signed", { online: "Online", kiosk: "On the tablet" }, { default: "online" }),
+    choice("where", "Signed", { online: "Online", kiosk: "On the tablet", desk: "At the front desk" }, { default: "online" }),
+    // Typed by its person on the desk's own screen: who of the staff was there.
+    text("before", 120, "In front of", { ...opt, rules: stampWho }),
     at("signed_at", "Signed", { ...opt, rules: { stamp: { set: "now", on: "create", strict: true } } }),
   ],
   { unique: [["person_id", "rules_id"]] },
