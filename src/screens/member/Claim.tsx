@@ -25,7 +25,7 @@ export default function Claim({ port, studio, house, rest }: MemberScreenProps) 
   const f = useFormat();
   const me = useApp((s) => s.me);
   const today = f.dayOf(new Date(port.now()).toISOString());
-  const read = useAsync(async () => (me === null || rest === null ? null : Promise.all([port.offer(rest), port.sessions(today, addDays(today, 60)).then((all) => all.find((s) => s.id === rest) ?? null)])), [port, me?.id, rest]);
+  const read = useAsync(async () => (me === null || rest === null ? null : Promise.all([port.offer(rest), port.sessions(today, addDays(today, 60)).then((all) => all.find((s) => s.id === rest) ?? null), port.bookings().then((all) => all.some((b) => b.sessionId === rest && b.forId === null && b.state === "booked"))])), [port, me?.id, rest]);
   const [end, setEnd] = useState<Exclude<OfferDone, { kind: "pay" }> | null>(null);
   const [busy, setBusy] = useState<"take" | "pass" | null>(null);
   const [problem, setProblem] = useState(false);
@@ -49,10 +49,12 @@ export default function Claim({ port, studio, house, rest }: MemberScreenProps) 
   if (read.status === "waiting") return page(<Note>{rich("state.waiting", { contact: studio.email ?? studio.name })}</Note>);
   if (read.status === "error") return page(<Offline onRetry={read.reload} />);
   if (read.status !== "ready") return <Loading />;
-  const [offer, session] = read.value ?? [null, null];
+  const [offer, session, isIn] = read.value ?? [null, null, false];
+  const mine = <Btn onClick={() => go("classes")}>{t("book.toMine")}</Btn>;
+  // The mail's link, opened again after the place was taken.
+  if (offer === null && session !== null && isIn) return page(<><Note tone="t-pos" icon="circle-check"><b>{t("book.booked")}</b> {session.title}, <Mono>{f.when(session.startsAt)}</Mono>.</Note>{mine}</>);
   if (offer === null || session === null) return <NotFound />;
 
-  const mine = <Btn onClick={() => go("classes")}>{t("book.toMine")}</Btn>;
   const night = studio.quiet === null ? null : (
     <p className="tiny row" style={{ gap: 6, alignItems: "flex-start" }}>
       <Icon name="moon" size={14} style={{ marginTop: 2 }} />

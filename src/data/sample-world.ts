@@ -836,6 +836,7 @@ export class SampleWorld implements MemberPort {
     });
     return {
       kind: plan === undefined ? "pack" : "plan", id: thing.id, forId: input.forId, price: thing.price,
+      newOnly: false,
       services: [{ service: "stripe", noticeDays: null, pause: plan?.pause != null }, { service: "paypal", noticeDays: null, pause: false }, { service: "gocardless", noticeDays: 3, pause: false }],
       asksEarly: this.studioRow.profile !== "us", askBorn: this.who !== null && this.ageless.has(this.who), minor: false, early: dates(this.today), // The day it is made is not counted and the fourteenth runs to its end: the fifteenth is the first after them.
       later: dates(addDays(this.today, 15)), rules: signer === null || this.signed.has(signer) ? null : this.rulesNow, signed: signer === null ? null : (this.signed.get(signer) ?? null),

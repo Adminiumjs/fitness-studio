@@ -299,7 +299,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect(await buys(nia, intro)).toMatchObject({ left: 3 });
         await books(nia, s);
         // Not again: neither offered on the page nor taken by it, however it is asked.
-        expect((await nia.port.joinTerms(what))!.services).toEqual([]);
+        expect(await nia.port.joinTerms(what)).toMatchObject({ services: [], newOnly: true });
         const buy = Object.entries((await nia.client.config()).refs).find(([name, r]) => /orders_verified$/.test(name) && r.actions.includes("create"))![0];
         await expect(nia.client.createTree(buy, { values: { early_use: true, client_key: crypto.randomUUID() }, children: { order_lines: [{ values: { pack_product_id: intro["id"] } }] } })).rejects.toMatchObject({ code: "PUBLIC_WRITE_REFUSED" });
         expect(await refusedWith(nia.port.join(what, consent))).toBe("ask");

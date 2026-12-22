@@ -45,3 +45,12 @@ it("nobody else can open it", async () => {
   expect(main((await open({ as: "daniel" })).page)).toContain("This page isn't here");
   expect(main((await open({ as: null })).page)).toContain("Sign in to see this page.");
 });
+it("the mail's link opened again once they are booked says so, and leads to their classes", async () => {
+  const { world } = await openMember("classes", { as: "daniel" });
+  const shown = new Set((await world.sessions("2026-10-15", "2026-12-01")).map((x) => x.id));
+  const booked = (await world.bookings()).find((b) => b.state === "booked" && b.forId === null && shown.has(b.sessionId))!;
+  const { page } = await open({ as: "daniel", rest: booked.sessionId });
+  expect(main(page)).toContain("You’re booked.");
+  await press(control(page, "See My classes"));
+  expect(app.get().view).toBe("classes");
+});

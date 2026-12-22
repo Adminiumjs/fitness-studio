@@ -543,6 +543,8 @@ export interface JoinTerms {
    * the fifteenth day after this one. Where the law asks nothing, it starts at once.
    */
   asksEarly: boolean;
+  /** An intro offer, and they are not new here: it can't be bought, whatever ways to pay there are. */
+  newOnly: boolean;
   /** Nobody may buy before their date of birth is known: asked on the page first. */
   askBorn: boolean;
   /** Somebody under age never buys: their guardian does. */

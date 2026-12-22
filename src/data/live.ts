@@ -579,7 +579,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
       const open = plan === undefined ? prices.payOnline && !known : ways!.provider || ways!.link;
       return {
         kind: plan === undefined ? "pack" : "plan", id: thing.id, forId, price: thing.price, services: open ? [{ service: null, noticeDays: null, pause: plan?.pause != null }] : [],
-        asksEarly: studio.profile !== "us", askBorn: age === "unknown", minor: age === "minor", early: dates(today()), later: dates(addDays(today(), START_DAYS)),
+        newOnly: known, asksEarly: studio.profile !== "us", askBorn: age === "unknown", minor: age === "minor", early: dates(today()), later: dates(addDays(today(), START_DAYS)),
         rules: rule === undefined || signedAt !== null ? null : { version: num(rule["version"]) ?? 1, body: str(rule["body"]) ?? "", publishedAt: str(rule["published_at"]) ?? "" }, signed: signedAt,
         health: health !== null && health.form !== null && health.stop === null, prepared,
       };

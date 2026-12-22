@@ -314,7 +314,7 @@ export default function Join({ port, studio, house, rest }: MemberScreenProps) {
         <KeyFacts title={t(studio.profile === "uk" && plan !== undefined ? "fact.titleUk" : "fact.title")} facts={facts} />
         {problem !== null ? <Note tone="t-warn" icon="circle-alert" alert>{problem}</Note> : null}
         <Btn kind="primary" wide icon="lock" busy={busy} disabled={pay === undefined} style={{ minHeight: 48, fontSize: 15 }} onClick={press}>{t(plan !== undefined ? "join.do" : "join.doBuy")}</Btn>
-        {pay !== undefined ? <p className="tiny" style={{ textAlign: "center" }}>{pay.service === null ? t("join.nextPage") : t("join.next", { service: serviceName })}</p> : <p className="tiny" style={{ textAlign: "center" }}>{t("join.noService")}</p>}
+        {pay !== undefined ? <p className="tiny" style={{ textAlign: "center" }}>{pay.service === null ? t("join.nextPage") : t("join.next", { service: serviceName })}</p> : <p className="tiny" style={{ textAlign: "center" }}>{t(x.newOnly ? "price.introFor" : "join.noService")}</p>}
         <p className="tiny row" style={{ gap: 6 }}><Icon name="file-text" size={14} /><span>{rich("join.terms", { terms: <Go key="t" href={hrefOf("legal", "terms")} onGo={() => go("legal", "terms")}>{t("legal.terms")}</Go>, withdrawal: <Go key="w" href={hrefOf("legal", "withdrawal")} onGo={() => go("legal", "withdrawal")}>{t("legal.withdrawal")}</Go> })}</span></p>
         <SoldBy studio={studio} />
       </aside>

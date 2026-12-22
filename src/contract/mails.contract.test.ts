@@ -343,7 +343,6 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         const link = await sent("proof_link", request, "request_id", ADMIN.email, lang);
         expect(link.text).toContain(`proof/${String(request["id"])}`);
         expect(link.html + link.text + link.subject).not.toContain("knee");
-        await act("action", { action: "cancel" });
         await told("member_ending");
         await act("action", { action: "cancel-now", refund: null });
         await told("member_ended");
