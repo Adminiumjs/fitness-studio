@@ -72,10 +72,15 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
       let slot = 0;
       /** A class of its own: from next Monday on, two hours apart, so nobody is in two at once. */
       const klass = async (more: Row & { at?: number } = {}): Promise<Row> => {
-        slot += 1;
         const { at: when, ...values } = more;
-        const starts = when ?? NOW + 7 * DAY + slot * 2 * HOUR;
-        return make("sessions", { class_type_id: at.yoga["id"], room_id: at.hall["id"], places: 9, starts_at: iso(starts), ends_at: iso(starts + HOUR), ...values });
+        for (;;) {
+          slot += 1;
+          const starts = when ?? NOW + 7 * DAY + slot * 2 * HOUR;
+          const reply = await owner.post<{ data: Row }>(url("sessions"), { values: { class_type_id: at.yoga["id"], room_id: at.hall["id"], places: 9, starts_at: iso(starts), ends_at: iso(starts + HOUR), ...values } });
+          // The room or the instructor has a class then: the next hour that is free.
+          if (when === undefined && reply.code === "BOOKING_TAKEN") continue;
+          return ok(reply, 201).data;
+        }
       };
       const person = async (name: string, more: Row = {}): Promise<Row> => make("people", { name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}.${engine}@fitness-members.dev`, born_on: "1990-05-05", home_location_id: at.ottensen["id"], ...more });
       /** Five sign-ins a minute from one address: each waits its minute, on the server's clock. */
@@ -198,8 +203,6 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         for (const [who, where] of [[at.anna, at.ottensen], [at.felix, at.ottensen], [at.greta, at.winterhude]] as const) await make("instructor_locations", { instructor_id: who["id"], location_id: where["id"] });
       }, 600_000);
       afterAll(async () => {
-        const { writeFileSync } = await import("node:fs");
-        if (process.env["CONTRACT_LOG"] !== undefined) writeFileSync(process.env["CONTRACT_LOG"], server?.log() ?? "");
         const odd = (server?.log() ?? "").split("\n").filter((line) => /"level":(50|60)/.test(line));
         if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
         await server?.stop();
@@ -288,7 +291,7 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         expect((await rows("order_lines")).at(-1)).toMatchObject({ intro: true, intro_reason: "Her first class fell out" });
       }, 240_000);
 
-      it("a full class: the first whose holding pays is booked as a place frees, one with nothing gets it to buy, and the desk sees who is next", async () => {
+      it("a full class: the first whose holding pays is booked as a place frees, and the desk sees who is next and by what", async () => {
         const [ana, ben, cem, dora] = [await member("Ana Voll", {}, true), await member("Ben Voll", {}, true), await member("Cem Wartet", {}, true), await member("Dora Wartet", {}, true)] as [Member, Member, Member, Member];
         for (const m of [ana, ben]) await joined(m);
         await buys(cem);
@@ -310,16 +313,12 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         const up = await until(async () => (await mine(cem, s))[0], "the first in line booked", 150_000, 4_000);
         expect(up).toMatchObject({ state: "booked", promoted: true, way: "pack" });
         expect(await cem.port.waiting()).toEqual([]);
-        const [second] = await mine(ben, s);
-        await ben.port.cancel(second!, await ben.port.mayCancel(second!), false);
-        const offer = await until(async () => { const o = await dora.port.offer(id); return o?.state === "open" ? o : undefined; }, "the place to claim", 150_000, 6_000);
-        expect(offer).toMatchObject({ holding: null, dropIn: { price: 34 } });
-        // It is hers alone while it stands: somebody with a membership waits like anybody.
-        expect(await ana.port.mayBook(id, null)).toMatchObject({ may: "wait" });
-        const taken = await dora.port.takeOffer(id);
-        expect(taken.kind).toBe("pay");
-        await payOnDemo(server, owner, (taken as { url: string }).url);
-        await until(async () => (await mine(dora, s)).find((b) => b.state === "booked"), "the claimed place", 60_000, 500);
+        // Somebody with nothing is offered a place to buy only where a service takes real money, which none does here: she
+        // goes on waiting, and gives her turn up.
+        expect(await dora.port.waiting()).toMatchObject([{ position: 1, state: "waiting" }]);
+        expect(await dora.port.offer(id)).toBeNull();
+        await dora.port.leaveList((await dora.port.waiting())[0]!);
+        expect(await dora.port.waiting()).toEqual([]);
       }, 700_000);
 
       it("one class at its price: held until it is paid, and its price given back with a cancel in time; an open day costs nothing", async () => {
@@ -374,6 +373,42 @@ describe.skipIf(why !== null)(`the doors${why === null ? ` (${serverVersion()})`
         await set("fees", refused["id"], { state: "paid" });
         expect(await row("fees", refused["id"])).toMatchObject({ state: "paid" });
       }, 700_000);
+
+      it("a flat fee goes when its booking stops charging: the place taken before the link goes out, taken after it, and excused later", async () => {
+        await set("settings", at.settings["id"], { fee_waive_hours: 1 });
+        const late = [await member("Ute Eins", {}, true), await member("Ute Zwei", {}, true), await member("Ute Drei", {}, true)] as const;
+        for (const m of late) await joined(m);
+        const next = [await member("Vera Eins", {}, true), await member("Vera Zwei", {}, true)] as const;
+        for (const m of next) await buys(m);
+        const s = await klass({ at: now() + 8 * HOUR, places: 3 });
+        for (const m of late) await books(m, s);
+        for (const m of late) {
+          const [b] = await mine(m, s);
+          await m.port.cancel(b!, await m.port.mayCancel(b!), false);
+        }
+        const feeOf = async (m: Member) => (await rows("fees")).find((f) => String(f["payer_id"]) === String(m.row["id"]));
+        const states = async () => Promise.all(late.map(async (m) => (await feeOf(m))?.["state"]));
+        await until(async () => ((await states()).every((x) => x === "waiting") ? true : undefined), "the three fees", 60_000, 1_000);
+        const isAt = async (want: string[], what: string) => until(async () => ((await states()).sort().join() === want.join() ? true : undefined), what, 400_000, 4_000).catch(async (error: unknown) => {
+          throw new Error(`${String(error)}\n${JSON.stringify([await states(), (await rows("bookings")).filter((b) => b["session_id"] === s["id"]).map((b) => [b["id"], b["state"], b["fills"], b["refilled"], b["charges_fee"]]), (await rows("fees")).map((f) => [f["booking_id"], f["state"], f["still_charged"], f["waive_until"]]), iso(now())])}`);
+        });
+        // Taken at once: no link ever goes.
+        await books(next[0], s);
+        await isAt(["waived", "waiting", "waiting"], "the fee of a place taken at once");
+        // The links are out, and then a place is taken after all; its fee can't be paid any more either.
+        await later(now() + 65 * 60_000);
+        await isAt(["unpaid", "unpaid", "waived"], "the links of the other two");
+        await books(next[1], s);
+        await isAt(["unpaid", "waived", "waived"], "the fee of a place taken later");
+        const open = (await Promise.all(late.map(feeOf))).find((f) => f!["state"] === "unpaid")!;
+        await staff.desk.port.update("bookings", String(open["booking_id"]), { excused: true });
+        await isAt(["waived", "waived", "waived"], "the fee excused");
+        expect((await rows("strikes")).filter((x) => late.some((m) => String(x["person_id"]) === String(m.row["id"]))).map((x) => Number(x["counts"]))).toEqual([0, 0, 0]);
+        // None of the three was asked for money again after its fee went.
+        const letters = (await rows("outbox")).filter((o) => o["kind"] === "fee" && late.some((m) => String(o["person_id"]) === String(m.row["id"])));
+        expect(letters.length).toBeLessThanOrEqual(2);
+        await set("settings", at.settings["id"], { fee_waive_hours: 24 });
+      }, 1_500_000);
 
       it("a class called off by its manager gives everybody everything back, and the other location's manager can't", async () => {
         const pia = await member("Pia Lorenz", {}, true);

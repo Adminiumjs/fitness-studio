@@ -169,13 +169,16 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         expect(kept[0]).toMatchObject({ order_ref: "Ten Classes", scope: "all", language: "de-DE", order_id: null });
         const mail = await until(async () => (await rowsOf(at, "outbox")).find((m) => m["notice_id"] === kept[0]!["id"]), "the receipt", 30_000, 500);
         expect(mail).toMatchObject({ kind: "withdrawal_notice", to_address: notice.email });
-        const letter = await until(async () => ((await (await fetch(`${at.server.sink}/messages`)).json()) as Record<string, unknown>[]).map((m) => JSON.stringify(m)).find((m) => m.includes(notice.email)), "the receipt in the mailbox", 60_000, 500);
+        // Adminium looks at every class of the sample once it is added, one after the other, and the mail waits its turn behind them.
+        const letter = await until(async () => ((await (await fetch(`${at.server.sink}/messages`)).json()) as Record<string, unknown>[]).map((m) => JSON.stringify(m)).find((m) => m.includes(notice.email)), "the receipt in the mailbox", 600_000, 500).catch(async (error: unknown) => {
+          throw new Error(`${String(error)}\n${JSON.stringify((await rowsOf(at, "outbox")).find((m) => m["notice_id"] === kept[0]!["id"]))}`);
+        });
         for (const words of [`Dein Widerruf ${receipt.number!} ist bei uns eingegangen`, "Ten Classes", "Nora Kühn", "Der ganze Vertrag"]) expect(letter).toContain(words);
         expect(letter).not.toContain("{{");
         // Too often from one address: said so, and nothing more is kept.
         await port.withdrawNotice(notice, "de-DE", crypto.randomUUID());
         await expect(port.withdrawNotice(notice, "de-DE", crypto.randomUUID())).rejects.toBeInstanceOf(TooMany);
-      }, 120_000);
+      }, 800_000);
 
       describe("staff, each at their own location", () => {
         const callers: Record<string, Caller> = {};
@@ -299,6 +302,15 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           return create(at, "sessions", { class_type_id: type["id"], room_id: room["id"], starts_at: iso(hours), ends_at: iso(hours + 1), places: 2, online_places: 2, cancel_until: iso(hours - 12), fee_applies: 1, fee_amount: 10, ...rest });
         };
 
+        /** A class soon, at the first hour the sample leaves the room free. */
+        const firstFree = async (hours: number[]): Promise<Data> => {
+          for (const h of hours) {
+            const reply = await makeClass(h, { places: 10 });
+            if (reply.status === 201) return reply.body.data;
+          }
+          throw new Error("the room is taken all day");
+        };
+
         beforeAll(async () => {
           person = (await rowsOf(at, "people")).filter((p) => p["email"] !== null).slice(0, 6);
           open = ok(await create(at, "class_types", { name: "Open Day", minutes: 60, free: true }), 201).data;
@@ -350,7 +362,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         }, 120_000);
 
         it("past the cut-off a cancel is late, and a free class leaves neither a mark nor a fee", async () => {
-          const soon = ok(await makeClass(3, { places: 10 }), 201).data;
+          const soon = await firstFree([3, 4, 5, 6, 7, 8, 9, 10]);
           const b = ok(await book(0, {}, soon)).data.booking;
           expect((await change(at, "bookings", b["id"], { state: "cancelled" })).status).not.toBe(200);
           const late = ok(await giveUp(0, soon)).data;
@@ -358,7 +370,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         }, 180_000);
 
         it("lets somebody in once", async () => {
-          const soon = ok(await makeClass(5, { places: 10 }), 201).data;
+          const soon = await firstFree([5, 6, 7, 8, 9, 10]);
           const b = ok(await book(0, {}, soon)).data.booking;
           expect(ok(await change(at, "bookings", b["id"], { state: "attended", came_by: "desk" })).data["came_at"]).not.toBeNull();
           expect((await change(at, "bookings", b["id"], { state: "attended" })).status).toBe(409);

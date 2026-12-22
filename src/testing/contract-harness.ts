@@ -181,6 +181,8 @@ export async function boot(engine: Engine, port: number, database: string, extra
     },
     stop: () =>
       new Promise<void>((resolve) => {
+        // `CONTRACT_LOG` names a file for what the server said.
+        if (process.env["CONTRACT_LOG"] !== undefined) writeFileSync(process.env["CONTRACT_LOG"], log);
         if (child.exitCode !== null) return resolve();
         child.once("exit", () => resolve());
         child.kill("SIGTERM");

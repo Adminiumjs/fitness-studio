@@ -70,10 +70,13 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
       /** A class of its own each time: one instructor teaches one at a time. */
       const klass = async (hours: number, more: Row = {}) => {
         slot += 1;
-        return make("sessions", { class_type_id: base.type!["id"], room_id: base.room!["id"], starts_at: iso(hours + slot * 24), ends_at: iso(hours + slot * 24 + 1), places: 10, online_places: 10, cancel_until: iso(hours + slot * 24 - 12), list_cutoff_at: iso(hours + slot * 24 - 2), fee_applies: 1, fee_amount: 10, instructor_id: base.anna!["id"], ...more });
+        const at = slot;
+        // A room holds one class at a time too, and two languages walk side by side.
+        const room = await make("rooms", { name: `Studio ${String(at)}`, location_id: base.room!["location_id"], places: 12 });
+        return make("sessions", { class_type_id: base.type!["id"], room_id: room["id"], starts_at: iso(hours + at * 24), ends_at: iso(hours + at * 24 + 1), places: 10, online_places: 10, cancel_until: iso(hours + at * 24 - 12), list_cutoff_at: iso(hours + at * 24 - 2), fee_applies: 1, fee_amount: 10, instructor_id: base.anna!["id"], ...more });
       };
       const soon = (hours: number, more: Row = {}) => klass(hours - (slot + 1) * 24, { cancel_until: iso(hours - 12), list_cutoff_at: iso(hours - 2), instructor_id: null, ...more });
-      const book = (person: Row, session: Row, more: Row = {}) => make("bookings", { session_id: session["id"], person_id: person["id"], booked_by_id: person["id"], way: "free", channel: "online", ...more });
+      const book = (person: Row, session: Row, more: Row = {}) => make("bookings", { session_id: session["id"], person_id: person["id"], booked_by_id: person["id"], payer_id: more["booked_by_id"] ?? person["id"], way: "free", channel: "online", ...more });
 
       const outbox = async (kind: string, at: Row, column: string) => (await rows("outbox")).filter((m) => m["kind"] === kind && String(m[column]) === String(at["id"]));
       const seen: Partial<Record<Lang, Partial<Record<string, Mail>>>> = {};
@@ -173,7 +176,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
       both("asks a guardian the desk added to confirm, and makes the link when they do", async (c) => {
         const { lang, de, memberAt, guardianAt } = c;
         void [de, memberAt, guardianAt];
-        const member = await make("people", { name: "Svenja Paulsen", email: memberAt, language: lang });
+        const member = await make("people", { name: "Svenja Paulsen", born_on: "1990-05-05", email: memberAt, language: lang });
         const guardian = await make("people", { name: "Nora Kühn", email: guardianAt, language: lang });
         const child = await make("people", { name: "Paula Kühn", born_on: "2016-04-02", language: lang });
         const link = await make("guardian_links", { guardian_id: guardian["id"], child_id: child["id"], state: "invited", started_by: "desk", desk_confirmed_at: iso(0), desk_check: "Knows the family" });
