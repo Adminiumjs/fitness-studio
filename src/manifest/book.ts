@@ -68,6 +68,8 @@ export const BOOK = {
     session: "room_id",
     asked: { table: "rooms", column: "pick_spot" },
     out: { table: "spot_blocks", spot: "spot_id", from: "from_on", until: "until_on" },
+    // How many spots there are to stand on that day: a page counts its free places by it.
+    usable: "usable",
   },
   signed: { table: "rule_signatures", person: "person_id", of: "rules_id", where: [oneOf("state", "current")] },
   owes: { table: "fees", person: "payer_id", where: [oneOf("state", "unpaid")] },

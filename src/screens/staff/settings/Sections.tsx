@@ -1,5 +1,5 @@
 /** The parts of the studio's settings: each is a card on the settings page, and some are steps of the first set-up. */
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Check, Icon, Note, Radio, TextField } from "../../../components/ui.tsx";
 import type { MessageKey } from "../../../i18n/en.ts";
@@ -9,11 +9,10 @@ import { Choices, Pair, Panel, Select, Switch } from "../../../staff/parts.tsx";
 import { Drafts } from "./Drafts.tsx";
 import type { Row } from "../../../data/rows.ts";
 import { amountOf } from "../prices/PlanSheet.tsx";
+import { APP_KEY } from "../../../surface-nav.ts";
 import { DAYS, dayName } from "../Timetable.tsx";
 import { CONSENT_AGE, WHOLE, type SettingsForm, type Text, type Whole } from "./form.ts";
 
-/** The points and their eight languages are read when somebody opens the settings. */
-const Points = lazy(() => import("./Points.tsx"));
 
 type P = { f: SettingsForm };
 const Words = ({ f, name, label, hint, type = "text", max, mono = false }: P & { name: Text; label: ReactNode; hint?: ReactNode; type?: string; max?: number; mono?: boolean }) => (
@@ -48,6 +47,18 @@ export function StudioPart({ f, first = false }: P & { first?: boolean }) {
 /** What no app can do for a studio, in the app's own repository. */
 const DUTIES = "https://github.com/Adminiumjs/fitness-studio/blob/main/docs/studio-duties";
 const PROFILES = ["de", "uk", "us", "other"] as const;
+/** What a lawyer or a tax adviser looks at: Adminium lists the points, and keeps who checked which. */
+function Points() {
+  const { t } = useI18n();
+  return (
+    <section className="col" style={{ gap: 10 }} aria-labelledby="points-title">
+      <h3 className="lbl" id="points-title">{t("points.title")}</h3>
+      <Note tone="t-warn" icon="triangle-alert">{t("points.sub")}</Note>
+      <div><a className="btn btn-sm" href={`/studio/points?app=${APP_KEY}`} target="_top"><Icon name="external-link" size={16} />{t("points.open")}</a></div>
+    </section>
+  );
+}
+
 export function LawPart({ f, settings }: P & { settings?: Row }) {
   const { t, locale } = useI18n();
   return (
@@ -61,7 +72,7 @@ export function LawPart({ f, settings }: P & { settings?: Row }) {
         {t("lawset.lawyer")}{" "}
         <a href={`${DUTIES}${locale.startsWith("de") ? ".de" : ""}.md`} target="_blank" rel="noopener noreferrer">{t("lawset.duties")}</a>
       </p>
-      {settings === undefined ? null : <><Drafts profile={f.text.legal_profile} settings={settings} /><Suspense fallback={null}><Points country={f.text.country} profile={f.text.legal_profile} /></Suspense></>}
+      {settings === undefined ? null : <><Drafts profile={f.text.legal_profile} settings={settings} /><Points /></>}
     </Panel>
   );
 }

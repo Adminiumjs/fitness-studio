@@ -14,9 +14,16 @@ export const idOf = (v: unknown): string | null => (v === null || v === undefine
 const id = (row: Row): string => String(row["id"]);
 const by = (column: string) => (a: Row, b: Row) => (num(a[column]) ?? 0) - (num(b[column]) ?? 0);
 
+/**
+ * A picture's address: a file kept in Adminium has one only its client can build, so whoever reads a live install says how.
+ * An address somebody typed (a link, from before pictures were uploaded) is used as it is.
+ */
+export type PictureOf = (table: "settings" | "class_types" | "instructors", row: Row, column: string) => string | null;
+export const typedPicture: PictureOf = (_table, row, column) => { const v = str(row[column]); return v !== null && /^https:\/\//i.test(v) ? v : null; };
+
 const PROFILES: readonly LegalProfile[] = ["de", "uk", "us", "other"];
 
-export function studioOf(row: Row, zone: string, currency: string | null): Studio {
+export function studioOf(row: Row, zone: string, currency: string | null, pictureOf: PictureOf = typedPicture): Studio {
   const feeOn = yes(row["fee_applies"]);
   const from = str(row["quiet_from"]);
   const to = str(row["quiet_to"]);
@@ -27,7 +34,7 @@ export function studioOf(row: Row, zone: string, currency: string | null): Studi
     address: str(row["address"]),
     email: str(row["email"]),
     phone: str(row["phone"]),
-    logo: str(row["logo"]),
+    logo: pictureOf("settings", row, "logo"),
     accent: str(row["accent"]),
     look: LOOKS.find((l): l is Look => l === row["look"]) ?? "tempo",
     announcement: str(row["announcement"]),
@@ -46,7 +53,7 @@ export function studioOf(row: Row, zone: string, currency: string | null): Studi
 const SPOT_KINDS: readonly SpotKind[] = ["reformer", "bike", "mat", "other"];
 export const spotKindOf = (v: unknown): SpotKind => SPOT_KINDS.find((k) => k === v) ?? "other";
 
-export function houseOf(rows: { locations: Row[]; rooms: Row[]; spots: Row[]; class_types: Row[]; drop_ins: Row[]; instructors: Row[]; closures: Row[] }): House {
+export function houseOf(rows: { locations: Row[]; rooms: Row[]; spots: Row[]; class_types: Row[]; drop_ins: Row[]; instructors: Row[]; closures: Row[] }, pictureOf: PictureOf = typedPicture): House {
   const locations: Location[] = [...rows.locations].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", address: str(r["address"]), phone: str(r["phone"]), email: str(r["email"]), directions: str(r["directions"]) }));
   const rooms: Room[] = [...rows.rooms].sort(by("position")).map((r) => {
     const spot = rows.spots.find((s) => idOf(s["room_id"]) === id(r));
@@ -63,13 +70,14 @@ export function houseOf(rows: { locations: Row[]; rooms: Row[]; spots: Row[]; cl
       level: str(r["level"]),
       minutes: num(r["minutes"]) ?? 0,
       icon: str(r["icon"]),
+      picture: pictureOf("class_types", r, "picture"),
       about: str(r["about"]),
       bring: str(r["bring"]),
       ageFrom: num(r["age_from"]),
       ageTo: num(r["age_to"]),
       dropIn: price.get(idOf(r["drop_in_id"]) ?? "") ?? null,
     }));
-  const instructors: Instructor[] = [...rows.instructors].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", teaches: str(r["teaches"]), bio: str(r["bio"]) }));
+  const instructors: Instructor[] = [...rows.instructors].sort(by("position")).map((r) => ({ id: id(r), name: str(r["name"]) ?? "", teaches: str(r["teaches"]), bio: str(r["bio"]), photo: pictureOf("instructors", r, "photo") }));
   const closures: Closure[] = rows.closures.map((r) => ({ locationId: idOf(r["location_id"]), from: String(r["from_on"]).slice(0, 10), to: String(r["to_on"]).slice(0, 10), reason: str(r["reason"]) ?? "" }));
   return { locations, rooms, types, instructors, closures };
 }

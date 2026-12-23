@@ -15,7 +15,7 @@ export default function ClassTypes({ house }: MemberScreenProps) {
       <div className="cards">
         {house.types.filter((x) => x.kind === "class" || guardian).map((x) => (
           <article key={x.id} className="card" style={{ overflow: "hidden" }}>
-            <Cover icon={x.icon} level={x.level} />
+            <Cover icon={x.icon} picture={x.picture} level={x.level} />
             <div className="pad col" style={{ gap: 8 }}>
               <h2 className="h3">
                 <Go className="link" href={hrefOf("type", x.id)} onGo={() => go("type", x.id)}>

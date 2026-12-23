@@ -39,7 +39,7 @@ export default function ClassPage({ port, studio, house, rest }: MemberScreenPro
     <div className="split" style={{ "--split": "minmax(0, 1fr) 380px", gap: 28 } as React.CSSProperties}>
       <div className="col">
         <div className="card" style={{ overflow: "hidden" }}>
-          <Cover icon={type.icon} level={type.level} tall />
+          <Cover icon={type.icon} picture={type.picture} level={type.level} tall />
           <div className="pad col">
             <div className="row wrap" style={{ gap: 6 }}>
               {type.level !== null ? <Chip>{type.level}</Chip> : null}
@@ -61,7 +61,7 @@ export default function ClassPage({ port, studio, house, rest }: MemberScreenPro
             <h2 className="h3">{t("type.instructors")}</h2>
             {teachers.map((i) => (
               <div key={i.id} className="row">
-                <Avatar name={i.name} size={38} />
+                <Avatar name={i.name} photo={i.photo} size={38} />
                 <span>
                   <b>{i.name}</b>
                   <span className="tiny" style={{ display: "block" }}>

@@ -75,9 +75,9 @@ export function Note({ tone = "t-info", icon = "info", alert = false, live = fal
 }
 
 export const initialsOf = (name: string): string => name.split(/\s+/).filter((w) => w !== "").map((w) => w[0]!).slice(0, 2).join("").toUpperCase();
-export const Avatar = ({ name, size = 32 }: { name: string; size?: number }) => (
+export const Avatar = ({ name, photo = null, size = 32 }: { name: string; photo?: string | null; size?: number }) => (
   <span className="av" aria-hidden="true" style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>
-    {initialsOf(name)}
+    {photo !== null ? <img src={photo} alt="" loading="lazy" /> : initialsOf(name)}
   </span>
 );
 

@@ -42,6 +42,7 @@ export function InstructorSheet({ port, d, teacher, onClose }: { port: StaffPort
       </Pair>
       <TextField label={t("teacher.line")} hint={t("teacher.lineHint")} value={form.teaches} maxLength={80} onChange={(e) => set({ teaches: e.target.value })} />
       <TextArea label={t("teacher.bio")} value={form.bio} maxLength={600} onChange={(e) => set({ bio: e.target.value })} />
+      <p className="tiny">{t("teacher.photoAt")}</p>
       <fieldset className="col" style={{ gap: 8 }}>
         <legend className="lbl" style={{ marginBottom: 6 }}>{t("teacher.teaches")}</legend>
         {[...d.house.types.values()].map((k) => { const id = String(k["id"]); return <Check key={id} checked={kinds.has(id)} onChange={(on) => setKinds(flip(id, on))} label={<bdi>{str(k["name"])}</bdi>} />; })}

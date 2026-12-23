@@ -4,7 +4,7 @@
 
 Fitness Studio takes care of a lot: the cancel button, the 14 days to withdraw, the receipts, who may read what. Some duties
 stay yours, because no app can know them. This page lists them. It is **not legal advice**. Where the law is open, or
-different from country to country, we made a choice. **Settings › Law › Points to check** lists each one, with the reason and whom
+different from country to country, we made a choice. **Studio › Points to check** in Adminium lists each one, with the reason and whom
 to ask: a lawyer or a tax adviser in your own country. No lawyer or tax adviser has read our choices.
 
 ## Before you open

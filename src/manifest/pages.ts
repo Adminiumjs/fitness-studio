@@ -15,6 +15,7 @@ const f = (column: string, control?: string): Field => ({ column, ...(control ==
 const title = (column: string): Field => ({ column, control: "title", span: 2 });
 const wide = (column: string): Field => ({ column, control: "textarea", span: 2 });
 const toggle = (column: string): Field => f(column, "toggle-row");
+const image = (column: string) => f(column, "image");
 const ref = (column: string) => f(column, "reference");
 const sel = (column: string) => f(column, "select");
 const when = (column: string) => f(column, "datetime");
@@ -74,14 +75,14 @@ const SPECS: PageSpec[] = [
   page("locations", "Locations", "studio", "map-pin", 1, "locations", [title("name"), f("address"), f("phone"), f("email", "email"), wide("directions"), num("cancel_hours"), num("list_cutoff_hours"), num("open_days"), toggle("active")]),
   page("location-staff", "Staff at locations", "studio", "id-card", 2, "location_staff", [ref("location_id"), f("user_id"), sel("as")]),
   page("rooms", "Rooms", "studio", "door-open", 3, "rooms", [title("name"), ref("location_id"), num("places"), toggle("pick_spot"), toggle("active")]),
-  page("class-types", "Kinds of class", "studio", "dumbbell", 4, "class_types", [title("name"), sel("kind"), f("level"), num("minutes"), wide("about"), wide("bring"), ref("group_id"), ref("wide_group_id"), ref("drop_in_id"), num("age_from"), num("age_to"), num("kept_for_walk_ins"), num("reminder_hours"), toggle("list_on"), toggle("active")]),
-  page("instructors", "Instructors", "studio", "user-round", 5, "instructors", [title("name"), f("user_id"), f("teaches"), wide("bio"), f("payee_code"), ref("pay_rule_id"), toggle("employed"), toggle("self_billing"), toggle("small_trader"), toggle("active")]),
+  page("class-types", "Kinds of class", "studio", "dumbbell", 4, "class_types", [title("name"), sel("kind"), f("level"), num("minutes"), wide("about"), wide("bring"), image("picture"), ref("group_id"), ref("wide_group_id"), ref("drop_in_id"), toggle("free"), num("age_from"), num("age_to"), num("kept_for_walk_ins"), num("reminder_hours"), toggle("list_on"), toggle("active")]),
+  page("instructors", "Instructors", "studio", "user-round", 5, "instructors", [title("name"), f("user_id"), f("teaches"), wide("bio"), image("photo"), f("payee_code"), ref("pay_rule_id"), toggle("employed"), toggle("self_billing"), toggle("small_trader"), toggle("active")]),
   page("pay-rules", "Pay rules", "studio", "coins", 6, "pay_rules", [title("name"), sel("basis"), cash("base"), cash("per_head"), num("above"), cash("bonus"), num("bonus_from"), ref("scale_id")]),
   page("house-rules", "House rules", "studio", "scroll-text", 7, "house_rules", [num("version"), sel("state"), wide("body")]),
   page("tablets", "Check-in tablets", "studio", "tablet", 8, "devices", [title("name"), ref("location_id"), f("user_id"), toggle("active")]),
   page("mail", "E-mails", "studio", "mail", 9, "outbox", [sel("kind"), ref("person_id"), f("to_address"), sel("status"), when("due_at"), when("sent_at"), f("error")]),
   page("settings", "Studio settings", "studio", "settings", 10, "settings", [
-    title("studio_name"), f("legal_name"), f("address"), f("country"), f("email"), f("phone"), f("currency"), num("vat_rate"), sel("legal_profile"), num("consent_age"),
+    title("studio_name"), image("logo"), f("legal_name"), f("address"), f("country"), f("email"), f("phone"), f("currency"), num("vat_rate"), sel("legal_profile"), num("consent_age"),
     sel("opening"), num("open_days"), sel("release_day"), f("release_time"), num("members_earlier_hours"), num("weeks_ahead"), num("cancel_hours"), num("reminder_hours"), toggle("follow_up_on"), num("list_cutoff_hours"), num("claim_minutes"),
     num("strikes_count"), num("strikes_days"), num("strikes_block_days"), toggle("fee_on"), cash("fee_amount"), cash("typical_loss"), toggle("hand_bank"), toggle("hand_till"), toggle("hand_terminal"), toggle("kiosk_on"),
   ]),

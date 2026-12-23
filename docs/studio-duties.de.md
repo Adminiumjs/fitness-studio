@@ -4,8 +4,8 @@
 
 Fitness Studio nimmt dir viel ab: den Kündigungsbutton, die 14 Tage Widerruf, die Bestätigungen und wer was lesen darf. Manche
 Pflichten bleiben bei dir, weil keine App sie kennen kann. Sie stehen auf dieser Seite. Das ist **keine Rechtsberatung**. Wo
-das Recht offen ist oder sich von Land zu Land unterscheidet, haben wir uns entschieden. **Einstellungen › Recht › Punkte zum
-Prüfen** nennt jeden dieser Punkte, mit dem Grund und wen du fragst: anwaltlichen oder steuerlichen Rat in deinem Land. Unsere
+das Recht offen ist oder sich von Land zu Land unterscheidet, haben wir uns entschieden. **Studio › Punkte zum Prüfen** in
+Adminium nennt jeden dieser Punkte, mit dem Grund und wen du fragst: anwaltlichen oder steuerlichen Rat in deinem Land. Unsere
 Entscheidungen hat niemand anwaltlich oder steuerlich geprüft.
 
 ## Bevor du öffnest

@@ -92,6 +92,8 @@ export function RefusalState({ refusal, session, name }: { refusal: Refusal; ses
       return <State tone="t-n" icon="clock" title={t("refuse.over")}>{t("refuse.overSub")}</State>;
     case "gone":
       return <State tone="t-n" icon="undo-2" title={t("refuse.gone")}>{t("refuse.goneSub")}</State>;
+    case "paying":
+      return <State tone="t-info" icon="hourglass" title={t("refuse.paying")}>{t("refuse.payingSub")}</State>;
     case "ask":
       return <State tone="t-n" icon="info" title={t("refuse.ask")}>{t("refuse.askSub")}</State>;
   }

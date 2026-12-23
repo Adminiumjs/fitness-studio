@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TABLES } from "../manifest/tables.ts";
-import { dropInsOf, houseOf, packsOf, plansOf, type Row } from "./rows.ts";
+import { dropInsOf, houseOf, packsOf, plansOf, typedPicture, type Row } from "./rows.ts";
 import { wireRows } from "./sample-rows.ts";
 
 const all = wireRows();
@@ -21,6 +21,12 @@ describe("what a member's page reads from rows", () => {
     const plain = read(of);
     expect(read(text)).toEqual(plain);
     expect([...plain.plans, ...plain.packs, ...plain.dropIns].every((x) => x.price > 0)).toBe(true);
+  });
+  it("draws a picture an owner uploaded or linked, and never a file's bare name as an address", () => {
+    const at = (picture: unknown) => typedPicture("class_types", { id: 1, picture }, "picture");
+    expect([at("https://studio.example/flow.jpg"), at("file_01HZZZZZZZZZZZZZZZZZZZZZZZ"), at("javascript:alert(1)"), at(null)]).toEqual(["https://studio.example/flow.jpg", null, null, null]);
+    const house = houseOf({ locations: [], rooms: [], spots: [], class_types: of("class_types").slice(0, 1), drop_ins: [], instructors: of("instructors").slice(0, 1), closures: [] }, (table, _row, column) => `${table}/${column}`);
+    expect([house.types[0]!.picture, house.instructors[0]!.photo]).toEqual(["class_types/picture", "instructors/photo"]);
   });
   it("says a pack is good for every class only where its group holds them all", () => {
     const group = of("pack_products").find((p) => p["covers"] === "type")!["group_id"];

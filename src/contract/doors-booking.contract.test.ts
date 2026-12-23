@@ -1,7 +1,7 @@
 /** THE BOOKING DOOR: signing in, what a member holds, waiting, cancelling late, and what a fee and a class called off leave. */
 import { describe, expect, it } from "vitest";
 
-import { Late } from "../data/port.ts";
+import { Late, Refused } from "../data/port.ts";
 import { ENGINES, serverVersion, until } from "../testing/contract-harness.ts";
 import { payOnDemo, signedIn } from "../testing/member.ts";
 import { DAY, HOUR, NOW, PORT_BASE, studioOn, why, type Member, type Row } from "../testing/studio.ts";
@@ -161,8 +161,10 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         expect((await mine(mara, s))[0]).toMatchObject({ state: "held" });
         await payOnDemo(server, owner, (done as { url: string }).url);
         const paid = await until(async () => (await mine(mara, s)).find((b) => b.state === "booked"), "the paid place", 60_000, 500);
+        // Paid and booked is one save, the payment's own end another: until then a cancel is told to wait a moment.
+        const cancel = async () => mara.port.cancel(paid, await mara.port.mayCancel(paid), false).catch((error: unknown) => { if (error instanceof Refused && error.refusal.why === "paying") return undefined; throw error; });
+        expect(await until(cancel, "the payment to settle", 60_000, 500)).toEqual({ byStudio: false });
         // Adminium gives it back itself: nothing for the studio to do. (The demo service takes no refund, so none is seen to land.)
-        expect(await mara.port.cancel(paid, await mara.port.mayCancel(paid), false)).toEqual({ byStudio: false });
         expect(Number((await row("bookings", paid.id))["to_give_back"])).toBe(0);
         const open = await klass({ class_type_id: at.openDay["id"] });
         expect((await mara.port.mayBook(String(open["id"]), null)).may).toBe("book");

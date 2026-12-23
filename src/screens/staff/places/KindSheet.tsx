@@ -1,8 +1,9 @@
 /** One kind of class: how it is booked, for whom, what it says to members, who may teach it, and the rules it has for itself. */
 import { useState } from "react";
 
+import { CLASS_ICONS, classIcon } from "../../../components/icons.ts";
 import { Sheet } from "../../../components/Sheet.tsx";
-import { Btn, Check, Note, TextField } from "../../../components/ui.tsx";
+import { Btn, Check, Icon, Note, TextField } from "../../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../../data/rows.ts";
 import { placed } from "../../../staff/groups.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -24,7 +25,7 @@ export function KindSheet({ port, d, kind, onClose }: { port: StaffPort; d: Setu
   const f = useFormat();
   const p = usePress();
   const text = (c: string) => str(kind?.[c]) ?? "";
-  const [form, setForm] = useState({ name: text("name"), kind: str(kind?.["kind"]) ?? "class", level: text("level"), minutes: text("minutes") || "50", about: text("about"), bring: text("bring"), age_from: text("age_from"), age_to: text("age_to"), places: text("places"), kept: text("kept_for_walk_ins") || "0", drop: idOf(kind?.["drop_in_id"]) ?? "", list: kind === null || yes(kind["list_on"]), active: kind === null || yes(kind["active"]) });
+  const [form, setForm] = useState({ name: text("name"), kind: str(kind?.["kind"]) ?? "class", level: text("level"), minutes: text("minutes") || "50", about: text("about"), bring: text("bring"), age_from: text("age_from"), age_to: text("age_to"), places: text("places"), kept: text("kept_for_walk_ins") || "0", drop: idOf(kind?.["drop_in_id"]) ?? "", free: yes(kind?.["free"]), icon: classIcon(str(kind?.["icon"])), list: kind === null || yes(kind["list_on"]), active: kind === null || yes(kind["active"]) });
   const [rules, setRules] = useState(() => rulesFrom(kind, KIND_RULES));
   const had = d.teachers.filter((x) => kind !== null && x["class_type_id"] === kind["id"]);
   const [who, setWho] = useState(() => new Set(had.map((x) => String(x["instructor_id"]))));
@@ -43,7 +44,7 @@ export function KindSheet({ port, d, kind, onClose }: { port: StaffPort; d: Setu
   const save = () => p.press(async () => {
     const values: Row = {
       name: form.name.trim(), kind: form.kind, level: form.level.trim() || null, minutes: Number(form.minutes), about: form.about.trim() || null, bring: form.bring.trim() || null, age_from: orNull(form.age_from), age_to: orNull(form.age_to), places: orNull(form.places), kept_for_walk_ins: orNull(form.kept) ?? 0,
-      drop_in_id: form.drop || null, ...("why" in place ? {} : place), list_on: form.list, active: form.active, ...ruleValues(rules),
+      drop_in_id: form.free ? null : form.drop || null, free: form.free, icon: form.icon, ...("why" in place ? {} : place), list_on: form.list, active: form.active, ...ruleValues(rules),
     };
     const saved = kind === null ? await port.create("class_types", { ...values, position: d.house.types.size }) : await port.update("class_types", String(kind["id"]), values);
     for (const x of had) if (!who.has(String(x["instructor_id"]))) await port.remove("class_type_instructors", String(x["id"]));
@@ -63,13 +64,27 @@ export function KindSheet({ port, d, kind, onClose }: { port: StaffPort; d: Setu
       <TextArea label={t("kind.about")} value={form.about} maxLength={600} onChange={(e) => set({ about: e.target.value })} />
       <TextField label={t("kind.bring")} value={form.bring} maxLength={200} onChange={(e) => set({ bring: e.target.value })} />
       <fieldset className="col" style={{ gap: 8 }}>
+        <legend className="lbl" style={{ marginBottom: 6 }}>{t("kind.icon")}</legend>
+        <div className="row wrap" style={{ gap: 6 }}>
+          {CLASS_ICONS.map((icon) => (
+            <label key={icon} className="s-icon" title={t(`kind.icon.${icon}`)}>
+              <input type="radio" className="vh" name="kind-icon" checked={form.icon === icon} onChange={() => set({ icon })} />
+              <span className="s-icon-face" aria-hidden="true"><Icon name={icon} size={20} /></span>
+              <span className="vh">{t(`kind.icon.${icon}`)}</span>
+            </label>
+          ))}
+        </div>
+        <p className="tiny">{t("kind.pictureAt")}</p>
+      </fieldset>
+      <fieldset className="col" style={{ gap: 8 }}>
         <legend className="lbl" style={{ marginBottom: 6 }}>{t("kind.teachers")}</legend>
         {[...d.house.teachers.values()].filter((x) => yes(x["active"]) || who.has(String(x["id"]))).map((x) => { const id = String(x["id"]); return <Check key={id} checked={who.has(id)} onChange={(on) => setWho((now) => { const next = new Set(now); if (on) next.add(id); else next.delete(id); return next; })} label={<bdi>{str(x["name"])}</bdi>} />; })}
       </fieldset>
       <section className="col">
         <h3 className="h3">{t("kind.pays")}</h3>
+        <Switch on={form.free} onChange={(free) => set({ free })} label={t("kind.free")} sub={t("kind.freeSub")} />
         <Pair>
-          <Select label={t("kind.price")} hint={t("dropin.new")} value={form.drop} options={[{ value: "", label: t("kind.notSingle") }, ...d.drops.map((x) => ({ value: String(x["id"]), label: `${str(x["name"]) ?? ""} · ${f.money(num(x["price"]) ?? 0)}` }))]} onChange={(drop) => set({ drop })} />
+          {form.free ? null : <Select label={t("kind.price")} hint={t("dropin.new")} value={form.drop} options={[{ value: "", label: t("kind.notSingle") }, ...d.drops.map((x) => ({ value: String(x["id"]), label: `${str(x["name"]) ?? ""} · ${f.money(num(x["price"]) ?? 0)}` }))]} onChange={(drop) => set({ drop })} />}
           <TextField label={t("kind.keptLabel")} type="number" className="m" min={0} max={100} hint={t("kind.keptHint")} value={form.kept} error={bad.kept} onChange={(e) => set({ kept: e.target.value })} />
         </Pair>
         {d.groups.length === 0 ? null : (

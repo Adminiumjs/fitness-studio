@@ -22,5 +22,7 @@ export const RECORD_CLASSES = [
   cls("waiting-lists", "Waiting lists", { waiting_list: "person_id" }, { n: 1, unit: "years", from: "joined_at" }),
   cls("marks", "Marks for late cancels and missed classes", { strikes: "person_id" }, { n: 1, unit: "years", from: "created_at" }),
   cls("mail", "E-mails sent", { outbox: "person_id" }, { n: 1, unit: "years", from: "created_at" }),
+  // A line has no day of its own: it goes with its order's, and before it, or the order would stay for good.
+  { ...cls("order-lines", "What was in an order", { order_lines: "for_person_id" }, { n: 10, unit: "years", from: "created_at" }, { law: "tax" }), keep: { n: 10, unit: "years", from: ["order_id", "created_at"] } },
   cls("money", "Orders and withdrawals", { orders: "person_id", withdrawals: "person_id" }, { n: 10, unit: "years", from: "created_at" }, { law: "tax" }),
 ];

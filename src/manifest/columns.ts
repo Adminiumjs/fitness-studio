@@ -139,6 +139,9 @@ export function table(ref: string, singular: string, plural: string, columns: Co
   return { ref, label: l(singular), labelPlural: l(plural), columns, ...more };
 }
 
+/** One picture, uploaded in Adminium and shown to everybody: up to 5 MB, as large as Adminium serves to a visitor. */
+export const picture = (ref: string, label: string): Column => text(ref, 500, label, { ...opt, semantic: "image", rules: { file: { accept: ["png", "jpeg", "webp", "gif"], maxBytes: 5_242_880 } } });
+
 /** A value copied from the row a link points at, when the row is written. */
 export const copied = (via: string, from: string) => ({ copy: { via, from } });
 /** The same, kept in step when that row changes. */

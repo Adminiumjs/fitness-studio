@@ -69,6 +69,8 @@ export interface Instructor {
   name: string;
   teaches: string | null;
   bio: string | null;
+  /** The address of their photo, or null where there is none. */
+  photo: string | null;
 }
 export interface ClassType {
   id: string;
@@ -77,6 +79,8 @@ export interface ClassType {
   level: string | null;
   minutes: number;
   icon: string | null;
+  /** The address of its picture; without one a page draws the icon. */
+  picture: string | null;
   about: string | null;
   bring: string | null;
   ageFrom: number | null;
@@ -281,6 +285,8 @@ export type Refusal =
   | { why: "over" }
   /** The pack was given back, or the membership has ended: nothing is booked with it, and no late cancel of it taken back. */
   | { why: "gone" }
+  /** The payment is on its way and not settled yet: the same press works a moment later. */
+  | { why: "paying" }
   /** They hold something that covers it, and not this time or place; or nothing at all, and nothing is sold. */
   | { why: "ask" };
 

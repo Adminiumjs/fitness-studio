@@ -886,57 +886,6 @@
   border-radius: 6px 6px 0 0;
 }
 
-/* A point to check: its title opens it. */
-.fs .s-point {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.fs .s-point summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.fs .s-point summary::-webkit-details-marker {
-  display: none;
-}
-
-.fs .s-point[open] summary > svg {
-  transform: rotate(180deg);
-}
-
-.fs .s-point > .col {
-  padding: 4px 12px 14px;
-}
-
-/* A phone has no room beside a long title: who to ask goes below it. */
-@media (max-width: 600px) {
-  .fs .s-point summary {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    justify-items: start;
-    gap: 6px 10px;
-  }
-  .fs .s-point summary > svg {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-}
-
-.fs .s-point dt {
-  color: var(--fg-subtle);
-  font-size: 13px;
-}
-
-.fs .s-point dd {
-  margin: 0 0 10px;
-}
-
 /* ── the settings: a list to jump by, and the save at hand ── */
 .fs .s-settings {
   display: grid;
@@ -1017,4 +966,32 @@ body:has([data-milo-host]) .fs.staff :is(.sheet-foot, .s-savebar, .s-tabs) {
 
 body:has([data-milo-host]) .fs.staff .s-main {
   padding-bottom: 84px;
+}
+
+/* a kind of class's icon, picked from a few */
+.fs .s-icon {
+  position: relative;
+  cursor: pointer;
+}
+
+.fs .s-icon-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--fg-muted);
+}
+
+.fs .s-icon > input:checked + .s-icon-face {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+
+.fs .s-icon > input:focus-visible + .s-icon-face {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

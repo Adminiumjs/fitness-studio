@@ -61,26 +61,11 @@ describe("settings", () => {
     expect(textOf(dialog())).toContain("Written in German");
     expect(textOf(dialog())).toContain("This is not legal advice and doesn't replace a lawyer.");
   });
-  it("lists what to check by a professional: the studio's country first, where to change it, and an issue the owner sends", async () => {
+  it("says no lawyer has read our choices, and opens the points on Adminium's own page", async () => {
     const { page } = await openStaff("settings", "katrin");
-    const list = page.querySelector("[aria-labelledby=points-title]")!;
-    expect(textOf(list)).toContain("No lawyer or tax adviser has read them, and they are not legal advice.");
-    expect(textOf(list)).toContain("An issue is public: write no names and nothing about your members.");
-    expect([...list.querySelectorAll("h4")].map(textOf)).toEqual(["For Germany", "For every country"]);
-    expect(textOf(list)).not.toContain("The law of your state");
-    const point = (title: string) => [...list.querySelectorAll("details")].find((d) => textOf(d.querySelector("summary")).startsWith(title))!;
-    const legal = point("Your terms as a whole");
-    for (const words of ["Ask a lawyer", "What the app does", "Why it may be different for you", "Our choice"]) expect(textOf(legal)).toContain(words);
-    expect([...legal.querySelectorAll("a")].map((a) => a.getAttribute("href")!.split("?")[0])).toEqual(["/studio/legal", "https://github.com/Adminiumjs/fitness-studio/issues/new"]);
-    expect(legal.outerHTML).not.toContain("Hafenlicht");
-    expect(textOf(point("Starting before the 14 days are over"))).toContain("These words are fixed in the app");
-    expect(textOf(point("A purchase prepared at the desk"))).toContain("Open the e-mails in Adminium");
-    const fee = point("The flat fee for a late cancel");
-    await press(control(fee as HTMLElement, "Go to the setting"));
-    expect(document.activeElement?.closest("[id^=set-]")?.id).toBe("set-fee");
-    // Another country: its own points take their place at once.
-    await type(field(page, "Country"), "US");
-    expect([...list.querySelectorAll("h4")].map(textOf)[0]).toBe("For United States");
+    const part = page.querySelector("[aria-labelledby=points-title]")!;
+    expect(textOf(part)).toContain("No lawyer or tax adviser has read them, and they are not legal advice.");
+    expect(part.querySelector("a")!.getAttribute("href")).toBe("/studio/points?app=fitness");
   });
   it("refuses a colour white words can't be read on", async () => {
     const { page } = await openStaff("settings", "katrin");

@@ -598,6 +598,12 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+.fs :is(.av, .cover) > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .fs .cover {
   position: relative;

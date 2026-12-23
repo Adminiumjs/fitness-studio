@@ -63,6 +63,16 @@ describe("locations, rooms and classes", () => {
     await press(control(dialog(), "Save"));
     expect((await port.rows("class_type_instructors")).filter((x) => x["class_type_id"] === "barre-burn").map((x) => x["instructor_id"]).sort()).toEqual(["anna", "sophie"]);
   });
+  it("gives a kind of class its icon, and makes it free with no price beside", async () => {
+    const { page, port } = await openStaff("places", "katrin", { rest: "kinds" });
+    await press(control(page, "Change Barre Burn"));
+    await press(field(dialog(), "Flame"));
+    await press(field(dialog(), /^Always free/));
+    expect(textOf(dialog()).includes("Single price")).toBe(false);
+    await press(control(dialog(), "Save"));
+    const kind = (await port.rows("class_types")).find((x) => x["id"] === "barre-burn")!;
+    expect([kind["icon"], kind["free"], kind["drop_in_id"]]).toEqual(["flame", true, null]);
+  });
   it("asks both ages of a children's class", async () => {
     const { page } = await openStaff("places", "katrin", { rest: "kinds" });
     await press(control(page, "Change Kids Dance 6–9"));

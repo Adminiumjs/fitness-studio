@@ -6,6 +6,8 @@ import type { PublicClient } from "@adminiumjs/public-client";
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export interface Raw {
+  /** Where Adminium is, for the address of a picture. */
+  baseUrl: string;
   send<T>(method: Method, path: string, options?: { body?: unknown; forId?: string | null }): Promise<T>;
 }
 
@@ -26,6 +28,7 @@ export function rawCalls(options: { baseUrl: string; publishableKey: string; cli
   const go = options.fetch ?? globalThis.fetch.bind(globalThis);
   const base = options.baseUrl.replace(/\/+$/, "");
   return {
+    baseUrl: options.baseUrl,
     async send<T>(method: Method, path: string, { body, forId }: { body?: unknown; forId?: string | null } = {}): Promise<T> {
       const session = options.client.session();
       const res = await go(`${base}/api/v1${path}`, {

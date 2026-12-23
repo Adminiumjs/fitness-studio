@@ -6,7 +6,7 @@ import type { House, Session } from "./port.ts";
 import { DoorError } from "./raw.ts";
 
 const session: Session = { id: "412", typeId: "3", title: "Reformer Strong", locationId: "1", roomId: "1", instructorId: "2", sub: false, startsAt: "2026-10-17T08:00:00Z", endsAt: "2026-10-17T08:50:00Z", state: "planned", places: 10, free: 3, waiting: 0, listOn: true, opensAt: null, membersOpenAt: null, cancelUntil: "2026-10-16T20:00:00Z", listCutoffAt: "2026-10-17T06:00:00Z" };
-const house: House = { locations: [], rooms: [{ id: "1", locationId: "1", name: "Reformer Room", pickSpot: true, spotKind: "reformer" }], types: [{ id: "3", name: "Reformer Strong", kind: "class", level: null, minutes: 50, icon: null, about: null, bring: null, ageFrom: null, ageTo: null, dropIn: { name: "Reformer drop-in", price: 34 } }], instructors: [], closures: [] };
+const house: House = { locations: [], rooms: [{ id: "1", locationId: "1", name: "Reformer Room", pickSpot: true, spotKind: "reformer" }], types: [{ id: "3", name: "Reformer Strong", kind: "class", level: null, minutes: 50, icon: null, picture: null, about: null, bring: null, ageFrom: null, ageTo: null, dropIn: { name: "Reformer drop-in", price: 34 } }], instructors: [], closures: [] };
 const around: Around = {
   intro: null,
   session, house, age: null, now: Date.parse("2026-10-15T13:40:00Z"), rules: { version: 4, body: "Wear socks.", publishedAt: "" },
@@ -75,6 +75,8 @@ describe("a refusal", () => {
     expect(of("month", { of: 8, resets: "2026-11-09" })).toEqual({ why: "limit", per: "month", of: 8, again: "2026-11-09" });
     expect(of("owes")).toEqual({ why: "owes", amount: null });
     expect(of("age-unknown")).toEqual({ why: "born" });
+    // Paid a second ago: the same press works in a moment, so nobody is sent to the studio for it.
+    expect(of("paying")).toEqual({ why: "paying" });
   });
   it("one the page has no words for says to ask the studio, never that it worked", () => {
     expect(refusalOf({ reason: "something-new", params: {} }, around)).toEqual({ why: "ask" });

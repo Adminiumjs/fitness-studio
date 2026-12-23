@@ -75,7 +75,7 @@ export function sayError(t: T, error: unknown): string {
   if (error instanceof TypeError || e?.name === "NoAnswerError") return t("err.reach");
   return typeof e?.message === "string" && e.message !== "" && typeof e.status === "number" ? t("err.said", { words: e.message }) : t("err.other");
 }
-const REFUSALS = ["full", "blocked", "owes", "age", "age-unknown", "booked", "overlap", "over", "week", "month", "starts", "paused", "past-due", "ends", "spot-taken", "nothing", "nobody", "not-booked"] as const;
+const REFUSALS = ["full", "blocked", "owes", "age", "age-unknown", "booked", "overlap", "over", "week", "month", "starts", "paused", "past-due", "ends", "spot-taken", "nothing", "nobody", "not-booked", "paying"] as const;
 export type Reason = (typeof REFUSALS)[number];
 /** Adminium's word for a refusal as a sentence of the desk; an unknown one says to look in Adminium. */
 export const refusalKey = (reason: string): MessageKey => (REFUSALS.includes(reason as Reason) ? `refusal.${reason as Reason}` : (ALIKE[reason] ?? "refusal.other"));

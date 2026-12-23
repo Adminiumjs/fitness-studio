@@ -454,7 +454,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
       const showsTheirs = async () => {
         const [member, staff, english] = [await pageOf("customer", "de-DE"), await pageOf("staff", "de-DE"), await pageOf("customer", "en-US")];
         expect([member("legal.band"), staff("points.title"), member("rules.read"), staff("rules.read")]).toEqual(["Kleingedrucktes", "Bitte prüfen lassen", "Ich halte mich an Fassung {n}.", "Ich halte mich an Fassung {n}."]);
-        expect([member("rules.care"), staff("points.does"), english("rules.read")]).toEqual([MESSAGES["de-DE"]!["rules.care"], MESSAGES["de-DE"]!["points.does"], MESSAGES["en-US"]!["rules.read"]]);
+        expect([member("rules.care"), staff("points.open"), english("rules.read")]).toEqual([MESSAGES["de-DE"]!["rules.care"], MESSAGES["de-DE"]!["points.open"], MESSAGES["en-US"]!["rules.read"]]);
       };
 
       it("shows the words the owner changed in Translations, on the side each belongs to", async () => {

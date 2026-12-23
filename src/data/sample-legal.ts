@@ -41,7 +41,7 @@ You can cancel by the "Cancel a contract" link on every page, by e-mail or by le
 If you ask for an early start when you join, your membership starts at once. If you don't, it starts on day 15 after you join, and the first payment is taken then. The minimum term counts from the start.
 
 ## Pausing
-Unlimited 12 only: you can pause it yourself in your account 2 times a year, for 1 to 2 months each, asked at least 7 days ahead. A pause costs €15.00, paid before it starts. A pause does not move the end of your minimum term. Pausing yourself isn't available for memberships paid by PayPal or GoCardless; ask the studio.
+Unlimited 12 only: you can pause it yourself in your account 2 times a year, for 1 to 2 months each, asked at least 7 days ahead. A pause costs €15.00, paid before it starts. A pause does not move the end of your minimum term. Pausing yourself isn't available for memberships paid by PayPal or GoCardless; ask the studio. If we pause one of these for you, you keep the days you have paid for and can take the pause back while they last. After that you sign up again when you want to go on.
 
 ## Packs and drop-ins
 Ten Classes: €220.00 for 10 classes, valid 12 months from your first class, at all locations.

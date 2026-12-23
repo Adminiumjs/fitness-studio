@@ -39,7 +39,8 @@ export const PUBLIC_ACCESS = [
     table: "settings",
     methods: ["GET"],
     everySurface: true,
-    select: ["studio_name", "legal_name", "mark", "tagline", "address", "country", "email", "phone", "logo", "accent", "look", "announcement", "currency", "vat_rate", "legal_profile", "consent_age", "opening", "open_days", "release_day", "release_time", "members_earlier_hours", "cancel_hours", "list_cutoff_hours", "claim_minutes", "strikes_count", "strikes_days", "strikes_block_days", "fee_applies", "fee_amount", "quiet_from", "quiet_to", "sells_eu", "eu_on"],
+    pictures: ["logo"],
+    select: ["id", "studio_name", "legal_name", "mark", "tagline", "address", "country", "email", "phone", "logo", "accent", "look", "announcement", "currency", "vat_rate", "legal_profile", "consent_age", "opening", "open_days", "release_day", "release_time", "members_earlier_hours", "cancel_hours", "list_cutoff_hours", "claim_minutes", "strikes_count", "strikes_days", "strikes_block_days", "fee_applies", "fee_amount", "quiet_from", "quiet_to", "sells_eu", "eu_on"],
   },
   { table: "locations", methods: ["GET"], select: ["id", "name", "address", "phone", "email", "directions", "position"], filters: active },
   { table: "rooms", methods: ["GET"], select: ["id", "location_id", "name", "pick_spot"], filters: active },
@@ -50,9 +51,10 @@ export const PUBLIC_ACCESS = [
     table: "class_types",
     methods: ["GET"],
     select: ["id", "name", "kind", "level", "minutes", "icon", "about", "bring", "picture", "group_id", "wide_group_id", "drop_in_id", "free", "age_from", "age_to", "position"],
+    pictures: ["picture"],
     filters: [...active, { column: "kind", op: "in", value: ["class", "kids"] }],
   },
-  { table: "instructors", methods: ["GET"], select: ["id", "name", "teaches", "bio", "photo", "position"], filters: active },
+  { table: "instructors", methods: ["GET"], select: ["id", "name", "teaches", "bio", "photo", "position"], pictures: ["photo"], filters: active },
   // The public timetable: neither a private nor a children's class, and never who is in.
   {
     table: "sessions",

@@ -115,6 +115,8 @@ export function refusalOf(r: SheetRefusal, around: Pick<Around, "session" | "hou
     case "pack":
     case "ends":
       return { why: "gone" };
+    case "paying":
+      return { why: "paying" };
     case "week":
     case "month":
       return { why: "limit", per: r.reason, of: Number(r.params["of"] ?? 0), again: day(said("resets") ?? around.session.startsAt) };

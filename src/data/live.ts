@@ -5,7 +5,7 @@
  * part is not drawn; the calls behind it are written to the door's published shape, so opening it is one line there.
  */
 import { cancelFieldProblem } from "@adminiumjs/legal-kit";
-import { PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
+import { pictureUrl, PublicApiError, type PublicClient, type PublicMembership, type PublicMembershipPlan, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn, lastDayIn } from "../i18n/format.ts";
 import { yearsOn } from "../lib/age.ts";
@@ -20,7 +20,7 @@ import {
   Changed,
 } from "./port.ts";
 import { payingRefused, PayingUnread, StillPaying, stillPaying } from "./paying.ts";
-import { dropInsOf, houseOf, idOf, num, packsOf, PACK_SALE, plansOf, sessionOf, spotKindOf, str, studioOf, yes, type Row } from "./rows.ts";
+import { dropInsOf, houseOf, idOf, num, packsOf, PACK_SALE, plansOf, sessionOf, spotKindOf, str, studioOf, typedPicture, yes, type PictureOf, type Row } from "./rows.ts";
 import { DoorError, type Raw } from "./raw.ts";
 
 /** At most this many pages of one list: a studio's classes for a few weeks, never a city's. */
@@ -98,6 +98,12 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     return value;
   };
   const forgetAll = () => { for (const key of kept.keys()) if (!key.startsWith("shelf ")) kept.delete(key); };
+  /** How a picture of a visitor's is asked for on this install. */
+  const pictures = async (): Promise<PictureOf> => {
+    const [config, names] = [await client.config(), new Map<string, string>()];
+    for (const table of ["settings", "class_types", "instructors"]) names.set(table, await ref(table));
+    return (table, row, column) => pictureUrl(raw.baseUrl, config, names.get(table)!, String(row["id"]), column, row[column]) ?? typedPicture(table, row, column);
+  };
   const all = async (table: string, where?: Parameters<PublicClient["list"]>[1], from?: string): Promise<Row[]> => {
     if (where !== undefined) return listed(table, where, from);
     const shelf = from === undefined && SHELF.has(table);
@@ -147,7 +153,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
   const facts = () =>
     (houseRead ??= (async () => {
       const [locations, rooms, spots, class_types, drop_ins, instructors, closures] = (await Promise.all(["locations", "rooms", "spots", "class_types", "drop_ins", "instructors", "closures"].map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
-      return { house: houseOf({ locations, rooms, spots, class_types, drop_ins, instructors, closures }), spots: [], spotRows: spots };
+      return { house: houseOf({ locations, rooms, spots, class_types, drop_ins, instructors, closures }, await pictures()), spots: [], spotRows: spots };
     })().catch((error: unknown) => {
       houseRead = null;
       throw error;
@@ -378,7 +384,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     source: "live",
     has: isLive,
     now,
-    studio: async (): Promise<Studio> => studioOf((await client.list<Row>(await ref("settings"), { limit: 1 })).data[0] ?? {}, clock.zone, clock.currency),
+    studio: async (): Promise<Studio> => studioOf((await client.list<Row>(await ref("settings"), { limit: 1 })).data[0] ?? {}, clock.zone, clock.currency, await pictures()),
     house: async () => (await facts()).house,
     sessions: async (from, to) => {
       // A day more on each side: the filter is on instants, the week on the studio's days.

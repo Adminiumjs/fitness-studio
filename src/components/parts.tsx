@@ -10,10 +10,10 @@ import { classIcon } from "./icons.ts";
 import { useWith } from "./SessionCard.tsx";
 import { Card, Chip, Icon, Mono } from "./ui.tsx";
 
-/** Where a class has no picture: its icon on a soft ground of the look's accent. */
-export const Cover = ({ icon, level, tall = false }: { icon: string | null; level: string | null; tall?: boolean }) => (
+/** A class's picture; where it has none, its icon on a soft ground of the look's accent. */
+export const Cover = ({ icon, picture, level, tall = false }: { icon: string | null; picture: string | null; level: string | null; tall?: boolean }) => (
   <div className={`cover${tall ? " tall" : ""}`} aria-hidden="true">
-    <Icon name={classIcon(icon)} size={tall ? 56 : 40} />
+    {picture !== null ? <img src={picture} alt="" loading="lazy" /> : <Icon name={classIcon(icon)} size={tall ? 56 : 40} />}
     {level !== null ? <span className="cover-chip"><Chip>{level}</Chip></span> : null}
   </div>
 );

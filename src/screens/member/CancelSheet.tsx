@@ -36,7 +36,7 @@ export function CancelSheet({ port, house, booking, session, onClose }: { port: 
       if (error instanceof Late) {
         setNewer(error.answer);
         setProblem(t("cancel.nowLate"));
-      } else setProblem(t(error instanceof Refused ? "refuse.over" : "common.notSaved"));
+      } else setProblem(t(!(error instanceof Refused) ? "common.notSaved" : error.refusal.why === "paying" ? "cancel.paying" : "refuse.over"));
     } finally {
       setBusy(false);
     }

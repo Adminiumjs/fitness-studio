@@ -143,6 +143,8 @@ export const SESSIONS: Table = table(
     at("ends_at", "Ends", { rules: { notBefore: { column: "starts_at" } } }),
     int("places", "Places", { rules: { validation: { min: 1, max: 500 } } }),
     int("online_places", "Places bookable online", { ...opt, rules: { validation: { min: 0, max: 500 } } }),
+    // The room's spots in order on that day, where members pick one. Adminium writes it; empty in every other room.
+    int("usable", "Spots in order", opt),
     // ── the booking rules, as they are for this class ──
     at("opens_at", "Booking opens", opt),
     at("members_open_at", "Booking opens for members", opt),

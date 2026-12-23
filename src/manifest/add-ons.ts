@@ -8,11 +8,12 @@
  *   Earnings            the instructors' pay lines, one a class.
  *   Invoices            invoices and credit notes.
  *   Stripe, PayPal      memberships, packs and single classes paid online.
+ *   GoCardless          memberships and packs paid by direct debit.
  */
 import { l } from "./labels.ts";
 
 /** The add-ons released beside this version: a pack good from a day and at some locations, health questions, the calendars. */
-export const RANGE = "^1.0.56";
+export const RANGE = "^1.0.57";
 
 export const PACKS = "packs";
 export const GIFT_CARDS = "gift-cards";
@@ -24,6 +25,7 @@ export const ADD_ONS = {
     { key: "earnings", range: RANGE, checked: true, reason: l("Instructors' pay, one line a class") },
     { key: "payments-stripe", range: RANGE, checked: false, reason: l("Memberships and packs paid by card") },
     { key: "payments-paypal", range: RANGE, checked: false, reason: l("Memberships and packs paid through PayPal") },
+    { key: "payments-gocardless", range: RANGE, checked: false, reason: l("Memberships and packs paid by direct debit") },
     { key: "forms", range: RANGE, checked: false, reason: l("Health questions for whoever teaches a member") },
     { key: "holiday-calendars", range: RANGE, checked: false, reason: l("Public holidays to close on") },
     { key: "invoices", range: RANGE, checked: false, reason: l("Invoices and credit notes") },

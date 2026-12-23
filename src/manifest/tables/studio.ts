@@ -11,7 +11,7 @@
  */
 import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 
-import { addOnLink, at, bool, choice, copied, createdAt, date, decimal, fk, flag, hhmm, id, int, longText, money, opt, stampNow, staffUser, stampWho, table, text, type Column, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, copied, createdAt, date, decimal, fk, flag, hhmm, id, int, longText, money, opt, picture, stampNow, staffUser, stampWho, table, text, type Column, type Table } from "../columns.ts";
 
 export const WEEKDAY_VALUES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 /** How booking opens: so many days ahead, or the whole week at one moment. */
@@ -39,7 +39,7 @@ export const SETTINGS: Table = table(
     text("country", 2, "Country", { ...opt, rules: { validation: { minLength: 2, maxLength: 2 } } }),
     text("email", 254, "Studio e-mail", { ...opt, rules: { personal: false, validation: { format: "email" } } }),
     text("phone", 32, "Studio phone", { ...opt, rules: { personal: false, validation: { format: "phone" } } }),
-    text("logo", 500, "Logo", { ...opt, semantic: "image" }),
+    picture("logo", "Logo"),
     text("accent", 7, "Accent colour", opt),
     choice("look", "Look", { tempo: "Tempo", soft: "Soft", poster: "Poster" }, { default: "tempo" }),
     text("announcement", 140, "Announcement", opt),
@@ -244,7 +244,7 @@ export const CLASS_TYPES: Table = table(
     text("icon", 40, "Icon", opt),
     text("about", 600, "What it is", opt),
     text("bring", 200, "What to bring", opt),
-    text("picture", 500, "Picture", { ...opt, semantic: "image" }),
+    picture("picture", "Picture"),
     // What a pack or a price is for: its own group, and the wider one it is part of.
     fk("group_id", "class_groups", "Group", true),
     fk("wide_group_id", "class_groups", "Wider group", true),
@@ -277,7 +277,7 @@ export const INSTRUCTORS: Table = table(
     staffUser("user_id", "Adminium sign-in", { ...opt, unique: true }),
     text("teaches", 80, "Teaches", opt),
     text("bio", 600, "About", { ...opt, rules: { personal: false } }),
-    text("photo", 500, "Photo", { ...opt, semantic: "image" }),
+    picture("photo", "Photo"),
     date("since_on", "Since", opt),
     // Kept by Adminium: whether the person has set up a second factor.
     bool("second_factor", "Second factor set up", false, { rules: { secondFactor: { user: "user_id" } } }),
