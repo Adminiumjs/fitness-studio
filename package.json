@@ -13,6 +13,7 @@
     "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
     "build:demo": "npm run manifest && tsc -b && vite build --base=/demo/fitness-studio/app/ && node scripts/demo-size.mjs",
     "preview": "vite preview",
+    "postinstall": "node scripts/kit-large-manifest.mjs",
     "test": "vitest run",
     "visual": "tsc -p tsconfig.e2e.json && playwright test -c e2e/visual/playwright.config.ts",
     "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots",
