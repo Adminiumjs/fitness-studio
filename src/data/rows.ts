@@ -91,6 +91,8 @@ export const placesLeft = (n: { places: number; online: number; booked: number; 
 export function sessionOf(r: Row): Session {
   const places = num(r["places"]) ?? 0;
   const booked = num(r["booked"]) ?? 0;
+  // Where members pick a spot, one that is out of order that day is no free place.
+  const stand = Math.min(places, num(r["usable"]) ?? places);
   const state = r["state"];
   return {
     id: id(r),
@@ -104,7 +106,7 @@ export function sessionOf(r: Row): Session {
     endsAt: String(r["ends_at"]),
     state: state === "cancelled" ? "cancelled" : state === "planned" ? "planned" : "taught",
     places,
-    free: placesLeft({ places, online: num(r["online_places"]) ?? places, booked, bookedOnline: num(r["booked_online"]) ?? booked, offered: num(r["offered"]) ?? 0 }),
+    free: placesLeft({ places: stand, online: num(r["online_places"]) ?? places, booked, bookedOnline: num(r["booked_online"]) ?? booked, offered: num(r["offered"]) ?? 0 }),
     waiting: num(r["waiting"]) ?? 0,
     listOn: yes(r["list_on"]),
     opensAt: str(r["opens_at"]),

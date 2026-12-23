@@ -13,7 +13,7 @@ import { TEXT_CONSENT } from "./texts.ts";
 const mine = { claimedBy: { table: "people", column: "person_id" }, level: "verified" } as const;
 const active = [{ column: "active", op: "eq", value: true }];
 
-const SESSION_SEEN = ["id", "class_type_id", "title", "level", "location_id", "room_id", "instructor_id", "usual_instructor_id", "substitute", "starts_at", "ends_at", "places", "online_places", "booked", "booked_online", "offered", "free", "age_from", "age_to", "waiting", "opens_at", "members_open_at", "cancel_until", "list_cutoff_at", "list_on", "state"];
+const SESSION_SEEN = ["id", "class_type_id", "title", "level", "location_id", "room_id", "instructor_id", "usual_instructor_id", "substitute", "starts_at", "ends_at", "places", "usable", "online_places", "booked", "booked_online", "offered", "free", "age_from", "age_to", "waiting", "opens_at", "members_open_at", "cancel_until", "list_cutoff_at", "list_on", "state"];
 const SESSION_ASKED = ["id", "location_id", "class_type_id", "instructor_id", "starts_at"];
 
 /** The buyer's own words: which terms they were shown and agreed to, and the two ticks about using a pack at once. */

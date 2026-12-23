@@ -62,7 +62,7 @@ const SESSION_SEEN = { readable: allBut("sessions", PAY_COLUMNS) };
 const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "band", "sequence", "format", "secondFactor"]);
 const workedOut = (c: Column) => Object.keys(c.rules ?? {}).some((rule) => WORKED_OUT.has(rule));
 /** What a person types of a class. A column a role doesn't read isn't its to write either: a class's payee, and whether it was paid. */
-const SESSION_TYPED = columnsOf("sessions").filter((c) => c.role === undefined && !workedOut(c) && SESSION_SEEN.readable.includes(c.ref)).map((c) => c.ref);
+const SESSION_TYPED = columnsOf("sessions").filter((c) => c.role === undefined && !workedOut(c) && SESSION_SEEN.readable.includes(c.ref) && c.ref !== "usable").map((c) => c.ref);
 
 const INSTRUCTOR_SEEN = { readable: allBut("instructors", ["payee_id", "payee_code", "pay_rule_id", "employed", "self_billing", "small_trader", "second_factor"]) };
 

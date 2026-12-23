@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TABLES } from "../manifest/tables.ts";
-import { dropInsOf, houseOf, packsOf, plansOf, typedPicture, type Row } from "./rows.ts";
+import { dropInsOf, houseOf, packsOf, plansOf, sessionOf, typedPicture, type Row } from "./rows.ts";
 import { wireRows } from "./sample-rows.ts";
 
 const all = wireRows();
@@ -21,6 +21,10 @@ describe("what a member's page reads from rows", () => {
     const plain = read(of);
     expect(read(text)).toEqual(plain);
     expect([...plain.plans, ...plain.packs, ...plain.dropIns].every((x) => x.price > 0)).toBe(true);
+  });
+  it("counts no spot out of order as a free place, and every place where no spot is picked", () => {
+    const free = (usable: unknown) => sessionOf({ ...of("sessions")[0]!, places: 10, online_places: 10, booked: 4, booked_online: 4, offered: 0, usable }).free;
+    expect([free(8), free("8"), free(null), free(12), free(3)]).toEqual([4, 4, 6, 6, 0]);
   });
   it("draws a picture an owner uploaded or linked, and never a file's bare name as an address", () => {
     const at = (picture: unknown) => typedPicture("class_types", { id: 1, picture }, "picture");

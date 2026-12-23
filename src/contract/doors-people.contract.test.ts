@@ -33,6 +33,19 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         expect(house.types.find((x) => x.id === String(at.openDay["id"]))!.picture).toBeNull();
       }, 120_000);
 
+      it("a spot out of order that day is no free place on a visitor's page, and is one again once it is mended", async () => {
+        const s = await klass({ room_id: at.bikes["id"], places: 3 });
+        const day = dayIn(String(s["starts_at"]), ZONE);
+        const { port } = await memberPage(server, undefined, offset());
+        const shows = async (n: number) => until(async () => ((await port.sessions(day, day)).find((x: Session) => x.id === String(s["id"]))?.free === n ? true : undefined), `${String(n)} free places`, 120_000, 1_000);
+        await shows(3);
+        const broken = (await rows("spots")).find((x) => x["name"] === "B3")!;
+        const block = await make("spot_blocks", { spot_id: broken["id"], from_on: day, until_on: day });
+        await shows(2);
+        await set("spot_blocks", block["id"], { from_on: "2027-06-01", until_on: "2027-06-01" });
+        await shows(3);
+      }, 400_000);
+
       it("a guardian adds a child, joins and books for them, and sees children's classes that no stranger sees", async () => {
         const jana = await member("Jana Weber", {}, true);
         const s = await klass({ class_type_id: at.kids["id"] });
