@@ -285,6 +285,7 @@ export class Caller {
   post = <T = unknown>(path: string, body?: unknown) => this.send<T>("POST", path, body ?? {});
   patch = <T = unknown>(path: string, body: unknown) => this.send<T>("PATCH", path, body);
   put = <T = unknown>(path: string, body: unknown) => this.send<T>("PUT", path, body);
+  delete = <T = unknown>(path: string) => this.send<T>("DELETE", path);
 }
 
 /** Expect a status, and hand back the body. */

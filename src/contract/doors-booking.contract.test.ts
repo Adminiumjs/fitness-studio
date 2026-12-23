@@ -168,6 +168,34 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         expect((await mara.port.mayBook(String(open["id"]), null)).may).toBe("book");
       }, 300_000);
 
+      it("a group made after the timetable covers the classes already in it, and one that is used stays", async () => {
+        const kind = await make("class_types", { name: "Reformer Flow" });
+        const s = await klass({ class_type_id: kind["id"] });
+        const group = await make("class_groups", { name: "Reformer" });
+        await set("class_types", kind["id"], { group_id: group["id"] });
+        await until(async () => (String((await row("sessions", s["id"]))["group_id"]) === String(group["id"]) ? true : undefined), "the class in the group", 60_000, 500);
+        const pack = await make("pack_products", { name: "Reformer Five", price: 150, classes: 5, valid_days: 365, covers: "category", group_id: group["id"] });
+        const rosa = await member("Rosa Gruppe", {}, true);
+        expect(await buys(rosa, pack)).toMatchObject({ name: "Reformer Five", left: 5 });
+        expect(await books(rosa, s)).toMatchObject({ state: "booked" });
+        expect((await rosa.port.mayBook(String((await klass())["id"]), null)).holdings).toEqual([]);
+        // Another class joins the group: what was sold is good for it too.
+        await set("class_types", at.yoga["id"], { group_id: group["id"] });
+        const mat = await klass();
+        expect(await books(rosa, mat)).toMatchObject({ state: "booked" });
+        await set("class_types", at.yoga["id"], { group_id: null });
+        const remove = async (id: unknown, who = owner) => who.delete(`${url("class_groups")}/${String(id)}`).then((r) => (r.status === 409 ? r.code : r.status));
+        expect(await remove(group["id"])).toBe("CONFLICT");
+        // Out of its class and its pack, it is still what was sold and booked.
+        await set("class_types", kind["id"], { group_id: null });
+        await set("pack_products", pack["id"], { covers: "item", class_type_id: kind["id"], group_id: null });
+        expect(await remove(group["id"])).toBe("CONFLICT");
+        const spare = await make("class_groups", { name: "Spare" });
+        for (const who of [staff.manager.caller, staff.desk.caller, staff.anna.caller]) expect(await remove(spare["id"], who)).toBe(403);
+        expect(await remove(spare["id"])).toBe(200);
+        expect((await staff.manager.caller.post(url("class_groups"), { values: { name: "Mine" } })).status).toBe(403);
+      }, 300_000);
+
       it("a late cancel: told what it costs, a reason to show holds the fee back, and the desk's answer decides it", async () => {
         const [svenja, omar] = [await member("Svenja Paulsen", {}, true), await member("Omar Aziz", {}, true)];
         for (const m of [svenja, omar]) await joined(m);
@@ -194,8 +222,11 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         await until(async () => ((await row("fees", excused["id"]))["state"] === "waived" && (await row("fees", refused["id"]))["state"] === "unpaid" ? true : undefined), "the fee let go, and the one asked for", 400_000, 3_000);
         const back = await enter(omar.row, true);
         expect((await back.port.wallet()).fees).toMatchObject([{ state: "unpaid", amount: 10 }]);
-        // (No service takes real money here, and a fee is nobody's rehearsal: it is paid outside, and written down.)
-        expect(await back.port.pay({ fee: String(refused["id"]) }).then(() => null, (error: unknown) => (error as { params?: { reason?: string } }).params?.reason)).toBe("off");
+        // No service takes real money here. An owner's rehearsal opens a test payment for a fee from Adminium 0.4.11 on, and
+        // is refused before; either way the fee is still to pay, and it is paid outside and written down.
+        const asked = await back.port.pay({ fee: String(refused["id"]) }).then(() => "asked", (error: unknown) => (error as { params?: { reason?: string } }).params?.reason);
+        expect(asked).toBe(Number(serverVersion().split(".")[2]!.split("-")[0]) >= 11 || !serverVersion().startsWith("0.4.") ? "asked" : "off");
+        expect((await row("fees", refused["id"]))["state"]).toBe("unpaid");
         // Paid is what its payments say: nobody writes it before one, the owner included.
         expect((await owner.patch(`${url("fees")}/${String(refused["id"])}`, { values: { state: "paid" } })).status).toBe(409);
         const made = await staff.desk.port.create("payments", { fee_id: String(refused["id"]), amount: 10, method: "till", till_receipt: "0418", paid_at: iso(now()) });
