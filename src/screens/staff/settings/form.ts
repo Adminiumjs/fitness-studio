@@ -36,7 +36,7 @@ export interface SettingsForm {
   good: boolean;
   reset(): void;
 }
-const textOf = (row: Row): Record<Text, string> => Object.fromEntries(ALL.map((c) => [c, (MONEY as readonly string[]).includes(c) ? (num(row[c])?.toFixed(2) ?? "") : c.endsWith("_time") || c.startsWith("quiet_") ? (str(row[c]) ?? "").slice(0, 5) : String(row[c] ?? "")])) as Record<Text, string>;
+const textOf = (row: Row): Record<Text, string> => Object.fromEntries(ALL.map((c) => [c, c === "vat_rate" ? String(num(row[c]) ?? "") : (MONEY as readonly string[]).includes(c) ? (num(row[c])?.toFixed(2) ?? "") : c.endsWith("_time") || c.startsWith("quiet_") ? (str(row[c]) ?? "").slice(0, 5) : String(row[c] ?? "")])) as Record<Text, string>;
 const flipsOf = (row: Row): Record<Flip, boolean> => Object.fromEntries(SWITCHES.map((c) => [c, yes(row[c])])) as Record<Flip, boolean>;
 
 export function useSettings(house: House): SettingsForm {

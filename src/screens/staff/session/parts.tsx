@@ -1,6 +1,6 @@
 /** What the class screens share: a class's state in a word, and what a booking was paid with. */
 import { Chip } from "../../../components/ui.tsx";
-import { str, yes, type Row } from "../../../data/rows.ts";
+import { num, str, yes, type Row } from "../../../data/rows.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -27,8 +27,8 @@ export function useUsed(plans: Map<string, string>): (b: Row) => string {
     if (plan !== undefined && plan !== "") return plan;
     const way = WAYS.find((w) => w === b["way"]) ?? "free";
     const word = t(`way.${way}` as MessageKey);
-    const price = b["list_price"];
-    return way === "single" && typeof price === "number" && price > 0 ? `${word} ${f.money(price)}` : word;
+    const price = num(b["list_price"]);
+    return way === "single" && price !== null && price > 0 ? `${word} ${f.money(price)}` : word;
   };
 }
 export const plansOf = (port: StaffPort, bookings: Row[]) => plansByMembership(port, [...new Set(bookings.map((b) => str(b["membership_id"])).filter((x): x is string => x !== null))]);
