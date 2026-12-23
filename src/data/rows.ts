@@ -136,6 +136,10 @@ export const placesIn = (r: Row): string[] | null => (yes(r["everywhere"]) ? nul
 
 export function packsOf(rows: { pack_products: Row[]; class_groups: Row[]; class_types: Row[] }): PackProduct[] {
   const nameOf = (list: Row[], key: unknown) => str(list.find((g) => id(g) === idOf(key))?.["name"]);
+  // A group with every class of the timetable in it is said as that, whatever the studio calls it; any other by its name.
+  const inside = (group: unknown) => (k: Row) => [idOf(k["group_id"]), idOf(k["wide_group_id"])].includes(idOf(group));
+  const classes = rows.class_types.filter((k) => k["kind"] === "class");
+  const groupOf = (key: unknown) => (classes.length > 0 && classes.every(inside(key)) ? null : (nameOf(rows.class_groups, key) ?? ""));
   return [...rows.pack_products].sort(by("position")).map((r) => ({
     id: id(r),
     name: str(r["name"]) ?? "",
@@ -143,7 +147,7 @@ export function packsOf(rows: { pack_products: Row[]; class_groups: Row[]; class
     price: num(r["price"]) ?? 0,
     classes: num(r["classes"]) ?? 0,
     validDays: num(r["valid_days"]) ?? 0,
-    covers: r["covers"] === "item" ? nameOf(rows.class_types, r["class_type_id"]) : r["covers"] === "category" ? nameOf(rows.class_groups, r["group_id"]) : null,
+    covers: r["covers"] === "item" ? nameOf(rows.class_types, r["class_type_id"]) : groupOf(r["group_id"]),
     locations: placesIn(r),
     intro: yes(r["intro"]),
   }));
