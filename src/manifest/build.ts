@@ -22,7 +22,7 @@ import { TABLES } from "./tables.ts";
 import { TEXT_REPLIES, textTemplates } from "./texts.ts";
 
 export const KEY = "fitness";
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
 export const MIN_ADMINIUM = "0.4.9";
 
