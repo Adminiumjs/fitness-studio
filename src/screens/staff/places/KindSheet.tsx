@@ -80,7 +80,7 @@ export function KindSheet({ port, d, kind, onClose }: { port: StaffPort; d: Setu
             {"why" in place ? <Note tone="t-warn" icon="circle-alert" live>{clashWords(t, place)}</Note> : null}
           </fieldset>
         )}
-        <Groups port={port} groups={d.groups} kinds={kinds} packs={d.packs} without={id} onMade={(made) => setGroups((now) => [...now, made])} />
+        <Groups port={port} groups={d.groups} kinds={kinds} packs={d.packs} own={{ id, name: form.name.trim(), groups: ticked }} onMade={(made) => setGroups((now) => [...now, made])} />
       </section>
       <Switch on={form.list} onChange={(list) => set({ list })} label={t("wait.title")} />
       <OwnRules house={d.house} form={rules} onChange={setRules} words={t("rule.kindWins")} />

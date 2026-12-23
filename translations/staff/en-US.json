@@ -608,6 +608,7 @@
   "group.add": "Add a group",
   "group.sub": "A pack is good for one kind of class, or for a group of them. A class is in two groups at most.",
   "group.none": "No group yet.",
+  "group.own": "This class. Its groups are ticked above.",
   "group.empty": "No class in it yet",
   "group.name": "Name of the group",
   "group.inside": "Classes in it",

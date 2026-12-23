@@ -608,6 +608,7 @@
   "group.add": "添加课程组",
   "group.sub": "次卡适用于一种课程，或一个课程组。一种课程最多属于两个组。",
   "group.none": "还没有课程组。",
+  "group.own": "本课程。所属课程组在上方勾选。",
   "group.empty": "组内还没有课程",
   "group.name": "课程组名称",
   "group.inside": "组内课程",

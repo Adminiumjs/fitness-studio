@@ -121,6 +121,14 @@ describe("groups of classes", () => {
     expect(textOf(box)).toContain("two groups are the most");
     expect(disabled("Save")).toBe(true);
     await press(field(box, "Mat, yoga and barre"));
+    // Its own row in a group's form follows the ticks above, and is not a second place to change them.
+    await press(control(part(), "Groups of classes"));
+    await press(control(part(), "Change Mat, yoga and barre"));
+    expect(field(part(), /^Barre Burn/)).toMatchObject({ checked: false, disabled: true });
+    await press(control(part(), "Cancel"));
+    await press(control(part(), "Change Reformer"));
+    expect(field(part(), /^Barre Burn/)).toMatchObject({ checked: true, disabled: true });
+    await press(control(part(), "Cancel"));
     await press(control(dialog(), "Save"));
     const named = new Map((await port.rows("class_groups")).map((g) => [g["id"], g["name"]]));
     const barre = (await port.rows("class_types")).find((k) => k["name"] === "Barre Burn")!;

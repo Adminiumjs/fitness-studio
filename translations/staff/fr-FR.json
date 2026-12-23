@@ -608,6 +608,7 @@
   "group.add": "Ajouter un groupe",
   "group.sub": "Une carte est valable pour un type de cours ou pour un groupe de cours. Un cours fait partie de deux groupes au plus.",
   "group.none": "Aucun groupe pour l'instant.",
+  "group.own": "Ce cours. Ses groupes se cochent plus haut.",
   "group.empty": "Aucun cours dedans pour l'instant",
   "group.name": "Nom du groupe",
   "group.inside": "Cours du groupe",

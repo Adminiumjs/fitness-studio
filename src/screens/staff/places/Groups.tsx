@@ -13,8 +13,11 @@ import { tell } from "../../../staff/state.ts";
 export const clashWords = (t: T, c: Clash): string => t(c.why === "two" ? "group.two" : "group.both", { title: c.kind, a: c.groups[0] ?? "", b: c.groups[1] ?? "" });
 const namesOf = (rows: readonly Row[]) => rows.map((r) => str(r["name"]) ?? "").join(", ");
 
-/** `without`: the class whose own sheet this is, since its groups are ticked and saved there. `onMade` hears of a new one and its classes. */
-export function Groups({ port, groups, kinds, packs, without = null, open: first = false, onMade }: { port: StaffPort; groups: Row[]; kinds: Row[]; packs: Row[]; without?: string | null; open?: boolean; onMade?: (id: string, kinds: string[]) => void }) {
+/** The class whose own sheet this is: its groups are ticked and saved there, so here it is only shown. */
+type Own = { id: string | null; name: string; groups: string[] };
+
+/** `onMade` hears of a new one and its classes. */
+export function Groups({ port, groups, kinds, packs, own, open: first = false, onMade }: { port: StaffPort; groups: Row[]; kinds: Row[]; packs: Row[]; own?: Own; open?: boolean; onMade?: (id: string, kinds: string[]) => void }) {
   const { t } = useI18n();
   const p = usePress();
   const [shown, setShown] = useState(first);
@@ -22,7 +25,7 @@ export function Groups({ port, groups, kinds, packs, without = null, open: first
   const add = useRef<HTMLButtonElement>(null);
   // What was open is gone after a save: the keyboard goes back to where the list begins, never nowhere.
   const done = () => { setAt(null); p.clear(); requestAnimationFrame(() => add.current?.focus()); };
-  const others = kinds.filter((k) => String(k["id"]) !== without);
+  const others = kinds.filter((k) => own === undefined || String(k["id"]) !== own.id);
   const usedBy = (g: Row) => [packsFor(packs, String(g["id"])), kindsIn(kinds, String(g["id"]))] as const;
   const remove = (g: Row) => p.press(() => port.remove("class_groups", String(g["id"]))).then((ok) => { if (ok) { tell(t("group.gone", { name: str(g["name"]) ?? "" })); done(); } });
   const ask = (g: Row) => {
@@ -58,15 +61,15 @@ export function Groups({ port, groups, kinds, packs, without = null, open: first
       {!shown ? null : (
         <>
           <p className="tiny">{t("group.sub")}</p>
-          {at !== null && "form" in at && at.form === null ? <GroupForm port={port} group={null} groups={groups} kinds={others} packs={packs} onDone={done} onMade={onMade} /> : null}
+          {at !== null && "form" in at && at.form === null ? <GroupForm port={port} group={null} groups={groups} kinds={others} packs={packs} own={own} onDone={done} onMade={onMade} /> : null}
           {groups.length === 0 && at === null ? <p className="sub">{t("group.none")}</p> : null}
           <ul>
             {groups.map((g) => {
               const id = String(g["id"]);
               const name = str(g["name"]) ?? "";
-              if (at !== null && "form" in at && at.form !== null && String(at.form["id"]) === id) return <li key={id}><GroupForm port={port} group={g} groups={groups} kinds={others} packs={packs} onDone={done} /></li>;
+              if (at !== null && "form" in at && at.form !== null && String(at.form["id"]) === id) return <li key={id}><GroupForm port={port} group={g} groups={groups} kinds={others} packs={packs} own={own} onDone={done} /></li>;
               if (at !== null && "ask" in at && String(at.ask["id"]) === id) return <li key={id}>{ask(g)}</li>;
-              const inside = kindsIn(kinds, id);
+              const inside = [...kindsIn(others, id), ...(own !== undefined && own.name !== "" && own.groups.includes(id) ? [{ name: own.name }] : [])];
               return (
                 <Item
                   key={id} icon="layers" title={<bdi>{name}</bdi>} sub={inside.length === 0 ? t("group.empty") : <bdi>{namesOf(inside)}</bdi>}
@@ -86,7 +89,7 @@ export function Groups({ port, groups, kinds, packs, without = null, open: first
   );
 }
 
-function GroupForm({ port, group, groups, kinds, packs, onDone, onMade }: { port: StaffPort; group: Row | null; groups: Row[]; kinds: Row[]; packs: Row[]; onDone: () => void; onMade?: ((id: string, kinds: string[]) => void) | undefined }) {
+function GroupForm({ port, group, groups, kinds, packs, own, onDone, onMade }: { port: StaffPort; group: Row | null; groups: Row[]; kinds: Row[]; packs: Row[]; own: Own | undefined; onDone: () => void; onMade?: ((id: string, kinds: string[]) => void) | undefined }) {
   const { t } = useI18n();
   const p = usePress();
   const box = useRef<HTMLDivElement>(null);
@@ -107,9 +110,10 @@ function GroupForm({ port, group, groups, kinds, packs, onDone, onMade }: { port
   return (
     <div ref={box} className="col s-quote" role="group" aria-label={group === null ? t("group.add") : (str(group["name"]) ?? "")} style={{ gap: 10 }}>
       <TextField label={t("group.name")} value={name} maxLength={60} error={name.trim() !== "" && twice ? t("err.twice") : undefined} onChange={(e) => setName(e.target.value)} />
-      {kinds.length === 0 ? null : (
+      {kinds.length === 0 && own === undefined ? null : (
         <fieldset className="col" style={{ gap: 8 }}>
           <legend className="lbl" style={{ marginBottom: 6 }}>{t("group.inside")}</legend>
+          {own === undefined || own.name === "" ? null : <Check disabled checked={id === null || own.groups.includes(id)} onChange={() => undefined} label={<bdi>{own.name}</bdi>} sub={t("group.own")} />}
           {kinds.map((k) => { const key = String(k["id"]); return <Check key={key} checked={inside.has(key)} onChange={(on) => setInside((now) => { const next = new Set(now); if (on) next.add(key); else next.delete(key); return next; })} label={<bdi>{str(k["name"])}</bdi>} />; })}
         </fieldset>
       )}

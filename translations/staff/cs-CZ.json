@@ -608,6 +608,7 @@
   "group.add": "Přidat skupinu",
   "group.sub": "Permanentka platí na jeden druh lekce, nebo na jejich skupinu. Lekce je nejvýše ve dvou skupinách.",
   "group.none": "Zatím žádná skupina.",
+  "group.own": "Tato lekce. Její skupiny se zaškrtávají výše.",
   "group.empty": "Zatím v ní není žádná lekce",
   "group.name": "Název skupiny",
   "group.inside": "Lekce v ní",

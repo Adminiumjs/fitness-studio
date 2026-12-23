@@ -608,6 +608,7 @@
   "group.add": "Gruppe anlegen",
   "group.sub": "Eine Karte gilt für eine Kursart oder für eine Gruppe davon. Ein Kurs gehört zu höchstens zwei Gruppen.",
   "group.none": "Noch keine Gruppe.",
+  "group.own": "Dieser Kurs. Seine Gruppen werden oben angehakt.",
   "group.empty": "Noch kein Kurs darin",
   "group.name": "Name der Gruppe",
   "group.inside": "Kurse darin",

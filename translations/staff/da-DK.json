@@ -608,6 +608,7 @@
   "group.add": "Tilføj en gruppe",
   "group.sub": "Et klippekort gælder til én holdtype eller til en gruppe af dem. Et hold er højst med i to grupper.",
   "group.none": "Ingen gruppe endnu.",
+  "group.own": "Dette hold. Dets grupper sættes ovenfor.",
   "group.empty": "Ingen hold i den endnu",
   "group.name": "Gruppens navn",
   "group.inside": "Hold i den",
