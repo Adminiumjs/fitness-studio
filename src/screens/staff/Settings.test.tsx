@@ -138,18 +138,18 @@ describe("the first set-up", () => {
     }
   });
   it("does not call it ready while the made-up studio is in", async () => {
-    const { page } = await openStaff("setup", "katrin", { rest: "8" });
+    const { page } = await openStaff("setup", "katrin", { rest: "9" });
     expect(textOf(page)).toContain("Remove the made-up studio first: its classes would take real bookings.");
     expect(textOf(page)).not.toContain("Open this app in Adminium");
-    const remove = (await openStaff("setup", "katrin", { rest: "6" })).page;
+    const remove = (await openStaff("setup", "katrin", { rest: "7" })).page;
     await press(control(remove, "Remove it"));
     expect(textOf(dialog())).toContain("What you added or changed yourself stays.");
     await press(control(dialog(), "Remove it"));
-    await press(control(remove, "8 Ready?"));
+    await press(control(remove, "9 Ready?"));
     expect(textOf(remove)).toContain("Ready. Members can sign in, join and book");
   });
   it("stops at the owner's missing second factor", async () => {
-    const { page } = await openStaff("setup", "katrin", { rest: "8", secondFactorNeeded: true });
+    const { page } = await openStaff("setup", "katrin", { rest: "9", secondFactorNeeded: true });
     expect(textOf(page)).toMatch(/Your second factor.*Still to do/);
   });
 });

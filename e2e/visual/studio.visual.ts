@@ -59,6 +59,8 @@ const STATES: State[] = [
   ["staff-timetable", "timetable?side=staff&as=jonas", WIDE],
   ["staff-members", "members?side=staff&as=mia", WIDE],
   ["staff-reports", "reports?side=staff&as=katrin", WIDE],
+  ["staff-pack", "prices?side=staff&as=katrin", WIDE, /Add a pack/],
+  ["staff-set-up-prices", "set-up/3?side=staff&as=katrin", WIDE],
   ["staff-settings-tablet", "settings?side=staff&as=katrin", at(768)],
   ["staff-tablet-door", "check-in?side=staff&as=kiosk-o", at(768)],
   ["staff-my-classes-phone", "my-sessions?side=staff&as=anna", PHONE],

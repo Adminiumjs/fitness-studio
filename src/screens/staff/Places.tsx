@@ -24,11 +24,11 @@ import { dayName } from "./Timetable.tsx";
 
 const TABS = ["locations", "kinds", "spots"] as const;
 type Tab = (typeof TABS)[number];
-export interface Setup { house: House; spots: Row[]; blocks: Row[]; devices: Row[]; teachers: Row[]; drops: Row[]; groups: Row[] }
+export interface Setup { house: House; spots: Row[]; blocks: Row[]; devices: Row[]; teachers: Row[]; drops: Row[]; groups: Row[]; packs: Row[] }
 
 export const setupOf = async (port: StaffPort): Promise<Setup> => {
-  const [house, spots, blocks, devices, teachers, drops, groups] = await Promise.all([houseOf(port), port.rows("spots"), port.rows("spot_blocks"), port.rows("devices"), port.rows("class_type_instructors"), port.rows("drop_ins"), port.rows("class_groups")]);
-  return { house, spots, blocks, devices, teachers, drops, groups };
+  const [house, spots, blocks, devices, teachers, drops, groups, packs] = await Promise.all([houseOf(port), port.rows("spots"), port.rows("spot_blocks"), port.rows("devices"), port.rows("class_type_instructors"), port.rows("drop_ins"), port.rows("class_groups"), port.rows("pack_products")]);
+  return { house, spots, blocks, devices, teachers, drops, groups: groups.sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)), packs };
 };
 /** A spot that can't be used today, or later: its block, or null. */
 export const blockOf = (blocks: Row[], spot: string, today: string): Row | null => blocks.filter((b) => String(b["spot_id"]) === spot && (b["until_on"] == null || String(b["until_on"]).slice(0, 10) >= today)).sort((a, b) => String(a["from_on"]).localeCompare(String(b["from_on"])))[0] ?? null;
@@ -80,7 +80,7 @@ function Locations({ port, d, rooms, here, onOpen, onSpots }: { port: StaffPort;
           <Table label={t("places.locationsOnly")} rows={locations} rowKey={(l) => String(l["id"])} columns={[
             { head: t("location.one"), main: true, cell: (l) => <><button type="button" className="link s-plain" aria-pressed={l === shown} onClick={() => setOn(String(l["id"]))}><bdi>{str(l["name"])}</bdi></button>{yes(l["active"]) ? null : <> <Chip>{t("location.closed")}</Chip></>}</> },
             { head: t("location.address"), cell: (l) => <bdi>{str(l["address"]) ?? <None />}</bdi> },
-            { head: t("location.reach"), cell: (l) => <><Mono>{str(l["phone"]) ?? ""}</Mono><span className="tiny" style={{ display: "block" }}>{str(l["email"])}</span></> },
+            { head: t("location.reach"), cell: (l) => <><Mono>{str(l["phone"]) ?? ""}</Mono><span className="tiny" style={{ display: "block", overflowWrap: "anywhere" }}>{str(l["email"])}</span></> },
             { head: t("location.rules"), cell: (l) => <Chip tone={own(l) ? "t-info" : "t-n"}>{t(own(l) ? "rule.own" : "rule.studio")}</Chip> },
             { head: t("location.tablet"), cell: (l) => { const has = yes(s["kiosk_on"]) && d.devices.some((x) => x["location_id"] === l["id"] && yes(x["active"])); return <Chip tone={has ? "t-pos" : "t-n"}>{t(has ? "s.on" : "s.off")}</Chip>; } },
             { head: "", cell: (l) => <IconBtn small kind="quiet" icon="pencil" label={t("s.edit", { name: str(l["name"]) ?? "" })} onClick={() => onOpen({ location: l })} /> },

@@ -6,10 +6,12 @@ import { Btn, Check, Mono, Note, TextField } from "../../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../../data/rows.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
+import { kindsIn } from "../../../staff/groups.ts";
 import { Ask, Pair, Problem, Select, Switch } from "../../../staff/parts.tsx";
 import type { StaffPort } from "../../../staff/port.ts";
 import { usePress } from "../../../staff/read.ts";
 import { tell, useStaff } from "../../../staff/state.ts";
+import { Groups } from "../places/Groups.tsx";
 import type { Shelf } from "../Prices.tsx";
 import { planProblem } from "./rules.ts";
 
@@ -88,7 +90,13 @@ export function PlanSheet({ port, d, plan, onClose }: { port: StaffPort; d: Shel
       <section className="col">
         <h3 className="h3">{t("plan.covers")}</h3>
         <Select label={t("plan.classes")} value={form.covers} options={[{ value: "all", label: t("plan.every") }, { value: "chosen", label: t("plan.chosen") }]} onChange={(covers) => set({ covers })} />
+        {form.covers === "chosen" ? (
+          <div className="row wrap" style={{ gap: 6 }}>
+            {d.groups.map((g) => ({ g, all: kindsIn(d.house.types.values(), String(g["id"])).map((k) => String(k["id"])) })).filter(({ all }) => all.length > 0).map(({ g, all }) => <Btn key={String(g["id"])} small icon="plus" onClick={() => setKinds((s) => new Set([...s, ...all]))}>{t("group.allOf", { name: str(g["name"]) ?? "" })}</Btn>)}
+          </div>
+        ) : null}
         {form.covers === "chosen" ? [...d.house.types.values()].map((k) => { const id = String(k["id"]); return <Check key={id} checked={kinds.has(id)} onChange={(on) => setKinds((s) => flip(s, id, on))} label={<bdi>{str(k["name"])}</bdi>} />; }) : null}
+        {form.covers === "chosen" ? <Groups port={port} groups={d.groups} kinds={[...d.house.types.values()]} packs={d.packs} onMade={(_, classes) => setKinds((now) => new Set([...now, ...classes]))} /> : null}
         <Pair>
           <Select label={t("plan.limit")} value={form.limit} options={[{ value: "none", label: t("plan.noLimit") }, { value: "month", label: t("plan.aMonth") }, { value: "week", label: t("plan.aWeek") }]} onChange={(limit) => set({ limit })} />
           {form.limit === "none" ? null : <TextField label={t("plan.howMany")} type="number" min={1} max={400} className="m" hint={form.limit === "month" ? t("plan.ownMonth") : undefined} value={form.count} error={form.count === "" ? undefined : wrong.count} onChange={(e) => set({ count: e.target.value })} />}

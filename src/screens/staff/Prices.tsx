@@ -22,7 +22,7 @@ import { PriceChange } from "./prices/PriceChange.tsx";
 export interface Shelf { house: House; plans: Row[]; planKinds: Row[]; planPlaces: Row[]; packs: Row[]; groups: Row[]; drops: Row[] }
 const sorted = (rows: Row[], by: string) => [...rows].sort((a, b) => (num(a[by]) ?? 0) - (num(b[by]) ?? 0));
 
-const shelfOf = async (port: StaffPort): Promise<Shelf> => {
+export const shelfOf = async (port: StaffPort): Promise<Shelf> => {
   const [house, plans, planKinds, planPlaces, packs, groups, drops] = await Promise.all([
     houseOf(port), port.rows("membership_plans"), port.rows("plan_class_types"), port.rows("plan_locations"), port.rows("pack_products"), port.rows("class_groups"), port.rows("drop_ins"),
   ]);
