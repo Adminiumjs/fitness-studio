@@ -6672,13 +6672,7 @@
               "zh-CN": "组",
               "zh-TW": "組"
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "class_type_id",
-                "from": "group_id"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "wide_group_id",
@@ -6694,13 +6688,7 @@
               "zh-CN": "上级组",
               "zh-TW": "上級組"
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "class_type_id",
-                "from": "wide_group_id"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "drop_in_id",
@@ -8465,6 +8453,24 @@
                 {
                   "via": "class_type_id",
                   "column": "age_to"
+                }
+              ]
+            },
+            {
+              "column": "group_id",
+              "takes": [
+                {
+                  "via": "class_type_id",
+                  "column": "group_id"
+                }
+              ]
+            },
+            {
+              "column": "wide_group_id",
+              "takes": [
+                {
+                  "via": "class_type_id",
+                  "column": "wide_group_id"
                 }
               ]
             },
@@ -24654,6 +24660,8 @@
             "slot_id",
             "slot_on",
             "class_type_id",
+            "group_id",
+            "wide_group_id",
             "age_from",
             "age_to",
             "room_id",
@@ -24695,6 +24703,8 @@
             "slot_id",
             "slot_on",
             "class_type_id",
+            "group_id",
+            "wide_group_id",
             "age_from",
             "age_to",
             "room_id",
@@ -25208,6 +25218,8 @@
             "slot_id",
             "slot_on",
             "class_type_id",
+            "group_id",
+            "wide_group_id",
             "age_from",
             "age_to",
             "room_id",

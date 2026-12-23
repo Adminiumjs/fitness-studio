@@ -123,10 +123,11 @@ function build(): Built {
   GROUPS.forEach(([id, name], i) => add("class_groups", { name, position: i }, `group:${id}`));
   list("dropIns").forEach((d, i) => add("drop_ins", { name: d["name"], price: euros(d["price"]), desk_only: d["deskOnly"] ?? false, position: i }, `price:${d["id"]}`));
   const groupOf = (t: Loose) => (t["kind"] === "children" ? "children" : t["kind"] === "private" ? "private" : t["dropIn"] === "drop-reformer" ? "reformer" : "mat");
+  const groupsOf = (t: Loose) => ({ group_id: link(`group:${groupOf(t)}`), wide_group_id: t["kind"] === "class" ? link("group:every") : undefined });
   list("classTypes").forEach((t, i) =>
     add("class_types", {
       name: t["name"], kind: t["kind"] === "children" ? "kids" : t["kind"], level: t["level"], minutes: t["minutes"], icon: t["icon"], about: t["about"], bring: t["bring"],
-      group_id: link(`group:${groupOf(t)}`), wide_group_id: t["kind"] === "class" ? link("group:every") : undefined, drop_in_id: t["dropIn"] === undefined ? undefined : link(`price:${t["dropIn"]}`),
+      ...groupsOf(t), drop_in_id: t["dropIn"] === undefined ? undefined : link(`price:${t["dropIn"]}`),
       age_from: t["ageRange"]?.[0], age_to: t["ageRange"]?.[1], places: t["places"],
       kept_for_walk_ins: t["onlineCapBelowPlaces"], list_on: t["kind"] === "class", position: i,
     }, `type:${t["id"]}`));
@@ -188,6 +189,7 @@ function build(): Built {
   for (const c of list("closures")) add("closures", { created_at: "2026-10-05 10:00", location_id: c["location"] === "all" ? undefined : place(c["location"]), everywhere: c["location"] === "all", from_on: c["from"], to_on: c["to"], reason: c["reason"], made_by: staffName(c["by"]) });
   const fee = euros(studio.fee.amount);
   const slotIds = new Set(list("slots").map((s) => s["id"]));
+  const kindOf = new Map(list("classTypes").map((t) => [String(t["id"]), t]));
   const agesOf = new Map(list("classTypes").map((t) => [String(t["id"]), t["ageRange"] as [number, number] | undefined]));
   for (const s of list("sessions")) {
     const changed = (s["changed"] ?? []) as string[];
@@ -201,7 +203,7 @@ function build(): Built {
     const marked = s["state"] === "planned" && ends < DRAWN_AT ? `${TODAY} 16:00` : ends;
     add("sessions", {
       created_at: `${addDays(s["date"], -28)} 03:00`, slot_id: s["slot"] !== undefined && slotIds.has(s["slot"]) ? link(`slot:${s["slot"]}`) : undefined, slot_on: s["slot"] === undefined ? undefined : s["date"],
-      class_type_id: link(`type:${s["classType"]}`), age_from: agesOf.get(String(s["classType"]))?.[0], age_to: agesOf.get(String(s["classType"]))?.[1], room_id: link(`room:${s["room"]}`), instructor_id: link(`instructor:${s["instructor"]}`), usual_instructor_id: s["originalInstructor"] === undefined ? undefined : link(`instructor:${s["originalInstructor"]}`),
+      class_type_id: link(`type:${s["classType"]}`), age_from: agesOf.get(String(s["classType"]))?.[0], age_to: agesOf.get(String(s["classType"]))?.[1], ...groupsOf(kindOf.get(String(s["classType"]))!), room_id: link(`room:${s["room"]}`), instructor_id: link(`instructor:${s["instructor"]}`), usual_instructor_id: s["originalInstructor"] === undefined ? undefined : link(`instructor:${s["originalInstructor"]}`),
       starts_at: `${s["date"]} ${s["start"]}`, ends_at: `${s["date"]} ${s["end"]}`, places: s["places"], online_places: s["onlineCap"] ?? 0, opens_at: s["opensAt"], members_open_at: s["membersOpenAt"],
       cancel_until: s["cancelUntil"] && plusHours(`${String(s["date"])} ${String(s["start"])}`, -studio.cancelCutoffHours), list_cutoff_at: s["listCutoff"], list_on: s["listCutoff"] !== undefined, fee_applies: 1, fee_amount: fee,
       time_by_hand: changed.includes("time"), room_by_hand: changed.includes("room"), places_by_hand: changed.includes("places"), change_note: s["changedWhy"],

@@ -166,6 +166,8 @@ export class Keeper {
         const formula = rules["formula"] as Expr | undefined;
         if (formula !== undefined) set(c.ref, value(formula, row as WorkRow));
       }
+      // Read from its kind of class at every save, as the timetable's rules have it.
+      if (table === "sessions") for (const c of ["group_id", "wide_group_id"]) set(c, this.find("class_types", row["class_type_id"])?.[c] ?? null);
       if (!moved) return;
     }
   }
@@ -242,7 +244,7 @@ export class Keeper {
     const rows = this.list(table);
     const at = rows.findIndex((r) => String(r["id"]) === id);
     if (at < 0) return;
-    for (const t of TABLES) for (const c of t.columns) if (c.references === table && c.nullable !== true && this.list(t.ref).some((r) => String(r[c.ref]) === id)) throw new SaveRefused("REFERENCED", { table: t.ref });
+    for (const t of TABLES) for (const c of t.columns) if (c.references === table && this.list(t.ref).some((r) => String(r[c.ref]) === id)) throw new SaveRefused("REFERENCED", { table: t.ref });
     const [gone] = rows.splice(at, 1);
     this.ripple(table, gone!);
   }
