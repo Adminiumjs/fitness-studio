@@ -3,6 +3,7 @@
  * public doors. The file is checked in; `manifest-drift.test.ts` fails when it and the modules disagree.
  */
 import { SAMPLE_FILE, samplePeople } from "../data/sample.ts";
+import { POINTS_BLOCK } from "../legal/points.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { FEE_LET_GO } from "./automations.ts";
 import { HEALTH } from "./health.ts";
@@ -22,12 +23,12 @@ import { TABLES } from "./tables.ts";
 import { TEXT_REPLIES, textTemplates } from "./texts.ts";
 
 export const KEY = "fitness";
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.9";
+export const MIN_ADMINIUM = "0.4.14";
 
 /** What a studio's own skin package is written for: `public/skin-contract.json`, served beside the member side's page. */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],
@@ -75,6 +76,7 @@ export function buildManifest(): Record<string, unknown> {
     memberships: MEMBERSHIPS,
     issues: ISSUES,
     legal: LEGAL,
+    points: POINTS_BLOCK,
     outbox: OUTBOX_WORD,
     emailTemplates: [...emailTemplates(), digestTemplate()],
     textTemplates: textTemplates(),

@@ -418,6 +418,7 @@ CREATE TABLE fitness_sessions (
   "ends_at" TIMESTAMPTZ NOT NULL,
   "places" INTEGER NOT NULL,
   "online_places" INTEGER,
+  "usable" INTEGER,
   "opens_at" TIMESTAMPTZ,
   "members_open_at" TIMESTAMPTZ,
   "cancel_until" TIMESTAMPTZ,

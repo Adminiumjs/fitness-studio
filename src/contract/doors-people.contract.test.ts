@@ -7,13 +7,31 @@ import { dayIn } from "../i18n/format.ts";
 import { KEY } from "../manifest/build.ts";
 import { signInTablet } from "../screens/staff/settings/SignIns.tsx";
 import { ENGINES, serverVersion, ok, until } from "../testing/contract-harness.ts";
-import { mailsTo, payOnDemo, signedIn } from "../testing/member.ts";
+import { mailsTo, memberPage, payOnDemo, signedIn } from "../testing/member.ts";
 import { ADMIN, DAY, HOUR, PORT_BASE, studioOn, why, ZONE, type Member, type Row } from "../testing/studio.ts";
 
 describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : `, skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available]) =>
     describe.skipIf(!available)(`on ${engine}`, () => {
       const { server, owner, at, staff, now, later, iso, offset, url, rows, row, make, set, klass, enter, member, joined, buys, books, mine, said, refusedWith, portOf } = studioOn(engine, "people", PORT_BASE + 10);
+
+      it("a picture staff put on a class, an instructor and the studio is what a visitor's page shows", async () => {
+        const [connection, png] = [/data\/([^/]+)\//.exec(url("settings"))![1]!, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64")];
+        for (const [ref, id, column] of [["class_types", at.yoga["id"], "picture"], ["instructors", at.anna["id"], "photo"], ["settings", at.settings["id"], "logo"]] as const) {
+          const table = decodeURIComponent(url(ref).split("/").at(-1)!);
+          const file = ok(await owner.post<{ ref: string }>(`/api/v1/files?${new URLSearchParams({ filename: `${column}.png`, connectionId: connection, table, column }).toString()}`, png), 201);
+          await set(ref, id, { [column]: file.ref });
+        }
+        const { port } = await memberPage(server, undefined, offset());
+        const [house, studio] = [await port.house(), await port.studio()];
+        const shown = [house.types.find((x) => x.id === String(at.yoga["id"]))!.picture, house.instructors.find((x) => x.id === String(at.anna["id"]))!.photo, studio.logo];
+        for (const address of shown) {
+          // As an <img> asks for it: no key and no session.
+          const res = await fetch(address!);
+          expect([res.status, res.headers.get("content-type")], String(address)).toEqual([200, expect.stringMatching(/^image\//)]);
+        }
+        expect(house.types.find((x) => x.id === String(at.openDay["id"]))!.picture).toBeNull();
+      }, 120_000);
 
       it("a guardian adds a child, joins and books for them, and sees children's classes that no stranger sees", async () => {
         const jana = await member("Jana Weber", {}, true);
@@ -62,7 +80,7 @@ describe.skipIf(why !== null)(`people${why === null ? ` (${serverVersion()})` : 
         await ruth.port.takeBackLogin(lotta.id);
         expect((await ruth.port.me())!.children[0]!.login).toEqual({ state: "none" });
         await ruth.port.inviteTeen(lotta.id, email);
-        const { memberPage } = await import("../testing/member.ts");
+
         const invitation = () => until(async () => (await mailsTo(server, email)).at(-1), "the invitation", 60_000, 500);
         await invitation();
         // She types her address at the sign-in instead of opening it: nobody is made for it, and the invitation comes again.

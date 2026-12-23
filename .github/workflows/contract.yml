@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.9
+  ADMINIUM_REF: v0.4.14
   # The add-ons the doors are walked with: Offers, Forms, the holiday calendars, Earnings (`addOns.suggests` in manifest.json).
-  ADD_ONS_REF: v1.0.56
+  ADD_ONS_REF: v1.0.57
 
 jobs:
   contract:
