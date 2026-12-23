@@ -65,7 +65,7 @@ describe("Today", () => {
   });
   it("opens a class", async () => {
     const { page } = await openStaff("today", "mia");
-    await press(control(page, "Open Reformer Flow, 18:00"));
+    await press([...page.querySelectorAll<HTMLElement>("tbody tr")].find((r) => textOf(r).includes("18:00") && textOf(r).includes("Reformer Flow"))!.querySelector("a")!);
     expect(staff.get()).toMatchObject({ view: "session", rest: "s1015-1800-ref" });
   });
 });

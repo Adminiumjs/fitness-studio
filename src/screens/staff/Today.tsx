@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { State } from "../../components/States.tsx";
-import { Btn, Chip, IconBtn, Mono } from "../../components/ui.tsx";
+import { Btn, Chip, Mono } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -128,7 +128,7 @@ function DeskDay({ port }: ScreenProps) {
             <Kpi label={t("s.checkedIn")} value={sum((c) => c.came)} />
             <Kpi label={t("s.waiting")} value={sum((c) => c.waiting)} />
           </Kpis>
-          <Cols wide="1.55fr 1fr">
+          <Cols wide="1.8fr 1fr">
             <Panel title={t("today.classes")} right={<Chip>{t("s.nClasses", { n: d.classes.length })}</Chip>}>
               {d.classes.length === 0 ? <p className="sub">{t("staff.noClasses")}</p> : (
                 <>
@@ -138,14 +138,12 @@ function DeskDay({ port }: ScreenProps) {
                     rowKey={(c) => c.id}
                     columns={[
                       { head: t("s.time"), figure: true, cell: (c) => f.span(c.startsAt, c.endsAt) },
-                      { head: t("s.class"), main: true, cell: (c) => <><Link view="session" rest={c.id} className="s-plain">{c.title}</Link>{c.sub ? <span className="tiny" style={{ display: "block" }}>{t("s.withSub", { name: nameIn(d.house.teachers, c.teacherId).split(" ")[0]! })}</span> : null}</> },
+                      { head: t("s.class"), main: true, cell: (c) => <><Link view="session" rest={c.id} className="s-plain">{c.title}</Link>{c.sub ? <span className="tiny" style={{ display: "block" }}>{t("s.withSub", { name: nameIn(d.house.teachers, c.teacherId).split(" ")[0]! })}</span> : null}<div style={{ marginTop: 4 }}><StateChip klass={c} port={port} /></div></> },
                       { head: t("s.room"), cell: (c) => <>{nameIn(d.house.rooms, c.roomId)}{place === null ? <span className="tiny" style={{ display: "block" }}>{nameIn(d.house.places, c.placeId)}</span> : null}</> },
                       { head: t("s.instructor"), cell: (c) => nameIn(d.house.teachers, c.teacherId) || <None /> },
                       { head: t("s.booked"), figure: true, cell: (c) => `${String(c.booked)} / ${String(c.places)}` },
                       { head: t("s.in"), figure: true, cell: (c) => (c.came > 0 || isPast(port, c.startsAt) ? c.came : <None />) },
                       { head: t("s.waiting"), figure: true, cell: (c) => c.waiting },
-                      { head: "", cell: (c) => <StateChip klass={c} port={port} /> },
-                      { head: "", wide: true, cell: (c) => <IconBtn small kind="quiet" icon="chevron-right" label={t("today.open", { title: c.title, time: f.time(c.startsAt) })} onClick={() => goStaff("session", c.id)} /> },
                     ]}
                   />
                   <p className="tiny">{t("today.counts")}</p>
