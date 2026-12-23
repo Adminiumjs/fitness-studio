@@ -96,7 +96,7 @@ export function PlanSheet({ port, d, plan, onClose }: { port: StaffPort; d: Shel
           </div>
         ) : null}
         {form.covers === "chosen" ? [...d.house.types.values()].map((k) => { const id = String(k["id"]); return <Check key={id} checked={kinds.has(id)} onChange={(on) => setKinds((s) => flip(s, id, on))} label={<bdi>{str(k["name"])}</bdi>} />; }) : null}
-        {form.covers === "chosen" ? <Groups port={port} groups={d.groups} kinds={[...d.house.types.values()]} packs={d.packs} onMade={(_, classes) => setKinds((now) => new Set([...now, ...classes]))} /> : null}
+        {form.covers === "chosen" ? <Groups port={port} groups={d.groups} kinds={[...d.house.types.values()]} packs={d.packs} onMade={plan === null ? (_, classes) => setKinds((now) => new Set([...now, ...classes])) : undefined} /> : null}
         <Pair>
           <Select label={t("plan.limit")} value={form.limit} options={[{ value: "none", label: t("plan.noLimit") }, { value: "month", label: t("plan.aMonth") }, { value: "week", label: t("plan.aWeek") }]} onChange={(limit) => set({ limit })} />
           {form.limit === "none" ? null : <TextField label={t("plan.howMany")} type="number" min={1} max={400} className="m" hint={form.limit === "month" ? t("plan.ownMonth") : undefined} value={form.count} error={form.count === "" ? undefined : wrong.count} onChange={(e) => set({ count: e.target.value })} />}

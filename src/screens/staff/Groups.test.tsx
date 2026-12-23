@@ -112,6 +112,18 @@ describe("groups of classes", () => {
     expect(ahead.length).toBeGreaterThan(0);
     expect(new Set(ahead.map((s) => s["group_id"]))).toEqual(new Set([null]));
   });
+  it("leaves a pack that is there already good for what it was", async () => {
+    const { page } = await openStaff("pricelist", "katrin");
+    await press(control(page, "Change Reformer Five"));
+    const chosen = () => { const pick = field(dialog(), "Good for") as unknown as HTMLSelectElement; return pick.options[pick.selectedIndex]!.textContent; };
+    expect(chosen()).toBe("Reformer");
+    await press(control(part(), "Groups of classes"));
+    await press(control(part(), "Add a group"));
+    await type(field(part(), "Name of the group"), "Spare");
+    await press(control(part(), "Save the group"));
+    expect(textOf(part())).toContain("Spare");
+    expect(chosen()).toBe("Reformer");
+  });
   it("ticks a class into a group in its own sheet, two at most", async () => {
     const { page, port } = await openStaff("places", "katrin", { rest: "kinds" });
     await press(control(page, "Change Barre Burn"));

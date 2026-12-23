@@ -60,7 +60,7 @@ export function PackSheet({ port, d, pack, onClose }: { port: StaffPort; d: Shel
         <Select label={t("plan.unit")} value={form.unit} options={(["month", "day"] as const).map((u) => ({ value: u, label: t(`unit.${u}`) }))} onChange={(unit) => set({ unit })} />
       </Pair>
       <Select label={t("pack.goodFor")} value={there ? form.what : ""} error={empty ? t("pack.emptyGroup") : undefined} hint={there ? undefined : t(d.groups.length + kinds.length === 0 ? "pack.noClasses" : "pack.choose")} options={[...(there ? [] : [{ value: "", label: "–" }]), ...d.groups.map((g) => ({ value: `group:${String(g["id"])}`, label: str(g["name"]) ?? "" })), ...kinds.map((k) => ({ value: `kind:${String(k["id"])}`, label: t("pack.onlyKind", { title: str(k["name"]) ?? "" }) }))]} onChange={(what) => set({ what })} />
-      <Groups port={port} groups={d.groups} kinds={kinds} packs={d.packs} open={d.groups.length === 0 && kinds.length > 0} onMade={(made) => set({ what: `group:${made}` })} />
+      <Groups port={port} groups={d.groups} kinds={kinds} packs={d.packs} open={d.groups.length === 0 && kinds.length > 0} onMade={pack === null ? (made) => set({ what: `group:${made}` }) : undefined} />
       <Switch on={form.everywhere} onChange={(everywhere) => set({ everywhere })} label={t("plan.everywhere")} sub={form.everywhere ? undefined : t("pack.soldKeeps")} />
       {form.everywhere ? null : places.map((x) => <Check key={x.id} checked={at.has(x.id)} onChange={(on) => setAt((s) => { const next = new Set(s); if (on) next.add(x.id); else next.delete(x.id); return next; })} label={x.name} />)}
       <Switch on={form.intro} onChange={(intro) => set({ intro })} label={t("pack.intro")} sub={t("pack.introSub")} />
