@@ -65,6 +65,22 @@ Every word of the pages can be changed in Adminium › Translations, in each of 
 update of the app keeps it. A few words are fixed there: the buttons whose text the law gives, and the sentences a receipt or a
 consent repeats as they were shown.
 
+## Updating
+
+### Updating to 0.1.4
+
+0.1.4 needs Adminium **0.4.14** or later, as 0.1.3 did. It updates a studio in place, changes no table and keeps every row.
+A member's page that is still open shows what is new after a reload.
+
+- **Studios that take no payments online:** a member who owed a flat fee for a late cancel, or for a debit their bank returned,
+  had a **Pay** button on their Membership page. It could not work, and said "That didn't work. Nothing was changed. Try again."
+  The button is gone. The page says "Please ask the studio how to pay.", as the e-mail about it does.
+- **Studios that take payments online:** the **Pay** button stays as it was.
+- **Every studio with a flat fee:** before a member books or cancels, and in the help, the page says that they may be asked for
+  the fee. It no longer promises a pay link. The amount and the rules are the same.
+- **If you changed one of these sentences** yourself in Adminium › Translations, yours stays. Read it once more.
+- **The team's screens** are as they were.
+
 ## Looks
 
 Three looks come with it, Tempo, Soft and Poster, with your own colour and logo. A studio can also wear a skin package of its
