@@ -501,6 +501,8 @@
   "fee.notSent": "Ještě neposláno",
   "fee.sent": "Odkaz k platbě poslán {when}.",
   "fee.window": "Studio ho může do {when} ještě prominout; pak přijde odkaz k platbě.",
+  "fee.windowAsk": "Studio ho může do {when} ještě prominout; pak je potřeba ho zaplatit.",
+  "fee.askPay": "Zeptejte se studia, jak zaplatit.",
   "fee.less": "Můžete doložit, že nám nevznikla žádná nebo jen mnohem menší škoda.",
   "fee.tell": "Napsat studiu",
   "fee.subject": "Paušál",

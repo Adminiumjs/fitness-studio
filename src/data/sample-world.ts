@@ -745,6 +745,7 @@ export class SampleWorld implements MemberPort {
       memberships: this.memberships.filter((m) => m.payer === me || m.member === me).map((m) => this.memberView(m, me)),
       packs: this.packs.filter((p) => p.holder === me || p.for === me).map((p) => this.packView(p, me)),
       fees: this.fees.filter((f) => f.person === me && (f.state === "waiting" || f.state === "unpaid")).map((f) => { const s = this.session(this.made.find((b) => b.id === f.booking)!.session); return { id: f.id, title: s.title, classAt: s.startsAt, amount: f.amount, state: f.state as "waiting" | "unpaid", sentAt: f.sentAt, waiveUntil: f.waiveUntil }; }),
+      payOnline: true,
       owed: this.debts.filter((d) => d.person === me && !d.paid).map((d) => ({ id: d.id, amount: d.amount, bankCharge: d.bankCharge, total: d.amount + d.bankCharge, period: d.period })),
       receipts,
       withdrawals: this.returned.filter((w) => w.person === me).map((w) => ({ id: w.id, what: this.product(this.packs.find((p) => p.id === w.pack)!.product).name, receivedAt: w.receivedAt, used: w.used, of: this.product(this.packs.find((p) => p.id === w.pack)!.product).classes, paid: w.paid, refund: w.refund, refundBy: w.refundBy, refundedAt: w.refundedAt, sentTo: masked(this.people.get(me)!.email ?? "") })),

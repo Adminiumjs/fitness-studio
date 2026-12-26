@@ -516,6 +516,8 @@ export interface Wallet {
   packs: PackView[];
   fees: FeeView[];
   owed: OwedView[];
+  /** Whether a fee or what is owed can be paid online now; if not, the studio takes it. */
+  payOnline: boolean;
   receipts: Receipt[];
   withdrawals: Withdrawn[];
 }

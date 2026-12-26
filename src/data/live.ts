@@ -344,6 +344,8 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     const [[rule], signed] = await Promise.all([all("house_rules"), forId === null ? all("rule_signatures") : ofChild("rule_signatures", forId)]);
     return { rule, signedAt: rule === undefined ? null : str(signed.find((x) => num(x["version"]) === num(rule["version"]))?.["signed_at"]) };
   };
+  /** Whether a payment can be started online now. Not known is not offered. */
+  const payOnline = () => share("shelf pay", 60_000, () => client.payments.available()).then((a) => a.online, () => false);
   const legalVersion = async () => {
     const { version } = await client.legal();
     return version === null ? null : String(version);
@@ -397,7 +399,7 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     prices: async (): Promise<PriceList> => {
       const names = ["membership_plans", "plan_class_types", "plan_locations", "pack_products", "class_groups", "class_types", "drop_ins"] as const;
       const [membership_plans, plan_class_types, plan_locations, pack_products, class_groups, class_types, drop_ins] = (await Promise.all(names.map((t) => all(t)))) as [Row[], Row[], Row[], Row[], Row[], Row[], Row[]];
-      const online = await share("shelf pay", 60_000, () => client.payments.available()).then((a) => a.online, () => false);
+      const online = await payOnline();
       return { plans: plansOf({ membership_plans, plan_class_types, plan_locations }), packs: packsOf({ pack_products, class_groups, class_types }), dropIns: dropInsOf(drop_ins), services: [], payOnline: online, giftCardYears: null };
     },
     legal: async (): Promise<LegalShelf> => {
@@ -553,9 +555,9 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     resetFeed: async () => feedLink(await raw.send("POST", "/public/calendar-feed/renew", { body: {} })),
 
     wallet: async (): Promise<Wallet> => {
-      const [memberships, { packs, receipts }, fees, owed, withdrawals] = await Promise.all([membershipViews(), bought(), all("fees"), all("owed"), all("withdrawals").catch(() => [] as Row[])]);
+      const [memberships, { packs, receipts }, fees, owed, withdrawals, online] = await Promise.all([membershipViews(), bought(), all("fees"), all("owed"), all("withdrawals").catch(() => [] as Row[]), payOnline()]);
       return {
-        memberships, packs, receipts: receipts.sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
+        memberships, packs, payOnline: online, receipts: receipts.sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
         fees: fees.filter((f) => (f["state"] === "unpaid" || f["state"] === "waiting") && num(f["still_charged"]) !== 0).map((f): FeeView => ({ id: String(f["id"]), title: str(f["title"]) ?? "", classAt: String(f["class_at"]), amount: num(f["due"]) ?? num(f["amount"]) ?? 0, state: f["state"] === "unpaid" ? "unpaid" : "waiting", sentAt: str(f["asked_at"]), waiveUntil: str(f["waive_until"]) })),
         owed: owed.filter((o) => o["state"] === "unpaid").map((o): OwedView => ({ id: String(o["id"]), amount: num(o["had"]) ?? num(o["amount"]) ?? 0, bankCharge: num(o["bank_charge"]) ?? 0, total: num(o["due"]) ?? num(o["amount"]) ?? 0, period: str(o["created_at"])?.slice(0, 10) ?? null })),
         withdrawals: withdrawals.map((w): Withdrawn => ({ id: String(w["id"]), what: str(w["what"]) ?? "", receivedAt: String(w["received_at"]), used: num(w["classes_used"]), of: num(w["classes_sold"]), paid: (num(w["refund"]) ?? 0) + (num(w["kept"]) ?? 0), refund: num(w["refund"]) ?? 0, refundBy: dayIn(String(w["refund_by"]), clock.zone), refundedAt: str(w["refunded_at"]), sentTo: null })),
@@ -590,7 +592,14 @@ export function liveSource(client: PublicClient, raw: Raw, clock: { zone: string
     },
     manage: (membershipId) => client.memberships.manage(membershipId),
     keep: (membershipId) => client.memberships.undoCancel(membershipId),
-    pay: async (what) => ({ url: (await client.payments.start(await ref("fee" in what ? "fees" : "owed"), "fee" in what ? what.fee : what.owed)).payUrl }),
+    pay: async (what) => {
+      const started = await client.payments.start(await ref("fee" in what ? "fees" : "owed"), "fee" in what ? what.fee : what.owed).catch((error: unknown) => {
+        // Switched off since the page was read: trying again changes nothing.
+        if (reasonOf(error) === "off") throw new Refused({ why: "ask" }, error);
+        throw error;
+      });
+      return { url: started.payUrl };
+    },
     receipt: async () => {
       throw new Error("no document");
     },

@@ -501,6 +501,8 @@
   "fee.notSent": "Ikke sendt endnu",
   "fee.sent": "Betalingslink sendt {when}.",
   "fee.window": "Studiet kan stadig frafalde det indtil {when}; derefter kommer betalingslinket.",
+  "fee.windowAsk": "Studiet kan stadig frafalde det indtil {when}; derefter skal det betales.",
+  "fee.askPay": "Spørg studiet, hvordan du betaler.",
   "fee.less": "Du må vise, at vi intet eller langt mindre har tabt.",
   "fee.tell": "Skriv til studiet",
   "fee.subject": "Fast gebyr",

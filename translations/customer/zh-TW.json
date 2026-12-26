@@ -501,6 +501,8 @@
   "fee.notSent": "尚未傳送",
   "fee.sent": "付款連結已於 {when} 傳送。",
   "fee.window": "工作室可在 {when} 前免除；之後將傳送付款連結。",
+  "fee.windowAsk": "工作室可在 {when} 前免除；之後需要付款。",
+  "fee.askPay": "請向工作室詢問付款方式。",
   "fee.less": "你可以證明我們沒有損失或損失小得多。",
   "fee.tell": "告訴工作室",
   "fee.subject": "固定費用",

@@ -501,6 +501,8 @@
   "fee.notSent": "Not sent yet",
   "fee.sent": "Pay link sent {when}.",
   "fee.window": "The studio can still drop the fee until {when}. After that you get the pay link.",
+  "fee.windowAsk": "The studio can still drop the fee until {when}. After that it is to pay.",
+  "fee.askPay": "Please ask the studio how to pay.",
   "fee.less": "You can show us that we lost nothing, or much less.",
   "fee.tell": "Tell the studio",
   "fee.subject": "Flat fee",

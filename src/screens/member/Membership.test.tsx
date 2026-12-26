@@ -3,6 +3,8 @@
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Refused } from "../../data/port.ts";
+import type { SampleWorld } from "../../data/sample-world.ts";
 import { app } from "../../state/app.ts";
 import { clean, control, dialog, field, has, openMember, press, settle, textOf } from "../../testing/render.tsx";
 
@@ -64,6 +66,32 @@ describe("what is owed", () => {
     expect(text).toContain("A debit was returned: €89.00, plus €3.00 that your bank charged us. Pay it to book again.");
     await press(control(page, "Pay €92.00"));
     expect(textOf(main(page))).not.toContain("was returned");
+  });
+});
+
+describe("what is owed where nothing can be paid online", () => {
+  const unpaid = { prepare: (world: SampleWorld) => { const read = world.wallet.bind(world); world.wallet = async () => ({ ...(await read()), payOnline: false }); } };
+  it("a fee: no button that fails, no link that never came, and who to ask", async () => {
+    const yusuf = await open("yusuf", unpaid);
+    expect(yusuf.text).toContain("Flat fee €10.00");
+    expect(yusuf.text).toContain("Please ask the studio how to pay.");
+    expect(yusuf.text).toContain("You can show us that we lost nothing, or much less.");
+    expect(yusuf.text).not.toContain("Pay link sent");
+    expect(has(yusuf.page, /^Pay /)).toBe(false);
+    const marco = await open("marco", unpaid);
+    expect(marco.text).toContain("The studio can still drop the fee until Fri 16 Oct, 07:50. After that it is to pay.");
+    expect(marco.text).not.toContain("pay link");
+  });
+  it("a debit that came back is said with its amounts, and who to ask", async () => {
+    const { page, text } = await open("moritz-engel", unpaid);
+    expect(text).toContain("A debit was returned: €89.00, plus €3.00 that your bank charged us. Pay it to book again.Please ask the studio how to pay.");
+    expect(has(page, /^Pay €/)).toBe(false);
+  });
+  it("switched off since the page was read: the press says who to ask, not to try again", async () => {
+    const { page } = await open("yusuf", { prepare: (world: SampleWorld) => { world.pay = async () => { throw new Refused({ why: "ask" }); }; } });
+    await press(control(page, "Pay the flat fee of €10.00 for Reformer Flow"));
+    expect(textOf(page)).toContain("Please ask the studio how to pay.");
+    expect(textOf(page)).not.toContain("Try again");
   });
 });
 

@@ -9,7 +9,7 @@ import type { MemberScreenProps } from "../../app/MemberApp.tsx";
 import { hrefOf } from "../../app/address.ts";
 import { Loading, Nothing, Offline } from "../../components/States.tsx";
 import { Btn, Card, Chip, Go, Icon, IconBtn, LineLink, Mono, Note } from "../../components/ui.tsx";
-import type { FeeView, MembershipView, PackView, Receipt, Withdrawn } from "../../data/port.ts";
+import { Refused, type FeeView, type MembershipView, type PackView, type Receipt, type Withdrawn } from "../../data/port.ts";
 import { ordinal } from "../../i18n/ordinal.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -44,7 +44,11 @@ export default function Membership({ port, studio }: MemberScreenProps) {
         read.reload();
         if (then !== undefined) say(then);
       }
-    }, () => say(t("common.notSaved"))).finally(() => setBusy(null));
+    }, (error: unknown) => {
+      if (!(error instanceof Refused)) return say(t("common.notSaved"));
+      read.reload();
+      say(t("fee.askPay"));
+    }).finally(() => setBusy(null));
   };
   const packLine = (p: PackView) => (p.state === "waiting" && p.usableFrom !== null ? rich("money.packFrom", { left: p.left, of: p.classes, day: f.day(p.usableFrom) }) : p.until === null ? rich("money.packLeft", { left: p.left, of: p.classes }) : rich("money.packLeftUntil", { left: p.left, of: p.classes, day: f.date(p.until) }));
 
@@ -128,9 +132,9 @@ export default function Membership({ port, studio }: MemberScreenProps) {
     <div key={x.id} className="card pad-s col" style={{ gap: 6 }}>
       <div className="row">
         <span className="grow"><b>{rich("fee.title", { amount: f.money(x.amount) })}</b> · {x.title} <Mono>{f.day(x.classAt)}</Mono></span>
-        {x.state === "unpaid" ? <Btn small kind="primary" busy={busy === x.id} aria-label={t("fee.payThis", { amount: f.money(x.amount), title: x.title })} onClick={() => run(x.id, () => port.pay({ fee: x.id }), t("fee.paid"))}>{t("money.pay")}</Btn> : <Chip>{t("fee.notSent")}</Chip>}
+        {x.state === "unpaid" ? !wallet.payOnline ? null : <Btn small kind="primary" busy={busy === x.id} aria-label={t("fee.payThis", { amount: f.money(x.amount), title: x.title })} onClick={() => run(x.id, () => port.pay({ fee: x.id }), t("fee.paid"))}>{t("money.pay")}</Btn> : <Chip>{t("fee.notSent")}</Chip>}
       </div>
-      {x.state === "unpaid" ? x.sentAt !== null ? <p className="tiny">{rich("fee.sent", { when: f.when(x.sentAt) })}</p> : null : x.waiveUntil !== null ? <p className="tiny">{rich("fee.window", { when: f.when(x.waiveUntil) })}</p> : null}
+      {x.state === "unpaid" ? !wallet.payOnline ? <p>{t("fee.askPay")}</p> : x.sentAt !== null ? <p className="tiny">{rich("fee.sent", { when: f.when(x.sentAt) })}</p> : null : x.waiveUntil !== null ? <p className="tiny">{rich(wallet.payOnline ? "fee.window" : "fee.windowAsk", { when: f.when(x.waiveUntil) })}</p> : null}
       <p className="tiny">{t("fee.less")} {studio.email !== null ? <a href={`mailto:${studio.email}?subject=${encodeURIComponent(`${t("fee.subject")}: ${x.title}, ${f.day(x.classAt)}`)}`}>{t("fee.tell")}</a> : null}</p>
     </div>
   );
@@ -160,7 +164,7 @@ export default function Membership({ port, studio }: MemberScreenProps) {
       {wallet.owed.map((o) => (
         <Note key={o.id} tone="t-danger" icon="circle-alert" alert>
           <b>{o.bankCharge > 0 ? rich("owed.text", { amount: f.money(o.amount), charge: f.money(o.bankCharge) }) : rich("owed.textPlain", { amount: f.money(o.amount) })}</b>
-          <div style={{ marginTop: 8 }}><Btn small kind="primary" busy={busy === o.id} onClick={() => run(o.id, () => port.pay({ owed: o.id }), t("owed.paid"))}>{t("owed.pay", { amount: f.money(o.total) })}</Btn></div>
+          <div style={{ marginTop: 8 }}>{!wallet.payOnline ? t("fee.askPay") : <Btn small kind="primary" busy={busy === o.id} onClick={() => run(o.id, () => port.pay({ owed: o.id }), t("owed.paid"))}>{t("owed.pay", { amount: f.money(o.total) })}</Btn>}</div>
         </Note>
       ))}
       {wallet.withdrawals.map(back)}

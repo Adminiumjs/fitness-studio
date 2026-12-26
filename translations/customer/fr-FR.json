@@ -501,6 +501,8 @@
   "fee.notSent": "Pas encore envoyé",
   "fee.sent": "Lien de paiement envoyé le {when}.",
   "fee.window": "Le studio peut encore y renoncer jusqu'au {when} ; ensuite le lien de paiement arrive.",
+  "fee.windowAsk": "Le studio peut encore y renoncer jusqu'au {when} ; ensuite le forfait est à payer.",
+  "fee.askPay": "Demandez au studio comment payer.",
   "fee.less": "Vous pouvez montrer que nous n'avons rien perdu, ou beaucoup moins.",
   "fee.tell": "L'écrire au studio",
   "fee.subject": "Forfait",

@@ -501,6 +501,8 @@
   "fee.notSent": "Noch nicht gesendet",
   "fee.sent": "Zahlungslink gesendet {when}.",
   "fee.window": "Das Studio kann bis {when} noch auf die Pauschale verzichten. Danach kommt der Zahlungslink.",
+  "fee.windowAsk": "Das Studio kann bis {when} noch auf die Pauschale verzichten. Danach ist sie zu zahlen.",
+  "fee.askPay": "Bitte frag das Studio, wie du zahlen kannst.",
   "fee.less": "Du darfst nachweisen, dass uns kein oder ein wesentlich geringerer Schaden entstanden ist.",
   "fee.tell": "Dem Studio schreiben",
   "fee.subject": "Ausfallpauschale",

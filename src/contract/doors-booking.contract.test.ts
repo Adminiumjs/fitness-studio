@@ -224,10 +224,16 @@ describe.skipIf(why !== null)(`booking${why === null ? ` (${serverVersion()})` :
         await until(async () => ((await row("fees", excused["id"]))["state"] === "waived" && (await row("fees", refused["id"]))["state"] === "unpaid" ? true : undefined), "the fee let go, and the one asked for", 400_000, 3_000);
         const back = await enter(omar.row, true);
         expect((await back.port.wallet()).fees).toMatchObject([{ state: "unpaid", amount: 10 }]);
-        // No service takes real money here. An owner's rehearsal opens a test payment for a fee from Adminium 0.4.11 on, and
-        // is refused before; either way the fee is still to pay, and it is paid outside and written down.
-        const asked = await back.port.pay({ fee: String(refused["id"]) }).then(() => "asked", (error: unknown) => (error as { params?: { reason?: string } }).params?.reason);
-        expect(asked).toBe(Number(serverVersion().split(".")[2]!.split("-")[0]) >= 11 || !serverVersion().startsWith("0.4.") ? "asked" : "off");
+        // An owner's rehearsal opens a test payment for the fee, and the fee is still to pay.
+        expect((await back.port.wallet()).payOnline).toBe(true);
+        expect((await back.port.pay({ fee: String(refused["id"]) })).url).toMatch(/^http/);
+        // Anybody else here: no service takes money, so their page offers no payment, and a press on an older page says to ask.
+        const own = await enter(omar.row);
+        expect(await own.port.wallet()).toMatchObject({ payOnline: false, fees: [{ state: "unpaid", amount: 10 }] });
+        const no = await own.port.pay({ fee: String(refused["id"]) }).then(() => null, (error: unknown) => error);
+        expect(no).toBeInstanceOf(Refused);
+        expect((no as { cause?: { params?: { reason?: string } } }).cause?.params?.reason).toBe("off");
+        // (It is paid outside, and written down.)
         expect((await row("fees", refused["id"]))["state"]).toBe("unpaid");
         // Paid is what its payments say: nobody writes it before one, the owner included.
         expect((await owner.patch(`${url("fees")}/${String(refused["id"])}`, { values: { state: "paid" } })).status).toBe(409);
