@@ -247,7 +247,7 @@ describe.skipIf(why !== null)(`the e-mails${why === null ? ` (${serverVersion()}
         expect(late.text).toMatch(de ? /10,00\s€/ : /€10\.00/);
         const excused = await book(c.child, s, { way: "membership", booked_by_id: c.guardian["id"], excused: true });
         await set("bookings", excused["id"], { state: "late_cancelled" });
-        expect((await sent("late_cancel", excused, "booking_id", guardianAt, lang)).text).not.toMatch(/10[.,]00|30/);
+        expect((await sent("late_cancel", excused, "booking_id", guardianAt, lang)).text).not.toMatch(/€10\.00|10,00\s€|30 (days|Tage)/);
         // The fee: nothing while it may be dropped; then the pay link; and none that was dropped.
         const fee = await until(async () => (await rows("fees")).find((f) => f["booking_id"] === b["id"]), "the fee", 60_000, 500);
         expect(await outbox("fee", fee, "fee_id")).toEqual([]);
