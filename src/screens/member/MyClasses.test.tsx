@@ -66,7 +66,7 @@ describe("cancelling says exactly what is lost", () => {
   it("late, with a membership: the flat fee, and the reason one can show", async () => {
     const { text } = await open("greta", /^Cancel Vinyasa/);
     expect(text).toContain("Included in Eight a Month · free cancellation ended Thu 15 Oct, 07:00");
-    expect(text).toContain("This booking uses your membership: you may get a pay link for a flat fee of €10.00 after the class. There is no fee if somebody takes your place.");
+    expect(text).toContain("This booking uses your membership: you may be asked for a flat fee of €10.00 after the class. There is no fee if somebody takes your place.");
     expect(field(dialog(), /^I can’t come, and I can show why/).checked).toBe(false);
   });
   it("late, while somebody waits: nothing is promised, and it says what happens if they take it", async () => {

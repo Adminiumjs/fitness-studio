@@ -45,7 +45,7 @@ describe("with something that covers the class", () => {
   it("a membership: included, with the flat fee said before the press", async () => {
     const { sheet } = await sheetFor("daniel", "s1017-0900-ref");
     expect(textOf(sheet)).toContain("Included in Unlimited 12");
-    expect(textOf(sheet)).toContain("If you cancel late or don’t come, you may get a pay link for a flat fee of €10.00.");
+    expect(textOf(sheet)).toContain("If you cancel late or don’t come, you may be asked for a flat fee of €10.00.");
     expect(foot()).toBe("Book · included in Unlimited 12");
   });
   it("a guardian books for the child the switcher names", async () => {
